@@ -1363,6 +1363,9 @@ func _physics_process(_d):
 		if frames==40 and 'phone7' in OS.get_cmdline_user_args(): mode='play'; open_phone()
 		if frames==42 and 'city' in OS.get_cmdline_user_args(): city_map.visible=true; player.position=Vector3(0,0,-60)
 		if frames==40 and 'phone' in OS.get_cmdline_user_args(): mode='play'; open_phone()
+		if frames==40 and 'phone' in OS.get_cmdline_user_args():
+			for aa in OS.get_cmdline_user_args():
+				if aa.begins_with('app') and aa.substr(3).is_valid_int(): open_app(int(aa.substr(3)))
 		if frames==40 and 'msgs' in OS.get_cmdline_user_args(): mode='play'; hud_min=30300.0; open_msgs()
 		for rk in ['cafe','konbini','home','class','store']:
 			if frames==36 and rk in OS.get_cmdline_user_args(): mode='play'; scene_done.clear(); travel({'class':'school'}.get(rk,rk))
@@ -1471,7 +1474,6 @@ var hearts:Control
 var city_map:TextureRect; var city_dot:Control; var phone_layer:Control; var map_layer:Control; var msg_layer:Control; var phone_btn:Control; var badge:Label
 var msgs:=[]
 var read_ids:={}
-var travel_note:Label
 func build_phone():
 	var vs:=get_viewport().get_visible_rect().size
 	hearts=Control.new(); hearts.position=Vector2(30,80); ui.add_child(hearts)
@@ -1509,23 +1511,24 @@ func build_phone():
 	phone_layer.add_child(lbl("طوكيو · ربيع",18,sc.position+Vector2(sc.size.x*0.5-62,80),Color(1,1,1,0.9)))
 	var bat:=ColorRect.new(); bat.color=Color(1,1,1); bat.size=Vector2(28,13); bat.position=sc.position+Vector2(sc.size.x-44,9); phone_layer.add_child(bat)
 	var sig:=ColorRect.new(); sig.color=Color(1,1,1); sig.size=Vector2(16,13); sig.position=sc.position+Vector2(sc.size.x-70,9); phone_layer.add_child(sig)
-	var apps=[["الرسائل",Color(0.35,0.8,0.55),8,"msg"],["الخريطة",Color(1,0.75,0.35),0,"map"],["الكاميرا",Color(0.4,0.4,0.5),9,"cam"],["الذكاء",Color(0.6,0.45,0.95),10,"ai"],
-		["المخزون",Color(0.45,0.7,1),1,"box"],["المتجر",Color(1,0.5,0.65),2,"bag"],["الإحصائيات",Color(0.3,0.8,0.7),3,"bars"],["العلاقات",Color(1,0.45,0.6),5,"heart"],
-		["الدولاب",Color(0.9,0.7,0.35),6,"shirt"],["المهام",Color(0.55,0.8,0.35),7,"check"],["الإعدادات",Color(0.6,0.6,0.75),4,"gear"]]
+	var apps=[["العلاقات",Color(1,0.45,0.6),5,"heart"],["التقويم",Color(0.9,0.35,0.42),11,"cal"],["الجو",Color(0.42,0.7,0.95),12,"sky"],
+		["الموسيقى",Color(0.72,0.35,0.85),13,"note"],["البنك",Color(0.25,0.62,0.45),14,"bank"],["المهارات",Color(0.95,0.55,0.2),15,"star"],
+		["المخزون",Color(0.45,0.7,1),1,"box"],["المتجر",Color(1,0.5,0.65),2,"bag"],["الإحصائيات",Color(0.3,0.8,0.7),3,"bars"],
+		["الدولاب",Color(0.9,0.7,0.35),6,"shirt"],["الإعدادات",Color(0.6,0.6,0.75),4,"gear"],["الذكاء",Color(0.6,0.45,0.95),10,"ai"]]
 	var ai:=0
 	for a in apps:
-		var cx:=body.position.x+28+(ai%3)*100.0; var cy:=body.position.y+134+int(ai/3)*92.0; ai+=1
-		var ic:=Button.new(); ic.size=Vector2(76,76); ic.position=Vector2(cx,cy)
-		var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(20); sbb.set_border_width_all(0); sbb.shadow_size=4; sbb.shadow_color=Color(0,0,0,0.25)
-		for st in ["normal","hover","pressed"]: ic.add_theme_stylebox_override(st,sbb)
-		var kk:int=a[2]; ic.pressed.connect(func(): open_app(kk)); phone_layer.add_child(ic)
-		var g:Control=Control.new(); g.size=Vector2(76,76); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g); var kind:String=a[3]
-		g.draw.connect(func(): draw_glyph(g,kind))
-		g.queue_redraw()
-		var t:=lbl(a[0],17,Vector2(cx-12,cy+78),Color(1,1,1)); t.size=Vector2(100,24); t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t)
-	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(200,56); cb.position=body.position+Vector2(70,body.size.y-110); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",26)
+		app_tile(a,body.position.x+28+(ai%3)*100.0,body.position.y+134+int(ai/3)*92.0,76,17); ai+=1
+	# dock: four pinned apps at the bottom of the home screen
+	var dock=[["الرسائل",Color(0.35,0.8,0.55),8,"msg"],["الخريطة",Color(1,0.75,0.35),0,"map"],["المهام",Color(0.55,0.8,0.35),7,"check"],["الكاميرا",Color(0.4,0.4,0.5),9,"cam"]]
+	var dpan:=Panel.new(); dpan.size=Vector2(290,74); dpan.position=body.position+Vector2(25,513)
+	var dsb:=StyleBoxFlat.new(); dsb.bg_color=Color(0.1,0.1,0.22,0.45); dsb.set_corner_radius_all(24); dsb.set_border_width_all(2); dsb.border_color=Color(1,1,1,0.2)
+	dpan.add_theme_stylebox_override("panel",dsb); phone_layer.add_child(dpan)
+	for i in range(dock.size()): app_tile(dock[i],dpan.position.x+20+i*66.0,dpan.position.y+4,52,12)
+	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(200,28); cb.position=body.position+Vector2(70,588); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",18)
+	var csb:=StyleBoxFlat.new(); csb.bg_color=Color(0.22,0.24,0.42); csb.set_corner_radius_all(14)
+	for st in ["normal","hover","pressed"]: cb.add_theme_stylebox_override(st,csb)
+	cb.add_theme_color_override("font_color",Color(1,1,1)); cb.add_theme_color_override("font_hover_color",Color(1,1,1)); cb.add_theme_color_override("font_pressed_color",Color(1,1,1))
 	cb.pressed.connect(close_phone); phone_layer.add_child(cb)
-	travel_note=lbl("",24,body.position+Vector2(30,520),Color(0.1,0.1,0.3)); travel_note.size=Vector2(280,200); travel_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; travel_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; phone_layer.add_child(travel_note)
 	app_cont=SubViewportContainer.new(); app_cont.visible=false; ui.add_child(app_cont)
 	app_svp=SubViewport.new(); app_svp.transparent_bg=false; app_svp.handle_input_locally=true; app_cont.add_child(app_svp)
 	app_layer=Control.new(); app_svp.add_child(app_layer)
@@ -1580,6 +1583,14 @@ func build_phone():
 	{"id":"m7","from":"مومو","text":"مياو مياو! مومو ضاعت في الخريف وسط الورق!","after":18000,"face":"youssef_joy","bg":"in_room","lines":[["أنا","مومو مش في مكانها. دورت عليها في الورق الأحمر والبرتقالي.","%s"],["أنا","لقيتها نايمة تحت الشجرة! 🐱","%s",[["أحملها وأرجعها","الصحة",6],["أصورها","المجتمع",5]]]]},
 	{"id":"m8","from":"أياني","text":"أول تلج النهاردة! تعالى المدرسة نعمل رجل تلج","after":30240,"face":"rana_smile","bg":"school_front","lines":[["أياني","التلج نزل! أول مرة أشوفه بالشكل ده في طوكيو.","rana_smile"],["أياني","تعالى نعمل رجل تلج قدام المدرسة، من غير ما حد يشوفنا 😄","rana_smile",[["أروح معاها","العلاقات",10],["أستنى جوا","الصحة",3]]]]}]
 	refresh_badge()
+func app_tile(a:Array,cx:float,cy:float,sz:float,fs:int):
+	var ic:=Button.new(); ic.size=Vector2(sz,sz); ic.position=Vector2(cx,cy)
+	var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(int(sz*0.26)); sbb.set_border_width_all(0); sbb.shadow_size=4; sbb.shadow_color=Color(0,0,0,0.25)
+	for st in ["normal","hover","pressed"]: ic.add_theme_stylebox_override(st,sbb)
+	var kk:int=a[2]; ic.pressed.connect(func(): open_app(kk)); phone_layer.add_child(ic)
+	var g:=Control.new(); g.size=Vector2(76,76); g.scale=Vector2(sz/76.0,sz/76.0); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g)
+	var kind:String=a[3]; g.draw.connect(func(): draw_glyph(g,kind)); g.queue_redraw()
+	var t:=lbl(a[0],fs,Vector2(cx-12,cy+sz+2),Color(1,1,1)); t.size=Vector2(sz+24,fs+12); t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5 if fs>14 else 4); phone_layer.add_child(t)
 func new_msgs()->Array:
 	var out:=[]
 	for m in msgs:
@@ -1637,6 +1648,26 @@ func draw_glyph(g:Control,kind:String):
 		"gear":
 			g.draw_circle(c,20,w); g.draw_circle(c,9,Color(0.6,0.6,0.75))
 			for i in range(8): g.draw_circle(c+Vector2(24,0).rotated(i*PI/4.0),5,w)
+		"cal":
+			g.draw_rect(Rect2(16,22,44,38),w,true); g.draw_rect(Rect2(16,22,44,9),Color(0.9,0.35,0.42),true)
+			g.draw_rect(Rect2(24,15,5,11),w,true); g.draw_rect(Rect2(47,15,5,11),w,true)
+			for r in range(2):
+				for cc in range(3): g.draw_rect(Rect2(22+cc*13,36+r*12,8,7),Color(0.9,0.35,0.42),true)
+		"sky":
+			g.draw_circle(Vector2(50,24),11,w)
+			g.draw_circle(Vector2(26,44),10,w); g.draw_circle(Vector2(38,39),11,w); g.draw_circle(Vector2(48,45),9,w); g.draw_rect(Rect2(20,45,30,10),w,true)
+		"note":
+			g.draw_circle(Vector2(26,52),10,w); g.draw_rect(Rect2(34,18,5,34),w,true)
+			g.draw_colored_polygon(PackedVector2Array([Vector2(34,18),Vector2(58,26),Vector2(58,37),Vector2(34,29)]),w)
+		"bank":
+			g.draw_rect(Rect2(14,22,48,34),w,true); g.draw_rect(Rect2(14,29,48,8),Color(0.25,0.62,0.45),true)
+			g.draw_rect(Rect2(20,43,22,5),Color(0.25,0.62,0.45),true); g.draw_rect(Rect2(50,41,8,8),Color(0.25,0.62,0.45),true)
+		"star":
+			var sp:=PackedVector2Array()
+			for i in range(10):
+				var rr:=23.0 if i%2==0 else 9.5
+				sp.append(Vector2(38,40)+Vector2(rr,0).rotated(-PI/2+i*PI/5.0))
+			g.draw_colored_polygon(sp,w)
 func open_phone():
 	mode='phone'; phone_layer.visible=true; refresh_badge()
 	if phone_time: var hm:=int(hud_min)%1440; phone_time.text='%02d:%02d'%[hm/60,hm%60]
@@ -1741,7 +1772,7 @@ func open_msg(m):
 	scene_done.erase("msg_"+m.id); start_scene("msg_"+m.id,m.bg,lines); refresh_badge()
 func travel(key:String):
 	if key!='home' and energy<1:
-		map_layer.visible=false; phone_layer.visible=true; mode='phone'; travel_note.text="تعبان! روح البيت وخد نوم."; return
+		map_layer.visible=false; phone_layer.visible=true; mode='phone'; player_say("تعبان! روح البيت وخد نوم."); return
 	map_layer.visible=false; mode='play'; phone_layer.visible=false; phone_layer.position.y=0
 	if key=="park":
 		qadd('park')
@@ -2055,6 +2086,11 @@ func open_app(k:int):
 	if k==5: show_rel()
 	if k==6: show_wardrobe()
 	if k==7: show_quests()
+	if k==11: show_calendar()
+	if k==12: show_weather()
+	if k==13: show_music()
+	if k==14: show_bank()
+	if k==15: show_skills()
 
 var aff:={"كايتو":0,"أياني":0,"مومو":0}
 var aff_day:={}
@@ -2102,7 +2138,7 @@ func qadd(k:String,who:="")->void:
 	var q:Array=qdefs[k]
 	if not qdone.has(k) and qp.get(k,0)>=q[1]:
 		qdone[k]=true; stats['الفلوس']=clampi(stats['الفلوس']+q[2],0,100); sfx('bong')
-		if travel_note: travel_note.text="خلصت مهمة: %s (+%d فلوس)"%[q[0],q[2]]
+		player_say("خلصت مهمة: %s (+%d فلوس)"%[q[0],q[2]])
 func show_quests():
 	var d:=int(hud_min/1440.0)
 	if d!=qday: qday=d; qp={}; qdone={}
@@ -2112,6 +2148,86 @@ func show_quests():
 		app_layer.add_child(lbl(("✓ " if ok else "• ")+q[0]+"  ("+str(mini(qp.get(k,0),q[1]))+"/"+str(q[1])+")  +"+str(q[2])+" فلوس",30,Vector2(vs.x/2-300,y),Color(0.8,1,0.8) if ok else Color(1,1,1)))
 		y+=75
 	app_layer.add_child(lbl("المهام بتتجدد كل يوم",24,Vector2(vs.x/2-120,y+20),Color(1,1,0.85)))
+const WD_AR:=["الاتنين","التلات","الأربع","الخميس","الجمعة","السبت","الحد"]
+const SEASONS_AR:=["ربيع","صيف","خريف","شتاء"]
+func day_word(d:int)->String: return WD_AR[(d+6)%7]
+func show_calendar():
+	app_head("التقويم",Color(0.9,0.35,0.42)); var vs:=avs(); var y:=100.0
+	var d:=int(hud_min/1440.0)
+	app_layer.add_child(lbl("يوم %d · %s · %s"%[d+1,day_word(d+1),SEASONS_AR[int(d/7)%4]],32,Vector2(vs.x/2-250,y),Color(1,1,0.9))); y+=52
+	app_layer.add_child(lbl("النهاردة: %s"%tod(),24,Vector2(vs.x/2-250,y),Color(1,0.95,0.95))); y+=54
+	app_layer.add_child(lbl("مواعيد جاية",28,Vector2(vs.x/2-250,y),Color(1,1,0.85))); y+=44
+	var n:=0
+	for m in msgs:
+		var at:float=480.0+m.after
+		if hud_min>=at: continue
+		var dd:=int(at/1440.0)
+		app_layer.add_child(lbl("%s — يوم %d، %02d:%02d"%[m.from,dd+1,int(fmod(at,1440.0)/60.0),int(fmod(at,60.0))],24,Vector2(vs.x/2-250,y),Color(1,1,1))); y+=32
+		var l2:=lbl(m.text,20,Vector2(vs.x/2-250,y),Color(1,0.92,0.95)); l2.size=Vector2(500,52); l2.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; app_layer.add_child(l2); y+=62
+		n+=1
+		if n>=3: break
+	if n==0: app_layer.add_child(lbl("مفيش مواعيد جاية النهاردة",24,Vector2(vs.x/2-250,y),Color(1,0.9,0.9)))
+func wet_day(dd:int)->String:
+	var si:=int(dd/7)%4
+	if si==3: return "تلج"
+	if dd%5==2: return "مطر بعد الضهر"
+	return "صافي"
+func show_weather():
+	app_head("الجو",Color(0.42,0.7,0.95)); var vs:=avs(); var y:=100.0
+	var d:=int(hud_min/1440.0); var h:=fmod(hud_min,1440.0)/60.0
+	var now:=("مطر" if rain_on else ("تلج" if int(d/7)%4==3 else "صافي"))
+	app_layer.add_child(lbl("النهاردة: %s"%now,40,Vector2(vs.x/2-250,y),Color(1,1,1))); y+=62
+	app_layer.add_child(lbl("%s · الساعة %02d:00"%[tod(),int(h)],26,Vector2(vs.x/2-250,y),Color(1,1,0.9))); y+=58
+	app_layer.add_child(lbl("توقعات الأيام الجاية",28,Vector2(vs.x/2-250,y),Color(1,1,0.85))); y+=44
+	for i in range(1,5):
+		var dd:=d+i
+		app_layer.add_child(lbl("يوم %d، %s — %s"%[dd+1,day_word(dd+1),wet_day(dd)],26,Vector2(vs.x/2-250,y),Color(1,1,1))); y+=42
+	app_layer.add_child(lbl("المطر بييجي بعد الضهر في بعض الأيام، والتلج في الشتا.",20,Vector2(vs.x/2-250,y+16),Color(1,0.95,0.9)))
+const TRACKS:=[["music_street","موسيقى الشارع"],["music_cafe","موسيقى الكافيه"],["music_rain","موسيقى المطر"]]
+func show_music():
+	app_head("الموسيقى",Color(0.72,0.35,0.85)); var vs:=avs(); var y:=110.0
+	var playing:bool=(mus!=null and mus.playing)
+	for t in TRACKS:
+		var k:String=t[0]; var on:bool=playing and mus.stream==snd.get(k)
+		app_btn(("▶ " if on else "♪ ")+t[1],Vector2(vs.x/2-250,y),Vector2(500,66),(Color(1,0.88,1) if on else Color(0.9,0.84,0.96)),func(): play_track(k)); y+=84
+	app_btn(("إيقاف الموسيقى" if playing else "شغّل الموسيقى"),Vector2(vs.x/2-250,y),Vector2(500,60),Color(1,0.95,0.8),func(): music_toggle())
+func play_track(k:String):
+	if mus==null: return
+	if mus.stream==snd.get(k) and mus.playing: mus.stop()
+	else: mus.stream=snd.get(k); mus.play()
+	sfx('click'); show_music()
+func music_toggle():
+	if mus==null: return
+	if mus.playing: mus.stop()
+	else: play_bg('street')
+	sfx('click'); show_music()
+func show_bank():
+	app_head("البنك",Color(0.25,0.62,0.45)); var vs:=avs(); var y:=110.0
+	app_layer.add_child(lbl("الرصيد",26,Vector2(vs.x/2-250,y),Color(0.85,1,0.9))); y+=40
+	app_layer.add_child(lbl("%d فلوس"%stats['الفلوس'],48,Vector2(vs.x/2-250,y),Color(1,1,0.85))); y+=78
+	var inc:=0
+	for k in qdone.keys(): inc+=int(qdefs[k][2])
+	app_layer.add_child(lbl("أرباح النهاردة: +%d"%inc,30,Vector2(vs.x/2-250,y),Color(0.8,1,0.8))); y+=48
+	app_layer.add_child(lbl("مهام خلصتها النهاردة: %d من %d"%[qdone.size(),qdefs.size()],26,Vector2(vs.x/2-250,y),Color(1,1,1))); y+=46
+	var l:=lbl("الفلوس بتيجي من المهام اليومية، وتتصرف في المتجر والدولاب.",22,Vector2(vs.x/2-250,y+10),Color(1,0.95,0.9)); l.size=Vector2(500,70); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; app_layer.add_child(l)
+const SKILL_RANKS={"الدراسة":["مبتدئ","مجتهد","متفوق"],"العلاقات":["لسه بتتعرف","صاحب","أعز الأصحاب"],"الصحة":["تعبان","نشيط","قوي"],"المجتمع":["حد جديد","معروف","نجم الحي"]}
+func show_skills():
+	app_head("المهارات",Color(0.95,0.55,0.2)); var vs:=avs(); var y:=100.0
+	for k in SKILL_RANKS.keys():
+		var v:int=stats[k]; var rk:Array=SKILL_RANKS[k]
+		var lv:String=rk[2] if v>=75 else (rk[1] if v>=45 else rk[0])
+		app_layer.add_child(lbl("%s — %s (%d/100)"%[k,lv,v],28,Vector2(vs.x/2-250,y),Color(1,1,1)))
+		var bg:=ColorRect.new(); bg.color=Color(1,1,1,0.22); bg.size=Vector2(500,14); bg.position=Vector2(vs.x/2-250,y+36); app_layer.add_child(bg)
+		var fl:=ColorRect.new(); fl.color=Color(1,0.85,0.4); fl.size=Vector2(500*v/100.0,14); fl.position=bg.position; app_layer.add_child(fl)
+		y+=76
+	var bd:=[]
+	for who in aff.keys(): if aff[who]>=6: bd.append("صاحب مقرب: "+who)
+	if qdone.size()>=4: bd.append("يوم مهام كامل")
+	if owned.size()>=4: bd.append("دولاب مليان")
+	if bd.is_empty(): bd.append("لسه مفيش أوسمة، كمّل مهام واتكلم مع الناس")
+	app_layer.add_child(lbl("أوسمة",26,Vector2(vs.x/2-250,y+6),Color(1,1,0.85))); y+=44
+	for b in bd:
+		app_layer.add_child(lbl("• "+b,24,Vector2(vs.x/2-250,y),Color(1,1,1))); y+=36
 var year_shown:=false
 func show_year_end():
 	app_full=true; cur_app=-1; app_enter()
