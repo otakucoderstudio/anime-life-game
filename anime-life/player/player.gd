@@ -4,6 +4,9 @@ extends CharacterBody3D
 const SPEED := 5.0
 var cam: Camera3D
 var yaw := 0.0
+var cam_fp := false
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and e.keycode == KEY_V: cam_fp = not cam_fp
 func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.35; cap.height = 1.7
 	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
@@ -21,6 +24,10 @@ func _physics_process(dt: float) -> void:
 	if is_on_floor() and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45, 0)), hmove):
 		global_position.y += 0.4
 	move_and_slide()
-	var back := Vector3(0, 3.2, 6.0).rotated(Vector3.UP, yaw)
-	cam.global_position = global_position + back
-	cam.look_at(global_position + Vector3(0, 1.2, 0))
+	if cam_fp:
+		cam.global_position = global_position + Vector3(0, 1.6, 0)
+		cam.global_rotation = Vector3(0, yaw, 0)
+	else:
+		var back := Vector3(0, 3.2, 6.0).rotated(Vector3.UP, yaw)
+		cam.global_position = global_position + back
+		cam.look_at(global_position + Vector3(0, 1.2, 0))

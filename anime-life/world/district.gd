@@ -155,7 +155,7 @@ func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
-	var blocks := SurfaceTool.new(); blocks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
 	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
 	var placed := []
@@ -181,15 +181,31 @@ func _lots() -> void:
 		if l.kind == "numbered":
 			_place_model(holder, l)
 		else:
-			_block(blocks, l)
+			var ck := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
+			if not cells.has(ck):
+				var nst := SurfaceTool.new(); nst.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck] = nst
+			_block(cells[ck], l)
 			nblocks += 1
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
-	var mi := MeshInstance3D.new(); mi.name = "Blocks"; mi.mesh = blocks.commit()
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-	mi.material_override = m; holder.add_child(mi)
+	for ck in cells:
+		var mi := MeshInstance3D.new(); mi.name = "Blocks_%d_%d" % [ck.x, ck.y]; mi.mesh = cells[ck].commit()
+		mi.material_override = m; holder.add_child(mi)
+		far_nodes.append(mi)
+	Quality.changed.connect(apply_quality)
+	apply_quality()
+
+# distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
+var far_nodes: Array = []
+func apply_quality() -> void:
+	var d: float = float(Quality.cfg().draw_dist)
+	for n in far_nodes:
+		(n as GeometryInstance3D).visibility_range_end = d
+		(n as GeometryInstance3D).visibility_range_end_margin = 8.0
+		(n as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 func _block(st: SurfaceTool, l: Dictionary) -> void:
 	# placeholder massing box for generated blocks and lane houses: one vertex-coloured mesh for all of them
@@ -217,6 +233,8 @@ func _place_model(holder: Node3D, l: Dictionary) -> void:
 	inst.position = Vector3(l.origin_x, 0, l.origin_z)
 	inst.rotation_degrees.y = l.yaw
 	holder.add_child(inst)
+	for g in inst.find_children("*", "GeometryInstance3D", true, false):
+		far_nodes.append(g)
 	var box := _aabb(inst)
 	if box.size != Vector3.ZERO:
 		var body := StaticBody3D.new()
