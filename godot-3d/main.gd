@@ -444,14 +444,14 @@ func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
 	var tiers:=2 if h>15.0 else 1
 	var h1:float=h*(0.64 if tiers==2 else 1.0)
 	# ground floor built as corner piers + lintel so the shopfront is a real opening
-	box(g,Vector3(1.2,3.2,d),c,Vector3(-w*0.5+0.6,1.6,-d*0.5))
-	box(g,Vector3(1.2,3.2,d),c,Vector3(w*0.5-0.6,1.6,-d*0.5))
-	box(g,Vector3(w-2.4,0.32,d),c,Vector3(0,3.04,-d*0.5))
-	box(g,Vector3(w,h1-3.2,d),c,Vector3(0,3.2+(h1-3.2)*0.5,-d*0.5))
+	wbox(g,Vector3(1.2,3.2,d),Vector3(-w*0.5+0.6,1.6,-d*0.5),c,i)
+	wbox(g,Vector3(1.2,3.2,d),Vector3(w*0.5-0.6,1.6,-d*0.5),c,i)
+	wbox(g,Vector3(w-2.4,0.32,d),Vector3(0,3.04,-d*0.5),c,i)
+	wbox(g,Vector3(w,h1-3.2,d),Vector3(0,3.2+(h1-3.2)*0.5,-d*0.5),c,i)
 	box(g,Vector3(w+0.35,0.4,d+0.35),c.darkened(0.18),Vector3(0,h1+0.2,-d*0.5))
 	if tiers==2:
 		var w2:=w*0.84; var d2:=d*0.9; var h2:float=h-h1
-		box(g,Vector3(w2,h2,d2),c.lightened(0.04),Vector3(0,h1+h2*0.5,-0.45-d2*0.5))
+		wbox(g,Vector3(w2,h2,d2),Vector3(0,h1+h2*0.5,-0.45-d2*0.5),c.lightened(0.04),i)
 		box(g,Vector3(w2+0.3,0.38,d2+0.3),c.darkened(0.18),Vector3(0,h+0.19,-0.45-d2*0.5))
 	else:
 		box(g,Vector3(w+0.3,0.38,d+0.3),c.darkened(0.18),Vector3(0,h+0.19,-d*0.5))
@@ -3135,6 +3135,24 @@ func tex_mat(al:String,nm:String,tile:float,tint:=Color(1,1,1))->Material:
 		m.set_shader_parameter("nml",load(np)); m.set_shader_parameter("use_nml",true)
 	tw_cache[key]=m
 	return m
+func wall_mat(c:Color,i:int)->Material:
+	var k:=i%4
+	var al:="wall_plaster"; var tile:=4.0; var tint:=Color(minf(c.r*1.12,1.0),minf(c.g*1.12,1.0),minf(c.b*1.12,1.0))
+	if k==0: al="wall_brick"; tile=3.0; tint=Color(0.92,0.9,0.9)
+	elif k==1: al="wall_tile_white"; tile=3.0
+	var key:="wall"+al+str(tint)
+	if tw_cache.has(key): return tw_cache[key]
+	var m=tex_mat(al,"",tile,tint)
+	if m==null: return null
+	var mm:=(m as ShaderMaterial).duplicate() as ShaderMaterial
+	if not no_outline:
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.04); mm.next_pass=o
+	tw_cache[key]=mm
+	return mm
+func wbox(g:Node,size:Vector3,pos:Vector3,c:Color,i:int):
+	var wm:Material=wall_mat(c,i)
+	if wm==null: box(g,size,c,pos); return
+	var b:=MeshInstance3D.new(); var bm:=BoxMesh.new(); bm.size=size; b.mesh=bm; b.material_override=wm; b.position=pos; g.add_child(b)
 func tbox(size:Vector3,pos:Vector3,al:String,nm:String,tile:float,fallback:Color,tint:=Color(1,1,1)):
 	var tm:Material=tex_mat(al,nm,tile,tint)
 	if tm==null: box(self,size,fallback,pos,false); return
