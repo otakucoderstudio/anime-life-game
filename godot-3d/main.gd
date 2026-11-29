@@ -1212,13 +1212,12 @@ func update_peds(dt:float):
 
 var save_t:=0.0
 func save_game():
-	var d={'stats':stats,'inv':inv,'aff':aff,'aff_day':aff_day,'rel_seen':rel_seen,'min':hud_min,'outfit':outfit_i,'qday':qday,'qp':qp,'qdone':qdone,'year':year_shown,'owned':owned.keys(),'energy':energy,'who':who_pick,'read':read_ids.keys(),'px':(street_ret.x if in_room!='' else player.position.x),'pz':(street_ret.z if in_room!='' else player.position.z)}
-	var f=FileAccess.open('user://save.json',FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(d))
+	ALSave.write(save_dict())
+func save_dict()->Dictionary:
+	return {'stats':stats,'inv':inv,'aff':aff,'aff_day':aff_day,'rel_seen':rel_seen,'min':hud_min,'outfit':outfit_i,'qday':qday,'qp':qp,'qdone':qdone,'year':year_shown,'owned':owned.keys(),'energy':energy,'who':who_pick,'read':read_ids.keys(),'px':(street_ret.x if in_room!='' else player.position.x),'pz':(street_ret.z if in_room!='' else player.position.z)}
 func load_game():
-	if not FileAccess.file_exists('user://save.json'): return
-	var d=JSON.parse_string(FileAccess.get_file_as_string('user://save.json'))
-	if typeof(d)!=TYPE_DICTIONARY: return
+	var d:=ALSave.read()
+	if d.is_empty(): return
 	for k in d.get('stats',{}): stats[k]=int(d.stats[k])
 	for k in d.get('inv',{}): inv[k]=int(d.inv[k])
 	for k in d.get('aff',{}): aff[k]=int(d.aff[k])
@@ -2446,7 +2445,7 @@ func show_settings():
 	app_btn("مستوى الجرافيك: "+GFX_NAMES[gfx_level],Vector2(vs.x/2-250,224),Vector2(500,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
 	app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(vs.x/2-250,288),Vector2(500,48),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
 	app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(vs.x/2-250,344),Vector2(500,48),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
-	app_btn("لعبة جديدة (يمسح التقدم)",Vector2(vs.x/2-250,400),Vector2(500,48),Color(1,0.75,0.75),func(): DirAccess.remove_absolute(ProjectSettings.globalize_path('user://save.json')); get_tree().reload_current_scene())
+	app_btn("لعبة جديدة (يمسح التقدم)",Vector2(vs.x/2-250,400),Vector2(500,48),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
 	var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
 	var yy:=464
 	for k in ["Music","Ambience","SFX"]:
