@@ -3,13 +3,14 @@ extends Node3D
 # Glb front is +Z, the player body faces local -Z, so the model sits in a node turned 180 degrees. Falls back to the fumi VRoid script if the file is missing.
 const FEMALE := "res://assets/models/chars/player_female_v2.glb"
 const MALE := "res://assets/models/chars/player_male_v3.glb"
+const MALE_V4 := "res://assets/models/chars/player_male_v4.glb"
 const USE_MALE := true
 var ap: AnimationPlayer
 var current := ""
 var wave_left := 0.0
 
 func setup(_scale_factor: float = 1.0) -> bool:
-	var ps = load(MALE if USE_MALE else FEMALE)
+	var ps = load(MALE_V4 if OS.get_environment("AL_PLAYER") != "v3" else (MALE if USE_MALE else FEMALE))
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
 	hold.rotation_degrees.y = 180.0
