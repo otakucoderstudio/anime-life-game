@@ -304,10 +304,18 @@ func build_lanes():
 		var hd:float=HOUSE_DEPTH[hn]; var hz:=-58.0-float(k)*11.0; var hx:=29.5-hd*0.5
 		kglb("res://models/kbld/"+hn+".glb",Vector3(hx,0,hz),90.0)
 		occ_put(hx-hd*0.5,hx+hd*0.5,hz-4.8,hz+4.8)
+func build_school_plot():
+	# master map plot 'school': centre (36.2,-118) yaw 180, footprint 28.4 x 14.5, front faces Avenue 2
+	kglb("res://models/kbld/school_building.glb",Vector3(36.2,0,-118.0),180.0)
+	occ_put(22.0,50.4,-123.7,-109.2)
+	walk_rects.append(Rect2(22.0,-111.5,28.4,6.0))
+	doors.append({"p":Vector3(36.2,0,-110.4),"kind":"class","side":1,"ret":Vector3(36.2,0,-108.0)})
+	glow_box(Vector3(1.8,0.04,1.0),Color(0.7,0.85,1.0),Vector3(36.2,0.05,-110.0),1.4)
 func build_world():
 	build_park()
 	build_lanes()
-	reserved=[[9.0,61.0,-20.0,-1.0],[-48.5,-8.5,-10.5,6.5],[-47.0,-33.0,-92.0,-1.0],[33.0,47.0,-92.0,-19.0]]
+	build_school_plot()
+	reserved=[[9.0,61.0,-20.0,-1.0],[-48.5,-8.5,-10.5,6.5],[-47.0,-33.0,-92.0,-1.0],[33.0,47.0,-92.0,-19.0],[-54.8,-47.0,-19.6,-10.4],[85.2,93.0,-19.6,-10.4],[48.6,54.8,-28.5,-20.5],[94.7,103.3,-23.5,-17.4]]   # last four: master-map blocks G6 G20 G21 G37, cleared
 	var gA:=Vector2(-28.8,-48.7); var gB:=Vector2(-90,-110)
 	# N-S side streets
 	for x0 in [-70.0,70.0]:
@@ -681,6 +689,9 @@ func build_street():
 	skyline()
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
+	# one big grass quad (never chunk-culled) so there is no black void past the outer grid
+	var gq:=MeshInstance3D.new(); var gqm:=PlaneMesh.new(); gqm.size=Vector2(900,900); gq.mesh=gqm
+	gq.material_override=mat(Color(0.42,0.62,0.36),false); gq.position=Vector3(0,-0.27,-60); add_child(gq)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
 	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(13.0,118.0); wet.mesh=wp
 	var wm:=StandardMaterial3D.new(); wm.albedo_color=Color(0.25,0.28,0.45,0.42); wm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; wm.metallic=0.9; wm.metallic_specular=1.0; wm.roughness=0.1
@@ -1594,9 +1605,9 @@ func door_check(dt:float):
 	if in_room=='':
 		for d in doors:
 			if player.position.distance_to(d.p)<1.0:
-				var kd:String=d.kind; var sd:int=d.side; var dp:Vector3=d.p
+				var kd:String=d.kind; var sd:int=d.side; var dp:Vector3=d.p; var dr:Vector3=d.get('ret',Vector3.ZERO)
 				fade_to(func():
-					print('DOOR_ENTER'); home_from_up=false; enter_room('homeg' if (kd=='home' and ResourceLoader.exists('res://models/interiors/home_ground_floor.glb')) else kd); street_ret=Vector3(sd*6.2,0,dp.z); hud_min+=10.0; door_cd=1.2)
+					print('DOOR_ENTER'); home_from_up=false; enter_room('homeg' if (kd=='home' and ResourceLoader.exists('res://models/interiors/home_ground_floor.glb')) else kd); street_ret=(dr if dr!=Vector3.ZERO else Vector3(sd*6.2,0,dp.z)); hud_min+=10.0; door_cd=1.2)
 				return
 	else:
 		var o:Vector3=room_org[in_room]
