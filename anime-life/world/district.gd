@@ -24,11 +24,25 @@ func _quad(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float
 	for v in [a, b, c, a, c, d]:
 		st.add_vertex(v)
 	# make sure the winding faces up
+func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, c := Color.WHITE, side_shade := 0.8) -> void:
+	var v := [Vector3(x0,y0,z0), Vector3(x1,y0,z0), Vector3(x1,y0,z1), Vector3(x0,y0,z1), Vector3(x0,y1,z0), Vector3(x1,y1,z0), Vector3(x1,y1,z1), Vector3(x0,y1,z1)]
+	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
+	for f in faces:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		st.set_color(c * (1.0 if f == faces[4] else side_shade))
+		st.set_normal((b - a).cross(d - b).normalized())
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(v[f[k]])
+
 func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = st.commit()
 	mi.material_override = _mat(c)
+	if nm == "Sidewalks":
+		var vm := StandardMaterial3D.new(); vm.vertex_color_use_as_albedo = true; vm.roughness = 1.0
+		vm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		mi.material_override = vm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -85,14 +99,23 @@ func _roads() -> void:
 				holes.append(Vector2(o.at - rw / 2, o.at + rw / 2))
 		var segs := _cut(sp.x, sp.y, holes)
 		for s in segs:
+			if s.y - s.x < 0.5: continue
 			for side in [-1.0, 1.0]:
-				var c0: float = r.at + side * rw / 2
-				var c1: float = r.at + side * (rw / 2 + sw)
-				var lo: float = minf(c0, c1); var hi: float = maxf(c0, c1)
+				# Hotaru v3: sidewalk 5.4 m wide, 6.9 to 12.3 m off the centre line, 0.35 m high, with a 0.4 m curb strip at 6.9 m
+				var a0: float = r.at + side * 6.9
+				var a1: float = r.at + side * 12.3
+				var c0: float = r.at + side * 6.9
+				var c1: float = r.at + side * 7.3
 				if r.axis == "z":
-					_quad(walk, lo, hi, s.x, s.y, 0.12)
+					_box(walk, minf(a0, a1), maxf(a0, a1), s.x, s.y, 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
+					_walk_body(minf(a0, a1), maxf(a0, a1), s.x, s.y)
 				else:
-					_quad(walk, s.x, s.y, lo, hi, 0.12)
+					_box(walk, s.x, s.y, minf(a0, a1), maxf(a0, a1), 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
+					_walk_body(s.x, s.y, minf(a0, a1), maxf(a0, a1))
 		# dashed centre line, skipped inside junctions
 		var run := _cut(sp.x, sp.y, holes)
 		for s in run:
@@ -104,18 +127,40 @@ func _roads() -> void:
 					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
 				p += 5.0
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
-	_mesh_from(walk, Color(0.66, 0.64, 0.68), "Sidewalks")
+	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
+
+func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
+	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = Vector3(x1 - x0, 0.35, z1 - z0); cs.shape = bs; body.add_child(cs)
+	add_child(body); body.position = Vector3((x0 + x1) / 2.0, 0.175, (z0 + z1) / 2.0)
 
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
 	var blocks := SurfaceTool.new(); blocks.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nblocks := 0
+	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
+	var placed := []
+	var ci := 0
 	for l in map.lots:
+		if l.kind == "generated":
+			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
+			var tries := 0
+			while tries < 5:
+				var h: float = classes[(ci + tries) % 5]
+				var clash := false
+				for p in placed:
+					if absf(p.cx - l.cx) < 22.0 and absf(p.cz - l.cz) < 22.0 and p.height == h: clash = true
+				if not clash:
+					l["height"] = h; break
+				tries += 1
+			if not l.has("height"): l["height"] = classes[ci % 5]
+			ci += 3
+			placed.append(l)
 		if not l.has("height"):
 			# map v3 stores no height for these: lane houses 6 m, school 10 m, generated blocks 11 to 23 m (STREET-SYSTEM)
-			l["height"] = 6.0 if l.kind == "lane_house" else (10.0 if l.kind == "school" else 11.0 + float(hash(str(l.id)) % 1000) / 1000.0 * 12.0)
+			l["height"] = 6.0 if l.kind == "lane_house" else 10.0
 		if l.kind == "numbered":
 			_place_model(holder, l)
 		else:

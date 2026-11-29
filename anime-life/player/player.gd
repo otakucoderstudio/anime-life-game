@@ -16,6 +16,10 @@ func _physics_process(dt: float) -> void:
 	var dir := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw)
 	velocity.x = dir.x * SPEED; velocity.z = dir.z * SPEED
 	velocity.y = -2.0 if is_on_floor() else velocity.y - 20.0 * dt
+	# simple step-up so the player can climb the 0.35 m sidewalk
+	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
+	if is_on_floor() and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45, 0)), hmove):
+		global_position.y += 0.4
 	move_and_slide()
 	var back := Vector3(0, 3.2, 6.0).rotated(Vector3.UP, yaw)
 	cam.global_position = global_position + back
