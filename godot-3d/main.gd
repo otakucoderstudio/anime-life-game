@@ -1048,6 +1048,8 @@ func intro_fly_end():
 	if not fly_on: return
 	fly_on=false
 	if skip_btn!=null: skip_btn.visible=false
+	for d in doors:
+		if d.kind=='home': player.position=Vector3(d.side*6.2,0,d.p.z); break
 	enter_room('home'); save_game()
 	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
 func build_intro():
@@ -1483,7 +1485,10 @@ func door_check(dt:float):
 				return
 	else:
 		var o:Vector3=room_org[in_room]
-		if player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
+		if in_room=='home' and home_v2:
+			if player.position.z<o.z-1.55 and absf(player.position.x-o.x)<0.7:
+				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
+		elif player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
 			fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 
 func _process(dt):
@@ -2591,6 +2596,11 @@ func build_home_v2(o:Vector3):
 	var sh:=o+Vector3(-1.69,-3.0,1.18)
 	hglb("res://models/interiors/home_upper_floor.glb",sh)
 	hglb("res://models/interiors/home_bedroom_"+("girl" if who_pick=='girl' else "boy")+".glb",sh)
+	# the way out: a door in the north wall, walk onto the glowing mat to leave
+	box(self,Vector3(1.3,2.2,0.12),Color(0.35,0.2,0.12),o+Vector3(0,1.1,-2.0))
+	box(self,Vector3(1.0,2.0,0.08),Color(0.62,0.42,0.25),o+Vector3(0,1.0,-1.93))
+	box(self,Vector3(0.1,0.1,0.1),Color(0.95,0.8,0.3),o+Vector3(0.36,1.0,-1.86))
+	glow_box(Vector3(1.0,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,-1.6),1.8)
 func home_props(o:Vector3):
 	var F:='furniture'; var S:=2.5
 	prop(F,'bedSingle',o+Vector3(-3.4,0,-2.4),1.57,1.6)
@@ -2726,7 +2736,7 @@ func enter_room(kind:String):
 	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.15; loc_lbl.text='كيوتو (نسخة أولى)'
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
 	for p in room_pts: scene_done.erase(p.key)
-	exit_btn.visible=true
+	exit_btn.visible=not (kind=='home' and home_v2)
 	if pc_btn!=null: pc_btn.visible=(in_room=='home' and ResourceLoader.exists('res://icons/pc/pc_start.png'))
 	if not door_mats.has(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
