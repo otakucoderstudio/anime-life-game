@@ -944,6 +944,9 @@ func build_title():
 		var st:=tbtn("اضغط للبدء",Vector2(bx,vs.y*0.62),bw,Color(0.24,0.55,0.5)); st.pressed.connect(func(): title_start(false)); title_layer.add_child(st)
 	var ver:=Label.new(); ver.text="نسخة تجريبية"; ver.add_theme_font_override("font",ar); ver.add_theme_font_size_override("font_size",20)
 	ver.add_theme_color_override("font_color",Color(1,1,1,0.6)); ver.position=Vector2(20,vs.y-34); title_layer.add_child(ver)
+	skip_btn=Button.new(); skip_btn.text="تخطي"; skip_btn.size=Vector2(150,54); skip_btn.position=Vector2(vs.x/2-75,16); skip_btn.visible=false
+	skip_btn.add_theme_font_override("font",ar); skip_btn.add_theme_font_size_override("font_size",26)
+	skip_btn.pressed.connect(func(): intro_fly_end()); ui.add_child(skip_btn)
 	title_on=true; title_t=0.0
 	if ui!=null: ui.visible=false
 func title_start(new_game:bool):
@@ -958,6 +961,21 @@ func title_start(new_game:bool):
 var intro_layer:CanvasLayer=null
 var intro_on:=false
 var pname:=""
+var fly_on:=false
+var fly_t:=0.0
+var skip_btn:Button=null
+const FLY_LEN:=6.0
+func intro_flyover():
+	fly_on=true; fly_t=0.0; intro_on=false
+	if skip_btn!=null: skip_btn.visible=true
+	play_bg('street')
+	fade_to(func(): exit_room())
+func intro_fly_end():
+	if not fly_on: return
+	fly_on=false
+	if skip_btn!=null: skip_btn.visible=false
+	exit_room(); save_game()
+	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
 func build_intro():
 	var vs:=get_viewport().get_visible_rect().size
 	intro_layer=CanvasLayer.new(); intro_layer.layer=94; intro_layer.visible=false; add_child(intro_layer)
@@ -997,9 +1015,8 @@ func intro_begin():
 func intro_finish():
 	if pname=="": pname=("ساكورا" if who_pick=='girl' else "هاروتو")
 	intro_layer.visible=false; intro_on=false
-	exit_room()
-	save_game(); sfx('bong')
-	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
+	sfx('bong')
+	intro_flyover()
 
 func build_select():
 	var vs:=get_viewport().get_visible_rect().size
@@ -1361,6 +1378,15 @@ func door_check(dt:float):
 
 func _process(dt):
 	if loading_layer!=null: return
+	if fly_on:
+		fly_t+=dt
+		var k:=clampf(fly_t/FLY_LEN,0.0,1.0)
+		var e:=k*k*(3.0-2.0*k)
+		cam.fov=lerpf(62.0,50.0,e)
+		cam.position=Vector3(0.0,lerpf(68.0,9.0,e),lerpf(54.0,11.0,e))
+		cam.look_at(Vector3(0.0,lerpf(0.0,3.0,e),lerpf(-34.0,-40.0,e)))
+		if k>=1.0: intro_fly_end()
+		return
 	if title_on:
 		title_t+=dt
 		cam.fov=56.0
@@ -1624,6 +1650,7 @@ func _physics_process(_d):
 		if frames==52 and 'libtalk' in OS.get_cmdline_user_args():
 			for nn in npcs:
 				if nn.key=='r_huda': player.position=nn.n.position+Vector3(0,0,2.5)
+		if frames==30 and 'fly' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; who_pick='girl'; intro_begin(); intro_finish(); fly_t=3.2
 		if frames==30 and 'name' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; who_pick='girl'; intro_begin()
 		if frames==40 and 'bout' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; travel('boutique')
 		if frames==40 and 'quest' in OS.get_cmdline_user_args(): mode='play'; qadd('talk','a'); qadd('park'); qadd('rest'); qadd('greet'); qadd('greet'); open_phone(); open_app(7)
