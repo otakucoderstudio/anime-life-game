@@ -68,6 +68,12 @@ func _ready():
 	player.name = "Player"
 	add_child(player)
 	player.global_position = Vector3(0, 0.1, 0)
+	var TouchScript = load("res://ui/touch.gd")
+	var tc = TouchScript.new()
+	tc.name = "Touch"
+	add_child(tc)
+	tc.view_toggled.connect(func(): player.cam_fp = not player.cam_fp)
+	player.touch = tc
 	if OS.get_environment("AL_STATS") != "":
 		get_tree().create_timer(1.0).timeout.connect(_stats)
 func _stats():
