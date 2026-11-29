@@ -1,0 +1,40 @@
+{
+ "model": "sleeping cat on the rug in home_bedroom_large_girl.glb and _boy.glb (v2)",
+ "position_xz_from_room_origin": [
+  0.42,
+  0.35
+ ],
+ "body_center_xyz": [
+  0.55,
+  0.16,
+  0.35
+ ],
+ "head_center_xyz": [
+  0.3,
+  0.22,
+  0.35
+ ],
+ "footprint_box": {
+  "center": [
+   0.45,
+   0.15,
+   0.35
+  ],
+  "size": [
+   0.8,
+   0.3,
+   0.34
+  ]
+ },
+ "npc_stand_point": [
+  0.45,
+  0.0,
+  0.75
+ ],
+ "npc_trigger_radius": 0.9,
+ "coat": {
+  "girl": "orange cream",
+  "boy": "dark grey"
+ },
+ "note": "the cat is baked into the room mesh (not a separate node). If Momo should be an NPC instead, tell me and I will export a version without the baked cat."
+}
