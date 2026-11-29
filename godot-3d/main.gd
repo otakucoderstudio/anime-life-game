@@ -1735,11 +1735,13 @@ func _process(dt):
 		player.position.y=0.0; pbody.velocity=Vector3.ZERO
 	var indoors:bool=(in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki')
 	# third-person orbit: the look finger turns this yaw/pitch around the player
-	var cdist:=5.6 if indoors else 6.0
+	var cdist:=(5.6 if indoors else 6.0)
 	var hv2:bool=(in_room=='home' and home_v2)
-	if hv2: cdist=3.6
+	if hv2: cdist=4.4
+	var hroom:bool=(in_room=='home' or in_room=='homeg')
+	if hroom: cam.fov=64.0   # wider view in the small home rooms
 	var lift:=sin(cam_pitch)*cdist
-	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(7.0 if hv2 else (5.6 if indoors else 3.6))+lift,0)
+	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(8.6 if hv2 else (7.6 if hroom else (5.6 if indoors else 3.6)))+lift,0)
 	if get_tree().root.has_meta("x"): return
 	if cam_fp:
 		cam.position=player.position+Vector3(0,1.55,0); cam.rotation=Vector3(fp_pitch,cam_yaw,0)
@@ -2905,7 +2907,10 @@ func enter_room(kind:String):
 	# small interiors do not need sun shadows or bloom; this is the biggest cost on a phone GPU
 	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class']:
 		sun.shadow_enabled=false; env.glow_enabled=false
-	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55; env.adjustment_saturation=1.3
+	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55
+	if kind=='home' or kind=='homeg':
+		env.ambient_light_color=Color(1,0.92,0.8); env.ambient_light_energy=0.9; sun.light_energy=0.8
+		home_lights(kind); env.adjustment_saturation=1.3
 	if kind=='nagasaki': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.25; loc_lbl.text='ناغاساكي (نسخة أولى)'
 	if kind=='okinawa': env.ambient_light_color=Color(1,0.96,0.9); env.ambient_light_energy=0.36; sun.light_energy=0.6; sun.light_color=Color(1,0.92,0.78); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='أوكيناوا (نسخة أولى)'
 	if kind=='hiroshima': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.42; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.2; loc_lbl.text='هيروشيما (نسخة أولى)'
@@ -2920,10 +2925,19 @@ func enter_room(kind:String):
 	if not door_mats.has(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
+func home_lights(kind:String):
+	# warm fill lights, one per home room (the rooms were dim and flat)
+	if get_node_or_null('hl_'+kind)!=null: return
+	var o:Vector3=room_org[kind]
+	var L:=OmniLight3D.new(); L.name='hl_'+kind
+	L.light_color=Color(1,0.9,0.75); L.light_energy=1.0; L.omni_range=(7.5 if kind=='homeg' else 5.5); L.shadow_enabled=false
+	L.position=o+(Vector3(0,3.2,0) if kind=='homeg' else Vector3(0,2.0,0.3))
+	add_child(L)
 func exit_room():
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
 	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
+	cam.fov=(72.0 if cam_fp else 55.0)
 	apply_gfx()   # brings sun shadows and bloom back after an interior
 
 var app_layer:Control
