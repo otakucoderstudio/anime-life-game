@@ -2404,13 +2404,11 @@ var gfx_auto:=true
 var sky_nodes:=[]
 var chunks:=[]
 func gfx_save():
-	var c:=ConfigFile.new(); c.set_value("g","ver",2); c.set_value("g","level",gfx_level); c.set_value("g","auto",gfx_auto); c.set_value("g","fps",fps_on); c.save("user://gfx.cfg")
+	ALSettings.gfx_save(gfx_auto,fps_on,gfx_level)
 func gfx_load():
-	var c:=ConfigFile.new()
-	if c.load("user://gfx.cfg")==OK:
-		gfx_auto=bool(c.get_value("g","auto",true)); fps_on=bool(c.get_value("g","fps",false))
-		# saves from before the quality raise keep their old level only if they were already on the top tier
-		if int(c.get_value("g","ver",0))>=2: gfx_level=int(c.get_value("g","level",3))
+	var g:=ALSettings.gfx_load()
+	gfx_auto=g.auto; fps_on=g.fps
+	if g.has_level: gfx_level=int(g.level)
 func apply_gfx():
 	# default is now the top tier: native resolution, MSAA 4x, long shadows, strong glow.
 	# every step down drops one of those so a weaker phone still runs it.
@@ -2461,9 +2459,7 @@ var mus:AudioStreamPlayer; var amb:AudioStreamPlayer; var sfxp:Array=[]; var sfx
 var foot_t:=0.0
 var vols:={"Music":0.8,"Ambience":0.8,"SFX":0.8}
 func setup_buses():
-	var cf:=ConfigFile.new()
-	if cf.load("user://audio.cfg")==OK:
-		for k in vols.keys(): vols[k]=float(cf.get_value("vol",k,vols[k]))
+	vols=ALSettings.vol_load(vols)
 	for k in vols.keys():
 		if AudioServer.get_bus_index(k)<0:
 			AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count-1,k)
@@ -2472,9 +2468,7 @@ func apply_vol(k:String):
 	var i:=AudioServer.get_bus_index(k)
 	AudioServer.set_bus_volume_db(i,linear_to_db(maxf(vols[k],0.0001))); AudioServer.set_bus_mute(i,vols[k]<=0.01)
 func save_vols():
-	var cf:=ConfigFile.new()
-	for k in vols.keys(): cf.set_value("vol",k,vols[k])
-	cf.save("user://audio.cfg")
+	ALSettings.vol_save(vols)
 func build_audio():
 	setup_buses()
 	for n in ["music_street","music_cafe","music_rain","amb_cafe","amb_street","foot","bong","click1","click2","open","horn"]:
