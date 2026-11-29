@@ -112,8 +112,8 @@ func _ready():
 	apply_gfx()
 	var vg:=TextureRect.new(); vg.texture=load('res://art/vignette.png'); vg.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; vg.size=get_viewport().get_visible_rect().size; vg.mouse_filter=Control.MOUSE_FILTER_IGNORE; ui.add_child(vg); ui.move_child(vg,0)
 	petal_fx()
-	build_select(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
-	if 'shot' in OS.get_cmdline_user_args() and not ('select' in OS.get_cmdline_user_args()): pick('girl')
+	build_select(); build_title(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
+	if 'shot' in OS.get_cmdline_user_args() and not ('select' in OS.get_cmdline_user_args() or 'title' in OS.get_cmdline_user_args()): pick('girl')
 	if loading_layer!=null: loading_layer.queue_free(); loading_layer=null
 
 var jp:Font=load("res://fonts/jp_s.ttf")
@@ -910,6 +910,50 @@ func mood_state()->int:
 func lbl(txt:String,size:int,pos:Vector2,col:=Color(1,1,1))->Label:
 	var l:=Label.new(); l.text=txt; l.add_theme_font_override("font",ar); l.add_theme_font_size_override("font_size",size); l.add_theme_color_override("font_color",col)
 	l.add_theme_color_override("font_outline_color",Color(0.15,0.1,0.25)); l.add_theme_constant_override("outline_size",8); l.position=pos; l.text_direction=Control.TEXT_DIRECTION_RTL; return l
+# ---- title screen: logo over the live street, tap to start, continue or new game
+var title_layer:CanvasLayer=null
+var title_on:=false
+var title_t:=0.0
+func has_save()->bool:
+	return FileAccess.file_exists(ALSave.PATH)
+func tbtn(text:String,pos:Vector2,size:Vector2,col:Color)->Button:
+	var b:=Button.new(); b.text=text; b.size=size; b.position=pos
+	b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",30)
+	b.add_theme_color_override("font_color",Color(1,1,1)); b.add_theme_color_override("font_hover_color",Color(1,1,1))
+	var sb:=StyleBoxFlat.new(); sb.bg_color=col; sb.set_corner_radius_all(18); sb.set_border_width_all(3); sb.border_color=Color(1,1,1,0.75)
+	b.add_theme_stylebox_override("normal",sb)
+	var sh:=sb.duplicate() as StyleBoxFlat; sh.bg_color=col.lightened(0.15); b.add_theme_stylebox_override("hover",sh); b.add_theme_stylebox_override("pressed",sh)
+	return b
+func build_title():
+	var vs:=get_viewport().get_visible_rect().size
+	title_layer=CanvasLayer.new(); title_layer.layer=95; add_child(title_layer)
+	var bg:=ColorRect.new(); bg.color=Color(0.05,0.04,0.13,0.45); bg.size=vs; title_layer.add_child(bg)
+	var hit:=Button.new(); hit.flat=true; hit.size=vs; hit.position=Vector2.ZERO
+	hit.pressed.connect(func(): title_start(false)); title_layer.add_child(hit)
+	var lt:=Label.new(); lt.text="Anime Life"; lt.add_theme_font_size_override("font_size",104)
+	lt.add_theme_color_override("font_color",Color(1,1,1)); lt.add_theme_color_override("font_outline_color",Color(0.62,0.24,0.5)); lt.add_theme_constant_override("outline_size",16)
+	lt.position=Vector2(vs.x/2-320,vs.y*0.24); lt.size=Vector2(640,130); lt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(lt)
+	var sub:=Label.new(); sub.text="حياة في طوكيو"; sub.add_theme_font_override("font",ar); sub.add_theme_font_size_override("font_size",36)
+	sub.add_theme_color_override("font_color",Color(1,0.9,0.72)); sub.add_theme_color_override("font_outline_color",Color(0.3,0.12,0.25)); sub.add_theme_constant_override("outline_size",8)
+	sub.position=Vector2(vs.x/2-180,vs.y*0.24+124); sub.size=Vector2(360,54); sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(sub)
+	var bw:=Vector2(320,66); var bx:=vs.x/2-160
+	if has_save():
+		var c:=tbtn("متابعة",Vector2(bx,vs.y*0.62),bw,Color(0.24,0.55,0.5)); c.pressed.connect(func(): title_start(false)); title_layer.add_child(c)
+		var n:=tbtn("لعبة جديدة",Vector2(bx,vs.y*0.62+82),bw,Color(0.62,0.28,0.42)); n.pressed.connect(func(): title_start(true)); title_layer.add_child(n)
+	else:
+		var st:=tbtn("اضغط للبدء",Vector2(bx,vs.y*0.62),bw,Color(0.24,0.55,0.5)); st.pressed.connect(func(): title_start(false)); title_layer.add_child(st)
+	var ver:=Label.new(); ver.text="نسخة تجريبية"; ver.add_theme_font_override("font",ar); ver.add_theme_font_size_override("font_size",20)
+	ver.add_theme_color_override("font_color",Color(1,1,1,0.6)); ver.position=Vector2(20,vs.y-34); title_layer.add_child(ver)
+	title_on=true; title_t=0.0
+	if ui!=null: ui.visible=false
+func title_start(new_game:bool):
+	if new_game: ALSave.erase()
+	title_on=false
+	if title_layer!=null: title_layer.visible=false
+	if ui!=null: ui.visible=true
+	if mode=='select' and select_layer!=null: select_layer.visible=true
+	sfx('bong')
+
 func build_select():
 	var vs:=get_viewport().get_visible_rect().size
 	select_layer=Control.new(); select_layer.size=vs; ui.add_child(select_layer)
@@ -1266,6 +1310,12 @@ func door_check(dt:float):
 
 func _process(dt):
 	if loading_layer!=null: return
+	if title_on:
+		title_t+=dt
+		cam.fov=56.0
+		cam.position=Vector3(sin(title_t*0.11)*7.0,10.5+sin(title_t*0.17)*0.8,16.0+cos(title_t*0.11)*4.0)
+		cam.look_at(Vector3(0.0,2.5,-42.0))
+	if title_on: return
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
