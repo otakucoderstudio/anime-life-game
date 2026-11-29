@@ -766,12 +766,27 @@ func build_ui():
 	var ys:=get_viewport().get_visible_rect().size
 	base.position=Vector2(170,ys.y-170); knob.position=base.position; hint.position=Vector2(40,ys.y-60)
 
+var _petal_tex:Texture2D=null
+func petal_tex()->Texture2D:
+	if _petal_tex!=null: return _petal_tex
+	var img:=Image.create(64,64,false,Image.FORMAT_RGBA8); img.fill(Color(0,0,0,0))
+	for y in range(64):
+		for x in range(64):
+			var dx:=(float(x)-32.0)/25.0; var dy:=(float(y)-34.0)/17.0
+			var d:=dx*dx+dy*dy
+			var tip:=dx>0.25 and dy<-0.5 and d>0.5   # small notch at the petal tip
+			if d<1.0 and not tip: img.set_pixel(x,y,Color(1,1,1,1))
+	_petal_tex=ImageTexture.create_from_image(img); return _petal_tex
 func petal_fx():
-	petals=CPUParticles3D.new(); petals.amount=30; petals.lifetime=6.0; petals.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
-	petals.emission_box_extents=Vector3(8,0.5,10); petals.gravity=Vector3(0.4,-0.9,0); petals.initial_velocity_min=0.1; petals.initial_velocity_max=0.4
-	var q:=QuadMesh.new(); q.size=Vector2(0.12,0.08)
-	var m:=StandardMaterial3D.new(); m.albedo_color=Color(1,0.78,0.88); m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode=BaseMaterial3D.CULL_DISABLED
-	q.material=m; petals.mesh=q; petals.angular_velocity_min=-180; petals.angular_velocity_max=180
+	petals=CPUParticles3D.new(); petals.amount=22; petals.lifetime=6.0; petals.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
+	petals.emission_box_extents=Vector3(6.5,1.8,26); petals.gravity=Vector3(0.4,-0.9,0); petals.initial_velocity_min=0.1; petals.initial_velocity_max=0.4
+	petals.position=Vector3(0,4.2,-30)
+	var ramp:=Gradient.new(); ramp.offsets=PackedFloat32Array([0.0,0.12,0.82,1.0]); ramp.colors=PackedColorArray([Color(1,1,1,0),Color(1,1,1,1),Color(1,1,1,1),Color(1,1,1,0)])
+	petals.color_ramp=ramp
+	petals.scale_amount_min=0.7; petals.scale_amount_max=1.3
+	var q:=QuadMesh.new(); q.size=Vector2(0.14,0.14)
+	var m:=StandardMaterial3D.new(); m.albedo_color=Color(1,0.72,0.84); m.albedo_texture=petal_tex(); m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	q.material=m; petals.mesh=q; petals.angular_velocity_min=-140; petals.angular_velocity_max=140
 	add_child(petals)
 
 func img_tex(path:String)->Texture2D:
