@@ -16,3 +16,6 @@ Free for personal and commercial projects. Credit "Assets by Kobo Assets". The p
 ## WAFU Sound Works - Japanese Rain Music Pack Vol.31 (free)
 https://wafusoundworks.itch.io/wafu-vol31-japanese-rain-music-pack
 Royalty-free, commercial OK, no credit required. Author states tracks were made with generative AI plus human editing. Raw audio not redistributed in this repo (licence); built into the APK only.
+
+## Hotaru houses
+Houses and office tower (house_bungalow, cottage, duplex, machiya, minka, villa, aframe, mediterranean, pencil, terrace, office_tower): assets built by Instinct for the Anime Life game. Free to use within this game project only.
