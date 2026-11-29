@@ -4,6 +4,7 @@ const Builder := preload("res://world/district.gd")
 const PlayerScript := preload("res://player/player.gd")
 var player: CharacterBody3D
 var district: Node3D
+var far_field: Node3D
 var env: Environment
 var sun: DirectionalLight3D
 var interior: Node3D
@@ -41,6 +42,7 @@ func _ready():
 	district = d
 	add_child(d)
 	d.build()
+	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
@@ -122,12 +124,12 @@ func enter(kind: String, ret: Vector3) -> void:
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
 	var idx: int = kind_idx[kind]
 	var it: Node3D = InteriorScript.new()
-	it.position = Vector3(300.0 + idx * 40.0, 0, 0)
+	it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
 	add_child(it)
 	if not it.build(kind, interior_specs[kind], colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
-	district.visible = false
+	district.visible = false; far_field.visible = false
 	sun.light_energy = 0.5
 	env.ambient_light_energy = 0.8
 	env.fog_enabled = false
@@ -159,7 +161,7 @@ func exit_interior() -> void:
 	player.global_position = return_pos
 	player.yaw = 0.0
 	player.indoor = false
-	district.visible = true
+	district.visible = true; far_field.visible = true
 	sun.light_energy = 0.6
 	env.ambient_light_energy = 0.45
 	env.fog_enabled = true
