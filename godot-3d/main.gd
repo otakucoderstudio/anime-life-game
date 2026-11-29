@@ -289,7 +289,7 @@ func vending2(p:Vector3,ry:float,body:Color,kind:int=0):
 	solids.append([Vector2(p.x,p.z),0.5])
 
 func shop(side:int,z:float,kind:int):
-	var fx=side*(13.5-3.55)
+	var fx=side*FACADE_X
 	var ry=90.0 if side<0 else -90.0
 	if kind%4==0:
 		for q in range(3):
@@ -387,6 +387,23 @@ func glow_node(n:Node,c:Color,e:float):
 		var m:=StandardMaterial3D.new(); m.albedo_color=c; m.emission_enabled=true; m.emission=c; m.emission_energy_multiplier=e
 		(mi as MeshInstance3D).material_override=m
 
+const FACADE_X:=8.45  # road-facing wall of every street building (the doors already sit here)
+func world_aabb(n:Node3D)->AABB:
+	var out:=AABB(); var first:=true
+	for mi in n.find_children('*','MeshInstance3D',true,false):
+		var m3:=mi as MeshInstance3D
+		if m3.mesh==null: continue
+		var t:Transform3D=m3.global_transform
+		for k in range(8):
+			var p:Vector3=t*m3.mesh.get_aabb().get_endpoint(k)
+			if first: out=AABB(p,Vector3.ZERO); first=false
+			else: out=out.expand(p)
+	return out
+func snap_facade(n:Node3D,side:int):
+	var ab:=world_aabb(n)
+	if ab.size.x<=0.0: return
+	n.position.x+=(FACADE_X-ab.position.x) if side>0 else (-FACADE_X-ab.end.x)
+
 func building(side:int,z:float,h:float,c:Color,i:int):
 	var cols=[Color(0.95,0.3,0.3),Color(0.25,0.55,0.95),Color(0.35,0.75,0.5),Color(0.95,0.7,0.2)]
 	var kind:=i+(1 if side>0 else 0)
@@ -399,6 +416,7 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 	kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
 	kn.rotation_degrees.y=90.0 if side<0 else -90.0
 	add_child(kn)  # natural Kobo palette colours, no tint
+	snap_facade(kn,side)  # wall on the sidewalk edge, not out over the road
 	var jpf:Font=load("res://fonts/jp.ttf")
 	var jw:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var jc:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
@@ -456,7 +474,7 @@ func build_street():
 			var z=-float(i)*9.5+4
 			building(side,z,h,cols[(i+(1 if side>0 else 0))%cols.size()],i)
 			shop(side,z,i+(1 if side>0 else 0))
-			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*(13.5-3.55)-side*0.7,2.7,z),false)
+			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*(FACADE_X-0.7),2.7,z),false)
 			aw.rotation_degrees.z=side*14.0
 			planter(Vector3(side*9.1,0,z+3.2+float((i*3)%3)*0.4),i)
 			planter(Vector3(side*9.1,0,z-3.0),i+2)
@@ -1186,7 +1204,7 @@ func _process(dt):
 		player.rotation.y=lerp_angle(player.rotation.y,tgt,10*dt)
 		walk_t+=dt*9.0*v.length()
 		foot_t-=dt
-		if foot_t<=0: foot_t=0.36/max(v.length(),0.4); sfx('foot',randf_range(0.85,1.15))
+		if foot_t<=0: foot_t=0.55/max(v.length(),0.4); sfx('foot',randf_range(0.92,1.08))
 		var sw=sin(walk_t)*0.7
 		legl.rotation.x=sw; legr.rotation.x=-sw; arml.rotation.x=-sw*0.8; armr.rotation.x=sw*0.8
 		player.position.y=abs(sin(walk_t))*0.05
@@ -2275,7 +2293,7 @@ func play_bg(kind:String):
 func sfx(n:String,pitch:=1.0):
 	if snd.is_empty(): return
 	var key={"click":"click1","blip":"click2","foot":"foot","bong":"bong","open":"open"}.get(n,n)
-	var p:AudioStreamPlayer=sfxp[sfx_i]; sfx_i=(sfx_i+1)%sfxp.size(); p.stream=snd.get(key); p.pitch_scale=pitch; p.play()
+	var p:AudioStreamPlayer=sfxp[sfx_i]; sfx_i=(sfx_i+1)%sfxp.size(); p.stream=snd.get(key); p.pitch_scale=pitch; p.volume_db=(-13.0 if key=="foot" else -6.0); p.play()
 
 var sub_panel:PanelContainer=null
 var sub_lbl:Label=null
