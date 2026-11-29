@@ -9,11 +9,13 @@ var indoor := false
 var touch: Node = null
 var pitch := 0.0
 var body: Node3D = null
+var skip_frames := 0   # after a teleport the physics server still holds the old transform; skip move_and_slide for 2 steps
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_V: cam_fp = not cam_fp
 func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3; cap.height = 1.7
 	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
+	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
 	body = load("res://actors/character.gd").new()
 	add_child(body)
 	if not body.setup():
@@ -22,7 +24,11 @@ func _ready():
 		vis.mesh = cm; vis.position.y = 0.85; add_child(vis)
 	cam = Camera3D.new(); cam.fov = 55; cam.near = 0.3; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
+func teleport(p: Vector3) -> void:
+	global_position = p; velocity = Vector3.ZERO; skip_frames = 2
 func _physics_process(dt: float) -> void:
+	if skip_frames > 0:
+		skip_frames -= 1; return
 	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if touch != null:
 		if touch.move.length() > 0.1: v = touch.move

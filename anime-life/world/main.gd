@@ -134,7 +134,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	env.ambient_light_energy = 0.8
 	env.fog_enabled = false
 	player.indoor = true
-	player.global_position = it.spawn_point()
+	player.teleport(it.spawn_point())
 	player.yaw = PI
 
 var nested_parent := ""
@@ -154,11 +154,11 @@ func exit_interior() -> void:
 		nested_parent = ""
 		interior.queue_free(); interior = null; inside_kind = ""
 		enter(parent, ret)
-		player.global_position = interior.global_position + back + Vector3(0, 0.1, 0)
+		player.teleport(interior.global_position + back + Vector3(0, 0.1, 0))
 		player.yaw = PI
 		link_block = parent_link_kind
 		return
-	player.global_position = return_pos
+	player.teleport(return_pos)
 	player.yaw = 0.0
 	player.indoor = false
 	district.visible = true; far_field.visible = true
