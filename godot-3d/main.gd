@@ -833,6 +833,34 @@ func toon_mat(tex:Texture2D,tint:Color,shade:Color,th:float,scissor:=0.0,rim:=0.
 	if th>0.0:
 		var o:=ShaderMaterial.new(); o.shader=outl2sh; o.set_shader_parameter("thickness",th); o.set_shader_parameter("tex",tex); o.set_shader_parameter("scissor",scissor); m.next_pass=o
 	return m
+# VRM characters come with dozens of surfaces (hair strands, cloth bits), each one a draw call plus an outline pass.
+# Surfaces that share the same material settings are merged into one, so a character costs ~10 draws instead of ~65.
+func merge_surfaces(mi:MeshInstance3D):
+	var src:ArrayMesh=mi.mesh as ArrayMesh
+	if src==null or src.get_surface_count()<4: return
+	var groups:={}; var order:=[]
+	for i in src.get_surface_count():
+		var m=src.surface_get_material(i)
+		var key:="x"
+		if m is BaseMaterial3D:
+			var tid:=0
+			if m.albedo_texture!=null: tid=m.albedo_texture.get_instance_id()
+			key=m.resource_name.get_slice('_',m.resource_name.get_slice_count('_')-1)+"|"+str(tid)+"|"+m.albedo_color.to_html()+"|"+str(m.transparency)+"|"+str(m.cull_mode)
+			var ov=mi.get_surface_override_material(i)
+			if ov!=null: key+="|"+str(ov.get_class())+(str(ov.get_shader_parameter("tint")) if ov is ShaderMaterial else "")
+		else: key="n"+str(i)
+		if not groups.has(key): groups[key]=[]; order.append(key)
+		groups[key].append(i)
+	if order.size()>=src.get_surface_count(): return
+	var out:=ArrayMesh.new(); var ovs:=[]
+	for key in order:
+		var st:=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in groups[key]: st.append_from(src,i,Transform3D.IDENTITY)
+		st.commit(out)
+		ovs.append(mi.get_surface_override_material(groups[key][0]))
+		out.surface_set_material(out.get_surface_count()-1,src.surface_get_material(groups[key][0]))
+	mi.mesh=out
+	for i in ovs.size(): mi.set_surface_override_material(i,ovs[i])
 func vrm_char(path:String,hair_tint:Color=Color(1,1,1),sc:float=1.12,cloth_t:Color=Color(1,1,1),skin_t:Color=Color(1,1,1))->Dictionary:
 	var d:={}
 	var root:=Node3D.new(); d.root=root
@@ -869,6 +897,8 @@ func vrm_char(path:String,hair_tint:Color=Color(1,1,1),sc:float=1.12,cloth_t:Col
 					var m3:=m.duplicate(); m3.albedo_color=cloth_t; mi.set_surface_override_material(i,m3)
 				elif rn.find('_SKIN')>=0 and skin_t!=Color(1,1,1):
 					var m4:=m.duplicate(); m4.albedo_color=skin_t; mi.set_surface_override_material(i,m4)
+	for mi in sk.get_children():
+		if mi is MeshInstance3D: merge_surfaces(mi)
 	for mi in inst.find_children('*','MeshInstance3D',true,false):
 		(mi as MeshInstance3D).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	vrms.append({'sk':sk,'info':info,'root':root,'d':d})
@@ -1384,6 +1414,20 @@ func update_cars(dt:float):
 		n.position=Vector3(st[1]+off,0.0,c.t) if st[0] else Vector3(c.t,0.0,st[1]+off)
 		n.rotation.y=atan2(0.0,c.dir) if st[0] else atan2(c.dir,0.0)
 		n.visible=in_room=='' and player.position.distance_to(n.position)<60.0
+		if in_room=='' and n.visible:
+			# solid car: push the player out of its box (half size 2.2 along, 1.0 across, plus the player's radius)
+			var d3:Vector3=player.position-n.position
+			var al:float=d3.z if st[0] else d3.x; var cr:float=d3.x if st[0] else d3.z
+			var ha:=2.5; var hc:=1.3
+			if absf(al)<ha and absf(cr)<hc and player.position.y<1.2:
+				if (ha-absf(al))<(hc-absf(cr)):
+					var na:float=n.position.z+signf(al)*ha if st[0] else n.position.x+signf(al)*ha
+					if st[0]: player.position.z=na
+					else: player.position.x=na
+				else:
+					var nc:float=(n.position.x if st[0] else n.position.z)+signf(cr)*hc
+					if st[0]: player.position.x=nc
+					else: player.position.z=nc
 func spawn_peds():
 	var rng:=RandomNumberGenerator.new(); rng.seed=7
 	var skins=[Color(1,0.88,0.8),Color(0.9,0.7,0.55),Color(0.8,0.58,0.42)]
