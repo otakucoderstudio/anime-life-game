@@ -201,7 +201,6 @@ func _lots() -> void:
 # distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
 var far_nodes: Array = []
 func apply_quality() -> void:
-	var d: float = float(Quality.cfg().draw_dist)
 	for n in far_nodes:
 		(n as GeometryInstance3D).visibility_range_end = d
 		(n as GeometryInstance3D).visibility_range_end_margin = 8.0
@@ -223,19 +222,56 @@ func _block(st: SurfaceTool, l: Dictionary) -> void:
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.add_vertex(v[f[k]])
 
-func _place_model(holder: Node3D, l: Dictionary) -> void:
-	var path := "res://assets/models/layout/%s.glb" % l.name
+# Hotaru exteriors v3: name -> [file, half_depth, door kind, door xs]
+const EXT := {
+	"shop_cafe": ["cafe", 2.95, "h", [-0.49]],
+	"shop_konbini": ["konbini", 2.8, "s", [-0.43, 0.43]],
+	"shop_ramen": ["ramen", 1.95, "s1", [0.0]],
+	"shop_bakery": ["bakery", 2.3, "h", [-0.52]],
+	"shop_supermarket": ["supermarket", 3.8, "s", [-0.58, 0.58]],
+	"shop_library": ["library", 3.3, "hd", [-0.92, 0.92]],
+	"shop_pharmacy": ["pharmacy", 2.2, "s", [-0.41, 0.41]],
+	"shop_boutique": ["boutique", 2.2, "h", [1.3]],
+	"station_exterior": ["station", 4.0, "s", [-0.59, 0.59]],
+	"home_exterior": ["home", 3.2, "h", [-0.5]],
+	"apartment_b": ["apartment_b", 4.0, "hd", [-0.85, 0.85]],
+	"house_a": ["house_a", 2.3, "h", [-0.5]],
+	"house_b": ["house_b", 2.5, "h", [-0.5]],
+	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
+}
+const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
+const LOD_DIST := 60.0
+var door_leaves: Array = []  # {node, closed, open, center(world), }
+
+func _glb(path: String) -> Node3D:
 	var ps = load(path)
-	if ps == null:
-		push_warning("missing model " + path); return
-	var inst: Node3D = ps.instantiate()
+	return null if ps == null else ps.instantiate()
+
+func _place_model(holder: Node3D, l: Dictionary) -> void:
+	var ex = EXT.get(l.name)
+	var inst: Node3D
+	if ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
+	else: inst = _glb("res://assets/models/layout/%s.glb" % l.name)
+	if inst == null:
+		push_warning("missing model " + str(l.name)); return
 	inst.name = "L%s_%s" % [l.id, l.name]
 	inst.position = Vector3(l.origin_x, 0, l.origin_z)
 	inst.rotation_degrees.y = l.yaw
 	holder.add_child(inst)
-	for g in inst.find_children("*", "GeometryInstance3D", true, false):
-		far_nodes.append(g)
 	var box := _aabb(inst)
+	if ex != null:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			g.visibility_range_end = LOD_DIST; g.visibility_range_end_margin = 4.0
+			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		var lod := _glb("res://assets/models/exteriors_v3/ext_%s_v3_lod1.glb" % ex[0])
+		if lod != null:
+			lod.name = "LOD1"; inst.add_child(lod)
+			for g in lod.find_children("*", "GeometryInstance3D", true, false):
+				g.visibility_range_begin = LOD_DIST; g.visibility_range_begin_margin = 4.0
+				far_nodes.append(g)
+		_doors(inst, ex, l)
+	else:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false): far_nodes.append(g)
 	if box.size != Vector3.ZERO:
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -244,6 +280,48 @@ func _place_model(holder: Node3D, l: Dictionary) -> void:
 		holder.add_child(body)
 		body.global_position = inst.to_global(box.get_center())
 		body.global_rotation = inst.global_rotation
+
+func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
+	var kind: String = ex[2]
+	var names: Array = []
+	var f: String = ex[0]
+	match kind:
+		"h": names = ["door_hinged"]
+		"hd": names = ["door_hinged_L", "door_hinged_R"]
+		"s": names = ["door_slide_L", "door_slide_R"]
+		"s1": names = ["door_slide"]
+	for i in names.size():
+		var leaf := _glb("res://assets/models/exteriors_v3/ext_%s_v3_%s.glb" % [f, names[i]])
+		if leaf == null: continue
+		leaf.name = names[i]
+		leaf.position = Vector3(ex[3][i], 0, -(float(ex[1]) + 0.12))
+		inst.add_child(leaf)
+		for g in leaf.find_children("*", "GeometryInstance3D", true, false):
+			g.visibility_range_end = 40.0
+		var open := leaf.position
+		var rot := 0.0
+		if kind.begins_with("s"):
+			var sx: float = SLIDE.get(f, 0.9)
+			var dir := -1.0 if names[i].ends_with("L") else 1.0
+			if kind == "s1": dir = 1.0
+			open = leaf.position + Vector3(dir * sx, 0, 0)
+		else:
+			rot = 90.0 * (1.0 if names[i].ends_with("L") or kind == "h" else -1.0)
+		door_leaves.append({"node": leaf, "closed": leaf.position, "open": open, "rot": rot, "t": 0.0,
+			"center": inst.to_global(Vector3(ex[3][i], 0, -(float(ex[1]) + 0.12)))})
+
+var player_ref: Node3D
+func _process(delta: float) -> void:
+	if player_ref == null or door_leaves.is_empty(): return
+	var pp := player_ref.global_position
+	for dl in door_leaves:
+		var near: bool = pp.distance_to(dl.center) < 3.5
+		var t: float = move_toward(dl.t, 1.0 if near else 0.0, delta * 2.5)
+		if t == dl.t: continue
+		dl.t = t
+		var n: Node3D = dl.node
+		n.position = dl.closed.lerp(dl.open, t)
+		n.rotation_degrees.y = dl.rot * t
 
 func _aabb(n: Node) -> AABB:
 	var out := AABB(); var first := true

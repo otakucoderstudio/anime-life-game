@@ -67,6 +67,7 @@ func _ready():
 	player = PlayerScript.new()
 	player.name = "Player"
 	add_child(player)
+	district.player_ref = player
 	player.global_position = Vector3(0, 0.1, 0)
 	var TouchScript = load("res://ui/touch.gd")
 	var tc = TouchScript.new()

@@ -1,0 +1,59 @@
+id,kind,name,x0,x1,z0,z1,size_x,size_z,cx,cz,origin_x,origin_z,yaw,height,door_x,door_z,door_kind,v4_note
+1,numbered,shop_cafe,9.90,17.44,-17.8,-10.1,7.54,7.7,13.67,-13.95,14.15,-14.0,90,4.8,9.72,-14.0,cafe,front moved 1.42 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built cafe (terrace 1.3 + body 5.9)
+2,numbered,shop_konbini,-17.34,-9.90,-22.3,-13.7,7.44,8.6,-13.62,-18.0,-14.10,-18.0,-90,4.8,-9.72,-18.0,konbini,front moved 1.42 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built konbini (forecourt 1.4 + body 5.6)
+3,numbered,shop_ramen,9.90,15.14,-29.05,-22.95,5.24,6.1,12.52,-26.0,13.05,-26.0,90,5.1,9.72,-26.0,ramen,front moved 1.43 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built ramen (forecourt 1.2 + body 3.9)
+4,numbered,shop_bakery,-15.79,-9.90,-34.3,-27.7,5.89,6.6,-12.84,-31.0,-13.30,-31.0,-90,5.1,-9.72,-31.0,bakery,front moved 1.35 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built bakery (forecourt 1.1 + body 4.6)
+5,numbered,shop_supermarket,9.90,20.55,-46.3,-33.7,10.65,12.6,15.23,-40.0,15.60,-40.0,90,5.3,9.72,-40.0,store,front moved 1.45 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built supermarket (forecourt 1.9 + body 7.6)
+6,numbered,shop_library,-19.34,-9.90,-51.3,-40.7,9.44,10.6,-14.62,-46.0,-16.05,-46.0,-90,6.5,-9.72,-46.0,library,front moved 1.45 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin set to built library (portico+steps 2.85 + body 6.6)
+7,numbered,shop_pharmacy,9.90,16.29,-56.8,-49.2,6.39,7.6,13.09,-53.0,13.5,-53.0,90,4.8,9.72,-53.0,pharmacy,"front moved 1.35 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin PROVISIONAL (translated), final value set when exterior is built"
+8,numbered,shop_boutique,-16.14,-9.90,-73.55,-66.45,6.24,7.1,-13.02,-70.0,-13.4,-70.0,-90,5.0,-9.72,-70.0,boutique,"front moved 1.35 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin PROVISIONAL (translated), final value set when exterior is built"
+9,numbered,station_exterior,9.90,22.4,-91.4,-74.6,12.50,16.8,16.15,-83.0,16.4,-80.0,90,6.6,10.15,-80.0,metro,"front moved 2.75 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin PROVISIONAL (translated), final value set when exterior is built"
+10,numbered,home_exterior,9.90,19.65,-70.25,-57.75,9.75,12.5,14.77,-64.0,16.75,-64.0,90,7.5,9.72,-64.0,home,"front moved 1.45 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin PROVISIONAL (translated), final value set when exterior is built"
+11,numbered,apartment_b,-30.53,-20.19,-61.66,-50.4,10.34,11.26,-25.36,-56.03,-25.0,-56.0,90,12.8,-30.71,-56.0,apartment,
+12,numbered,house_a,-29.13,-21.31,-72.26,-63.74,7.82,8.53,-25.22,-68.0,-25.3,-68.0,90,7.5,-29.31,-68.0,house,
+13,numbered,house_b,-29.93,-21.09,-82.61,-77.39,8.84,5.22,-25.51,-80.0,-25.6,-80.0,90,7.6,-30.11,-80.0,house,
+14,numbered,apartment_a,-16.71,-9.90,-64.61,-51.39,6.81,13.22,-13.30,-58.0,-14.0,-58.0,-90,9.5,-9.72,-58.0,apartment,"front moved 2.58 m outward to |x|=9.9 (3.0 m walkable sidewalk); origin PROVISIONAL (translated), final value set when exterior is built"
+L1,lane_house,lane_house_1,21.1,29.5,-62.8,-53.2,8.4,9.6,25.3,-58.0,,,90,,,,,
+L2,lane_house,lane_house_2,20.7,29.5,-73.8,-64.2,8.8,9.6,25.1,-69.0,,,90,,,,,
+SCHOOL,school,school,22.0,50.4,-123.7,-109.2,28.4,14.5,36.2,-116.45,36.2,-117.7,180,12.6,36.2,-110.4,class,
+G1,generated,generated_block_1,-91.3,-85.3,0.1,7.9,6.0,7.8,-88.3,4.0,,,,,,,,
+G2,generated,generated_block_2,-54.7,-48.7,-0.2,8.2,6.0,8.4,-51.7,4.0,,,,,,,,
+G3,generated,generated_block_3,-92.9,-85.3,-19.2,-10.8,7.6,8.4,-89.1,-15.0,,,,,,,,
+G4,generated,generated_block_4,-91.3,-85.3,-28.4,-20.6,6.0,7.8,-88.3,-24.5,,,,,,,,
+G5,generated,generated_block_5,-54.7,-48.7,-28.7,-20.3,6.0,8.4,-51.7,-24.5,,,,,,,,
+G6,generated,generated_block_6,-91.3,-85.3,-56.9,-49.1,6.0,7.8,-88.3,-53.0,,,,,,,,
+G7,generated,generated_block_7,-54.7,-48.7,-57.2,-48.8,6.0,8.4,-51.7,-53.0,,,,,,,,
+G8,generated,generated_block_8,-54.7,-47.9,-66.4,-58.6,6.8,7.8,-51.3,-62.5,,,,,,,,
+G9,generated,generated_block_9,-92.9,-85.3,-76.2,-67.8,7.6,8.4,-89.1,-72.0,,,,,,,,
+G10,generated,generated_block_10,-54.7,-47.1,-76.5,-67.5,7.6,9.0,-50.9,-72.0,,,,,,,,
+G11,generated,generated_block_11,-91.3,-85.3,-85.4,-77.6,6.0,7.8,-88.3,-81.5,,,,,,,,
+G12,generated,generated_block_12,-54.7,-48.7,-85.7,-77.3,6.0,8.4,-51.7,-81.5,,,,,,,,
+G13,generated,generated_block_13,48.7,54.7,0.1,7.9,6.0,7.8,51.7,4.0,,,,,,,,
+G14,generated,generated_block_14,85.3,91.3,-0.2,8.2,6.0,8.4,88.3,4.0,,,,,,,,
+G15,generated,generated_block_15,85.3,91.3,-28.7,-20.3,6.0,8.4,88.3,-24.5,,,,,,,,
+G16,generated,generated_block_16,48.7,54.7,-56.9,-49.1,6.0,7.8,51.7,-53.0,,,,,,,,
+G17,generated,generated_block_17,85.3,91.3,-57.2,-48.8,6.0,8.4,88.3,-53.0,,,,,,,,
+G18,generated,generated_block_18,47.9,54.7,-67.0,-58.0,6.8,9.0,51.3,-62.5,,,,,,,,
+G19,generated,generated_block_19,47.1,54.7,-76.2,-67.8,7.6,8.4,50.9,-72.0,,,,,,,,
+G20,generated,generated_block_20,85.3,92.9,-76.5,-67.5,7.6,9.0,89.1,-72.0,,,,,,,,
+G21,generated,generated_block_21,48.7,54.7,-85.4,-77.6,6.0,7.8,51.7,-81.5,,,,,,,,
+G22,generated,generated_block_22,85.3,91.3,-85.7,-77.3,6.0,8.4,88.3,-81.5,,,,,,,,
+G23,generated,generated_block_23,-114.2,-105.8,-61.65,-54.05,8.4,7.6,-110.0,-57.85,,,,,,,,
+G24,generated,generated_block_24,-114.5,-105.5,-23.45,-15.85,9.0,7.6,-110.0,-19.65,,,,,,,,
+G25,generated,generated_block_25,-104.4,-96.6,-60.05,-54.05,7.8,6.0,-100.5,-57.05,,,,,,,,
+G26,generated,generated_block_26,-104.7,-96.3,-23.45,-17.45,8.4,6.0,-100.5,-20.45,,,,,,,,
+G27,generated,generated_block_27,95.1,102.9,-60.05,-54.05,7.8,6.0,99.0,-57.05,,,,,,,,
+G28,generated,generated_block_28,104.0,113.0,-60.85,-54.05,9.0,6.8,108.5,-57.45,,,,,,,,
+G29,generated,generated_block_29,104.6,112.4,-23.45,-16.65,7.8,6.8,108.5,-20.05,,,,,,,,
+G30,generated,generated_block_30,-114.2,-105.8,-122.9,-115.3,8.4,7.6,-110.0,-119.1,,,,,,,,
+G31,generated,generated_block_31,-114.5,-105.5,-84.7,-77.1,9.0,7.6,-110.0,-80.9,,,,,,,,
+G32,generated,generated_block_32,-104.4,-96.6,-121.3,-115.3,7.8,6.0,-100.5,-118.3,,,,,,,,
+G33,generated,generated_block_33,-104.7,-96.3,-84.7,-78.7,8.4,6.0,-100.5,-81.7,,,,,,,,
+G34,generated,generated_block_34,-57.2,-48.8,-122.9,-115.3,8.4,7.6,-53.0,-119.1,,,,,,,,
+G35,generated,generated_block_35,-28.7,-20.3,-122.9,-115.3,8.4,7.6,-24.5,-119.1,,,,,,,,
+G36,generated,generated_block_36,-18.9,-11.1,-121.3,-115.3,7.8,6.0,-15.0,-118.3,,,,,,,,
+G37,generated,generated_block_37,-19.2,-10.8,-84.7,-78.7,8.4,6.0,-15.0,-81.7,,,,,,,,
+G38,generated,generated_block_38,85.3,93.7,-122.9,-115.3,8.4,7.6,89.5,-119.1,,,,,,,,
+G39,generated,generated_block_39,95.1,102.9,-121.3,-115.3,7.8,6.0,99.0,-118.3,,,,,,,,
+G40,generated,generated_block_40,94.8,103.2,-84.7,-78.7,8.4,6.0,99.0,-81.7,,,,,,,,
+G41,generated,generated_block_41,104.6,112.4,-84.7,-77.9,7.8,6.8,108.5,-81.3,,,,,,,,
