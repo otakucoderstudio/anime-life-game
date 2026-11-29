@@ -118,7 +118,15 @@ func _ready():
 	if player!=null and in_room=='': pbody.velocity=Vector3.ZERO; player.position.y=maxf(player.position.y,0.0)
 
 var jp:Font=load("res://fonts/jp_s.ttf")
-var ar:Font=load("res://fonts/arabic.ttf")
+var ar:Font=ar_font()
+func ar_font()->Font:
+	# Cairo Bold (OFL) is the game font; falls back to the old Tajawal file if the font is missing. Japanese glyphs come from the subset font.
+	if not ResourceLoader.exists("res://fonts/Cairo-Bold.ttf"): return load("res://fonts/arabic.ttf")
+	var f:=load("res://fonts/Cairo-Bold.ttf") as FontFile
+	var fb:Array[Font]=[]
+	fb.append(load("res://fonts/jp_s.ttf"))
+	f.fallbacks=fb
+	return f
 func _enter_tree(): ThemeDB.fallback_font=ar
 func tag(txt:String,pos:Vector3,rot_y:float,size:float,col:Color,font:Font,outline:=Color(0.15,0.1,0.2)):
 	var l:=Label3D.new(); l.text=txt; l.font=font; l.font_size=96; l.pixel_size=size; l.position=pos; l.rotation_degrees.y=rot_y
@@ -1262,16 +1270,43 @@ var peds:=[]
 var ped_streets:=[[true,0.0,-110.0,4.0],[true,-70.0,-108.0,4.0],[true,70.0,-108.0,4.0],[false,-38.75,-108.0,108.0],[false,-100.0,-108.0,108.0]]
 var cars:=[]
 const KCAR_YAW:=0.0
+# Hotaru vehicles: hero mesh up close, lod1 and lod2 farther out (visibility ranges, no extra scripts). They face -Z in Godot, so the wrapper turns them 180.
+func hveh(name:String,tint:Color)->Node3D:
+	var root:=Node3D.new(); var any:=false
+	var ranges:=[[0.0,24.0,""],[24.0,52.0,"_lod1"],[52.0,400.0,"_lod2"]]
+	for r in ranges:
+		var path:="res://props/"+name+String(r[2])+".glb"
+		if not ResourceLoader.exists(path): continue
+		var inst:=(load(path) as PackedScene).instantiate() as Node3D
+		inst.rotation_degrees.y=180.0
+		for mi in inst.find_children('*','MeshInstance3D',true,false):
+			var m3:=mi as MeshInstance3D
+			m3.material_override=pmat(tint,Color(1,1,1),0.0)
+			m3.visibility_range_begin=float(r[0]); m3.visibility_range_end=float(r[1])
+		root.add_child(inst); any=true
+	return root if any else null
 func spawn_cars():
 	pglb_load("car")
 	var cc=[Color(0.95,0.35,0.4),Color(0.3,0.6,0.95),Color(0.98,0.8,0.3),Color(0.45,0.8,0.55),Color(0.9,0.9,0.95)]
 	var defs=[[0,-60.0,1.0],[0,-20.0,-1.0],[3,-30.0,1.0],[4,40.0,-1.0],[3,60.0,-1.0],[0,20.0,1.0],[3,0.0,-1.0],[4,-40.0,1.0]]
+	var hn:=['car_taxi','car_hatch','car_kei_van','emerg_police','truck_pickup','car_hatch','car_kei_van','car_taxi']
 	for i in range(defs.size()):
 		var n:=Node3D.new(); add_child(n)
-		var kn:Node3D=(load('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb') as PackedScene).instantiate(); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
+		var hv:Node3D=hveh(hn[i%8],Color(1,1,1) if hn[i%8] in ['car_taxi','emerg_police'] else cc[i%5])
+		if hv!=null: n.add_child(hv)
+		else:
+			var kn:Node3D=(load('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb') as PackedScene).instantiate(); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
 		cars.append({"n":n,"si":defs[i][0],"t":defs[i][1],"dir":defs[i][2]})
-	for d2 in [[0,build_truck(),-45.0,1.0],[0,build_moto(),-10.0,-1.0],[0,build_moto(),-70.0,1.0],[0,build_truck(),30.0,-1.0]]:
-		var n2:=Node3D.new(); add_child(n2); n2.add_child(d2[1]); toonify(d2[1],Color(1,1,1),0.008)
+	for d2 in [[0,"truck_box",-45.0,1.0],[0,"moto",-10.0,-1.0],[0,"moto",-70.0,1.0],[0,"truck_box",30.0,-1.0],[3,"emerg_firetruck",-75.0,1.0],[4,"emerg_ambulance",15.0,-1.0]]:
+		var n2:=Node3D.new(); add_child(n2)
+		if d2[1]=="moto":
+			var mo:=build_moto(); n2.add_child(mo); toonify(mo,Color(1,1,1),0.008)
+		else:
+			var hv2:Node3D=hveh(d2[1],Color(1,1,1) if d2[1]!="truck_box" else Color(0.95,0.78,0.3))
+			if hv2==null:
+				if d2[1]!="truck_box": n2.queue_free(); continue
+				hv2=build_truck(); toonify(hv2,Color(1,1,1),0.008)
+			n2.add_child(hv2)
 		cars.append({"n":n2,"si":d2[0],"t":d2[2],"dir":d2[3]})
 	add_bumps()
 func cyl_w(r:float,w:float)->CylinderMesh:
