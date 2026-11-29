@@ -144,11 +144,11 @@ func pmat(tint:Color,acc:Color,glow:=0.0)->Material:
 	m.set_shader_parameter("glow",glow); m.set_shader_parameter("tint",Vector3(tint.srgb_to_linear().r,tint.srgb_to_linear().g,tint.srgb_to_linear().b)); m.set_shader_parameter("accent",Vector3(acc.srgb_to_linear().r,acc.srgb_to_linear().g,acc.srgb_to_linear().b))
 	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); m.next_pass=o
 	pmats[key]=m; return m
-func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1)):
+func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1),sc:=1.0):
 	if not pmeshes.has(name):
 		var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
 		var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
-	var xf:=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)),pos); var mt:=pmat(tint,acc,1.0 if (name.begins_with('bld') or name=='lamp') else 0.0)
+	var xf:=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)).scaled(Vector3.ONE*sc),pos); var mt:=pmat(tint,acc,1.0 if (name.begins_with('bld') or name=='lamp') else 0.0)
 	if batching:
 		bt(mt,pos).append_from(pmeshes[name],0,Transform3D(Basis(),-ALUtil.chunk_o(pos))*xf)
 	else:
@@ -614,6 +614,7 @@ func build_street():
 		if i%2==0:
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
 	street_details()
+	street_pets()
 	street_dressing()
 	build_world()
 	occ_audit()
@@ -2383,10 +2384,16 @@ func library_props(o:Vector3):
 	prop(F,'lampWall',o+Vector3(-5.1,2.5,0.5),1.57,S); prop(F,'lampWall',o+Vector3(5.1,2.5,0.5),-1.57,S)
 	var lb:=Label3D.new(); lb.text="مكتبة النور"; lb.font=ar; lb.font_size=140; lb.pixel_size=0.006; lb.modulate=Color(1,0.9,0.6); lb.outline_modulate=Color(0.3,0.15,0.1); lb.outline_size=24
 	lb.position=o+Vector3(0.0,2.9,-4.0); add_child(lb)
+func cafe_ware(p:Vector3):
+	var k:=int(absf(p.x)*3.0)%3
+	var sets:=[["teapot",Vector3(0.0,0.9,-0.45)],["tea_cup",Vector3(-0.55,0.9,0.25)]] if k==0 else ([["mug",Vector3(0.05,0.9,-0.45)],["plate",Vector3(0.0,0.9,0.5)]] if k==1 else [["ramen_bowl",Vector3(0.0,0.9,-0.5)],["glass",Vector3(0.55,0.9,0.25)]])
+	for st in sets:
+		if ResourceLoader.exists("res://props/"+st[0]+".glb"): pglb(st[0],p+st[1],0.0,Color(1,1,1),Color(1,1,1),2.0)
 func cafe_props(o:Vector3):
 	var F:='furniture'; var S:=2.5
 	for k in range(6): prop(F,'kitchenCabinet',o+Vector3(-3.1+k*1.25,0,-3.2),0.0,S)
 	prop(F,'kitchenCoffeeMachine',o+Vector3(-2.5,1.12,-3.3),0.0,S)
+	if ResourceLoader.exists('res://props/paper_cup.glb'): pglb('paper_cup',o+Vector3(-1.5,1.12,-3.0),0.0,Color(1,1,1),Color(1,1,1),2.0); pglb('mug',o+Vector3(-1.0,1.12,-3.0),0.0,Color(1,1,1),Color(1,1,1),2.0)
 	prop('food','cake',o+Vector3(-0.3,1.12,-3.2),0.0,1.0); prop('food','croissant',o+Vector3(0.7,1.12,-3.2),0.0,2.0); prop('food','donut-sprinkles',o+Vector3(1.5,1.12,-3.2),0.0,2.0); prop('food','cupcake',o+Vector3(2.3,1.12,-3.2),0.0,2.0)
 	for x in [-3.6,-1.8]: prop(F,'kitchenCabinetUpperDouble',o+Vector3(x,2.2,-3.95),0.0,S)
 	prop(F,'kitchenFridge',o+Vector3(4.2,0,-3.4),0.0,S)
@@ -2396,6 +2403,7 @@ func cafe_props(o:Vector3):
 		prop(F,'tableRound',o+p,0.0,S)
 		prop(F,'chairCushion',o+p+Vector3(-1.2,0,0),1.57,S); prop(F,'chairCushion',o+p+Vector3(1.2,0,0),-1.57,S)
 		prop('food','cup-coffee',o+p+Vector3(-0.3,0.9,0),0.0,2.0); prop('food','cake',o+p+Vector3(0.3,0.9,0.1),0.0,0.9)
+		cafe_ware(o+p)
 	prop(F,'pottedPlant',o+Vector3(-4.5,0,2.9),0.0,S); prop(F,'pottedPlant',o+Vector3(4.5,0,2.9),0.0,S)
 	prop(F,'bookcaseOpen',o+Vector3(-4.9,0,-1.0),1.57,S)
 	prop(F,'rugRound',o+Vector3(0,0.02,1.2),0.0,4.0)
@@ -3157,6 +3165,12 @@ func tbox(size:Vector3,pos:Vector3,al:String,nm:String,tile:float,fallback:Color
 	var tm:Material=tex_mat(al,nm,tile,tint)
 	if tm==null: box(self,size,fallback,pos,false); return
 	var b:=MeshInstance3D.new(); var bm:=BoxMesh.new(); bm.size=size; b.mesh=bm; b.material_override=tm; b.position=pos; add_child(b)
+func street_pets():
+	# Hotaru street cats and a parked bicycle on the sidewalks (files in props/, guarded for clean builds)
+	var eyes:=Color(0.75,1.0,0.55)
+	var spots:=[["cat_calico_loaf",Vector3(7.4,0.22,-14.0),90.0],["cat_orange_sit",Vector3(-7.4,0.22,-26.0),-90.0],["cat_black_walk",Vector3(6.4,0.22,-34.0),80.0],["cat_grey_sit",Vector3(-7.2,0.22,-58.0),-100.0],["bicycle",Vector3(8.2,0.22,-24.0),0.0]]
+	for sp in spots:
+		if ResourceLoader.exists("res://props/"+sp[0]+".glb"): pglb(sp[0],sp[1],sp[2],Color(1,1,1),eyes)
 func street_details():
 	var asph:=Color(0.2,0.2,0.23); var wh:=Color(0.95,0.95,0.92); var yl:=Color(0.95,0.78,0.15)
 	tbox(Vector3(8.6,0.012,118),Vector3(0,0.012,-53),"road_asphalt","",6.0,asph,Color(1.15,1.15,1.15))
