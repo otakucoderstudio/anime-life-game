@@ -106,7 +106,7 @@ func _ready():
 	spawn_kickables()
 	no_outline=false
 	cam=Camera3D.new(); cam.fov=55; cam.far=300.0; add_child(cam); spawn_petals()
-	build_ui()
+	build_ui(); refresh_hud_time()
 	fps_lbl=Label.new(); fps_lbl.position=Vector2(get_viewport().get_visible_rect().size.x*0.5-90,4); fps_lbl.add_theme_font_size_override('font_size',22); fps_lbl.add_theme_color_override('font_color',Color(1,1,0.6)); fps_lbl.add_theme_color_override('font_outline_color',Color(0,0,0)); fps_lbl.add_theme_constant_override('outline_size',6); fps_lbl.visible=false; ui.add_child(fps_lbl)
 	var ft:=Timer.new(); ft.wait_time=1.0; ft.autostart=true; ft.timeout.connect(fps_tick); add_child(ft)
 	apply_gfx()
@@ -316,14 +316,45 @@ func planter(p:Vector3,i:int):
 	mesh(self,ALUtil.sph(0.62),gc,p+Vector3(0,0.85,0),false,0.0)
 	if i%2==0: mesh(self,ALUtil.sph(0.14),[Color(1,0.5,0.7),Color(1,0.85,0.3),Color(1,1,1)][int(i/2)%3],p+Vector3(0.25,1.2,0.15),false,0.0)
 
+func tt_strut(st:SurfaceTool,a:Vector3,b:Vector3,t:float):
+	var d:=b-a
+	var ln:=d.length()
+	if ln<0.01: return
+	var up:=d/ln
+	var ref:=Vector3.RIGHT if absf(up.dot(Vector3.UP))>0.9 else Vector3.UP
+	var x:=ref.cross(up).normalized()
+	var z:=up.cross(x)
+	var bm:=BoxMesh.new(); bm.size=Vector3(t,ln,t)
+	st.append_from(bm,0,Transform3D(Basis(x,up,z),(a+b)*0.5))
+func tt_half(h:float)->float:
+	return 14.0*pow(maxf(1.0-h/104.0,0.0),1.7)+1.0
 func tokyo_tower(p:Vector3):
 	var was:=batching; batching=false
-	for k in range(9):
-		var w:=11.0*pow(1.0-float(k)/9.0,1.6)+1.2
-		var c:=Color(0.9,0.2,0.1) if k%2==0 else Color(0.95,0.85,0.8)
-		box(self,Vector3(w,9.0,w*0.6),c,p+Vector3(0,float(k)*9.0+4.5,0),false)
-	box(self,Vector3(0.8,22.0,0.8),Color(0.95,0.3,0.2),p+Vector3(0,92.0,0),false)
-	box(self,Vector3(4.5,2,3.6),Color(1,0.95,0.9),p+Vector3(0,40.0,0),false)
+	var red:=SurfaceTool.new(); red.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wht:=SurfaceTool.new(); wht.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hs:=[0.0,12.0,24.0,36.0,52.0,68.0,86.0,100.0]
+	for i in range(hs.size()-1):
+		var h0:float=hs[i]; var h1:float=hs[i+1]
+		var w0:=tt_half(h0); var w1:=tt_half(h1)
+		var st:SurfaceTool=red if i%2==0 else wht
+		var th:=0.9-0.08*float(i)
+		var c0:=[Vector3(-w0,h0,-w0),Vector3(w0,h0,-w0),Vector3(w0,h0,w0),Vector3(-w0,h0,w0)]
+		var c1:=[Vector3(-w1,h1,-w1),Vector3(w1,h1,-w1),Vector3(w1,h1,w1),Vector3(-w1,h1,w1)]
+		for k in range(4):
+			var k2:=(k+1)%4
+			tt_strut(st,c0[k],c1[k],th)
+			tt_strut(st,c0[k],c0[k2],th*0.7)
+			tt_strut(st,c0[k],c1[k2],th*0.45)
+			tt_strut(st,c0[k2],c1[k],th*0.45)
+	var d1:=tt_half(52.0); var d2:=tt_half(86.0)
+	var deck:=SurfaceTool.new(); deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var b1:=BoxMesh.new(); b1.size=Vector3(d1*2.0+3.0,3.2,d1*2.0+3.0); deck.append_from(b1,0,Transform3D(Basis(),Vector3(0,53.6,0)))
+	var b2:=BoxMesh.new(); b2.size=Vector3(d2*2.0+2.4,2.2,d2*2.0+2.4); deck.append_from(b2,0,Transform3D(Basis(),Vector3(0,87.1,0)))
+	var ant:=BoxMesh.new(); ant.size=Vector3(0.9,18.0,0.9); red.append_from(ant,0,Transform3D(Basis(),Vector3(0,109.0,0)))
+	var ant2:=BoxMesh.new(); ant2.size=Vector3(0.5,8.0,0.5); wht.append_from(ant2,0,Transform3D(Basis(),Vector3(0,122.0,0)))
+	mesh(self,red.commit(),Color(0.92,0.25,0.16),p,false)
+	mesh(self,wht.commit(),Color(0.97,0.94,0.9),p,false)
+	mesh(self,deck.commit(),Color(0.86,0.3,0.22),p,false)
 	batching=was
 
 func station(p:Vector3):
@@ -864,9 +895,10 @@ func build_ui():
 	lb.add_theme_color_override("font_shadow_color",Color(0,0,0,0.5)); lb.add_theme_constant_override("shadow_offset_x",2); lb.add_theme_constant_override("shadow_offset_y",3); lb.add_theme_constant_override("shadow_outline_size",0)
 	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb)
 	hud_time=Label.new(); hud_time.add_theme_font_override("font",f); hud_time.add_theme_font_size_override("font_size",20); hud_time.add_theme_color_override("font_color",Color(1,1,1))
+	hud_time.add_theme_color_override("font_outline_color",Color(0.06,0.05,0.14,0.9)); hud_time.add_theme_constant_override("outline_size",4)
 	var ys0:=get_viewport().get_visible_rect().size
 	var panel:=Panel.new(); panel.position=Vector2(ys0.x-330,16); panel.size=Vector2(300,64)
-	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.15,0.12,0.25,0.88); sb.set_corner_radius_all(18); panel.add_theme_stylebox_override("panel",sb); cl.add_child(panel)
+	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.15,0.12,0.25,0.92); sb.set_corner_radius_all(20); sb.set_border_width_all(3); sb.border_color=Color(1,0.8,0.9,0.85); sb.shadow_color=Color(0,0,0,0.4); sb.shadow_size=8; sb.shadow_offset=Vector2(0,3); panel.add_theme_stylebox_override("panel",sb); cl.add_child(panel)
 	hud_time.position=Vector2(ys0.x-255,26); hud_time.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(hud_time)
 	var pf:=Panel.new(); pf.position=Vector2(ys0.x-92,10); pf.size=Vector2(76,76)
 	var sb2:=StyleBoxFlat.new(); sb2.bg_color=Color(1,0.8,0.85); sb2.set_corner_radius_all(14); sb2.set_border_width_all(4); sb2.border_color=Color(0.15,0.12,0.25); pf.add_theme_stylebox_override("panel",sb2); cl.add_child(pf)
@@ -965,7 +997,11 @@ var fly_on:=false
 var fly_t:=0.0
 var skip_btn:Button=null
 const FLY_LEN:=6.0
+func refresh_hud_time():
+	var day:=1+int(hud_min/1440.0)
+	hud_time.text="يوم %d، %s، %s"%[day,tod(),["ربيع","صيف","خريف","شتاء"][int((day-1)/7)%4]]
 func intro_flyover():
+	refresh_hud_time()
 	fly_on=true; fly_t=0.0; intro_on=false
 	if skip_btn!=null: skip_btn.visible=true
 	play_bg('street')
