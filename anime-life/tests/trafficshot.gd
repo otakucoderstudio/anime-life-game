@@ -8,7 +8,7 @@ func _initialize():
 	p.set_physics_process(false)
 	for i in m.traffic.cars.size():
 		var c = m.traffic.cars[i]
-		c.t = 14.0 + i * 6.0 if c.r.axis == "z" else 100.0
+		c.t = 10.0 + i * 8.0 if c.r.axis == "z" else 100.0
 		c.v = 0.0
 	var cam: Camera3D = p.cam
 	cam.top_level = true; cam.fov = 60

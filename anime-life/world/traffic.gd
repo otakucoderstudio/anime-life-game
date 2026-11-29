@@ -3,7 +3,10 @@ extends Node3D
 # Each vehicle is hero mesh near, LOD1 and LOD2 farther out (visibility ranges, no per-frame scripts for LOD). Count comes from the quality tier.
 # Cars have no collider (player walks through); a car brakes when the player stands in its lane within BRAKE_DIST.
 const DIR := "res://assets/models/vehicles/"
-const MODELS := ["car_taxi", "car_hatch", "car_kei_van", "truck_pickup", "emerg_police", "truck_box", "emerg_ambulance", "emerg_firetruck"]
+const MODELS := ["car_taxi", "bus_city", "car_hatch", "car_suv", "car_kei_van", "van_micro", "truck_pickup", "emerg_police", "truck_box", "emerg_ambulance", "emerg_firetruck"]
+# Hotaru says civ-b2 models face +Z, but renders show their headlights toward +Z only after a 180 turn, so they already face -Z like the rest.
+# Leave this list empty unless a model is seen driving backwards.
+const FRONT_PLUS_Z := []
 const LANE_OFF := 4.6
 const SPEED := 7.0
 const BRAKE_DIST := 9.0
@@ -32,6 +35,7 @@ func build(count: int, player_node: Node3D) -> void:
 			var ps = load(DIR + model + lv[2] + ".glb")
 			if ps == null: continue
 			var inst: Node3D = ps.instantiate(); n.add_child(inst); ok = true
+			if model in FRONT_PLUS_Z: inst.rotation_degrees.y = 180.0
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
 				g.visibility_range_begin = lv[0]
 				g.visibility_range_end = minf(lv[1], far)
