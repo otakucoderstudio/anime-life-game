@@ -1253,13 +1253,15 @@ var door_mats:={}
 var fade_rect:ColorRect=null
 var fading:=false
 func make_doors():
-	var defs=[[1,-14.0,"cafe","الكافيه",Color(1.0,0.75,0.4)],[-1,-18.0,"konbini","كونبيني",Color(0.5,1.0,0.7)],[1,-40.0,"store","المحل",Color(0.6,0.8,1.0)],[-1,-46.0,"library","المكتبة",Color(1.0,0.85,0.5)],[-1,-70.0,"boutique","بوتيك",Color(1.0,0.6,0.8)],[1,-64.0,"home","البيت",Color(1.0,0.9,0.6)]]
+	var defs=[[1,-14.0,"cafe","الكافيه",Color(1.0,0.75,0.4)],[-1,-18.0,"konbini","كونبيني",Color(0.5,1.0,0.7)],[1,-40.0,"store","المحل",Color(0.6,0.8,1.0)],[-1,-46.0,"library","المكتبة",Color(1.0,0.85,0.5)],[-1,-70.0,"boutique","بوتيك",Color(1.0,0.6,0.8)],[1,-64.0,"home","البيت",Color(1.0,0.9,0.6)],[1,-14.0,"station","المحطة",Color(0.55,0.85,1.0),Vector3(13.4,0,-14.0)]]
 	for d in defs:
 		var side:int=d[0]; var z:float=d[1]
-		glow_box(Vector3(0.12,2.3,1.6),d[4],Vector3(side*8.45,1.15,z),2.2)
-		var t:=Label3D.new(); t.text=d[3]; t.font=ar; t.font_size=64; t.pixel_size=0.008; t.position=Vector3(side*8.3,2.75,z); t.rotation_degrees.y=-90.0 if side>0 else 90.0
+		var dp:Vector3=d[5] if d.size()>5 else Vector3(side*8.3,0,z)
+		var nx:float=(-1.0 if dp.x>0.0 else 1.0)
+		glow_box(Vector3(0.12,2.3,1.6),d[4],dp+Vector3(nx*0.14,1.15,0),2.2)
+		var t:=Label3D.new(); t.text=d[3]; t.font=ar; t.font_size=64; t.pixel_size=0.008; t.position=dp+Vector3(nx*0.28,2.75,0); t.rotation_degrees.y=-90.0 if side>0 else 90.0
 		t.modulate=Color(1,1,1); t.outline_modulate=Color(0.25,0.1,0.2); t.outline_size=14; t.shaded=false; add_child(t)
-		doors.append({"p":Vector3(side*8.3,0,z),"kind":d[2],"side":side})
+		doors.append({"p":dp,"kind":d[2],"side":side})
 func fade_to(cb:Callable):
 	if fade_rect==null:
 		fade_rect=ColorRect.new(); fade_rect.color=Color(0,0,0,0); fade_rect.mouse_filter=Control.MOUSE_FILTER_IGNORE; fade_rect.size=Vector2(4000,4000); fade_rect.z_index=100; ui.add_child(fade_rect)
@@ -1272,8 +1274,9 @@ func door_check(dt:float):
 		for d in doors:
 			if player.position.distance_to(d.p)<1.0:
 				var kd:String=d.kind; var sd:int=d.side; var dp:Vector3=d.p
+				var ret:Vector3=(Vector3(sd*6.2,0,dp.z) if absf(dp.x)<9.5 else dp+Vector3(-1.6*signf(dp.x),0,0))
 				fade_to(func():
-					print('DOOR_ENTER'); enter_room(kd); street_ret=Vector3(sd*6.2,0,dp.z); hud_min+=10.0; door_cd=1.2)
+					print('DOOR_ENTER'); enter_room(kd); street_ret=ret; hud_min+=10.0; door_cd=1.2)
 				return
 	else:
 		var o:Vector3=room_org[in_room]
@@ -1283,6 +1286,7 @@ func door_check(dt:float):
 func _process(dt):
 	if loading_layer!=null: return
 	door_check(dt)
+	station_tick(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
 	if fit_pending: fit_pending=false; fit_labels()
@@ -1540,6 +1544,10 @@ func _physics_process(_d):
 			for nn in npcs:
 				if nn.key=='r_huda': player.position=nn.n.position+Vector3(0,0,2.5)
 		if frames==40 and 'bout' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; travel('boutique')
+		if frames==30 and 'station' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; enter_room('station')
+		if frames>=31 and frames<60 and 'station' in OS.get_cmdline_user_args(): train_t=3.3; cam.fov=62; cam.position=room_org['station']+Vector3(4.3,3.2,9.6); cam.look_at(room_org['station']+Vector3(-4.6,2.6,-6.0))
+		if frames==40 and 'ride' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; enter_room('station')
+		if frames>=41 and frames<52 and 'ride' in OS.get_cmdline_user_args(): train_t=3.3; player.position=room_org['station']+Vector3(-4.0,0,-1.0)
 		if frames==40 and 'quest' in OS.get_cmdline_user_args(): mode='play'; qadd('talk','a'); qadd('park'); qadd('rest'); qadd('greet'); qadd('greet'); open_phone(); open_app(7)
 		if frames==40 and 'phone7' in OS.get_cmdline_user_args(): mode='play'; open_phone()
 		if frames==42 and 'city' in OS.get_cmdline_user_args(): city_map.visible=true; player.position=Vector3(0,0,-60)
@@ -1998,10 +2006,85 @@ func travel(key:String):
 
 func B(o:Vector3,sz:Vector3,c:Color,p:Vector3):
 	box(self,sz,c,o+p+Vector3(0,sz.y/2,0))
+# ---- station + train: a platform room, a train that pulls in, boarding rides to a district
+var train_node:Node3D=null
+var train_t:=0.0
+var train_arrived:=false
+var train_i:=0
+var train_lbl:Label3D=null
+const TRAIN_LINE:=["kyoto"]  # add a district here once its models load in a clean build (see PR notes)
+const TRAIN_NAMES={"shinjuku":"شينجوكو","kyoto":"كيوتو","osaka":"أوساكا"}
+func tglow(parent:Node3D,size:Vector3,c:Color,pos:Vector3,e:=1.4):
+	var m:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=size; m.mesh=b
+	var mt:=StandardMaterial3D.new(); mt.albedo_color=c; mt.emission_enabled=true; mt.emission=c; mt.emission_energy_multiplier=e; mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material_override=mt; m.position=pos; parent.add_child(m)
+func build_station(o:Vector3):
+	var plat:=Color(0.66,0.67,0.7); var steel:=Color(0.86,0.87,0.9); var dark:=Color(0.34,0.34,0.38)
+	box(self,Vector3(9.6,0.3,20.0),plat,o+Vector3(0,-0.15,-3.0),false)
+	box(self,Vector3(0.45,0.03,20.0),Color(1,0.84,0.2),o+Vector3(-4.5,0.015,-3.0),false)
+	box(self,Vector3(3.6,0.12,30.0),Color(0.3,0.3,0.34),o+Vector3(-6.6,-0.5,-4.0),false)
+	for zz in range(-18,12,2):
+		box(self,Vector3(3.2,0.08,0.5),Color(0.42,0.34,0.28),o+Vector3(-6.6,-0.43,float(zz)),false)
+	box(self,Vector3(0.12,0.1,30.0),Color(0.62,0.62,0.68),o+Vector3(-5.3,-0.38,-4.0),false)
+	box(self,Vector3(0.12,0.1,30.0),Color(0.62,0.62,0.68),o+Vector3(-7.9,-0.38,-4.0),false)
+	box(self,Vector3(0.4,7.0,30.0),Color(0.8,0.79,0.78),o+Vector3(-9.3,3.5,-4.0),false)
+	box(self,Vector3(11.0,0.4,20.0),steel,o+Vector3(-1.0,5.4,-3.0),false)
+	box(self,Vector3(11.2,0.18,20.2),Color(0.62,0.66,0.74),o+Vector3(-1.0,5.72,-3.0),false)
+	for zz in range(-12,8,6):
+		box(self,Vector3(0.4,5.2,0.4),steel,o+Vector3(-4.2,2.6,float(zz)))
+		box(self,Vector3(0.4,5.2,0.4),steel,o+Vector3(3.6,2.6,float(zz)))
+		glow_box(Vector3(3.0,0.12,0.6),Color(1,0.98,0.9),o+Vector3(-0.4,5.05,float(zz)+3.0),1.3)
+	for zz in [-9.0,-4.0,1.0]:
+		box(self,Vector3(2.4,0.12,0.7),Color(0.58,0.44,0.32),o+Vector3(2.7,0.45,zz))
+		box(self,Vector3(0.12,0.5,0.7),Color(0.58,0.44,0.32),o+Vector3(3.8,0.7,zz),false)
+		box(self,Vector3(0.12,0.5,0.7),Color(0.58,0.44,0.32),o+Vector3(1.6,0.7,zz),false)
+	box(self,Vector3(0.2,3.4,4.6),Color(0.16,0.2,0.3),o+Vector3(4.7,1.7,-11.0),false)
+	tag("渋谷駅",o+Vector3(-1.6,4.7,-12.35),0.0,0.012,Color(1,1,1),load("res://fonts/jp.ttf"))
+	tag("محطة شيبويا",o+Vector3(-1.6,4.15,-12.3),0.0,0.011,Color(1,0.95,0.7),ar)
+	box(self,Vector3(2.6,1.15,0.12),Color(0.12,0.16,0.26),o+Vector3(3.4,3.0,-8.6),false)
+	tag("القطار القادم",o+Vector3(3.4,3.32,-8.55),0.0,0.008,Color(0.75,0.92,1.0),ar)
+	train_lbl=Label3D.new(); train_lbl.text=""; train_lbl.font=ar; train_lbl.font_size=96; train_lbl.pixel_size=0.008; train_lbl.position=o+Vector3(3.4,2.86,-8.55); train_lbl.modulate=Color(1,1,0.75); train_lbl.outline_modulate=Color(0.1,0.12,0.2); train_lbl.outline_size=16; train_lbl.shaded=false; add_child(train_lbl)
+func build_train(o:Vector3):
+	train_node=Node3D.new(); train_node.position=Vector3(o.x-6.4,0.0,o.z-30.0); add_child(train_node)
+	var body:=Color(0.88,0.9,0.92); var grn:=Color(0.34,0.76,0.45); var doorc:=Color(0.55,0.6,0.66)
+	box(train_node,Vector3(2.9,3.0,18.0),body,Vector3(0,1.55,0))
+	box(train_node,Vector3(2.94,0.34,18.0),grn,Vector3(0,1.12,0),false)
+	box(train_node,Vector3(2.94,0.22,18.0),Color(0.5,0.55,0.6),Vector3(0,3.02,0),false)
+	box(train_node,Vector3(2.2,0.5,16.0),Color(0.62,0.64,0.68),Vector3(0,3.3,0),false)
+	for zz in range(-7,8,2):
+		if absf(float(zz))<2.2: continue
+		tglow(train_node,Vector3(2.96,1.0,1.4),Color(0.78,0.93,1.0),Vector3(0,2.28,float(zz)),1.05)
+	box(train_node,Vector3(2.96,2.2,1.9),doorc,Vector3(0,1.16,0),false)
+	box(train_node,Vector3(2.98,2.0,0.09),grn,Vector3(0,1.16,-0.95),false)
+	box(train_node,Vector3(2.98,2.0,0.09),grn,Vector3(0,1.16,0.95),false)
+	tglow(train_node,Vector3(0.1,2.0,1.5),Color(0.6,1.0,0.8),Vector3(-1.47,1.16,0),1.2)
+	box(train_node,Vector3(2.6,1.5,0.3),Color(0.5,0.55,0.62),Vector3(0,2.2,-9.1),false)
+	tglow(train_node,Vector3(0.5,0.3,0.12),Color(1,1,0.85),Vector3(-0.9,0.75,-9.2),2.0)
+	tglow(train_node,Vector3(0.5,0.3,0.12),Color(1,1,0.85),Vector3(0.9,0.75,-9.2),2.0)
+func station_arrive():
+	if train_node==null: return
+	var o:Vector3=room_org.get('station',Vector3.ZERO)
+	train_t=0.0; train_arrived=false; train_node.position=Vector3(o.x-6.4,0.0,o.z-30.0)
+	if train_lbl!=null: train_lbl.text=TRAIN_NAMES.get(TRAIN_LINE[train_i],"")
+func station_tick(dt:float):
+	if in_room!='station' or train_node==null or fading: return
+	var o:Vector3=room_org.get('station',Vector3.ZERO)
+	if not train_arrived:
+		train_t+=dt
+		var k:=clampf(train_t/3.4,0.0,1.0)
+		train_node.position.z=lerpf(o.z-30.0,o.z-1.0,1.0-pow(1.0-k,3.0))
+		if k>=1.0:
+			train_arrived=true; print('TRAIN_ARRIVED'); sfx('bong'); subtitle("القطار وصل. اركب من الباب المضيء",3.5)
+	elif player.position.distance_to(Vector3(o.x-4.0,0,o.z-1.0))<1.7:
+		var dest:String=TRAIN_LINE[train_i]; train_i=(train_i+1)%TRAIN_LINE.size()
+		fade_to(func():
+			print('TRAIN_BOARD dest=',dest); hud_min+=20.0; hud_clock.queue_redraw(); enter_room(dest))
+
 func build_room(kind:String):
 	var idx:=room_org.size()
 	var o:=Vector3(300+idx*40,0,0); room_org[kind]=o
 	batching=true
+	if kind=='station': build_station(o); flush_batches(); batching=false; build_train(o); return
 	if kind=='kyoto': build_kyoto(o); flush_batches(); batching=false; return
 	if kind=='shinjuku': build_shinjuku(o); flush_batches(); batching=false; return
 	if kind=='osaka': build_osaka(o); flush_batches(); batching=false; return
@@ -2207,6 +2290,7 @@ func enter_room(kind:String):
 	if kind=='osaka': bnd=Rect2(o.x-1.9,o.z-42,7.6,44); player.position=o+Vector3(1.5,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='shinjuku': bnd=Rect2(o.x-5.2,o.z-42,10.4,44); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='kyoto': bnd=Rect2(o.x-10.5,o.z-34,21,36); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
+	if kind=='station': bnd=Rect2(o.x-4.6,o.z-13.0,9.6,20.0); player.position=o+Vector3(1.2,0,2.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	petals.visible=false
 	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55; env.adjustment_saturation=1.3
 	if kind=='nagasaki': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.25; loc_lbl.text='ناغاساكي (نسخة أولى)'
@@ -2216,12 +2300,14 @@ func enter_room(kind:String):
 	if kind=='osaka': env.ambient_light_color=Color(0.85,0.7,0.8); env.ambient_light_energy=0.34; sun.light_energy=0.36; sun.light_color=Color(1,0.7,0.6); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='أوساكا (نسخة أولى)'
 	if kind=='shinjuku': env.ambient_light_color=Color(0.78,0.76,0.95); env.ambient_light_energy=0.32; sun.light_energy=0.42; sun.light_color=Color(1,0.88,0.75); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='شينجوكو (اختبار مباني)'
 	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.15; loc_lbl.text='كيوتو (نسخة أولى)'
+	if kind=='station': env.ambient_light_color=Color(0.86,0.89,0.96); env.ambient_light_energy=0.42; sun.light_energy=0.5; sun.light_color=Color(1,0.94,0.86); petals.visible=false; env.adjustment_saturation=1.2; loc_lbl.text='محطة شيبويا'
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
 	for p in room_pts: scene_done.erase(p.key)
 	exit_btn.visible=true
 	if not door_mats.has(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
+	if kind=='station': station_arrive()
 func exit_room():
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
@@ -3110,7 +3196,9 @@ func build_kyoto(o:Vector3):
 		for side in [-1,1]: kyoto_tree(o,side*(5.4+float((k*3)%2)*0.9),-6.0-k*6.5,k+(side+1))
 	kyoto_pagoda(o,-32.0)
 	for q in [["low-poly-shinto-shrine",-8.5,-21.0,90.0],["japanese-tea-house",8.5,-14.0,-90.0],["japanese-machiya-townhouse",8.2,-23.0,-90.0]]:
-		var sh:Node3D=(load("res://models/shuriken/"+q[0]+".glb") as PackedScene).instantiate(); sh.scale=Vector3(0.25,0.25,0.25); sh.position=o+Vector3(q[1],0,q[2]); sh.rotation_degrees.y=q[3]; add_child(sh)
+		var qp:String="res://models/shuriken/"+q[0]+".glb"
+		if not ResourceLoader.exists(qp): continue
+		var sh:Node3D=(load(qp) as PackedScene).instantiate(); sh.scale=Vector3(0.25,0.25,0.25); sh.position=o+Vector3(q[1],0,q[2]); sh.rotation_degrees.y=q[3]; add_child(sh)
 	# exit marker and signs
 	glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.1,1.6),1.8)
 	tag("京都",o+Vector3(0,5.6,-8.0),0,0.02,Color(1,0.9,0.7),jp)
