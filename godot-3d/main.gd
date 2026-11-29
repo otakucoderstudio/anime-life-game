@@ -647,6 +647,7 @@ func build_street():
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
 	street_details()
 	street_pets()
+	street_props2()
 	street_dressing()
 	build_world()
 	occ_audit()
@@ -2471,7 +2472,7 @@ func library_props(o:Vector3):
 	lb.position=o+Vector3(0.0,2.9,-4.0); add_child(lb)
 func cafe_ware(p:Vector3):
 	var k:=int(absf(p.x)*3.0)%3
-	var sets:=[["teapot",Vector3(0.0,0.9,-0.45)],["tea_cup",Vector3(-0.55,0.9,0.25)]] if k==0 else ([["mug",Vector3(0.05,0.9,-0.45)],["plate",Vector3(0.0,0.9,0.5)]] if k==1 else [["ramen_bowl",Vector3(0.0,0.9,-0.5)],["glass",Vector3(0.55,0.9,0.25)]])
+	var sets:=[["teapot",Vector3(0.0,0.9,-0.45)],["tea_cup",Vector3(-0.55,0.9,0.25)]] if k==0 else ([["mug",Vector3(0.05,0.9,-0.45)],["plate",Vector3(0.0,0.9,0.5)]] if k==1 else [["ramen_full" if ResourceLoader.exists("res://props/ramen_full.glb") else "ramen_bowl",Vector3(0.0,0.9,-0.5)],["glass",Vector3(0.55,0.9,0.25)]])
 	for st in sets:
 		if ResourceLoader.exists("res://props/"+st[0]+".glb"): pglb(st[0],p+st[1],0.0,Color(1,1,1),Color(1,1,1),2.0)
 func cafe_props(o:Vector3):
@@ -2482,6 +2483,8 @@ func cafe_props(o:Vector3):
 	prop('food','cake',o+Vector3(-0.3,1.12,-3.2),0.0,1.0); prop('food','croissant',o+Vector3(0.7,1.12,-3.2),0.0,2.0); prop('food','donut-sprinkles',o+Vector3(1.5,1.12,-3.2),0.0,2.0); prop('food','cupcake',o+Vector3(2.3,1.12,-3.2),0.0,2.0)
 	for x in [-3.6,-1.8]: prop(F,'kitchenCabinetUpperDouble',o+Vector3(x,2.2,-3.95),0.0,S)
 	prop(F,'kitchenFridge',o+Vector3(4.2,0,-3.4),0.0,S)
+	for hf in [["bento_box",4.45,-3.0],["onigiri",4.9,-3.1],["taiyaki",4.75,-3.4],["can_coffee",5.2,-3.1],["can_soda",5.3,-3.3],["bottle_drink",5.1,-3.4]]:
+		if ResourceLoader.exists("res://props/"+hf[0]+".glb"): pglb(hf[0],o+Vector3(hf[1]-1.6,1.12,hf[2]),0.0,Color(1,1,1),Color(1,1,1),2.0)
 	for x in [-1.8,0.0,1.8]: prop(F,'stoolBar',o+Vector3(x,0,-1.9),0.0,S)
 	var tp=[Vector3(-3.2,0,1.0),Vector3(0.2,0,1.6),Vector3(3.3,0,0.7)]
 	for p in tp:
@@ -3251,6 +3254,14 @@ func tbox(size:Vector3,pos:Vector3,al:String,nm:String,tile:float,fallback:Color
 	var tm:Material=tex_mat(al,nm,tile,tint)
 	if tm==null: box(self,size,fallback,pos,false); return
 	var b:=MeshInstance3D.new(); var bm:=BoxMesh.new(); bm.size=size; b.mesh=bm; b.material_override=tm; b.position=pos; add_child(b)
+# Hotaru food/street batch 2: bins, mailboxes and cones on the sidewalks. Models face -Z, so ry 90 turns the front to the street on the right side, -90 on the left.
+func street_props2():
+	var spots:=[["trash_bin",8.7,-11.0],["mailbox_jp",8.7,-37.0],["trash_bin",8.7,-61.0],["traffic_cone",8.0,-47.0],["traffic_cone",8.0,-47.7],["mailbox_jp",8.7,-83.0],
+		["mailbox_jp",-8.7,-17.0],["trash_bin",-8.7,-43.0],["trash_bin",-8.7,-71.0],["traffic_cone",-8.0,-91.0],["traffic_cone",-8.0,-91.7]]
+	for sp in spots:
+		if ResourceLoader.exists("res://props/"+sp[0]+".glb"):
+			var rx:float=sp[1]
+			pglb(sp[0],Vector3(rx,0.22,sp[2]),90.0 if rx>0.0 else -90.0,Color(1,1,1),Color(1,1,1),1.2)
 func street_pets():
 	# Hotaru street cats and a parked bicycle on the sidewalks (files in props/, guarded for clean builds)
 	var eyes:=Color(0.75,1.0,0.55)
