@@ -158,9 +158,20 @@ func pmat(tint:Color,acc:Color,glow:=0.0)->Material:
 	m.set_shader_parameter("glow",glow); m.set_shader_parameter("tint",Vector3(tint.srgb_to_linear().r,tint.srgb_to_linear().g,tint.srgb_to_linear().b)); m.set_shader_parameter("accent",Vector3(acc.srgb_to_linear().r,acc.srgb_to_linear().g,acc.srgb_to_linear().b))
 	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); m.next_pass=o
 	pmats[key]=m; return m
+# Load a model scene; a missing file (some district packs are not shipped) gives an empty Node3D instead of a crash.
+func inst3(path:String)->Node3D:
+	if ResourceLoader.exists(path):
+		var ps=load(path) as PackedScene
+		if ps!=null:
+			var n=ps.instantiate()
+			if n is Node3D: return n
+			if n!=null: n.free()
+	push_warning("missing model: "+path)
+	return Node3D.new()
+
 func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1),sc:=1.0):
 	if not pmeshes.has(name):
-		var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
+		var inst:Node=inst3("res://props/"+name+".glb")
 		var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
 	var xf:=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)).scaled(Vector3.ONE*sc),pos); var mt:=pmat(tint,acc,1.0 if (name.begins_with('bld') or name=='lamp') else 0.0)
 	if batching:
@@ -207,7 +218,7 @@ func house_for(ns:bool,c:float,side:int,idx:int)->String:
 	var hn:String=names[(idx/3+(0 if ns else 2))%names.size()]
 	return hn if ResourceLoader.exists("res://models/kbld/"+hn+".glb") else ""
 func kglb(path:String,pos:Vector3,ry:float):
-	var inst:Node=(load(path) as PackedScene).instantiate()
+	var inst:Node=inst3(path)
 	var f:={}; _collect(inst,f)
 	for k in f.values():
 		var mi:=MeshInstance3D.new(); mi.mesh=(k as MeshInstance3D).mesh; mi.material_override=pmat(Color(1,1,1),Color(1,1,1),0.0)
@@ -232,7 +243,7 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 			continue
 		var bn:String=["tb_tenant_building_7f_01","tb_mansion_5f_01","tb_pencil_building_6f_01","tb_mansion_5f_01","tb_tenant_building_7f_01"][vi]
 		if ResourceLoader.exists("res://models/kobo/"+bn+".glb"):
-			var bk:Node3D=(load("res://models/kobo/"+bn+".glb") as PackedScene).instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
+			var bk:Node3D=inst3("res://models/kobo/"+bn+".glb"); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
 		else:
 			var fpos:=Vector3(c+side*15.3,0,t) if ns else Vector3(t,0,c+side*15.3)
 			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
@@ -404,7 +415,7 @@ func station(p:Vector3):
 	tag("محطة شيبويا",p+Vector3(-5.4,4.3,0),-90.0,0.012,Color(1,0.95,0.7),ar)
 
 func izk(nm:String,pos:Vector3,ry:float=0.0,sc:float=1.0)->Node3D:
-	var n:Node3D=(load("res://models/izk/"+nm+".glb") as PackedScene).instantiate()
+	var n:Node3D=inst3("res://models/izk/"+nm+".glb")
 	n.position=pos; n.rotation_degrees.y=ry; n.scale=Vector3(sc,sc,sc); add_child(n); return n
 
 func izk_front(side:int,z:float,i:int):
@@ -564,7 +575,7 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 	var ki:int=(i*3+(1 if side>0 else 0)*4)%nms.size()
 	var kpath:String="res://models/kobo/"+nms[ki]+".glb"
 	if ResourceLoader.exists(kpath):
-		var kn:Node3D=(load(kpath) as PackedScene).instantiate()
+		var kn:Node3D=inst3(kpath)
 		var kw:float=wds[ki]
 		kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
 		kn.rotation_degrees.y=90.0 if side<0 else -90.0
@@ -589,7 +600,7 @@ func toonify(root:Node,tint:Color,th:float,shade:=Color(0.55,0.5,0.8)):
 const KB:=["building-a","building-d","building-h","building-k","building-n","building-skyscraper-a","building-skyscraper-c"]
 func kbuild(pos:Vector3,ry:float,k:int):
 	var nm:String=KB[(k*3+1)%KB.size()]
-	var n:Node3D=(load("res://models/kbld/"+nm+".glb") as PackedScene).instantiate()
+	var n:Node3D=inst3("res://models/kbld/"+nm+".glb")
 	n.scale=Vector3(9.5,13.5,9.5); n.position=pos+Vector3(sign(pos.x)*1.6,0,0); n.rotation_degrees.y=ry
 	var pal:=[Color(0.98,0.78,0.62),Color(0.66,0.8,0.96),Color(0.96,0.68,0.76),Color(0.7,0.88,0.74),Color(0.97,0.86,0.55),Color(0.76,0.72,0.96)]
 	toonify(n,Color(1,1,1),0.012)
@@ -604,7 +615,7 @@ func skyline():
 		while z>-112.0:
 			var nm:String=names[(k*7+(1 if side>0 else 0)*3)%names.size()]
 			if ResourceLoader.exists("res://models/kobo/"+nm+".glb"):
-				var n:Node3D=(load("res://models/kobo/"+nm+".glb") as PackedScene).instantiate()
+				var n:Node3D=inst3("res://models/kobo/"+nm+".glb")
 				var sc:=2.9
 				n.scale=Vector3(sc,sc,sc); n.position=Vector3(side*(33.0+float(k%3)*3.0),0,z); n.rotation_degrees.y=90.0 if side<0 else -90.0
 				toonify(n,Color(1,1,1),0.02)
@@ -629,7 +640,7 @@ func build_street():
 	var cols=[Color(0.9,0.84,0.72),Color(0.7,0.78,0.85),Color(0.86,0.7,0.62),Color(0.78,0.82,0.7),Color(0.92,0.9,0.86),Color(0.68,0.66,0.74)]
 	for i in range(10):
 		for side in ([] if i==4 or i==5 else ([-1] if i==1 or i==2 else [-1,1])):
-			var h=11.0+float((i*7+side*3+20)%5)*3.0
+			var h=14.0+float((i+(1 if side>0 else 0))%2)*3.0   # even skyline: two heights alternating along the street
 			var z=-float(i)*9.5+4
 			building(side,z,h,cols[(i+(1 if side>0 else 0))%cols.size()],i)
 			shop(side,z,i+(1 if side>0 else 0))
@@ -688,7 +699,7 @@ func sakura(p:Vector3,i:int):
 	var sc:=0.9+0.06*float(i%4)
 	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))).scaled(Vector3(sc,sc,sc)),p); n.visibility_range_end=90.0; add_child(n)
 func pglb_load(name:String):
-	var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
+	var inst:Node=inst3("res://props/"+name+".glb")
 	var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
 
 func limb(parent:Node,pos:Vector3,len:float,r:float,c:Color)->Node3D:
@@ -826,7 +837,7 @@ func vrm_char(path:String,hair_tint:Color=Color(1,1,1),sc:float=1.12,cloth_t:Col
 	var d:={}
 	var root:=Node3D.new(); d.root=root
 	var hold:=Node3D.new(); root.add_child(hold); hold.rotation_degrees.y=180; hold.scale=Vector3(sc,sc,sc)
-	var inst:Node3D=(load(path) as PackedScene).instantiate(); hold.add_child(inst)
+	var inst:Node3D=inst3(path); hold.add_child(inst)
 	var sk:Skeleton3D=inst.find_child('Skeleton3D',true,false)
 	var names={'legl':'J_Bip_L_UpperLeg','legr':'J_Bip_R_UpperLeg','arml':'J_Bip_L_UpperArm','armr':'J_Bip_R_UpperArm'}
 	var info:={}
@@ -1293,7 +1304,7 @@ func hveh(name:String,tint:Color)->Node3D:
 	for r in ranges:
 		var path:="res://props/"+name+String(r[2])+".glb"
 		if not ResourceLoader.exists(path): continue
-		var inst:=(load(path) as PackedScene).instantiate() as Node3D
+		var inst:=inst3(path) as Node3D
 		inst.rotation_degrees.y=180.0
 		for mi in inst.find_children('*','MeshInstance3D',true,false):
 			var m3:=mi as MeshInstance3D
@@ -1311,7 +1322,7 @@ func spawn_cars():
 		var hv:Node3D=hveh(hn[i%8],Color(1,1,1) if hn[i%8] in ['car_taxi','emerg_police'] else cc[i%5])
 		if hv!=null: n.add_child(hv)
 		else:
-			var kn:Node3D=(load('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb') as PackedScene).instantiate(); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
+			var kn:Node3D=inst3('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb'); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
 		cars.append({"n":n,"si":defs[i][0],"t":defs[i][1],"dir":defs[i][2]})
 	for d2 in [[0,"truck_box",-45.0,1.0],[0,"moto",-10.0,-1.0],[0,"moto",-70.0,1.0],[0,"truck_box",30.0,-1.0],[3,"emerg_firetruck",-75.0,1.0],[4,"emerg_ambulance",15.0,-1.0]]:
 		var n2:=Node3D.new(); add_child(n2)
@@ -1484,12 +1495,19 @@ func door_check(dt:float):
 			if player.position.distance_to(d.p)<1.0:
 				var kd:String=d.kind; var sd:int=d.side; var dp:Vector3=d.p
 				fade_to(func():
-					print('DOOR_ENTER'); enter_room(kd); street_ret=Vector3(sd*6.2,0,dp.z); hud_min+=10.0; door_cd=1.2)
+					print('DOOR_ENTER'); home_from_up=false; enter_room('homeg' if (kd=='home' and ResourceLoader.exists('res://models/interiors/home_ground_floor.glb')) else kd); street_ret=Vector3(sd*6.2,0,dp.z); hud_min+=10.0; door_cd=1.2)
 				return
 	else:
 		var o:Vector3=room_org[in_room]
 		if in_room=='home' and home_v2:
 			if player.position.z<o.z-1.55 and absf(player.position.x-o.x)<0.7:
+				# the bedroom door leads down to the ground floor, not out to the street
+				if ResourceLoader.exists('res://models/interiors/home_ground_floor.glb'): fade_to(func(): home_from_up=true; enter_room('homeg'); door_cd=1.2)
+				else: fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
+		elif in_room=='homeg':
+			if Vector2(player.position.x-(o.x-3.1),player.position.z-(o.z-0.2)).length()<0.5:
+				fade_to(func(): enter_room('home'); door_cd=1.2)
+			elif player.position.z<o.z-3.1 and absf(player.position.x-(o.x-1.46))<0.8:
 				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 		elif player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
 			fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
@@ -1540,7 +1558,7 @@ func _process(dt):
 		if mode=='scene': return
 		return
 	check_triggers()
-	hud_min+=dt*2.0
+	hud_min+=minf(dt,0.25)*2.0   # a load hitch must not skip game time
 	apply_tod(dt)
 	var hh=int(hud_min/60.0)%12; if hh==0: hh=12
 	var day=1+int(hud_min/1440.0)
@@ -1589,12 +1607,20 @@ func _process(dt):
 	if dt>0.1:
 		# slow frame (under 10 fps) or a load hitch: no gravity, but never freeze the walk.
 		# Move a capped step by hand, otherwise a phone below 10 fps cannot move at all.
-		player.position+=Vector3(pbody.velocity.x,0.0,pbody.velocity.z)*minf(dt,0.15)
+		# collide in short steps so a slow frame cannot carry the player through a wall
+		var hv:=Vector3(pbody.velocity.x,0.0,pbody.velocity.z)*minf(dt,0.15)
+		var nst:=maxi(1,int(ceil(hv.length()/0.25)))
+		for _i in nst:
+			if pbody.move_and_collide(hv/float(nst))!=null: break
 		pbody.velocity=Vector3.ZERO
 	else:
 		pbody.velocity.y=maxf(pbody.velocity.y-22.0*dt,-12.0)
 		pbody.move_and_slide()
 	player.position=clamp_walk(player.position)
+	# the sidewalk is 0.2 high but the collision floor is flat: lift the feet onto it on the main street
+	if in_room=='' and absf(player.position.x)<=10.6 and player.position.z>-120.0:
+		var gy:=phys_ground(player.position.x)
+		if player.position.y<gy: player.position.y=gy; pbody.velocity.y=0.0
 	if player.position.y<-0.3:
 		# safety net: never let the player end up under the ground (all floors are at y=0)
 		player.position.y=0.0; pbody.velocity=Vector3.ZERO
@@ -1809,7 +1835,7 @@ func _physics_process(_d):
 		if frames==20 and 'snow' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-20); hud_min=21*1440.0+600.0
 		if frames==20 and 'cmp' in OS.get_cmdline_user_args():
 			scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); get_tree().root.set_meta('x',true)
-			var vr:Node3D=(load('res://models/shino_hq.glb') as PackedScene).instantiate(); add_child(vr); vr.position=Vector3(1.0,0,-6); vr.rotation_degrees.y=0
+			var vr:Node3D=inst3('res://models/shino_hq.glb'); add_child(vr); vr.position=Vector3(1.0,0,-6); vr.rotation_degrees.y=0
 			var og=vrm_char('res://models/fumi_src.glb'); add_child(og.root); og.root.position=Vector3(-0.6,0,-6); og.root.rotation_degrees.y=180; player.visible=false
 			vr.queue_free(); var vs=vrm_char('res://models/fumi_hq.glb'); add_child(vs.root); vs.root.position=Vector3(0.9,0,-6); vs.root.rotation_degrees.y=180
 		if frames>=20 and frames<60 and 'cmp' in OS.get_cmdline_user_args(): cam.fov=40; cam.position=Vector3(0.15,1.2,-9.0); cam.look_at(Vector3(0.15,0.95,-6))
@@ -1825,7 +1851,7 @@ func _physics_process(_d):
 				var nm=['low-poly-shinto-shrine','torii-shrine-gate-set','japanese-machiya-townhouse','traditional-japanese-inn','japanese-tea-house','japanese-snack-shop','ramen-street-stall','five-storey-pagoda']
 				var x:=-4.5*nm.size()
 				for q in nm:
-					var kn:Node3D=(load('res://models/shuriken/'+q+'.glb') as PackedScene).instantiate(); add_child(kn); var bb:=ALUtil.node_aabb(kn); kn.position=Vector3(x,0,0); x+=bb.size.x+3.0; print('SH ',q,' ',bb.size)
+					var kn:Node3D=inst3('res://models/shuriken/'+q+'.glb'); add_child(kn); var bb:=ALUtil.node_aabb(kn); kn.position=Vector3(x,0,0); x+=bb.size.x+3.0; print('SH ',q,' ',bb.size)
 			cam.fov=55; cam.position=Vector3(0,9,46); cam.look_at(Vector3(0,3,0))
 		if frames>=20 and frames<70 and ('kcars' in OS.get_cmdline_user_args() or 'kbld' in OS.get_cmdline_user_args()):
 			scene_layer.visible=false; mode='play'; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,20)
@@ -1833,7 +1859,7 @@ func _physics_process(_d):
 				var nm=['taxi','police','sedan','suv','delivery','hatchback-sports'] if 'kcars' in OS.get_cmdline_user_args() else ['building-a','building-d','building-h','building-k','building-skyscraper-a','building-skyscraper-c','low-detail-building-wide-a','building-n']
 				var x:=-6.0 if 'kcars' in OS.get_cmdline_user_args() else -30.0
 				for q in nm:
-					var kn:Node3D=(load('res://models/'+('kcar/' if 'kcars' in OS.get_cmdline_user_args() else 'kbld/')+q+'.glb') as PackedScene).instantiate(); add_child(kn)
+					var kn:Node3D=inst3('res://models/'+('kcar/' if 'kcars' in OS.get_cmdline_user_args() else 'kbld/')+q+'.glb'); add_child(kn)
 					var bb:=AABB(); var first:=true
 					for mi in kn.find_children('*','MeshInstance3D',true,false):
 						var a:AABB=mi.get_aabb(); if first: bb=a; first=false
@@ -2511,6 +2537,7 @@ func build_room(kind:String):
 	if kind=='okinawa': build_okinawa(o); flush_batches(); batching=false; return
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
+	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); flush_batches(); batching=false; return
 	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
 	if kind=='konbini' or kind=='store': floor_c=Color(0.92,0.94,0.98); wall_c=Color(0.85,0.95,1)
@@ -2597,9 +2624,10 @@ func konbini_props(o:Vector3,big:bool):
 	if big: prop(M,'shopping-cart',o+Vector3(-4.2,0,3.0),0.5,S)
 	prop('furniture','pottedPlant',o+Vector3(-4.6,0,3.0),0.0,S)
 var home_v2:=false
+var home_from_up:=true   # coming down the stairs (true) or in from the street (false)
 func hglb(path:String,pos:Vector3,ry:=0.0):
 	if not ResourceLoader.exists(path): return
-	var inst:Node=(load(path) as PackedScene).instantiate()
+	var inst:Node=inst3(path)
 	var f:={}; _collect(inst,f)
 	for k in f.values():
 		var mi:=MeshInstance3D.new(); mi.mesh=(k as MeshInstance3D).mesh; mi.material_override=pmat(Color(1,1,1),Color(1,1,1),0.0)
@@ -2733,6 +2761,8 @@ func enter_room(kind:String):
 	bnd=Rect2(o.x-4.8,o.z-3.6,9.6,7.6)
 	player.position=o+Vector3(0,0,3.2); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='home' and home_v2: bnd=Rect2(o.x-1.8,o.z-1.8,3.6,3.6); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
+	if kind=='homeg':
+		bnd=Rect2(o.x-4.0,o.z-3.5,8.0,7.0); player.position=o+(Vector3(-3.1,0,0.7) if home_from_up else Vector3(-1.46,0,-2.5)); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='nagasaki': bnd=Rect2(o.x-11.0,o.z-24,22.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='okinawa': bnd=Rect2(o.x-10.5,o.z-24,21.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='hiroshima': bnd=Rect2(o.x-10.5,o.z-26,21.0,28); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
@@ -3230,6 +3260,7 @@ func save_vols():
 func build_audio():
 	setup_buses()
 	for n in ["music_street","music_cafe","music_rain","amb_cafe","amb_street","foot","bong","click1","click2","open","horn"]:
+		if not ResourceLoader.exists("res://audio/%s.ogg"%n): continue
 		var st=load("res://audio/%s.ogg"%n)
 		if st==null: continue
 		if n.begins_with("music") or n.begins_with("amb"): st.loop=true
@@ -3237,10 +3268,10 @@ func build_audio():
 	mus=AudioStreamPlayer.new(); mus.volume_db=-13; mus.bus="Music"; add_child(mus); amb=AudioStreamPlayer.new(); amb.volume_db=-17; amb.bus="Ambience"; add_child(amb)
 	for i in range(4):
 		var p:=AudioStreamPlayer.new(); p.volume_db=-6; p.bus="SFX"; add_child(p); sfxp.append(p)
-	var rst=load("res://audio/rain.ogg")
+	var rst=load("res://audio/rain.ogg") if ResourceLoader.exists("res://audio/rain.ogg") else null
 	if rst:
 		rst.loop=true; rain_p=AudioStreamPlayer.new(); rain_p.stream=rst; rain_p.bus="Ambience"; rain_p.volume_db=-16; rain_p.autoplay=true; rain_p.stream_paused=true; add_child(rain_p)
-	var fst=load("res://audio/fountain.ogg")
+	var fst=load("res://audio/fountain.ogg") if ResourceLoader.exists("res://audio/fountain.ogg") else null
 	if fst:
 		fst.loop=true; var fp:=AudioStreamPlayer3D.new(); fp.stream=fst; fp.position=Vector3(34.5,1.0,-10.5); fp.unit_size=5.0; fp.max_distance=32.0; fp.volume_db=-4; fp.bus="Ambience"; fp.autoplay=true; add_child(fp)
 	play_bg('street')
@@ -3899,7 +3930,7 @@ func build_kyoto(o:Vector3):
 		for side in [-1,1]: kyoto_tree(o,side*(5.4+float((k*3)%2)*0.9),-6.0-k*6.5,k+(side+1))
 	kyoto_pagoda(o,-32.0)
 	for q in [["low-poly-shinto-shrine",-8.5,-21.0,90.0],["japanese-tea-house",8.5,-14.0,-90.0],["japanese-machiya-townhouse",8.2,-23.0,-90.0]]:
-		var sh:Node3D=(load("res://models/shuriken/"+q[0]+".glb") as PackedScene).instantiate(); sh.scale=Vector3(0.25,0.25,0.25); sh.position=o+Vector3(q[1],0,q[2]); sh.rotation_degrees.y=q[3]; add_child(sh)
+		var sh:Node3D=inst3("res://models/shuriken/"+q[0]+".glb"); sh.scale=Vector3(0.25,0.25,0.25); sh.position=o+Vector3(q[1],0,q[2]); sh.rotation_degrees.y=q[3]; add_child(sh)
 	# exit marker and signs
 	glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.1,1.6),1.8)
 	tag("京都",o+Vector3(0,5.6,-8.0),0,0.02,Color(1,0.9,0.7),jp)
@@ -3932,7 +3963,7 @@ func build_shinjuku(o:Vector3):
 				if cur-w<-41.0: break
 			else:
 				if cur+w>1.5: break
-			var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+			var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 			var pz:float=(cur-w) if side<0 else cur
 			# side<0: width extends toward -z from the front-left corner, so the corner sits at cur
 			n.position=o+Vector3(side*6.3,0,cur if side<0 else cur)
@@ -3994,7 +4025,7 @@ func build_osaka(o:Vector3):
 				if cur-w<-41.0: break
 			else:
 				if cur+w>1.5: break
-			var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+			var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 			n.position=o+Vector3(7.2 if side>0 else -10.4,0,cur)
 			n.rotation_degrees.y=90.0 if side<0 else -90.0
 			add_child(n)
@@ -4049,7 +4080,7 @@ func build_sendai(o:Vector3):
 				if cur-w<-41.0: break
 			else:
 				if cur+w>1.5: break
-			var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+			var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 			n.position=o+Vector3(side*12.3,0,cur)
 			n.rotation_degrees.y=90.0 if side<0 else -90.0
 			add_child(n)  # natural Kobo palette colours, no tint
@@ -4067,7 +4098,7 @@ func build_sendai(o:Vector3):
 	tag("仙台",o+Vector3(0,6.0,-41.5),0,0.03,Color(0.8,1,0.8),jp)
 
 func shu(nm:String,p:Vector3,ry:float,sc:float=0.25):
-	var n:Node3D=(load("res://models/shuriken/"+nm+".glb") as PackedScene).instantiate(); n.scale=Vector3(sc,sc,sc); n.position=p; n.rotation_degrees.y=ry; add_child(n); return n
+	var n:Node3D=inst3("res://models/shuriken/"+nm+".glb"); n.scale=Vector3(sc,sc,sc); n.position=p; n.rotation_degrees.y=ry; add_child(n); return n
 
 func build_hiroshima(o:Vector3):
 	var names:=["tb_shop_house_3f_01","tb_kanban_shop_2f_01","tb_tenant_building_7f_01","tb_shop_house_3f_01","tb_pencil_building_6f_01"]
@@ -4091,7 +4122,7 @@ func build_hiroshima(o:Vector3):
 				if cur-w<-27.0: break
 			else:
 				if cur+w>1.5: break
-			var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+			var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 			n.position=o+Vector3(side*12.3,0,cur) if side<0 else o+Vector3(12.3,0,cur)
 			n.position.x=o.x+(-12.3 if side<0 else 12.3)
 			n.rotation_degrees.y=90.0 if side<0 else -90.0
@@ -4134,7 +4165,7 @@ func build_okinawa(o:Vector3):
 		var i:=0
 		while i<2:
 			var idx:=(i*2+(0 if side<0 else 1))%names.size(); var w:float=widths[idx]
-			var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+			var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 			n.position=Vector3(o.x+(-12.3 if side<0 else 12.3),0,o.z+cur)
 			n.rotation_degrees.y=90.0 if side<0 else -90.0
 			add_child(n)  # natural Kobo palette colours, no tint
@@ -4167,7 +4198,7 @@ func build_nagasaki(o:Vector3):
 			var i:=0
 			while i<3:
 				var idx:=(i+t*2+(0 if side<0 else 1))%names.size(); var w:float=widths[idx]
-				var n:Node3D=(load("res://models/kobo/"+names[idx]+".glb") as PackedScene).instantiate()
+				var n:Node3D=inst3("res://models/kobo/"+names[idx]+".glb")
 				n.position=Vector3(o.x+side*(14.0+t*8.0),h*2.0-1.0,o.z+cur)
 				n.rotation_degrees.y=90.0 if side<0 else -90.0
 				add_child(n)  # natural Kobo palette colours, no tint
