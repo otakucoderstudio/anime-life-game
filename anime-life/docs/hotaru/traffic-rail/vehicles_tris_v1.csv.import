@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://65i45afiirom"
+
+[deps]
+
+files=["res://docs/hotaru/traffic-rail/vehicles_tris_v1.hero.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.lod1.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.lod2.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.width.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.height.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.length.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.notes.translation"]
+
+source_file="res://docs/hotaru/traffic-rail/vehicles_tris_v1.csv"
+dest_files=["res://docs/hotaru/traffic-rail/vehicles_tris_v1.hero.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.lod1.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.lod2.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.width.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.height.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.length.translation", "res://docs/hotaru/traffic-rail/vehicles_tris_v1.notes.translation"]
+
+[params]
+
+compress=true
+delimiter=0

@@ -1,0 +1,194 @@
+{
+ "bakery": {
+  "room": [
+   5.8,
+   3.1,
+   4.2
+  ],
+  "note": "Godot coords, centre/size, z=-y, floor y=0. Hand-written.",
+  "boxes": [
+   {
+    "id": "bakery_counter",
+    "center": [
+     -0.6,
+     0.5,
+     0.6
+    ],
+    "size": [
+     3.2,
+     1.0,
+     0.75
+    ]
+   },
+   {
+    "id": "bakery_kitchen_keepout",
+    "center": [
+     -0.05,
+     1.0,
+     1.5
+    ],
+    "size": [
+     5.7,
+     2.0,
+     1.1
+    ]
+   },
+   {
+    "id": "bakery_rack_left",
+    "center": [
+     -2.6,
+     0.8,
+     -0.3
+    ],
+    "size": [
+     0.4,
+     1.6,
+     1.8
+    ]
+   },
+   {
+    "id": "bakery_display_table",
+    "center": [
+     -1.2,
+     0.45,
+     -0.9
+    ],
+    "size": [
+     1.1,
+     0.9,
+     1.1
+    ]
+   },
+   {
+    "id": "bakery_cafe_table",
+    "center": [
+     2.1,
+     0.37,
+     -0.6
+    ],
+    "size": [
+     0.8,
+     0.74,
+     0.8
+    ]
+   },
+   {
+    "id": "bakery_chair_a",
+    "center": [
+     2.1,
+     0.45,
+     -1.15
+    ],
+    "size": [
+     0.4,
+     0.9,
+     0.4
+    ]
+   },
+   {
+    "id": "bakery_chair_b",
+    "center": [
+     1.55,
+     0.45,
+     -0.6
+    ],
+    "size": [
+     0.4,
+     0.9,
+     0.4
+    ]
+   },
+   {
+    "id": "bakery_plant_a",
+    "center": [
+     2.5,
+     0.65,
+     -1.7
+    ],
+    "size": [
+     0.4,
+     1.3,
+     0.4
+    ]
+   },
+   {
+    "id": "bakery_plant_b",
+    "center": [
+     -2.5,
+     0.55,
+     -1.7
+    ],
+    "size": [
+     0.4,
+     1.1,
+     0.4
+    ]
+   },
+   {
+    "id": "bakery_wall_back",
+    "center": [
+     0,
+     1.55,
+     2.2
+    ],
+    "size": [
+     6.2,
+     3.1,
+     0.2
+    ]
+   },
+   {
+    "id": "bakery_wall_west",
+    "center": [
+     -3.0,
+     1.55,
+     0
+    ],
+    "size": [
+     0.2,
+     3.1,
+     4.2
+    ]
+   },
+   {
+    "id": "bakery_wall_east",
+    "center": [
+     3.0,
+     1.55,
+     0
+    ],
+    "size": [
+     0.2,
+     3.1,
+     4.2
+    ]
+   },
+   {
+    "id": "bakery_wall_front_l",
+    "center": [
+     -1.75,
+     1.55,
+     -2.2
+    ],
+    "size": [
+     2.6,
+     3.1,
+     0.2
+    ]
+   },
+   {
+    "id": "bakery_wall_front_r",
+    "center": [
+     1.75,
+     1.55,
+     -2.2
+    ],
+    "size": [
+     2.6,
+     3.1,
+     0.2
+    ]
+   }
+  ]
+ }
+}

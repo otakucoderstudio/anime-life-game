@@ -1,0 +1,15 @@
+model,hero_tris,lod1_tris,lod2_tris,width_m,height_m,length_m,notes
+car_hatch,4756,1068,308,1.85,1.40,3.89,
+car_kei_van,4984,1068,308,1.65,1.68,3.84,lod1/lod2 are 0.44 m shorter than hero
+car_taxi,4928,1068,308,1.95,1.56,4.90,
+car_suv,4208,1092,284,2.16,1.87,4.86,
+van_micro,4548,1092,284,2.19,2.31,5.37,
+bus_city,3324,624,220,2.83,3.53,11.02,needs its own turning room
+truck_pickup,6900,1068,308,2.15,1.63,5.58,
+truck_box,6984,1080,320,2.69,2.82,6.72,
+emerg_police,6856,1140,380,2.00,1.56,4.95,
+emerg_ambulance,6616,1152,392,2.25,2.51,6.19,
+emerg_firetruck,6996,1176,416,2.75,2.69,8.25,
+train_loco,5152,728,284,3.80,4.53,19.58,rail
+train_coach,4676,764,284,3.20,4.08,20.60,rail
+train_metro,4968,764,284,2.95,3.99,17.50,rail

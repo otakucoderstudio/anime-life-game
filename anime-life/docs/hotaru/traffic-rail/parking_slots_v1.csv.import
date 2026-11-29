@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bpjhjsr5wknly"
+
+[deps]
+
+files=["res://docs/hotaru/traffic-rail/parking_slots_v1.side.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.x.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.z.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.yaw.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.type.translation"]
+
+source_file="res://docs/hotaru/traffic-rail/parking_slots_v1.csv"
+dest_files=["res://docs/hotaru/traffic-rail/parking_slots_v1.side.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.x.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.z.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.yaw.translation", "res://docs/hotaru/traffic-rail/parking_slots_v1.type.translation"]
+
+[params]
+
+compress=true
+delimiter=0

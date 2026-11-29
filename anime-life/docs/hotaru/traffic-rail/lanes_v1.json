@@ -1,0 +1,131 @@
+{
+ "traffic": "left-hand (Japan); change by swapping lane x/z signs",
+ "lane_offset_from_centre_m": 2.15,
+ "parking_offset_from_centre_m": 5.25,
+ "lanes": [
+  {
+   "road": "main_street",
+   "dir": "north (-z)",
+   "x": -2.15,
+   "z_from": 6.0,
+   "z_to": -112.0
+  },
+  {
+   "road": "main_street",
+   "dir": "south (+z)",
+   "x": 2.15,
+   "z_from": -112.0,
+   "z_to": 6.0
+  },
+  {
+   "road": "side_street_w",
+   "dir": "north (-z)",
+   "x": -72.15,
+   "z_from": 6.0,
+   "z_to": -112.0
+  },
+  {
+   "road": "side_street_w",
+   "dir": "south (+z)",
+   "x": -67.85,
+   "z_from": -112.0,
+   "z_to": 6.0
+  },
+  {
+   "road": "side_street_e",
+   "dir": "north (-z)",
+   "x": 67.85,
+   "z_from": 6.0,
+   "z_to": -112.0
+  },
+  {
+   "road": "side_street_e",
+   "dir": "south (+z)",
+   "x": 72.15,
+   "z_from": -112.0,
+   "z_to": 6.0
+  },
+  {
+   "road": "west_lane",
+   "dir": "north (-z)",
+   "x": -42.15,
+   "z_from": -1.5,
+   "z_to": -93.5
+  },
+  {
+   "road": "west_lane",
+   "dir": "south (+z)",
+   "x": -37.85,
+   "z_from": -93.5,
+   "z_to": -1.5
+  },
+  {
+   "road": "sakura_lane",
+   "dir": "north (-z)",
+   "x": 37.85,
+   "z_from": -20.0,
+   "z_to": -93.5
+  },
+  {
+   "road": "sakura_lane",
+   "dir": "south (+z)",
+   "x": 42.15,
+   "z_from": -93.5,
+   "z_to": -20.0
+  },
+  {
+   "road": "avenue_1",
+   "dir": "east (+x)",
+   "z": -40.9,
+   "x_from": -112.0,
+   "x_to": 112.0
+  },
+  {
+   "road": "avenue_1",
+   "dir": "west (-x)",
+   "z": -36.6,
+   "x_from": 112.0,
+   "x_to": -112.0
+  },
+  {
+   "road": "avenue_2",
+   "dir": "east (+x)",
+   "z": -102.15,
+   "x_from": -112.0,
+   "x_to": 112.0
+  },
+  {
+   "road": "avenue_2",
+   "dir": "west (-x)",
+   "z": -97.85,
+   "x_from": 112.0,
+   "x_to": -112.0
+  },
+  {
+   "road": "north_connector",
+   "dir": "east (+x)",
+   "z": -4.15,
+   "x_from": -48.5,
+   "x_to": -8.5
+  },
+  {
+   "road": "north_connector",
+   "dir": "west (-x)",
+   "z": 0.1499999999999999,
+   "x_from": -8.5,
+   "x_to": -48.5
+  }
+ ],
+ "roundabout": {
+  "centre": [
+   0,
+   -100
+  ],
+  "ring_lane_centre_radius_m": 9.5,
+  "direction": "clockwise seen from above (north up)",
+  "entry_yield": true,
+  "island_radius_m": 6.0,
+  "outer_radius_m": 13.0,
+  "status": "v5 concept, not in v4 map"
+ }
+}
