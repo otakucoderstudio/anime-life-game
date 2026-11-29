@@ -43,7 +43,7 @@ static func place(path: String, pos: Vector3, rot: float, height: float, parent:
 		body.rotation.y = rot
 		body.add_child(cs); parent.add_child(body)
 
-static func build(parent: Node3D, rows: int) -> float:
+static func build(parent: Node3D, rows: int, with_home := false) -> float:
 	var length := rows * 12.0
 	var ground := StaticBody3D.new(); var gs := CollisionShape3D.new(); var gb := BoxShape3D.new()
 	gb.size = Vector3(60, 1, length + 80); gs.shape = gb; gs.position = Vector3(0, -0.5, 0); ground.add_child(gs)
@@ -54,10 +54,18 @@ static func build(parent: Node3D, rows: int) -> float:
 	for i in rows:
 		var z := -i * 12.0
 		for side in [-1, 1]:
+			if with_home and side < 0 and i < 2: continue
 			var bi := (i * 2 + (0 if side < 0 else 1)) % BLD.size()
 			place(BLD[bi], Vector3(side * 12.0, 0, z), (PI * 0.5) if side < 0 else -PI * 0.5, 8.0 + float(bi % 3) * 3.0, parent, true)
 			var pi := (i + bi) % PROPS.size()
 			place(PROPS[pi], Vector3(side * 4.5, 0, z - 5.0), 0.0, 3.0 if pi < 3 else 6.0, parent, pi < 3 or pi == 3)
 			if i % 2 == 0:
 				place(CARS[(i / 2 + (0 if side < 0 else 1)) % CARS.size()], Vector3(side * 3.0, 0, z - 2.0), 0.0, 1.5, parent, true)
+	if with_home:
+		var h := model("models/kbld/home_exterior.glb")
+		if h:
+			h.position = Vector3(-14, 0, -6); h.rotation.y = -PI * 0.5; parent.add_child(h)
+			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+			bx.size = Vector3(12.5, 9.0, 9.3); cs.shape = bx; body.add_child(cs)
+			body.position = Vector3(-13.7, 4.5, -6.0); parent.add_child(body)
 	return length

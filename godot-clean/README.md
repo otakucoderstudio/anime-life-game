@@ -5,3 +5,7 @@ Fresh Godot 4.3 project, same game. Phase 0: foundation and performance budget.
 - `bench/`: street built from the Hotaru kit with Load / Shadows / Pixels switches.
 - `assets/`: all delivered Hotaru packs, merged (newest version wins). Credits in `assets/CREDITS_hotaru.txt` (third-party, use within this game only).
 Phone performance is unmeasured until a device reports numbers from the overlay.
+
+Phase 2: home ground floor (one mesh, one draw call) + front-door walk-out to the street, and walk back in at the gate.
+Known gaps: interior has only floor + outer-wall collision (inner walls are visual only), no front door model in the doorway yet, house exterior has a box collider that is a guess.
+World plan: places (cafe, konbini, library, metro, shops...) are added one at a time as separate scenes after the street is proven on the phone.
