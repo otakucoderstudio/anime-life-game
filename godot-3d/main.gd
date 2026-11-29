@@ -21,7 +21,7 @@ var scene_layer:Control
 var scene_lines:Array=[]
 var scene_i:=0
 var scene_done:={}
-var sc_bg:TextureRect; var sc_name:Label; var sc_txt:Label; var sc_face:TextureRect; var hud_face:TextureRect
+var sc_bg:TextureRect; var sc_name:Label; var sc_txt:Label; var sc_face:TextureRect; var hud_face:TextureRect; var hud_name:Label
 var select_layer:Control
 var who_pick:='girl'
 var stats:={'الدراسة':50,'العلاقات':50,'الصحة':50,'الفلوس':50,'المجتمع':50}
@@ -897,9 +897,11 @@ func build_ui():
 	hud_time=Label.new(); hud_time.add_theme_font_override("font",f); hud_time.add_theme_font_size_override("font_size",20); hud_time.add_theme_color_override("font_color",Color(1,1,1))
 	hud_time.add_theme_color_override("font_outline_color",Color(0.06,0.05,0.14,0.9)); hud_time.add_theme_constant_override("outline_size",4)
 	var ys0:=get_viewport().get_visible_rect().size
-	var panel:=Panel.new(); panel.position=Vector2(ys0.x-330,16); panel.size=Vector2(300,64)
+	var panel:=Panel.new(); panel.position=Vector2(ys0.x-330,16); panel.size=Vector2(300,84)
 	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.15,0.12,0.25,0.92); sb.set_corner_radius_all(20); sb.set_border_width_all(3); sb.border_color=Color(1,0.8,0.9,0.85); sb.shadow_color=Color(0,0,0,0.4); sb.shadow_size=8; sb.shadow_offset=Vector2(0,3); panel.add_theme_stylebox_override("panel",sb); cl.add_child(panel)
-	hud_time.position=Vector2(ys0.x-255,26); hud_time.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(hud_time)
+	hud_name=Label.new(); hud_name.add_theme_font_override("font",f); hud_name.add_theme_font_size_override("font_size",20); hud_name.add_theme_color_override("font_color",Color(1,0.9,0.6)); hud_name.add_theme_color_override("font_outline_color",Color(0.06,0.05,0.14,0.9)); hud_name.add_theme_constant_override("outline_size",4)
+	hud_name.position=Vector2(ys0.x-255,20); hud_name.size=Vector2(158,36); hud_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; hud_name.text_direction=Control.TEXT_DIRECTION_RTL; hud_name.clip_text=true; cl.add_child(hud_name)
+	hud_time.position=Vector2(ys0.x-255,48); hud_time.add_theme_font_size_override("font_size",18); hud_time.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(hud_time)
 	var pf:=Panel.new(); pf.position=Vector2(ys0.x-92,10); pf.size=Vector2(76,76)
 	var sb2:=StyleBoxFlat.new(); sb2.bg_color=Color(1,0.8,0.85); sb2.set_corner_radius_all(14); sb2.set_border_width_all(4); sb2.border_color=Color(0.15,0.12,0.25); pf.add_theme_stylebox_override("panel",sb2); cl.add_child(pf)
 	var img:=load("res://assets_portrait.png") as Texture2D
@@ -1000,6 +1002,7 @@ const FLY_LEN:=6.0
 func refresh_hud_time():
 	var day:=1+int(hud_min/1440.0)
 	hud_time.text="يوم %d، %s، %s"%[day,tod(),["ربيع","صيف","خريف","شتاء"][int((day-1)/7)%4]]
+	hud_name.text=pname
 func intro_flyover():
 	refresh_hud_time()
 	fly_on=true; fly_t=0.0; intro_on=false
@@ -1135,7 +1138,7 @@ func play_voice(ar:String):
 func show_line():
 	sfx('blip',randf_range(0.9,1.15))
 	play_voice(scene_lines[scene_i][1])
-	var l=scene_lines[scene_i]; sc_name.text=l[0]; sc_txt.text=l[1]; sc_face.texture=img_tex("res://art/%s.png"%l[2])
+	var l=scene_lines[scene_i]; sc_name.text=(pname if (l[0]=='أنا' and pname!='') else l[0]); sc_txt.text=l[1]; sc_face.texture=img_tex("res://art/%s.png"%l[2])
 	var ch:Array=l[3] if l.size()>3 else []
 	choices_on=ch.size()>0
 	for k in range(2):
@@ -1464,6 +1467,7 @@ func _process(dt):
 	if day>=29 and not year_shown and mode=='play' and in_room=='': year_shown=true; show_year_end()
 	var ht="يوم %d، %s، %s"%[day,tod(),["ربيع","صيف","خريف","شتاء"][int((day-1)/7)%4]]
 	if ht!=hud_time.text: hud_time.text=ht
+	if hud_name.text!=pname: hud_name.text=pname
 	if mode=='play' and in_room=='' and player.position.x>18.0 and player.position.x<66.0:
 		bench_cd-=dt
 		var bz:float=player.position.z
