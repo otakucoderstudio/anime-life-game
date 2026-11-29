@@ -3004,7 +3004,7 @@ func show_settings():
 		for wi in range(6):
 			var wk:int=wi
 			var wb:=TextureButton.new(); wb.texture_normal=wp_tex(wk); wb.ignore_texture_size=true; wb.stretch_mode=TextureButton.STRETCH_SCALE
-			wb.size=Vector2(cw-6.0,104); wb.position=Vector2(12.0+float(wi%3)*cw,y0+104.0+float(wi/3)*128.0)
+			wb.size=Vector2(cw-6.0,104); wb.position=Vector2(12.0+float(wi%3)*cw,y0+118.0+float(wi/3)*132.0)
 			wb.pressed.connect(func(): ph_wp=wk; phone_prefs_save(); phone_apply_theme(); show_settings()); app_layer.add_child(wb)
 			var fr:=Panel.new(); var fs:=StyleBoxFlat.new(); fs.bg_color=Color(0,0,0,0); fs.set_border_width_all(5 if wk==ph_wp else 2); fs.border_color=Color(1,0.9,0.4) if wk==ph_wp else Color(1,1,1,0.5); fs.set_corner_radius_all(8)
 			fr.add_theme_stylebox_override("panel",fs); fr.size=wb.size; fr.position=wb.position; fr.mouse_filter=Control.MOUSE_FILTER_IGNORE; app_layer.add_child(fr)
