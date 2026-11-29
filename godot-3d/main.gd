@@ -148,11 +148,41 @@ func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1))
 	else:
 		var n:=MeshInstance3D.new(); n.mesh=pmeshes[name]; n.material_override=mt; n.transform=xf; add_child(n)
 
+var _asphalt_m:StandardMaterial3D=null
+func asphalt_mat()->StandardMaterial3D:
+	if _asphalt_m!=null: return _asphalt_m
+	var n:=FastNoiseLite.new(); n.seed=11; n.frequency=0.5; n.noise_type=FastNoiseLite.TYPE_SIMPLEX
+	var img:=n.get_image(256,256); img.adjust_bcs(1.5,0.22,1.0)
+	var m:=StandardMaterial3D.new(); m.albedo_color=Color(0.34,0.34,0.37); m.albedo_texture=ImageTexture.create_from_image(img); m.roughness=0.9
+	m.uv1_world_triplanar=true; m.uv1_scale=Vector3(0.12,0.12,0.12); m.texture_repeat=true
+	_asphalt_m=m; return m
+var _walk_m:StandardMaterial3D=null
+func walk_mat()->StandardMaterial3D:
+	if _walk_m!=null: return _walk_m
+	var img:=Image.create(128,128,false,Image.FORMAT_RGB8); img.fill(Color(0.85,0.82,0.78))
+	for i in range(128):
+		for j in [0,1,64,65]:
+			img.set_pixel(j,i,Color(0.64,0.6,0.56)); img.set_pixel(i,j,Color(0.64,0.6,0.56))
+	var m:=StandardMaterial3D.new(); m.albedo_color=Color(0.96,0.94,0.9); m.albedo_texture=ImageTexture.create_from_image(img); m.roughness=0.95
+	m.uv1_world_triplanar=true; m.uv1_scale=Vector3(0.25,0.25,0.25); m.texture_repeat=true
+	_walk_m=m; return m
+var _grass_m:StandardMaterial3D=null
+func grass_mat()->StandardMaterial3D:
+	if _grass_m!=null: return _grass_m
+	var n:=FastNoiseLite.new(); n.seed=23; n.frequency=0.13; n.noise_type=FastNoiseLite.TYPE_SIMPLEX
+	var img:=n.get_image(256,256); img.adjust_bcs(1.3,0.42,1.0)
+	var m:=StandardMaterial3D.new(); m.albedo_color=Color(0.52,0.7,0.42); m.albedo_texture=ImageTexture.create_from_image(img); m.roughness=1.0
+	m.uv1_world_triplanar=true; m.uv1_scale=Vector3(0.05,0.05,0.05); m.texture_repeat=true
+	_grass_m=m; return m
+func plain_box(size:Vector3,pos:Vector3,mt:Material):
+	var mi:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=size; mi.mesh=b; mi.material_override=mt; mi.position=pos
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+
 func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 	var len:=absf(t1-t0); var mid:=(t0+t1)*0.5
 	var P=func(off:float,t:float,y:float)->Vector3: return Vector3(c+off,y,t) if ns else Vector3(t,y,c+off)
 	var S=func(w:float,l:float,h:float)->Vector3: return Vector3(w,h,l) if ns else Vector3(l,h,w)
-	box(self,S.call(9.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
+	plain_box(S.call(9.0,len,0.2),P.call(0.0,mid,-0.1),asphalt_mat())
 	# segments between gaps
 	var lo:=minf(t0,t1); var hi:=maxf(t0,t1)
 	var cuts:=[[lo,hi]]
@@ -169,7 +199,8 @@ func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 		if l2<0.5: continue
 		for side in [-1,1]:
 			box(self,S.call(0.14,l2,0.01),Color(1,1,1),P.call(side*4.0,m2,0.02),false)
-			box(self,S.call(5.4,l2,0.35),Color(0.8,0.76,0.72),P.call(side*7.5,m2,0.0),false)
+			plain_box(S.call(5.4,l2,0.35),P.call(side*7.5,m2,0.0),walk_mat())
+			box(self,S.call(0.5,l2,0.02),Color(0.92,0.76,0.18),P.call(side*6.4,m2,0.185),false)
 			box(self,S.call(0.4,l2,0.5),Color(0.72,0.7,0.68),P.call(side*4.9,m2,0.05),false)
 		var n:=int(l2/4.0)
 		for k in range(n): box(self,S.call(0.12,2.2,0.01),Color(0.98,0.98,0.9),P.call(0.0,sg[0]+2.0+k*4.0,0.02),false)
@@ -441,11 +472,12 @@ func build_street():
 	batching=true
 	skyline()
 	make_doors()
-	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
+	plain_box(Vector3(320,0.2,320),Vector3(0,-0.25,-50),grass_mat())
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
 	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(9.0,118.0); wet.mesh=wp
-	var wm:=StandardMaterial3D.new(); wm.albedo_color=Color(0.25,0.28,0.45,0.42); wm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; wm.metallic=0.9; wm.metallic_specular=1.0; wm.roughness=0.1
-	wet.material_override=wm; wet.position=Vector3(0,0.035,-53); add_child(wet)
+	wp.size=Vector2(3.2,70.0)
+	var wm:=StandardMaterial3D.new(); wm.albedo_color=Color(0.25,0.28,0.45,0.38); wm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; wm.metallic=0.9; wm.metallic_specular=1.0; wm.roughness=0.1
+	wet.material_override=wm; wet.position=Vector3(-2.1,0.035,-40); add_child(wet)
 	for c in range(4):
 		var zc=-c*36.0-6
 		for k in range(8): box(self,Vector3(8.0,0.01,0.55),Color(1,1,1),Vector3(0,0.025,zc-k*1.0),false)
