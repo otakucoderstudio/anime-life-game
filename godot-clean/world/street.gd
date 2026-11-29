@@ -3,7 +3,8 @@ extends RefCounted
 const A := "res://assets/"
 const BLD := ["models/kbld/house_a.glb","models/kbld/house_b.glb","models/kbld/house_cottage.glb","models/kbld/house_duplex.glb","models/kbld/apartment_a.glb","models/kbld/apartment_b.glb","models/kbld/house_machiya.glb","models/kbld/house_terrace.glb"]
 const PROPS := ["street/lamp_post_a.glb","street/vending_snack.glb","street/bollard.glb","trees/street_tree.glb","trees/sakura_a.glb","plants/hedge_run.glb"]
-const CARS := ["models/props/car_hatch.glb","models/props/car_kei_van.glb","models/props/car_taxi.glb"]
+const CARS := ["models/props/car_hatch.glb","models/props/car_kei_van.glb","models/props/car_taxi.glb","models/vehicles/car_suv.glb","models/vehicles/van_micro.glb"]
+const CAR_H := {"car_suv": 1.75, "van_micro": 2.0}
 static var cache := {}
 
 static func model(path: String) -> Node3D:
@@ -55,13 +56,17 @@ static func build(parent: Node3D, rows: int, with_home := false) -> float:
 		var z := -i * 12.0
 		for side in [-1, 1]:
 			if with_home and side < 0 and i < 2: continue
+			if with_home and side > 0 and i == 3: continue  # the konbini stands here
 			var bi := (i * 2 + (0 if side < 0 else 1)) % BLD.size()
 			place(BLD[bi], Vector3(side * 12.0, 0, z), (PI * 0.5) if side < 0 else -PI * 0.5, 8.0 + float(bi % 3) * 3.0, parent, true)
 			var pi := (i + bi) % PROPS.size()
 			place(PROPS[pi], Vector3(side * 4.5, 0, z - 5.0), 0.0, 3.0 if pi < 3 else 6.0, parent, pi < 3 or pi == 3)
 			if i % 2 == 0:
-				place(CARS[(i / 2 + (0 if side < 0 else 1)) % CARS.size()], Vector3(side * 3.0, 0, z - 2.0), 0.0, 1.5, parent, true)
+				var cp: String = CARS[(i / 2 + (0 if side < 0 else 1)) % CARS.size()]
+				place(cp, Vector3(side * 3.0, 0, z - 2.0), 0.0, CAR_H.get(cp.get_file().get_basename(), 1.5), parent, true)
 	if with_home:
+		place("models/props/shop_konbini.glb", Vector3(11.0, 0, -35.0), PI * 0.5, 4.75, parent, true)
+		place("models/vehicles/bus_city.glb", Vector3(3.2, 0, -84.0), 0.0, 3.2, parent, true)
 		var h := model("models/kbld/home_exterior.glb")
 		if h:
 			h.position = Vector3(-14, 0, -6); h.rotation.y = -PI * 0.5; parent.add_child(h)

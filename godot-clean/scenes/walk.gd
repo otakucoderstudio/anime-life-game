@@ -30,6 +30,7 @@ func _ready() -> void:
 func _signs() -> void:
 	for id in Game.PLACES:
 		var pl: Array = Game.PLACES[id]
+		if pl.size() > 3 and pl[3] == "door": continue
 		var l := Label3D.new(); l.text = pl[2]; l.font_size = 64; l.pixel_size = 0.006; l.font = load("res://assets/fonts/Cairo-Bold.ttf"); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.position = pl[0] + Vector3(0.8, 3.2, 0); l.outline_size = 24; l.modulate = Color(0.6, 1.0, 0.75); add_child(l)
 		var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.1, 3.0, 2.2); m.mesh = b; m.position = pl[0] + Vector3(1.4, 1.5, 0)
