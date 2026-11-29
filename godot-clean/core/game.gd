@@ -8,3 +8,12 @@ const OUT_SPAWN := Vector3(-5.2, 0.2, -8.85)  # standing outside the gate
 
 static var home_floor := 0
 static var home_spawn := Vector3.INF
+
+# Places the player can enter from the street: id -> [street trigger position, street spawn when coming out, label]
+const PLACES := {
+	"konbini": [Vector3(5.2, 0, -35.0), Vector3(3.6, 0.2, -35.0), "كونبيني"],
+}
+static var place := "konbini"
+static var place_leaving := false
+static var street_spawn := Vector3.INF
+static var street_yaw := 0.0
