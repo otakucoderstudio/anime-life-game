@@ -22,3 +22,6 @@ Road, sidewalk and wall textures: assets built by Instinct for the Anime Life ga
 
 ## Hotaru assets
 Assets built by Instinct for the Anime Life game. Free to use within this game project only. Covers the trees and plants, phone icons, tableware props, phones, bicycle, street cats and textures.
+
+## Hotaru player home
+Player house exterior, floors, door and girl/boy bedrooms: assets built by Instinct for the Anime Life game. Free to use within this game project only.
