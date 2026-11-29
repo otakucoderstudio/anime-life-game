@@ -10,6 +10,14 @@ on:
         description: 'What this milestone build contains (shown in the release notes)'
         required: false
         default: ''
+      project:
+        description: 'Godot project folder to build'
+        required: false
+        default: 'godot-3d'
+      tag:
+        description: 'Release tag to publish to'
+        required: false
+        default: 'apk-m8'
   push:
     tags:
       - 'apk-*'
@@ -66,31 +74,31 @@ jobs:
       - name: Import project
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --import || true
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --import || true
 
       - name: Export debug APK
         run: |
           set -euo pipefail
-          mkdir -p godot-3d/build
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --export-debug "Android" build/animelife.apk
-          ls -la godot-3d/build
+          mkdir -p ${{ inputs.project || 'godot-3d' }}/build
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --export-debug "Android" build/animelife.apk
+          ls -la ${{ inputs.project || 'godot-3d' }}/build
 
       - uses: actions/upload-artifact@v4
         with:
           name: animelife-debug-apk
-          path: godot-3d/build/animelife.apk
+          path: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
           if-no-files-found: error
 
       # Direct download link on a phone: the asset of the rolling "apk-latest" release.
-      - name: Publish APK to the apk-m5b release
+      - name: Publish APK to the release tag
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-m5b
+          tag_name: ${{ inputs.tag || 'apk-m8' }}
           name: Anime Life debug APK (m5b)
           body: |
             Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
             ${{ inputs.note }}
             Debug-signed for testing only, not a release build.
-            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-m5b/animelife.apk
-          files: godot-3d/build/animelife.apk
+            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/${{ inputs.tag || 'apk-m8' }}/animelife.apk
+          files: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
           fail_on_unmatched_files: true
