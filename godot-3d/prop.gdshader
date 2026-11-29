@@ -43,6 +43,8 @@ void fragment(){
 	// calmer palette: pull saturation down, keep the light accents
 	float lum = dot(c, vec3(0.3,0.59,0.11));
 	c = mix(vec3(lum), c, (COLOR.a >= 0.25 && COLOR.a < 0.75) ? 0.95 : 0.78);
+	// keep the brightest whites from blowing out in daylight
+	c *= 1.0 - 0.16*smoothstep(0.7,1.0,dot(c, vec3(0.3,0.59,0.11)));
 	// paper grain
 	c *= 0.965 + 0.07*h21(floor(lp.xz*9.0)+floor(lp.y*9.0));
 	ALBEDO = c;
