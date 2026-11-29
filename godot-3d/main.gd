@@ -733,22 +733,30 @@ func spawn_npcs():
 	no_outline=false
 func _nox():
 	no_outline=false
+func _sync_hud():
+	if scene_layer==null: return
+	var hid:=int(scene_layer.visible)
+	if hid==_hud_state: return
+	_hud_state=hid
+	for w in hud_widgets:
+		if is_instance_valid(w): w.visible=(hid==0)
+	if hid==0: refresh_badge()
 func build_ui():
 	var cl:=CanvasLayer.new(); add_child(cl); ui=cl
 	var f:Font=load("res://fonts/arabic.ttf")
 	var lb:=Label.new(); loc_lbl=lb; lb.text="شيبويا، طوكيو"; lb.add_theme_font_override("font",f); lb.add_theme_font_size_override("font_size",34)
 	lb.add_theme_color_override("font_outline_color",Color(0.3,0.1,0.4)); lb.add_theme_constant_override("outline_size",10)
-	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb)
+	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb); hud_widgets.append(lb)
 	hud_time=Label.new(); hud_time.add_theme_font_override("font",f); hud_time.add_theme_font_size_override("font_size",20); hud_time.add_theme_color_override("font_color",Color(1,1,1))
 	var ys0:=get_viewport().get_visible_rect().size
 	var panel:=Panel.new(); panel.position=Vector2(ys0.x-330,16); panel.size=Vector2(300,64)
-	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.15,0.12,0.25,0.88); sb.set_corner_radius_all(18); panel.add_theme_stylebox_override("panel",sb); cl.add_child(panel)
-	hud_time.position=Vector2(ys0.x-255,26); hud_time.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(hud_time)
+	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.15,0.12,0.25,0.88); sb.set_corner_radius_all(18); panel.add_theme_stylebox_override("panel",sb); cl.add_child(panel); hud_widgets.append(panel)
+	hud_time.position=Vector2(ys0.x-255,26); hud_time.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(hud_time); hud_widgets.append(hud_time)
 	var pf:=Panel.new(); pf.position=Vector2(ys0.x-92,10); pf.size=Vector2(76,76)
-	var sb2:=StyleBoxFlat.new(); sb2.bg_color=Color(1,0.8,0.85); sb2.set_corner_radius_all(14); sb2.set_border_width_all(4); sb2.border_color=Color(0.15,0.12,0.25); pf.add_theme_stylebox_override("panel",sb2); cl.add_child(pf)
+	var sb2:=StyleBoxFlat.new(); sb2.bg_color=Color(1,0.8,0.85); sb2.set_corner_radius_all(14); sb2.set_border_width_all(4); sb2.border_color=Color(0.15,0.12,0.25); pf.add_theme_stylebox_override("panel",sb2); cl.add_child(pf); hud_widgets.append(pf)
 	var img:=load("res://assets_portrait.png") as Texture2D
 	if img:
-		var tr:=TextureRect.new(); hud_face=tr; tr.texture=img; tr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; tr.custom_minimum_size=Vector2(68,68); tr.position=pf.position+Vector2(4,4); tr.size=Vector2(68,68); tr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; cl.add_child(tr)
+		var tr:=TextureRect.new(); hud_face=tr; tr.texture=img; tr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; tr.custom_minimum_size=Vector2(68,68); tr.position=pf.position+Vector2(4,4); tr.size=Vector2(68,68); tr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; cl.add_child(tr); hud_widgets.append(tr)
 	var clock:=Control.new(); clock.position=Vector2(ys0.x-304,26); cl.add_child(clock)
 	clock.draw.connect(func():
 		clock.draw_circle(Vector2(8,22),26,Color(0.7,0.7,1)); clock.draw_circle(Vector2(8,22),21,Color(1,1,1))
@@ -756,11 +764,12 @@ func build_ui():
 		clock.draw_line(Vector2(8,22),Vector2(8,22)+Vector2(cos(a),sin(a))*11,Color(0.1,0.1,0.2),3)
 		clock.draw_line(Vector2(8,22),Vector2(8,22)+Vector2(cos(a2),sin(a2))*17,Color(0.1,0.1,0.2),2))
 	hud_clock=clock
+	hud_widgets.append(clock)
 	var hint:=Label.new(); hint.text="اسحب الدائرة للمشي"; hint.add_theme_font_override("font",f); hint.add_theme_font_size_override("font_size",22)
-	hint.position=Vector2(40,560); hint.name="hint"; cl.add_child(hint)
-	base=Control.new(); base.position=Vector2(170,560); cl.add_child(base)
+	hint.position=Vector2(40,560); hint.name="hint"; cl.add_child(hint); hud_widgets.append(hint)
+	base=Control.new(); base.position=Vector2(170,560); cl.add_child(base); hud_widgets.append(base)
 	base.draw.connect(func(): base.draw_circle(Vector2.ZERO,80,Color(1,1,1,0.25)))
-	knob=Control.new(); knob.position=Vector2(170,560); cl.add_child(knob)
+	knob=Control.new(); knob.position=Vector2(170,560); cl.add_child(knob); hud_widgets.append(knob)
 	knob.draw.connect(func(): knob.draw_circle(Vector2.ZERO,38,Color(1,0.7,0.85,0.8)))
 	base.queue_redraw(); knob.queue_redraw()
 	var ys:=get_viewport().get_visible_rect().size
@@ -804,11 +813,12 @@ func pick(who:String):
 func build_scene_ui():
 	var vs:=get_viewport().get_visible_rect().size
 	scene_layer=Control.new(); scene_layer.size=vs; scene_layer.visible=false; ui.add_child(scene_layer)
+	var bgb:=ColorRect.new(); bgb.color=Color(0.09,0.08,0.18); bgb.size=vs; scene_layer.add_child(bgb)
 	sc_bg=TextureRect.new(); sc_bg.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sc_bg.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; sc_bg.size=vs; scene_layer.add_child(sc_bg)
 	var box:=Panel.new(); box.size=Vector2(vs.x-80,170); box.position=Vector2(40,vs.y-200)
 	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.12,0.1,0.25,0.9); sb.set_corner_radius_all(22); sb.set_border_width_all(3); sb.border_color=Color(1,0.75,0.85); box.add_theme_stylebox_override("panel",sb); scene_layer.add_child(box)
-	sc_face=TextureRect.new(); sc_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sc_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; sc_face.size=Vector2(190,190); sc_face.position=Vector2(vs.x-260,vs.y-250); scene_layer.add_child(sc_face)
-	sc_name=lbl("",34,Vector2(vs.x-480,vs.y-190),Color(1,0.8,0.9)); scene_layer.add_child(sc_name)
+	sc_face=TextureRect.new(); sc_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sc_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; sc_face.size=Vector2(150,150); sc_face.position=Vector2(vs.x-204,vs.y-190); scene_layer.add_child(sc_face)
+	sc_name=lbl("",34,Vector2(vs.x-450,vs.y-182),Color(1,0.8,0.9)); scene_layer.add_child(sc_name)
 	sc_txt=lbl("",30,Vector2(80,vs.y-150)); sc_txt.size=Vector2(vs.x-380,100); sc_txt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; sc_txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; scene_layer.add_child(sc_txt)
 	scene_layer.add_child(lbl("اضغط للمتابعة",22,Vector2(60,vs.y-45),Color(1,1,0.8)))
 	for k in range(2):
@@ -842,7 +852,9 @@ func build_scene_ui():
 func start_scene(key:String,bg:String,lines:Array):
 	if scene_done.has(key): return
 	cur_key=key; scene_done[key]=true; mode='scene'; phone_btn.visible=false; badge.visible=false; joy_vec=Vector2.ZERO; joy_id=-1; knob.position=base.position
-	sc_bg.texture=(img_tex("res://art/%s.jpg"%bg) if bg!="" else null); scene_lines=lines; scene_i=0; scene_layer.visible=true; show_line()
+	var bgk:=bg
+	if bgk=="": bgk=("in_room" if key=='room' else "tokyo")
+	sc_bg.texture=img_tex("res://art/%s.jpg"%bgk); scene_lines=lines; scene_i=0; scene_layer.visible=true; show_line()
 var voice_map:Dictionary={}
 var voice_pl:AudioStreamPlayer
 func play_voice(ar:String):
@@ -1123,6 +1135,7 @@ func door_check(dt:float):
 
 func _process(dt):
 	if loading_layer!=null: return
+	_sync_hud()
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
@@ -1468,13 +1481,15 @@ var street_ret:=Vector3.ZERO
 var street_npcs:=[]
 var exit_btn:Button
 var hearts:Control
+var hud_widgets:Array=[]   # every HUD control that must hide while a dialogue scene is open
+var _hud_state:=-1
 var city_map:TextureRect; var city_dot:Control; var phone_layer:Control; var map_layer:Control; var msg_layer:Control; var phone_btn:Control; var badge:Label
 var msgs:=[]
 var read_ids:={}
 var travel_note:Label
 func build_phone():
 	var vs:=get_viewport().get_visible_rect().size
-	hearts=Control.new(); hearts.position=Vector2(30,80); ui.add_child(hearts)
+	hearts=Control.new(); hearts.position=Vector2(30,80); ui.add_child(hearts); hud_widgets.append(hearts)
 	hearts.draw.connect(func():
 		for i in range(5):
 			var c:=Color(1,0.3,0.45) if i<energy else Color(0.4,0.35,0.5,0.7)
@@ -1484,12 +1499,12 @@ func build_phone():
 	hearts.queue_redraw()
 	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
-	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
+	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn); hud_widgets.append(phone_btn)
 	phone_btn.draw.connect(func():
 		phone_btn.draw_rect(Rect2(30,10,60,100),Color(0.1,0.1,0.18),true); phone_btn.draw_rect(Rect2(36,22,48,70),Color(0.55,0.85,1),true)
 		phone_btn.draw_circle(Vector2(60,100),4,Color(1,1,1)))
 	phone_btn.queue_redraw()
-	badge=lbl("1",26,Vector2(vs.x-84,vs.y-156),Color(1,1,1)); ui.add_child(badge)
+	badge=lbl("1",26,Vector2(vs.x-84,vs.y-156),Color(1,1,1)); ui.add_child(badge); hud_widgets.append(badge)
 	# phone
 	phone_layer=Control.new(); phone_layer.size=vs; phone_layer.visible=false; ui.add_child(phone_layer)
 	var dim:=ColorRect.new(); dim.color=Color(0,0,0,0.55); dim.size=vs; phone_layer.add_child(dim)
