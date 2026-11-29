@@ -192,7 +192,7 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var bk:Node3D=bw.instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
 	if sak:
 		var pp:=Vector3(c-5.9,0,t) if ns else Vector3(t,0,c-5.9)
-		sakura(pp,idx)
+		sakura(pp,idx,0.19)
 	if idx%3==0:
 		var bp:=Vector3(c+6.3,0.2,t-3) if ns else Vector3(t-3,0.2,c+6.3)
 		bike(bp,90.0 if ns else 0.0,Color(0.3,0.5,0.8)); 
@@ -302,7 +302,9 @@ func shop(side:int,z:float,kind:int):
 func planter(p:Vector3,i:int):
 	box(self,Vector3(0.9,0.5,0.9),Color(0.62,0.4,0.3),p+Vector3(0,0.25,0),false)
 	var gc:Color=[Color(0.3,0.68,0.34),Color(0.42,0.75,0.3),Color(0.25,0.6,0.4)][i%3]
-	mesh(self,sph(0.62),gc,p+Vector3(0,0.85,0),false,0.0)
+	mesh(self,sph(0.55),gc.darkened(0.22),p+Vector3(0,0.62,0),false,0.0)
+	mesh(self,sph(0.5),gc,p+Vector3(0.12,0.95,0.06),false,0.0)
+	mesh(self,sph(0.34),gc.lightened(0.18),p+Vector3(-0.08,1.28,-0.04),false,0.0)
 	if i%2==0: mesh(self,sph(0.14),[Color(1,0.5,0.7),Color(1,0.85,0.3),Color(1,1,1)][int(i/2)%3],p+Vector3(0.25,1.2,0.15),false,0.0)
 
 func tokyo_tower(p:Vector3):
@@ -460,12 +462,12 @@ func build_street():
 			aw.rotation_degrees.z=side*14.0
 			planter(Vector3(side*9.1,0,z+3.2+float((i*3)%3)*0.4),i)
 			planter(Vector3(side*9.1,0,z-3.0),i+2)
-		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i) if i%2==0 else null
+		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i,0.19) if i%2==0 else null
 		if i%2==0: pglb("lamp",Vector3(5.7,0.1,-float(i)*9.5-8.6),0.0)
 		else: pglb("lamp",Vector3(-5.7,0.1,-float(i)*9.5-3.0),180.0)
 		if i%2==0: solids.append([Vector2(-5.9,-float(i)*9.5-1),0.35]); solids.append([Vector2(5.7,-float(i)*9.5-8.6),0.22])
 		else: solids.append([Vector2(-5.7,-float(i)*9.5-3.0),0.22])
-		sakura(Vector3(5.9,0,-float(i)*9.5-6),i+3) if i%2==1 else null
+		sakura(Vector3(5.9,0,-float(i)*9.5-6),i+3,0.19) if i%2==1 else null
 		if i%3==0:
 			bike(Vector3(-6.3,0.2,-float(i)*9.5-4),90,Color(0.3,0.5,0.8)); bike(Vector3(-6.3,0.2,-float(i)*9.5-5.0),90,Color(0.85,0.4,0.4))
 			vending2(Vector3(6.2,0.0,-float(i)*9.5+1),-90,Color(0.9,0.2,0.25),0)
@@ -492,12 +494,27 @@ func lamp(p:Vector3):
 	var m:=mesh(self,sph(0.28),Color(1,0.9,0.6),p+Vector3(0,3.5,0),false)
 
 var tree_mat:Material
-func sakura(p:Vector3,i:int):
+var _disc_tex:Texture2D=null
+func ground_disc(pos:Vector3,dia:float,col:Color):
+	if _disc_tex==null:
+		var g:=Gradient.new(); g.set_color(0,Color(1,1,1,1)); g.set_color(1,Color(1,1,1,0))
+		var gt:=GradientTexture2D.new(); gt.gradient=g; gt.fill=GradientTexture2D.FILL_RADIAL; gt.fill_from=Vector2(0.5,0.5); gt.fill_to=Vector2(1.0,0.5); gt.width=128; gt.height=128
+		_disc_tex=gt
+	var m:=StandardMaterial3D.new(); m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color=col; m.albedo_texture=_disc_tex
+	var mi:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(dia,dia); mi.mesh=q; mi.material_override=m
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.position=pos+Vector3(0,0.04,0); add_child(mi)
+
+func sakura(p:Vector3,i:int,gy:=0.05):
 	var nm:="sakura_"+str(i%3)
-	if tree_mat==null: tree_mat=pmat(Color(1,1,1),Color(1,0.78,0.88)).duplicate(); var lc:=Color(1,0.78,0.88).srgb_to_linear(); (tree_mat as ShaderMaterial).set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+	if tree_mat==null:
+		tree_mat=pmat(Color(1,1,1),Color(1,0.78,0.88)).duplicate(); var lc:=Color(1,0.78,0.88).srgb_to_linear(); (tree_mat as ShaderMaterial).set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+		(tree_mat as ShaderMaterial).set_shader_parameter("shade_color",Vector4(0.66,0.45,0.72,1.0))
 	if not pmeshes.has(nm): pglb_load(nm)
 	var n:=MeshInstance3D.new(); n.mesh=pmeshes[nm]; n.material_override=tree_mat
-	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))),p); n.visibility_range_end=90.0; add_child(n)
+	var sc:=0.85+float((i*37)%41)/100.0
+	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))).scaled(Vector3(sc,sc,sc)),p); n.visibility_range_end=90.0; add_child(n)
+	ground_disc(p+Vector3(0,gy,0),3.6*sc,Color(1,0.72,0.84,0.4))
 func pglb_load(name:String):
 	var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
 	var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
