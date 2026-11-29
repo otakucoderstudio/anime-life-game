@@ -49,14 +49,12 @@ func mesh_xf(parent:Node,m:Mesh,c:Color,xf:Transform3D,outline:=true,th:=0.025)-
 	var mt:=mat(c,outline,th)
 	if batching and (parent==self or (parent is Node3D and parent.get_parent()==self and parent!=player)):
 		var pxf:Transform3D=Transform3D.IDENTITY if parent==self else (parent as Node3D).transform
-		var fx_:=pxf*xf; bt(mt,fx_.origin).append_from(m,0,Transform3D(Basis(),-chunk_o(fx_.origin))*fx_)
+		var fx_:=pxf*xf; bt(mt,fx_.origin).append_from(m,0,Transform3D(Basis(),-ALUtil.chunk_o(fx_.origin))*fx_)
 		return MeshInstance3D.new()
 	var n:=MeshInstance3D.new(); n.mesh=m; n.material_override=mt; n.transform=xf; parent.add_child(n); return n
-func chunk_o(o:Vector3)->Vector3:
-	return Vector3(floor(o.x/45.0)*45.0+22.5,0,floor(o.z/45.0)*45.0+22.5)
 func bt(mt:Material,o:Vector3)->SurfaceTool:
 	var key:=str(mt.get_instance_id())+"_"+str(int(floor(o.x/45.0)))+"_"+str(int(floor(o.z/45.0)))
-	if not batches.has(key): batches[key]={"mt":mt,"st":SurfaceTool.new(),"o":chunk_o(o)}
+	if not batches.has(key): batches[key]={"mt":mt,"st":SurfaceTool.new(),"o":ALUtil.chunk_o(o)}
 	return batches[key].st
 func occ_audit():
 	var n:=0
@@ -76,10 +74,6 @@ func mesh(parent:Node,m:Mesh,c:Color,pos:=Vector3.ZERO,outline:=true,th:=0.025)-
 	var n:=MeshInstance3D.new(); n.mesh=m; n.material_override=mat(c,outline,th); n.position=pos; parent.add_child(n); return n
 func box(parent:Node,size:Vector3,c:Color,pos:Vector3,outline:=true)->MeshInstance3D:
 	var b:=BoxMesh.new(); b.size=size; return mesh(parent,b,c,pos,outline,0.04)
-func cap(r:float,h:float)->CapsuleMesh:
-	var m:=CapsuleMesh.new(); m.radius=r; m.height=h; m.radial_segments=10; m.rings=3; return m
-func sph(r:float)->SphereMesh:
-	var m:=SphereMesh.new(); m.radius=r; m.height=r*2; m.radial_segments=12; m.rings=6; return m
 
 var loading_layer:CanvasLayer=null
 func _ready():
@@ -156,7 +150,7 @@ func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1))
 		var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
 	var xf:=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)),pos); var mt:=pmat(tint,acc,1.0 if (name.begins_with('bld') or name=='lamp') else 0.0)
 	if batching:
-		bt(mt,pos).append_from(pmeshes[name],0,Transform3D(Basis(),-chunk_o(pos))*xf)
+		bt(mt,pos).append_from(pmeshes[name],0,Transform3D(Basis(),-ALUtil.chunk_o(pos))*xf)
 	else:
 		var n:=MeshInstance3D.new(); n.mesh=pmeshes[name]; n.material_override=mt; n.transform=xf; add_child(n)
 
@@ -319,8 +313,8 @@ func shop(side:int,z:float,kind:int):
 func planter(p:Vector3,i:int):
 	box(self,Vector3(0.9,0.5,0.9),Color(0.62,0.4,0.3),p+Vector3(0,0.25,0),false)
 	var gc:Color=[Color(0.3,0.68,0.34),Color(0.42,0.75,0.3),Color(0.25,0.6,0.4)][i%3]
-	mesh(self,sph(0.62),gc,p+Vector3(0,0.85,0),false,0.0)
-	if i%2==0: mesh(self,sph(0.14),[Color(1,0.5,0.7),Color(1,0.85,0.3),Color(1,1,1)][int(i/2)%3],p+Vector3(0.25,1.2,0.15),false,0.0)
+	mesh(self,ALUtil.sph(0.62),gc,p+Vector3(0,0.85,0),false,0.0)
+	if i%2==0: mesh(self,ALUtil.sph(0.14),[Color(1,0.5,0.7),Color(1,0.85,0.3),Color(1,1,1)][int(i/2)%3],p+Vector3(0.25,1.2,0.15),false,0.0)
 
 func tokyo_tower(p:Vector3):
 	var was:=batching; batching=false
@@ -344,13 +338,6 @@ func station(p:Vector3):
 func izk(nm:String,pos:Vector3,ry:float=0.0,sc:float=1.0)->Node3D:
 	var n:Node3D=(load("res://models/izk/"+nm+".glb") as PackedScene).instantiate()
 	n.position=pos; n.rotation_degrees.y=ry; n.scale=Vector3(sc,sc,sc); add_child(n); return n
-func node_aabb(n:Node)->AABB:
-	var bb:=AABB(); var first:=true
-	for mi in n.find_children('*','MeshInstance3D',true,false):
-		var a:AABB=(mi as MeshInstance3D).global_transform*(mi as MeshInstance3D).get_aabb()
-		if first: bb=a; first=false
-		else: bb=bb.merge(a)
-	return bb
 
 func izk_front(side:int,z:float,i:int):
 	var ry:float=90.0 if side<0 else -90.0
@@ -614,7 +601,7 @@ func build_street():
 
 func lamp(p:Vector3):
 	box(self,Vector3(0.15,3.4,0.15),Color(0.3,0.25,0.35),p+Vector3(0,1.7,0))
-	var m:=mesh(self,sph(0.28),Color(1,0.9,0.6),p+Vector3(0,3.5,0),false)
+	var m:=mesh(self,ALUtil.sph(0.28),Color(1,0.9,0.6),p+Vector3(0,3.5,0),false)
 
 var tree_mat:Material
 var sakura_names:=["sakura_a","sakura_b","sakura_c"]
@@ -636,7 +623,7 @@ func pglb_load(name:String):
 
 func limb(parent:Node,pos:Vector3,len:float,r:float,c:Color)->Node3D:
 	var pivot:=Node3D.new(); pivot.position=pos; parent.add_child(pivot)
-	mesh(pivot,cap(r,len),c,Vector3(0,-len/2,0),true,0.02)
+	mesh(pivot,ALUtil.cap(r,len),c,Vector3(0,-len/2,0),true,0.02)
 	return pivot
 
 
@@ -692,33 +679,33 @@ func make_girl_old(skin:Color,hair:Color,top:Color,skirtc:Color,ribbon:Color,lon
 	var d:={}
 	d.legl=limb(root,Vector3(-0.12,0.9,0),0.9,0.075,skin); d.legr=limb(root,Vector3(0.12,0.9,0),0.9,0.075,skin)
 	for sx in [-1,1]:
-		mesh(root,cap(0.085,0.45),sock,Vector3(sx*0.12,0.33,0),true,0.015)
-		var sh:=mesh(root,sph(0.11),Color(0.25,0.15,0.2),Vector3(sx*0.12,0.07,0.05),true,0.015); sh.scale=Vector3(1,0.6,1.5)
-	mesh(root,cap(0.23,0.75),Color(1,1,1),Vector3(0,1.32,0))
-	var col:=mesh(root,cap(0.25,0.4),top,Vector3(0,1.5,0),true,0.02); col.scale=Vector3(1.05,0.4,1.05)
-	var bow:=mesh(root,sph(0.07),ribbon,Vector3(0,1.5,0.22),false); bow.scale=Vector3(1.8,1,0.7)
+		mesh(root,ALUtil.cap(0.085,0.45),sock,Vector3(sx*0.12,0.33,0),true,0.015)
+		var sh:=mesh(root,ALUtil.sph(0.11),Color(0.25,0.15,0.2),Vector3(sx*0.12,0.07,0.05),true,0.015); sh.scale=Vector3(1,0.6,1.5)
+	mesh(root,ALUtil.cap(0.23,0.75),Color(1,1,1),Vector3(0,1.32,0))
+	var col:=mesh(root,ALUtil.cap(0.25,0.4),top,Vector3(0,1.5,0),true,0.02); col.scale=Vector3(1.05,0.4,1.05)
+	var bow:=mesh(root,ALUtil.sph(0.07),ribbon,Vector3(0,1.5,0.22),false); bow.scale=Vector3(1.8,1,0.7)
 	var skirt:=CylinderMesh.new(); skirt.top_radius=0.2; skirt.bottom_radius=0.42; skirt.height=0.38
 	mesh(root,skirt,skirtc,Vector3(0,0.98,0),true,0.025)
 	d.arml=limb(root,Vector3(-0.31,1.56,0),0.65,0.06,Color(1,1,1)); d.armr=limb(root,Vector3(0.31,1.56,0),0.65,0.06,Color(1,1,1))
-	for p in [d.arml,d.armr]: mesh(p,sph(0.065),skin,Vector3(0,-0.68,0),false)
-	var neck:=mesh(root,cap(0.07,0.2),skin,Vector3(0,1.72,0),false)
+	for p in [d.arml,d.armr]: mesh(p,ALUtil.sph(0.065),skin,Vector3(0,-0.68,0),false)
+	var neck:=mesh(root,ALUtil.cap(0.07,0.2),skin,Vector3(0,1.72,0),false)
 	var head:=Node3D.new(); head.position=Vector3(0,2.0,0); root.add_child(head)
-	var hs:=mesh(head,sph(0.36),skin,Vector3.ZERO); hs.scale=Vector3(1.0,0.92,0.95)
-	var back:=mesh(head,sph(0.4),hair,Vector3(0,0.04,-0.06)); back.scale=Vector3(1.0,0.98,0.95)
-	var fr:=mesh(head,sph(0.38),hair,Vector3(0,0.15,0.04)); fr.scale=Vector3(1.0,0.5,0.9)
+	var hs:=mesh(head,ALUtil.sph(0.36),skin,Vector3.ZERO); hs.scale=Vector3(1.0,0.92,0.95)
+	var back:=mesh(head,ALUtil.sph(0.4),hair,Vector3(0,0.04,-0.06)); back.scale=Vector3(1.0,0.98,0.95)
+	var fr:=mesh(head,ALUtil.sph(0.38),hair,Vector3(0,0.15,0.04)); fr.scale=Vector3(1.0,0.5,0.9)
 	for k in range(5):
-		var bang:=mesh(head,sph(0.1),hair,Vector3((k-2)*0.14,0.2-abs(k-2)*0.03,0.3),true,0.012); bang.scale=Vector3(1,1.5,0.6)
+		var bang:=mesh(head,ALUtil.sph(0.1),hair,Vector3((k-2)*0.14,0.2-abs(k-2)*0.03,0.3),true,0.012); bang.scale=Vector3(1,1.5,0.6)
 	for sx in [-1,1]:
-		var eye:=mesh(head,sph(0.1),Color(1,1,1),Vector3(sx*0.15,-0.02,0.3),false); eye.scale=Vector3(1,1.25,0.4)
-		var iris:=mesh(head,sph(0.075),Color(0.35,0.2,0.65) if hair.v<0.5 else Color(0.2,0.45,0.7),Vector3(sx*0.15,-0.03,0.33),false); iris.scale=Vector3(1,1.3,0.4)
-		mesh(head,sph(0.035),Color(0.08,0.04,0.15),Vector3(sx*0.15,-0.03,0.345),false)
-		mesh(head,sph(0.03),Color(1,1,1),Vector3(sx*0.15+0.03,0.02,0.36),false)
-		var br:=mesh(head,sph(0.05),hair,Vector3(sx*0.15,0.12,0.33),false); br.scale=Vector3(1.6,0.25,0.3)
-		var bl:=mesh(head,sph(0.05),Color(1,0.6,0.65),Vector3(sx*0.22,-0.12,0.3),false); bl.scale=Vector3(1.4,0.6,0.3)
-		var tail:=mesh(head,cap(0.11,0.9),hair,Vector3(sx*0.34,-0.35,-0.12),true,0.02) if long_hair else null
-		var bw:=mesh(head,sph(0.06),ribbon,Vector3(sx*0.3,0.28,0.05),false); bw.scale=Vector3(1.6,1,0.8)
-	mesh(head,sph(0.02),Color(0.9,0.45,0.5),Vector3(0,-0.17,0.34),false)
-	if long_hair: mesh(root,cap(0.2,1.1),hair,Vector3(0,1.45,-0.28),true,0.02)
+		var eye:=mesh(head,ALUtil.sph(0.1),Color(1,1,1),Vector3(sx*0.15,-0.02,0.3),false); eye.scale=Vector3(1,1.25,0.4)
+		var iris:=mesh(head,ALUtil.sph(0.075),Color(0.35,0.2,0.65) if hair.v<0.5 else Color(0.2,0.45,0.7),Vector3(sx*0.15,-0.03,0.33),false); iris.scale=Vector3(1,1.3,0.4)
+		mesh(head,ALUtil.sph(0.035),Color(0.08,0.04,0.15),Vector3(sx*0.15,-0.03,0.345),false)
+		mesh(head,ALUtil.sph(0.03),Color(1,1,1),Vector3(sx*0.15+0.03,0.02,0.36),false)
+		var br:=mesh(head,ALUtil.sph(0.05),hair,Vector3(sx*0.15,0.12,0.33),false); br.scale=Vector3(1.6,0.25,0.3)
+		var bl:=mesh(head,ALUtil.sph(0.05),Color(1,0.6,0.65),Vector3(sx*0.22,-0.12,0.3),false); bl.scale=Vector3(1.4,0.6,0.3)
+		var tail:=mesh(head,ALUtil.cap(0.11,0.9),hair,Vector3(sx*0.34,-0.35,-0.12),true,0.02) if long_hair else null
+		var bw:=mesh(head,ALUtil.sph(0.06),ribbon,Vector3(sx*0.3,0.28,0.05),false); bw.scale=Vector3(1.6,1,0.8)
+	mesh(head,ALUtil.sph(0.02),Color(0.9,0.45,0.5),Vector3(0,-0.17,0.34),false)
+	if long_hair: mesh(root,ALUtil.cap(0.2,1.1),hair,Vector3(0,1.45,-0.28),true,0.02)
 	d.root=root
 	return d
 
@@ -727,29 +714,27 @@ func make_boy_old(skin:Color,hair:Color,spiky:bool,tie:=Color(0.7,0.1,0.15))->Di
 	var navy=Color(0.17,0.3,0.6); var grey=Color(0.5,0.52,0.56)
 	d.legl=limb(root,Vector3(-0.14,0.95,0),0.95,0.09,grey); d.legr=limb(root,Vector3(0.14,0.95,0),0.95,0.09,grey)
 	for sx in [-1,1]:
-		var sh:=mesh(root,sph(0.12),Color(0.3,0.2,0.18),Vector3(sx*0.14,0.07,0.06),true,0.015); sh.scale=Vector3(1,0.6,1.6)
-	var tor:=mesh(root,cap(0.3,0.95),navy,Vector3(0,1.4,0)); tor.scale=Vector3(1.1,1,0.8)
-	mesh(root,box_mesh(0.14,0.5,0.04),Color(1,1,1),Vector3(0,1.5,0.25),false)
-	mesh(root,box_mesh(0.07,0.45,0.04),tie,Vector3(0,1.45,0.27),false)
+		var sh:=mesh(root,ALUtil.sph(0.12),Color(0.3,0.2,0.18),Vector3(sx*0.14,0.07,0.06),true,0.015); sh.scale=Vector3(1,0.6,1.6)
+	var tor:=mesh(root,ALUtil.cap(0.3,0.95),navy,Vector3(0,1.4,0)); tor.scale=Vector3(1.1,1,0.8)
+	mesh(root,ALUtil.box_mesh(0.14,0.5,0.04),Color(1,1,1),Vector3(0,1.5,0.25),false)
+	mesh(root,ALUtil.box_mesh(0.07,0.45,0.04),tie,Vector3(0,1.45,0.27),false)
 	d.arml=limb(root,Vector3(-0.38,1.68,0),0.75,0.075,navy); d.armr=limb(root,Vector3(0.38,1.68,0),0.75,0.075,navy)
-	for p in [d.arml,d.armr]: mesh(p,sph(0.07),skin,Vector3(0,-0.78,0),false)
-	mesh(root,cap(0.08,0.2),skin,Vector3(0,1.9,0),false)
+	for p in [d.arml,d.armr]: mesh(p,ALUtil.sph(0.07),skin,Vector3(0,-0.78,0),false)
+	mesh(root,ALUtil.cap(0.08,0.2),skin,Vector3(0,1.9,0),false)
 	var head:=Node3D.new(); head.position=Vector3(0,2.15,0); root.add_child(head)
-	var hs:=mesh(head,sph(0.34),skin,Vector3.ZERO); hs.scale=Vector3(0.95,1.0,0.95)
-	var top:=mesh(head,sph(0.37),hair,Vector3(0,0.1,-0.03)); top.scale=Vector3(1.0,0.75,1.0)
+	var hs:=mesh(head,ALUtil.sph(0.34),skin,Vector3.ZERO); hs.scale=Vector3(0.95,1.0,0.95)
+	var top:=mesh(head,ALUtil.sph(0.37),hair,Vector3(0,0.1,-0.03)); top.scale=Vector3(1.0,0.75,1.0)
 	for k in range(7 if spiky else 5):
 		var a2=-1.2+k*(2.4/(6 if spiky else 4))
-		var sp:=mesh(head,cap(0.07,0.35 if spiky else 0.2),hair,Vector3(sin(a2)*0.22,0.38,0.05+cos(a2)*0.08),true,0.012)
+		var sp:=mesh(head,ALUtil.cap(0.07,0.35 if spiky else 0.2),hair,Vector3(sin(a2)*0.22,0.38,0.05+cos(a2)*0.08),true,0.012)
 		sp.rotation_degrees.z=-a2*40; sp.rotation_degrees.x=-15
 	for sx in [-1,1]:
-		var eye:=mesh(head,sph(0.08),Color(1,1,1),Vector3(sx*0.14,-0.02,0.28),false); eye.scale=Vector3(1,1.2,0.4)
-		var iris:=mesh(head,sph(0.06),Color(0.25,0.35,0.2) if spiky else Color(0.2,0.25,0.55),Vector3(sx*0.14,-0.03,0.31),false); iris.scale=Vector3(1,1.3,0.4)
-		mesh(head,sph(0.025),Color(1,1,1),Vector3(sx*0.14+0.025,0.01,0.34),false)
-		var br:=mesh(head,sph(0.05),hair,Vector3(sx*0.14,0.1,0.31),false); br.scale=Vector3(1.6,0.25,0.3)
+		var eye:=mesh(head,ALUtil.sph(0.08),Color(1,1,1),Vector3(sx*0.14,-0.02,0.28),false); eye.scale=Vector3(1,1.2,0.4)
+		var iris:=mesh(head,ALUtil.sph(0.06),Color(0.25,0.35,0.2) if spiky else Color(0.2,0.25,0.55),Vector3(sx*0.14,-0.03,0.31),false); iris.scale=Vector3(1,1.3,0.4)
+		mesh(head,ALUtil.sph(0.025),Color(1,1,1),Vector3(sx*0.14+0.025,0.01,0.34),false)
+		var br:=mesh(head,ALUtil.sph(0.05),hair,Vector3(sx*0.14,0.1,0.31),false); br.scale=Vector3(1.6,0.25,0.3)
 	d.root=root
 	return d
-func box_mesh(x:float,y:float,z:float)->BoxMesh:
-	var b:=BoxMesh.new(); b.size=Vector3(x,y,z); return b
 func add_glasses(g:Dictionary):
 	pass
 
@@ -1388,7 +1373,7 @@ func spawn_kickables():
 		elif kind==1:
 			var c:=CylinderMesh.new(); c.top_radius=0.02; c.bottom_radius=0.16; c.height=0.4; mesh(n,c,Color(1,0.45,0.1),Vector3.ZERO,false); r=0.16
 		else:
-			mesh(n,sph(0.16),Color(0.95,0.95,1.0),Vector3.ZERO,false); r=0.16
+			mesh(n,ALUtil.sph(0.16),Color(0.95,0.95,1.0),Vector3.ZERO,false); r=0.16
 		n.position=Vector3(x,phys_ground(x)+r,z)
 		kicks.append({'n':n,'vel':Vector3.ZERO,'ang':Vector3.ZERO,'r':r,'kind':kind})
 func phys_step(dt:float):
@@ -1441,7 +1426,7 @@ func reg_walls(kind:String,before:int):
 			if fp=='' or not (c is Node3D): continue
 			var low:=fp.to_lower()
 			if low.contains('torii') or low.contains('bridge') or low.contains('lamp') or low.contains('lantern') or low.contains('tree'): continue
-			var bb:=node_aabb(c)
+			var bb:=ALUtil.node_aabb(c)
 			if bb.size.y<2.5 or bb.size.x>40 or bb.size.z>40 or bb.size.x<1.0 or bb.size.z<1.0: continue
 			arr.append(Rect2(bb.position.x+0.25,bb.position.z+0.25,bb.size.x-0.5,bb.size.z-0.5))
 	room_walls[kind]=arr
@@ -1571,7 +1556,7 @@ func _physics_process(_d):
 				var nm=['low-poly-shinto-shrine','torii-shrine-gate-set','japanese-machiya-townhouse','traditional-japanese-inn','japanese-tea-house','japanese-snack-shop','ramen-street-stall','five-storey-pagoda']
 				var x:=-4.5*nm.size()
 				for q in nm:
-					var kn:Node3D=(load('res://models/shuriken/'+q+'.glb') as PackedScene).instantiate(); add_child(kn); var bb:=node_aabb(kn); kn.position=Vector3(x,0,0); x+=bb.size.x+3.0; print('SH ',q,' ',bb.size)
+					var kn:Node3D=(load('res://models/shuriken/'+q+'.glb') as PackedScene).instantiate(); add_child(kn); var bb:=ALUtil.node_aabb(kn); kn.position=Vector3(x,0,0); x+=bb.size.x+3.0; print('SH ',q,' ',bb.size)
 			cam.fov=55; cam.position=Vector3(0,9,46); cam.look_at(Vector3(0,3,0))
 		if frames>=20 and frames<70 and ('kcars' in OS.get_cmdline_user_args() or 'kbld' in OS.get_cmdline_user_args()):
 			scene_layer.visible=false; mode='play'; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,20)
@@ -1594,7 +1579,7 @@ func _physics_process(_d):
 			scene_layer.visible=false; mode='play'; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,20)
 			var nms:=["alley_wall_bay","upper_storey_bay","upper_storey_balcony_bay","shopfront_shutter_bay","ramen_shop_front_bay","izakaya_front_bay","alley_roof_cap_bay"]
 			for q in range(nms.size()):
-				var nn:=izk(nms[q],Vector3(-9.0+q*3.2,0,-10.0)); print("AABB ",nms[q]," ",node_aabb(nn))
+				var nn:=izk(nms[q],Vector3(-9.0+q*3.2,0,-10.0)); print("AABB ",nms[q]," ",ALUtil.node_aabb(nn))
 			cam.fov=60; cam.position=Vector3(0,3,-3); cam.look_at(Vector3(0,2,-10))
 		if frames==20 and 'vend' in OS.get_cmdline_user_args():
 			scene_layer.visible=false; mode='play'; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,20)
@@ -2179,8 +2164,8 @@ func room_extras(kind:String):
 			var mr:=make_girl(Color(1,0.86,0.78),Color(0.2,0.12,0.1),Color(0.95,0.5,0.7),Color(0.9,0.9,0.95),Color(1,0.85,0.3),true)
 			spawn_room_npc(kind,mr.root,Vector3(1.7,0,-1.9),"r_mira",[["ميرا","أهلاً في بوتيك ساكورا! كل فستان هنا اتصمم بإيد حد من الحي.","pt_w2",[["أسألها عن الموضة","المجتمع",4,0],["أقيس فستان","العلاقات",3,0]]]])
 		'home':
-			var cat:=Node3D.new(); mesh(cat,sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
-			for sx in [-1,1]: mesh(cat,sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
+			var cat:=Node3D.new(); mesh(cat,ALUtil.sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,ALUtil.sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
+			for sx in [-1,1]: mesh(cat,ALUtil.sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
 			spawn_room_npc(kind,cat,Vector3(0.5,0,1.0),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
 			var bed:=Node3D.new(); spawn_room_npc(kind,bed,Vector3(-2.2,0,-1.2),"r_bed",[["أنا","كفاية النهاردة. أنام وأصحى بكرة بطاقة كاملة.",who_pick,[["أنام للصبح","الصحة",5,5]]]])
 		'class':
@@ -2830,7 +2815,7 @@ func street_dressing():
 				for k in range(3):
 					var pc:Color=pot_c[(i+k)%pot_c.size()]
 					box(self,Vector3(0.42,0.5,0.42),pc,Vector3(x,0.47,z+k*0.62),false)
-					mesh(self,sph(0.3),leaf_c[(i+k)%leaf_c.size()],Vector3(x,0.82,z+k*0.62),false,0.0)
+					mesh(self,ALUtil.sph(0.3),leaf_c[(i+k)%leaf_c.size()],Vector3(x,0.82,z+k*0.62),false,0.0)
 			elif pick==1:
 				# crates stacked by the door
 				box(self,Vector3(0.62,0.5,0.62),crate_c[i%crate_c.size()],Vector3(x,0.47,z),false)
@@ -3056,7 +3041,7 @@ func kyoto_tree(o:Vector3,x:float,z:float,i:int):
 	var cols:=[Color(0.9,0.25,0.12),Color(0.95,0.5,0.15),Color(0.8,0.15,0.15),Color(0.95,0.7,0.2)]
 	var kind:int=i%3
 	if kind==0:
-		for k in range(3): mesh(self,sph(0.9-k*0.1),cols[(i+k)%4],o+Vector3(x+(k-1)*0.5,2.2+k*0.35,z+(k%2)*0.4-0.2))
+		for k in range(3): mesh(self,ALUtil.sph(0.9-k*0.1),cols[(i+k)%4],o+Vector3(x+(k-1)*0.5,2.2+k*0.35,z+(k%2)*0.4-0.2))
 	elif kind==1:
 		# pine: stacked dark-green cones
 		for k in range(4):
@@ -3064,7 +3049,7 @@ func kyoto_tree(o:Vector3,x:float,z:float,i:int):
 			mesh(self,cn,Color(0.14,0.36+k*0.03,0.2),o+Vector3(x,1.7+k*0.7,z))
 	else:
 		# ginkgo: tall golden oval crown
-		var gk:=sph(1.0)
+		var gk:=ALUtil.sph(1.0)
 		for k in range(3): mesh(self,gk,Color(0.98,0.8-0.05*k,0.2),o+Vector3(x+(k-1)*0.25,2.6+k*0.55,z+(k%2)*0.3-0.15))
 	solids.append([Vector2(o.x+x,o.z+z),0.3])
 func kyoto_lantern(o:Vector3,x:float,z:float):
@@ -3081,7 +3066,7 @@ func kyoto_machiya(o:Vector3,side:int,z:float,i:int):
 	kb(o,Vector3(1.2,0.9,0.12),Color(0.15,0.2,0.4),Vector3(fx-side*0.12,2.1,z)).rotation_degrees.y=90
 	var nc:Color=[Color(0.15,0.2,0.4),Color(0.5,0.1,0.15),Color(0.15,0.3,0.25)][i%3]
 	kb(o,Vector3(0.1,0.6,1.8),nc,Vector3(fx-side*0.1,2.35,z))
-	for k in range(2): mesh(self,sph(0.28),Color(1,0.3,0.2),o+Vector3(fx-side*0.5,3.0,z-1.6+k*3.2),false); glow_box(Vector3(0.16,0.16,0.16),Color(1,0.7,0.3),o+Vector3(fx-side*0.5,3.0,z-1.6+k*3.2),1.2)
+	for k in range(2): mesh(self,ALUtil.sph(0.28),Color(1,0.3,0.2),o+Vector3(fx-side*0.5,3.0,z-1.6+k*3.2),false); glow_box(Vector3(0.16,0.16,0.16),Color(1,0.7,0.3),o+Vector3(fx-side*0.5,3.0,z-1.6+k*3.2),1.2)
 	solids.append([Vector2(o.x+fx+side*0.2,o.z+z),2.4])
 func kyoto_pagoda(o:Vector3,z:float):
 	var red:=Color(0.65,0.12,0.1); var dk:=Color(0.16,0.14,0.16)
