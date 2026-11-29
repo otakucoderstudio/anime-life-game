@@ -184,6 +184,22 @@ func overlaps(a0:float,a1:float,gaps:Array)->bool:
 	for g in gaps:
 		if a1>g.x and a0<g.y: return true
 	return false
+# Hotaru houses on the outer side of the outer streets, one in every third slot. Models face +Z; ry turns the front to the street.
+const HOUSE_DEPTH:={"house_cottage":8.8,"house_villa":8.4,"house_machiya":11.7,"house_pencil":7.4,"house_bungalow":13.6}
+func house_for(ns:bool,c:float,side:int,idx:int)->String:
+	if idx%3!=1: return ""
+	var outer:bool=(signf(c)==float(side)) if ns else (c<-60.0 and side<0)
+	if not outer: return ""
+	var names:=["house_cottage","house_villa","house_machiya","house_pencil","house_bungalow"]
+	var hn:String=names[(idx/3+(0 if ns else 2))%names.size()]
+	return hn if ResourceLoader.exists("res://models/kbld/"+hn+".glb") else ""
+func kglb(path:String,pos:Vector3,ry:float):
+	var inst:Node=(load(path) as PackedScene).instantiate()
+	var f:={}; _collect(inst,f)
+	for k in f.values():
+		var mi:=MeshInstance3D.new(); mi.mesh=(k as MeshInstance3D).mesh; mi.material_override=pmat(Color(1,1,1),Color(1,1,1),0.0)
+		mi.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)),pos)*(k as MeshInstance3D).transform; add_child(mi)
+	inst.free()
 func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 	tokyo_tower(Vector3(4,0,-235))
 	station(Vector3(18.5,0,-14))
@@ -194,6 +210,13 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var vi:int=clampi(int(round((h-7.0)/2.2)),0,4)
 		var pos:=Vector3(c+side*13.5,0,t) if ns else Vector3(t,0,c+side*13.5)
 		var ry:float=(0.0 if side<0 else 180.0) if ns else (-90.0 if side<0 else 90.0)
+		var hn:=house_for(ns,c,side,idx)
+		if hn!="":
+			var hd:float=HOUSE_DEPTH[hn]
+			var hp:=Vector3(c+side*(13.0+hd*0.5),0,t) if ns else Vector3(t,0,c+side*(13.0+hd*0.5))
+			var hry:float=((-90.0 if side>0 else 90.0) if ns else (0.0 if side<0 else 180.0))
+			kglb("res://models/kbld/"+hn+".glb",hp,hry)
+			continue
 		var bn:String=["tb_tenant_building_7f_01","tb_mansion_5f_01","tb_pencil_building_6f_01","tb_mansion_5f_01","tb_tenant_building_7f_01"][vi]
 		if ResourceLoader.exists("res://models/kobo/"+bn+".glb"):
 			var bk:Node3D=(load("res://models/kobo/"+bn+".glb") as PackedScene).instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
