@@ -694,6 +694,7 @@ func build_player():
 	var g:=vrm_char('res://models/shino_hq.glb',Color(0.8,0.5,0.32),1.05)
 	player.add_child(g.root); legl=g.legl; legr=g.legr; arml=g.arml; armr=g.armr
 	player.position=Vector3(0,0,2)
+	blob_shadow(player,1.35,1.35)
 	var cols=[[Color(1,0.85,0.75),Color(0.95,0.5,0.6),Color(1,0.7,0.8),Color(0.9,0.5,0.6),Color(1,1,0.4)],[Color(1,0.87,0.78),Color(0.2,0.55,0.55),Color(0.9,0.95,1),Color(0.7,0.4,0.6),Color(0.4,0.9,1)],[Color(0.95,0.8,0.7),Color(0.85,0.7,0.3),Color(1,0.9,0.6),Color(0.5,0.5,0.8),Color(1,0.5,0.3)]]
 	no_outline=true
 	yo_ref=make_boy(Color(0.82,0.58,0.4),Color(0.42,0.24,0.12),true)
@@ -709,7 +710,7 @@ func build_player():
 var yo_ref:Dictionary
 var npcs:=[]
 func add_npc(node:Node3D,pos:Vector3,key:String,bg:String,lines:Array):
-	node.position=pos; add_child(node); npcs.append({"n":node,"key":key,"bg":bg,"lines":lines})
+	node.position=pos; add_child(node); blob_shadow(node,1.2,1.2); npcs.append({"n":node,"key":key,"bg":bg,"lines":lines})
 func spawn_npcs():
 	no_outline=false
 	var ay:=make_girl(Color(1,0.88,0.8),Color(0.45,0.2,0.65),Color(0.17,0.3,0.6),Color(0.5,0.52,0.56),Color(0.85,0.1,0.15),true,true)
@@ -950,11 +951,22 @@ func spawn_cars():
 	for i in range(defs.size()):
 		var n:=Node3D.new(); add_child(n)
 		var kn:Node3D=(load('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb') as PackedScene).instantiate(); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
-		cars.append({"n":n,"si":defs[i][0],"t":defs[i][1],"dir":defs[i][2]})
+		cars.append({"n":n,"si":defs[i][0],"t":defs[i][1],"dir":defs[i][2]}); blob_shadow(n,3.0,4.6)
 	for d2 in [[0,build_truck(),-45.0,1.0],[0,build_moto(),-10.0,-1.0],[0,build_moto(),-70.0,1.0],[0,build_truck(),30.0,-1.0]]:
 		var n2:=Node3D.new(); add_child(n2); n2.add_child(d2[1]); toonify(d2[1],Color(1,1,1),0.008)
 		cars.append({"n":n2,"si":d2[0],"t":d2[2],"dir":d2[3]})
 	add_bumps()
+var blob_tex:Texture2D=null
+func blob_shadow(parent:Node3D,sx:float,sz:float,strength:=0.42):
+	if blob_tex==null:
+		var g:=Gradient.new(); g.set_color(0,Color(1,1,1,1)); g.set_color(1,Color(1,1,1,0))
+		var gt:=GradientTexture2D.new(); gt.gradient=g; gt.fill=GradientTexture2D.FILL_RADIAL; gt.fill_from=Vector2(0.5,0.5); gt.fill_to=Vector2(1.0,0.5); gt.width=128; gt.height=128
+		blob_tex=gt
+	var q:=PlaneMesh.new(); q.size=Vector2(1,1)
+	var m:=StandardMaterial3D.new(); m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color=Color(0.05,0.04,0.1,strength); m.albedo_texture=blob_tex
+	var mi:=MeshInstance3D.new(); mi.mesh=q; mi.material_override=m; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.scale=Vector3(sx,1,sz); mi.position=Vector3(0,0.045,0); parent.add_child(mi)
 func cyl_w(r:float,w:float)->CylinderMesh:
 	var m:=CylinderMesh.new(); m.top_radius=r; m.bottom_radius=r; m.height=w; m.radial_segments=12; return m
 func wheel(par:Node,x:float,y:float,z:float,r:float):
@@ -967,6 +979,7 @@ func build_truck()->Node3D:
 	box(n,Vector3(2.0,1.9,3.5),Color(0.95,0.7,0.2),Vector3(0,1.55,-0.7))
 	for z in [1.8,-1.4,-2.1]:
 		for x in [-0.95,0.95]: wheel(n,x,0.38,z,0.38)
+	blob_shadow(n,2.6,5.6)
 	return n
 func build_moto()->Node3D:
 	var n:=Node3D.new()
@@ -974,6 +987,7 @@ func build_moto()->Node3D:
 	box(n,Vector3(0.3,0.12,0.7),Color(0.1,0.1,0.12),Vector3(0,1.0,-0.3))
 	box(n,Vector3(0.7,0.08,0.08),Color(0.2,0.2,0.2),Vector3(0,1.15,0.55))
 	for z in [0.75,-0.75]: wheel(n,0,0.34,z,0.34)
+	blob_shadow(n,1.5,2.6)
 	return n
 func add_bumps():
 	for z in [-26.0,-52.0,-78.0]:
