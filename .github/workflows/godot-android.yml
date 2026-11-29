@@ -1,0 +1,96 @@
+name: Godot Android debug APK
+
+# Milestone-only debug APK: manual dispatch or a tag push, never on ordinary
+# branch pushes, so the rolling release link only moves at real milestones.
+# Debug keystore only: no project secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'What this milestone build contains (shown in the release notes)'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'apk-*'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Godot 4.3 + export templates
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q -o godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          curl -sSL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q -o templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          rm -rf "$HOME/.local/share/godot/export_templates/4.3.stable"
+          mv templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+          ls "$HOME/.local/share/godot/export_templates/4.3.stable" | head
+
+      - name: Debug keystore + editor settings
+        run: |
+          set -euo pipefail
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+            -keypass android -keystore "$RUNNER_TEMP/debug.keystore" \
+            -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+            -validity 9999 -deststoretype pkcs12
+          mkdir -p "$HOME/.config/godot"
+          {
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+            printf 'export/android/debug_keystore="%s"\n' "$RUNNER_TEMP/debug.keystore"
+            printf 'export/android/debug_keystore_user="androiddebugkey"\n'
+            printf 'export/android/debug_keystore_pass="android"\n'
+            printf 'export/android/android_sdk_path="%s"\n' "$ANDROID_SDK_ROOT"
+          } > "$HOME/.config/godot/editor_settings-4.3.tres"
+          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+
+      - name: Import project
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --import || true
+
+      - name: Export debug APK
+        run: |
+          set -euo pipefail
+          mkdir -p godot-3d/build
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --export-debug "Android" build/animelife.apk
+          ls -la godot-3d/build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animelife-debug-apk
+          path: godot-3d/build/animelife.apk
+          if-no-files-found: error
+
+      # Direct download link on a phone: the asset of the rolling "apk-latest" release.
+      - name: Publish APK to the rolling apk-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Anime Life debug APK (latest)
+          body: |
+            Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
+            ${{ inputs.note }}
+            Debug-signed for testing only, not a release build.
+            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-latest/animelife.apk
+          files: godot-3d/build/animelife.apk
+          fail_on_unmatched_files: true
