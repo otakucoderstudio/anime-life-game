@@ -8,7 +8,8 @@ uniform float glow = 0.0;
 uniform float bands = 3.0;
 varying float up;
 varying vec3 wp;
-void vertex(){ up = normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz).y; wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+varying vec3 lp;
+void vertex(){ up = normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz).y; wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; lp = VERTEX; }
 uniform vec4 shade_color : source_color = vec4(0.6,0.54,0.76,1.0);
 float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
@@ -43,7 +44,7 @@ void fragment(){
 	float lum = dot(c, vec3(0.3,0.59,0.11));
 	c = mix(vec3(lum), c, (COLOR.a >= 0.25 && COLOR.a < 0.75) ? 0.95 : 0.78);
 	// paper grain
-	c *= 0.965 + 0.07*h21(floor(wp.xz*9.0)+floor(wp.y*9.0));
+	c *= 0.965 + 0.07*h21(floor(lp.xz*9.0)+floor(lp.y*9.0));
 	ALBEDO = c;
 }
 void light(){
