@@ -863,7 +863,10 @@ func build_ui():
 	var cl:=CanvasLayer.new(); add_child(cl); ui=cl
 	var f:Font=load("res://fonts/arabic.ttf")
 	var lb:=Label.new(); loc_lbl=lb; lb.text="شيبويا، طوكيو"; lb.add_theme_font_override("font",f); lb.add_theme_font_size_override("font_size",34)
-	lb.add_theme_color_override("font_outline_color",Color(0.3,0.1,0.4)); lb.add_theme_constant_override("outline_size",10)
+	lb.add_theme_font_size_override("font_size",TS[3])
+	lb.add_theme_color_override("font_color",Color(1,1,1))
+	lb.add_theme_color_override("font_outline_color",Color(0.06,0.05,0.1,0.85)); lb.add_theme_constant_override("outline_size",5)
+	lb.add_theme_color_override("font_shadow_color",Color(0,0,0,0.5)); lb.add_theme_constant_override("shadow_offset_x",2); lb.add_theme_constant_override("shadow_offset_y",3); lb.add_theme_constant_override("shadow_outline_size",0)
 	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb)
 	hud_time=Label.new(); hud_time.add_theme_font_override("font",f); hud_time.add_theme_font_size_override("font_size",20); hud_time.add_theme_color_override("font_color",Color(1,1,1))
 	var ys0:=get_viewport().get_visible_rect().size
@@ -902,6 +905,13 @@ func petal_fx():
 
 func img_tex(path:String)->Texture2D:
 	return load(path) as Texture2D
+# fixed type scale: small / body / title / heading / display
+const TS:=[14,18,24,32,44]
+func mood_state()->int:
+	# 2 = great, 1 = normal, 0 = tired
+	if energy<=1 or stats['الصحة']<25: return 0
+	if energy>=4 and stats['الصحة']>=55 and stats['العلاقات']>=55: return 2
+	return 1
 func lbl(txt:String,size:int,pos:Vector2,col:=Color(1,1,1))->Label:
 	var l:=Label.new(); l.text=txt; l.add_theme_font_override("font",ar); l.add_theme_font_size_override("font_size",size); l.add_theme_color_override("font_color",col)
 	l.add_theme_color_override("font_outline_color",Color(0.15,0.1,0.25)); l.add_theme_constant_override("outline_size",8); l.position=pos; l.text_direction=Control.TEXT_DIRECTION_RTL; return l
@@ -1630,20 +1640,36 @@ var read_ids:={}
 var travel_note:Label
 func build_phone():
 	var vs:=get_viewport().get_visible_rect().size
-	hearts=Control.new(); hearts.position=Vector2(30,80); ui.add_child(hearts)
+	# mood + energy row: one face that changes with how the day is going, plus the energy bar
+	hearts=Control.new(); hearts.position=Vector2(24,96); hearts.size=Vector2(190,54); hearts.mouse_filter=Control.MOUSE_FILTER_IGNORE; ui.add_child(hearts)
 	hearts.draw.connect(func():
-		for i in range(5):
-			var c:=Color(1,0.3,0.45) if i<energy else Color(0.4,0.35,0.5,0.7)
-			var p:=Vector2(i*34,0)
-			hearts.draw_circle(p+Vector2(-6,0),9,c); hearts.draw_circle(p+Vector2(6,0),9,c)
-			hearts.draw_colored_polygon(PackedVector2Array([p+Vector2(-14,4),p+Vector2(14,4),p+Vector2(0,22)]),c))
+		var panel:=StyleBoxFlat.new(); panel.bg_color=Color(0.1,0.09,0.18,0.55); panel.set_corner_radius_all(18); panel.set_border_width_all(2); panel.border_color=Color(1,1,1,0.22)
+		hearts.draw_style_box(panel,Rect2(0,0,190,54))
+		var st:=mood_state()
+		var fc:Color=[Color(0.74,0.8,0.96),Color(1,0.86,0.45),Color(1,0.72,0.84)][st]
+		var c:=Vector2(30,27)
+		hearts.draw_circle(c,15,fc)
+		hearts.draw_circle(c+Vector2(-5,-3),2.2,Color(0.18,0.12,0.2)); hearts.draw_circle(c+Vector2(5,-3),2.2,Color(0.18,0.12,0.2))
+		if st==2: hearts.draw_arc(c+Vector2(0,2),5.0,0.4,PI-0.4,12,Color(0.18,0.12,0.2),2.0)
+		elif st==1: hearts.draw_line(c+Vector2(-5,5),c+Vector2(5,5),Color(0.18,0.12,0.2),2.0)
+		else: hearts.draw_arc(c+Vector2(0,8),5.0,PI+0.4,TAU-0.4,12,Color(0.18,0.12,0.2),2.0)
+		var track:=StyleBoxFlat.new(); track.bg_color=Color(0.26,0.26,0.36,0.85); track.set_corner_radius_all(7)
+		hearts.draw_style_box(track,Rect2(54,17,122,20))
+		var ef:float=clampf(float(energy)/5.0,0.0,1.0)
+		if ef>0.0:
+			var fill:=StyleBoxFlat.new(); fill.bg_color=(Color(0.55,0.86,1.0) if ef>0.6 else (Color(1,0.8,0.42) if ef>0.35 else Color(1,0.46,0.46))); fill.set_corner_radius_all(7)
+			hearts.draw_style_box(fill,Rect2(54,17,maxf(12.0,122.0*ef),20)))
 	hearts.queue_redraw()
 	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
 	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
 	phone_btn.draw.connect(func():
-		phone_btn.draw_rect(Rect2(30,10,60,100),Color(0.1,0.1,0.18),true); phone_btn.draw_rect(Rect2(36,22,48,70),Color(0.55,0.85,1),true)
-		phone_btn.draw_circle(Vector2(60,100),4,Color(1,1,1)))
+		var body:=StyleBoxFlat.new(); body.bg_color=Color(0.12,0.12,0.2); body.set_corner_radius_all(15); body.set_border_width_all(3); body.border_color=Color(0.05,0.05,0.1)
+		phone_btn.draw_style_box(body,Rect2(26,4,68,112))
+		var scr:=StyleBoxFlat.new(); scr.bg_color=Color(0.62,0.88,1.0); scr.set_corner_radius_all(8)
+		phone_btn.draw_style_box(scr,Rect2(31,19,58,80))
+		phone_btn.draw_circle(Vector2(60,12),2.4,Color(0.4,0.4,0.5))
+		phone_btn.draw_line(Vector2(50,106),Vector2(70,106),Color(0.78,0.78,0.88),2.5))
 	phone_btn.queue_redraw()
 	badge=lbl("1",26,Vector2(vs.x-84,vs.y-156),Color(1,1,1)); ui.add_child(badge)
 	# phone
