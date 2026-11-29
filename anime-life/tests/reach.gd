@@ -42,6 +42,13 @@ func _initialize():
 			for d in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
 				var n: Vector2i = c + (d as Vector2i)
 				if free.has(n) and not seen.has(n): seen[n] = true; stack.append(n)
+		if seen.size() < free.size():
+			var mnx := 1e9; var mxx := -1e9; var mnz := 1e9; var mxz := -1e9
+			for c: Vector2i in free:
+				if seen.has(c): continue
+				var wx: float = -float(sp.hx) + (c.x + 0.5) * step; var wz: float = -float(sp.hz) + (c.y + 0.5) * step
+				mnx = minf(mnx, wx); mxx = maxf(mxx, wx); mnz = minf(mnz, wz); mxz = maxf(mxz, wz)
+			print("UNREACHED ", dr.kind, " x ", mnx, "..", mxx, " z ", mnz, "..", mxz)
 		var exit_cell := Vector2i(int((float(sp.door_x) + float(sp.hx)) / step), int(0.2 / step))
 		var exit_ok := false
 		for dz in range(0, 6):
