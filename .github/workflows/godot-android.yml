@@ -1,14 +1,18 @@
 name: Godot Android debug APK
 
-# Builds a debug APK for every branch push so the phone build can be tested
-# without a local Godot/Android setup. Debug keystore only: no project secrets.
+# Milestone-only debug APK: manual dispatch or a tag push, never on ordinary
+# branch pushes, so the rolling release link only moves at real milestones.
+# Debug keystore only: no project secrets.
 on:
   workflow_dispatch:
+    inputs:
+      note:
+        description: 'What this milestone build contains (shown in the release notes)'
+        required: false
+        default: ''
   push:
-    branches-ignore: [main]
-    paths:
-      - 'godot-3d/**'
-      - '.github/workflows/godot-android.yml'
+    tags:
+      - 'apk-*'
 
 permissions:
   contents: write
@@ -84,8 +88,9 @@ jobs:
           tag_name: apk-latest
           name: Anime Life debug APK (latest)
           body: |
-            Debug APK built automatically from branch `${{ github.ref_name }}` (commit `${{ github.sha }}`).
+            Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
+            ${{ inputs.note }}
             Debug-signed for testing only, not a release build.
-            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-latest/animelife-debug.apk
+            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-latest/animelife.apk
           files: godot-3d/build/animelife.apk
           fail_on_unmatched_files: true
