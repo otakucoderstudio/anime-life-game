@@ -6,6 +6,10 @@ var arml:Node3D; var armr:Node3D; var legl:Node3D; var legr:Node3D
 var cam:Camera3D
 var joy_vec:=Vector2.ZERO
 var joy_id:=-1
+var look_id:=-1
+var look_last:=Vector2.ZERO
+var cam_yaw:=0.0
+var cam_pitch:=0.0
 var joy_center:=Vector2.ZERO
 var knob:Control; var base:Control
 var walk_t:=0.0
@@ -1061,13 +1065,26 @@ func _input(e):
 	if e is InputEventScreenTouch or e is InputEventMouseButton:
 		var pressed=e.pressed
 		var p:Vector2=e.position
+		var idx:int=(e.index if e is InputEventScreenTouch else 0)
 		if pressed and joy_id==-1 and p.x<ys.x*0.5:
-			joy_id=e.index if e is InputEventScreenTouch else 0; joy_center=p; base.position=p; knob.position=p
+			joy_id=idx; joy_center=p; base.position=p; knob.position=p
+		elif pressed and look_id==-1 and p.x>=ys.x*0.5:
+			# right half of the screen turns the camera; it is a separate finger from the stick
+			look_id=idx; look_last=p
 		elif not pressed:
-			joy_id=-1; joy_vec=Vector2.ZERO; knob.position=base.position
-	elif (e is InputEventScreenDrag or e is InputEventMouseMotion) and joy_id!=-1:
-		var d:Vector2=e.position-joy_center
-		joy_vec=(d/80.0).limit_length(1.0); knob.position=joy_center+joy_vec*80
+			if idx==joy_id: joy_id=-1; joy_vec=Vector2.ZERO; knob.position=base.position
+			if idx==look_id: look_id=-1
+	elif e is InputEventScreenDrag or e is InputEventMouseMotion:
+		var idx2:int=(e.index if e is InputEventScreenDrag else 0)
+		var is_look:bool=(idx2==look_id) if look_id!=-1 else (e is InputEventMouseMotion and joy_id==-1)
+		if is_look:
+			var dd:Vector2=e.position-look_last
+			look_last=e.position
+			cam_yaw=wrapf(cam_yaw-dd.x*0.006,-PI,PI)
+			cam_pitch=clampf(cam_pitch-dd.y*0.004,-0.32,0.30)
+		elif idx2==joy_id and joy_id!=-1:
+			var d:Vector2=e.position-joy_center
+			joy_vec=(d/80.0).limit_length(1.0); knob.position=joy_center+joy_vec*80
 
 func tod()->String:
 	var h=int(hud_min/60.0)%24
@@ -1329,10 +1346,14 @@ func _process(dt):
 	else:
 		for n in [legl,legr,arml,armr]: n.rotation.x=lerp(n.rotation.x,0.0,10*dt)
 		player.position.y=0
-	var target=player.position+(Vector3(0,5.6,5.6) if (in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki') else Vector3(0,3.6,6.0))
+	var indoors:bool=(in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki')
+	# third-person orbit: the look finger turns this yaw/pitch around the player
+	var cdist:=5.6 if indoors else 6.0
+	var lift:=sin(cam_pitch)*cdist
+	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(5.6 if indoors else 3.6)+lift,0)
 	if get_tree().root.has_meta("x"): return
 	cam.position=cam.position.lerp(target,min(1.0,6*dt))
-	cam.look_at(player.position+(Vector3(0,0.3,-2.0) if (in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki') else Vector3(0,2.6,-3.0)))
+	cam.look_at(player.position+Vector3(0,0,-1.4).rotated(Vector3.UP,cam_yaw)+Vector3(0,(0.3 if indoors else 2.6)+lift*0.85,0))
 	petals.position=player.position+Vector3(0,6,-9)
 
 var frames:=0
@@ -1580,6 +1601,7 @@ func _physics_process(_d):
 		if frames==20 and 'facade' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.visible=false; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,-14)
 		if frames>=20 and frames<60 and 'facade' in OS.get_cmdline_user_args():
 			scene_layer.visible=false; ui.visible=false; phone_btn.visible=false; cam.fov=46; cam.position=Vector3(-0.5,2.0,-6.0); cam.look_at(Vector3(-10.5,4.6,-15.0))
+		if frames==20 and 'yaw' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-20); cam_yaw=1.1; cam_pitch=0.12
 		if frames==20 and 'street' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-20)
 		if frames==20 and 'park' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(34.5,0,-4.5)
 		if frames==20 and 'world' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-30)
