@@ -34,6 +34,7 @@ var stat_lbls:Array=[]
 var choices_on:=false
 var hud_time:Label; var hud_clock:Control; var hud_min:=480.0
 var petals:CPUParticles3D
+var petals_gpu:GPUParticles3D
 
 var mcache:={}
 var no_outline:=false
@@ -1876,6 +1877,20 @@ func reg_walls(kind:String,before:int):
 	room_walls[kind]=arr
 
 
+# Hotaru's interior collider boxes (room-origin relative). Boxes are shrunk 0.15 m per side because push_walls grows them by the player radius,
+# so a 0.8 m aisle stays about 0.5 m wide for the player instead of closing up.
+const IC=preload("res://interior_colliders.gd")
+func ic_walls(key:String,o:Vector3)->Array:
+	var arr:=[]
+	var d:Dictionary=IC.INTERIOR_COLLIDERS
+	if not d.has(key): return arr
+	for b in d[key]:
+		if str(b.id).ends_with('_pit'): continue   # metro track pit: already outside the walkable bounds
+		var c:Vector3=b.c; var s:Vector3=b.s
+		var r:=Rect2(o.x+c.x-s.x*0.5,o.z+c.z-s.z*0.5,s.x,s.z).grow(-0.15)
+		if r.size.x<=0.0 or r.size.y<=0.0: continue
+		arr.append(r)
+	return arr
 func push_walls(p:Vector3)->Vector3:
 	if not room_walls.has(in_room): return p
 	# two passes: a corner between two wall rects used to flip the player between them every frame (visible jitter)
@@ -2695,7 +2710,7 @@ func build_room(kind:String):
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
 	if newint_ok(kind):
-		hglb("res://models/interiors/%s.glb"%NEWINT[kind].g,o); room_walls[kind]=[]; flush_batches(); batching=false; return
+		hglb("res://models/interiors/%s.glb"%NEWINT[kind].g,o); room_walls[kind]=ic_walls(kind,o); flush_batches(); batching=false; return
 	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); hglb("res://models/interiors/home_stairs_detail.glb",o); room_walls['homeg']=[Rect2(o.x-2.6,o.z-2.6,0.2,1.65),Rect2(o.x-4.0,o.z-1.0,1.65,0.12)]; flush_batches(); batching=false; return
 	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
@@ -2828,7 +2843,7 @@ func build_home_v2(o:Vector3):
 		home_large=true
 		hglb(big,o)
 		# solid furniture from Hotaru's notes (room centred on o, door wall at -Z)
-		room_walls['home']=[Rect2(o.x-2.7,o.z+0.1,2.1,1.7),Rect2(o.x-2.7,o.z-2.5,1.6,0.6),Rect2(o.x+0.75,o.z-2.5,1.85,0.7),Rect2(o.x+2.3,o.z+0.8,0.45,1.4)]
+		room_walls['home']=ic_walls('bedroom_v2',o)
 		glow_box(Vector3(1.0,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.05,-1.75),1.8)
 		return
 	var sh:=o+Vector3(-1.69,-3.0,1.18)
@@ -2936,9 +2951,12 @@ func room_extras(kind:String):
 			var mr:=make_girl(Color(1,0.86,0.78),Color(0.2,0.12,0.1),Color(0.95,0.5,0.7),Color(0.9,0.9,0.95),Color(1,0.85,0.3),true)
 			spawn_room_npc(kind,mr.root,Vector3(1.7,0,-1.9),"r_mira",[["ميرا","أهلاً في بوتيك ساكورا! كل فستان هنا اتصمم بإيد حد من الحي.","pt_w2",[["أسألها عن الموضة","المجتمع",4,0],["أقيس فستان","العلاقات",3,0]]]])
 		'home':
-			var cat:=Node3D.new(); mesh(cat,ALUtil.sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,ALUtil.sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
-			for sx in [-1,1]: mesh(cat,ALUtil.sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
-			spawn_room_npc(kind,cat,(Vector3(-1.0,0,0.9) if home_v2 else Vector3(0.5,0,1.0)),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
+			var cat:=Node3D.new()
+			if not home_large:
+				mesh(cat,ALUtil.sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,ALUtil.sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
+			if not home_large:
+				for sx in [-1,1]: mesh(cat,ALUtil.sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
+			spawn_room_npc(kind,cat,(Vector3(0.45,0,0.75) if home_large else (Vector3(-1.0,0,0.9) if home_v2 else Vector3(0.5,0,1.0))),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
 			var bed:=Node3D.new(); spawn_room_npc(kind,bed,(Vector3(1.5,0,0.8) if home_v2 else Vector3(-2.2,0,-1.2)),"r_bed",[["أنا","كفاية النهاردة. أنام وأصحى بكرة بطاقة كاملة.",who_pick,[["أنام للصبح","الصحة",5,5]]]])
 		'class':
 			var ay:=make_girl(Color(1,0.88,0.8),Color(0.45,0.2,0.65),Color(0.17,0.3,0.6),Color(0.5,0.52,0.56),Color(0.85,0.1,0.15),true,true)
@@ -2976,7 +2994,7 @@ func enter_room(kind:String):
 	if kind=='osaka': bnd=Rect2(o.x-1.9,o.z-42,7.6,44); player.position=o+Vector3(1.5,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='shinjuku': bnd=Rect2(o.x-5.2,o.z-42,10.4,44); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='kyoto': bnd=Rect2(o.x-10.5,o.z-34,21,36); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
-	petals.visible=false
+	petals.visible=false; if petals_gpu: petals_gpu.visible=false
 	# no street grass or sky behind a room: a dark warm backdrop so the camera never shows the outside
 	if gq!=null: gq.visible=false
 	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
@@ -2999,6 +3017,7 @@ func enter_room(kind:String):
 	if kind=='sendai': env.ambient_light_color=Color(0.9,0.92,1.0); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.9,0.75); petals.visible=false; env.adjustment_saturation=1.08; loc_lbl.text='سينداي (نسخة أولى)'
 	if kind=='osaka': env.ambient_light_color=Color(0.85,0.7,0.8); env.ambient_light_energy=0.34; sun.light_energy=0.36; sun.light_color=Color(1,0.7,0.6); petals.visible=false; env.adjustment_saturation=1.12; loc_lbl.text='أوساكا (نسخة أولى)'
 	if kind=='shinjuku': env.ambient_light_color=Color(0.78,0.76,0.95); env.ambient_light_energy=0.32; sun.light_energy=0.42; sun.light_color=Color(1,0.88,0.75); petals.visible=false; env.adjustment_saturation=1.12; loc_lbl.text='شينجوكو (اختبار مباني)'
+	if kind=='kyoto' and petals_gpu: petals_gpu.visible=true
 	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.05; loc_lbl.text='كيوتو (نسخة أولى)'
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
 	if not zone_base.has(kind):
@@ -3027,7 +3046,8 @@ func exit_room():
 	env.background_mode=Environment.BG_SKY
 	if yaw_flip: cam_yaw=0.0; yaw_flip=false
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
-	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.08; loc_lbl.text='شيبويا، طوكيو'
+	petals.visible=true; if petals_gpu: petals_gpu.visible=true
+	env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.08; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
 	cam.fov=(72.0 if cam_fp else 55.0)
 	apply_gfx()   # brings sun shadows and bloom back after an interior
@@ -3304,6 +3324,7 @@ func apply_gfx():
 	if petals:
 		petals.amount=maxi(1,int(gs.petals))
 		petals.visible=(int(gs.petals)>0) and in_room==''
+		if petals_gpu: petals_gpu.visible=(in_room=='' or petals.visible)
 	for n in sky_nodes:
 		if is_instance_valid(n):
 			for mi in n.find_children('*','MeshInstance3D',true,false): (mi as MeshInstance3D).visibility_range_end=(0.0 if far>=320.0 else far*0.55)
@@ -3627,7 +3648,7 @@ func spawn_petals():
 	var m:=StandardMaterial3D.new(); m.albedo_color=Color(1.0,0.72,0.84); m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode=BaseMaterial3D.CULL_DISABLED
 	m.emission_enabled=true; m.emission=Color(1.0,0.7,0.85); m.emission_energy_multiplier=0.5
 	q.material=m; p.draw_pass_1=q
-	p.position=Vector3(0,5,-19); cam.add_child(p)
+	p.position=Vector3(0,5,-19); cam.add_child(p); petals_gpu=p
 
 var world_layer:Control; var wi_name:Label; var wi_jp:Label; var wi_desc:Label; var wi_stats:Label; var wi_enter:Button; var wi_note:Label; var wi_sel:=0
 const WCITIES=[
