@@ -19,3 +19,6 @@ Royalty-free, commercial OK, no credit required. Author states tracks were made 
 
 ## Hotaru textures
 Road, sidewalk and wall textures: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+
+## Hotaru assets
+Assets built by Instinct for the Anime Life game. Free to use within this game project only. Covers the trees and plants, phone icons, tableware props, phones, bicycle, street cats and textures.
