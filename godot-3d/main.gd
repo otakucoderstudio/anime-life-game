@@ -518,7 +518,7 @@ func cmat(skin:Color,hair:Color,top:Color,bot:Color,acc:Color,iris:Color)->Mater
 	m.set_shader_parameter("p_skin",Vector3(skin.r,skin.g,skin.b)); m.set_shader_parameter("p_hair",Vector3(hair.r,hair.g,hair.b))
 	m.set_shader_parameter("p_top",Vector3(top.r,top.g,top.b)); m.set_shader_parameter("p_bot",Vector3(bot.r,bot.g,bot.b))
 	m.set_shader_parameter("p_acc",Vector3(acc.r,acc.g,acc.b)); m.set_shader_parameter("p_iris",Vector3(iris.r,iris.g,iris.b))
-	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.008); m.next_pass=o
+	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.012); m.next_pass=o
 	cmats[key]=m; return m
 func load_char(kind:String,mt:Material)->Dictionary:
 	var ps:PackedScene=load("res://chars/"+kind+".glb")
@@ -657,11 +657,11 @@ func vrm_char(path:String,hair_tint:Color=Color(1,1,1),sc:float=1.12,cloth_t:Col
 				m.vertex_color_use_as_albedo=false
 				if rn.find('_SKIN')>=0 or rn.find('_CLOTH')>=0: m.transparency=BaseMaterial3D.TRANSPARENCY_DISABLED; m.cull_mode=BaseMaterial3D.CULL_DISABLED
 				if rn.find('_HAIR')>=0:
-					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,hair_tint if hair_tint!=Color(1,1,1) else m.albedo_color,Color(0.55,0.5,0.75),0.006,0.5,0.5,m.albedo_color))
+					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,hair_tint if hair_tint!=Color(1,1,1) else m.albedo_color,Color(0.55,0.5,0.75),0.010,0.5,0.5,m.albedo_color))
 				elif rn.find('_CLOTH')>=0:
-					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,cloth_t,Color(0.55,0.5,0.8),0.007,0.5,0.35,m.albedo_color))
+					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,cloth_t,Color(0.55,0.5,0.8),0.011,0.5,0.35,m.albedo_color))
 				elif rn.find('_SKIN')>=0:
-					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,skin_t,Color(0.95,0.7,0.72),0.006,0.5,0.25,m.albedo_color))
+					mi.set_surface_override_material(i,toon_mat(m.albedo_texture,skin_t,Color(0.95,0.7,0.72),0.010,0.5,0.25,m.albedo_color))
 				elif rn.find('_EYE')>=0 or rn.find('_FACE')>=0:
 					var m5:=m.duplicate(); m5.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 					m5.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m5.alpha_scissor_threshold=0.35; m5.cull_mode=BaseMaterial3D.CULL_DISABLED
