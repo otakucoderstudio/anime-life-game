@@ -28,6 +28,16 @@ func _initialize():
 		if not ok: fails += 1
 		print("WALK ", dr.kind, " entered=", ok, " frames=", n, " pos=", m.player.global_position)
 		if ok:
-			m.exit_interior()
+			# walk back out: the player faces the room (yaw PI), so "down" heads for the door wall
+			var inside: String = m.inside_kind
+			Input.action_press("ui_down")
+			var k := 0
+			while m.inside_kind != "" and k < 300:
+				await physics_frame; k += 1
+			Input.action_release("ui_down")
+			var out: bool = m.inside_kind == ""
+			var dbg := str(m.player.global_position - m.interior.global_position if m.interior != null else Vector3.ZERO) + " yaw=" + str(m.player.yaw)
+			if not out: fails += 1; m.exit_interior()
+			print("WALKOUT ", inside, " exited=", out, " frames=", k, " ", dbg)
 			for i in 3: await physics_frame
 	quit(1 if fails > 0 else 0)
