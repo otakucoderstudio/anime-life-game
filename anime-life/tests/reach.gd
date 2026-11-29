@@ -25,7 +25,7 @@ func _initialize():
 				var p := org + Vector3(-float(sp.hx) + (ix + 0.5) * step, 0.95, -float(sp.hz) + (iz + 0.5) * step)
 				q.transform = Transform3D(Basis(), p)
 				if space.intersect_shape(q, 1).is_empty(): free[Vector2i(ix, iz)] = true
-		var start := Vector2i(int((float(sp.door_x) + m.interior.SPAWN_DX.get(dr.kind, 0.0) + float(sp.hx)) / step), int(0.7 / step))
+		var start := Vector2i(int((float(sp.door_x) + float(sp.hx)) / step), int(0.7 / step))
 		if not free.has(start):
 			var pp := org + Vector3(-float(sp.hx) + (start.x + 0.5) * step, 0.95, -float(sp.hz) + (start.y + 0.5) * step)
 			q.transform = Transform3D(Basis(), pp)

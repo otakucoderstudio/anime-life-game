@@ -274,13 +274,23 @@ func _place_model(holder: Node3D, l: Dictionary) -> void:
 	else:
 		for g in inst.find_children("*", "GeometryInstance3D", true, false): far_nodes.append(g)
 	if box.size != Vector3.ZERO:
-		var body := StaticBody3D.new()
-		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
-		bs.size = box.size * Vector3(0.96, 1, 0.96)
-		cs.shape = bs; body.add_child(cs)
-		holder.add_child(body)
-		body.global_position = inst.to_global(box.get_center())
-		body.global_rotation = inst.global_rotation
+		# collider = the model's bounds clipped to its lot rectangle, so street-side props (signs, umbrellas) never block the sidewalk
+		# and the front stoop/terrace (local z in front of the body, Hotaru half_depth) stays walkable so doors can be reached
+		var z0: float = box.position.z
+		if ex != null: z0 = maxf(z0, -float(ex[1]))
+		var lo := Vector2(INF, INF); var hi := Vector2(-INF, -INF)
+		for cx in [box.position.x, box.end.x]:
+			for cz in [z0, box.end.z]:
+				var w := inst.to_global(Vector3(cx, 0, cz))
+				lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.z)); hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.z))
+		lo = Vector2(maxf(lo.x, float(l.x0)), maxf(lo.y, float(l.z0))); hi = Vector2(minf(hi.x, float(l.x1)), minf(hi.y, float(l.z1)))
+		if hi.x - lo.x > 0.5 and hi.y - lo.y > 0.5:
+			var body := StaticBody3D.new()
+			var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+			bs.size = Vector3((hi.x - lo.x) * 0.96, box.size.y, (hi.y - lo.y) * 0.96)
+			cs.shape = bs; body.add_child(cs)
+			holder.add_child(body)
+			body.global_position = Vector3((lo.x + hi.x) / 2.0, box.size.y / 2.0, (lo.y + hi.y) / 2.0)
 
 func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
 	var kind: String = ex[2]
