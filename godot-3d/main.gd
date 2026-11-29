@@ -1308,7 +1308,8 @@ func check_triggers():
 					hud_min=(floor(hud_min/1440.0)+1)*1440.0+480.0
 				n.n.rotation.y=atan2(d.x,d.z) if n.key!='r_bed' else n.n.rotation.y
 				start_scene(n.key,n.bg,n.lines)
-		if player.position.z>bnd.end.y-0.25 and abs(player.position.x)<1.3: exit_room()
+		# the home rooms have their own doors (north door / stairs); the generic south-edge exit threw the player onto the street
+		if in_room!='home' and in_room!='homeg' and player.position.z>bnd.end.y-0.25 and abs(player.position.x)<1.3: exit_room()
 		return
 	for n in npcs:
 		var d:Vector3=player.position-n.n.position
@@ -1818,7 +1819,9 @@ func reg_walls(kind:String,before:int):
 
 func push_walls(p:Vector3)->Vector3:
 	if not room_walls.has(in_room): return p
-	var org:Vector3=room_org[in_room]
+	# two passes: a corner between two wall rects used to flip the player between them every frame (visible jitter)
+	return push_walls1(push_walls1(p))
+func push_walls1(p:Vector3)->Vector3:
 	for r in room_walls[in_room]:
 		var rr:Rect2=r.grow(0.3)
 		if rr.has_point(Vector2(p.x,p.z)):
@@ -1847,6 +1850,7 @@ func build_collisions():
 
 func clamp_walk(p:Vector3)->Vector3:
 	if in_room!='':
+		if climbing: return p   # the scripted stair walk goes through the shaft walls on purpose
 		return push_walls(Vector3(clamp(p.x,bnd.position.x,bnd.end.x),p.y,clamp(p.z,bnd.position.y,bnd.end.y)))
 	var best:=Vector3.ZERO; var bd:=1e9
 	for r in walk_rects:
@@ -2830,7 +2834,7 @@ func cafe_props(o:Vector3):
 	var lb:=Label3D.new(); lb.text="كافيه الهدوء"; lb.font=ar; lb.font_size=140; lb.pixel_size=0.006; lb.modulate=Color(1,0.85,0.5); lb.outline_modulate=Color(0.3,0.15,0.1); lb.outline_size=24
 	lb.position=o+Vector3(0.9,2.9,-4.0); add_child(lb)
 func spawn_room_npc(kind:String,node:Node3D,rel:Vector3,key:String,lines:Array,face:=0.0):
-	node.position=room_org[kind]+rel; node.rotation.y=face; add_child(node); room_pts.append({"n":node,"key":key,"bg":"","lines":lines,"r":2.4})
+	node.position=room_org[kind]+rel; node.rotation.y=face; add_child(node); room_pts.append({"n":node,"key":key,"bg":"","lines":lines,"r":(0.9 if (kind=="home" and home_v2) else 2.4)})
 func room_extras(kind:String):
 	no_outline=false
 	match kind:
@@ -2871,7 +2875,7 @@ func enter_room(kind:String):
 	in_room=kind; var o:Vector3=room_org[kind]
 	bnd=Rect2(o.x-4.8,o.z-3.6,9.6,7.6)
 	player.position=o+Vector3(0,0,3.2); cam.position=player.position+Vector3(0,5.6,5.6)
-	if kind=='home' and home_v2: bnd=Rect2(o.x-1.8,o.z-1.8,3.6,3.6); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
+	if kind=='home' and home_v2: bnd=Rect2(o.x-1.95,o.z-1.8,3.9,3.7); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='homeg':
 		bnd=Rect2(o.x-4.0,o.z-3.5,8.0,7.0); player.position=o+(STAIR_B if home_from_up else Vector3(-1.5,0,-2.5)); cam.position=player.position+Vector3(0,5.6,5.6)
 		stair_lock=true
