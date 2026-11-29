@@ -1519,8 +1519,10 @@ func _process(dt):
 	var indoors:bool=(in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki')
 	# third-person orbit: the look finger turns this yaw/pitch around the player
 	var cdist:=5.6 if indoors else 6.0
+	var hv2:bool=(in_room=='home' and home_v2)
+	if hv2: cdist=3.6
 	var lift:=sin(cam_pitch)*cdist
-	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(5.6 if indoors else 3.6)+lift,0)
+	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(7.0 if hv2 else (5.6 if indoors else 3.6))+lift,0)
 	if get_tree().root.has_meta("x"): return
 	cam.position=cam.position.lerp(target,min(1.0,6*dt))
 	cam.look_at(player.position+Vector3(0,0,-1.4).rotated(Vector3.UP,cam_yaw)+Vector3(0,(0.3 if indoors else 2.6)+lift*0.85,0))
@@ -2264,6 +2266,7 @@ func build_room(kind:String):
 	if kind=='okinawa': build_okinawa(o); flush_batches(); batching=false; return
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
+	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
 	if kind=='konbini' or kind=='store': floor_c=Color(0.92,0.94,0.98); wall_c=Color(0.85,0.95,1)
 	if kind=='boutique': floor_c=Color(0.95,0.85,0.88); wall_c=Color(1,0.9,0.95)
@@ -2348,6 +2351,21 @@ func konbini_props(o:Vector3,big:bool):
 	prop(M,'shopping-basket',o+Vector3(3.4,0,2.8),0.0,S)
 	if big: prop(M,'shopping-cart',o+Vector3(-4.2,0,3.0),0.5,S)
 	prop('furniture','pottedPlant',o+Vector3(-4.6,0,3.0),0.0,S)
+var home_v2:=false
+func hglb(path:String,pos:Vector3,ry:=0.0):
+	if not ResourceLoader.exists(path): return
+	var inst:Node=(load(path) as PackedScene).instantiate()
+	var f:={}; _collect(inst,f)
+	for k in f.values():
+		var mi:=MeshInstance3D.new(); mi.mesh=(k as MeshInstance3D).mesh; mi.material_override=pmat(Color(1,1,1),Color(1,1,1),0.0)
+		mi.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(ry)),pos)*(k as MeshInstance3D).transform; add_child(mi)
+	inst.free()
+# Player home v2 (Hotaru). Only the protagonist's bedroom on the upper floor is reachable for now. Shift puts the bedroom centre at o and the floor top at y=0.04.
+func build_home_v2(o:Vector3):
+	home_v2=true
+	var sh:=o+Vector3(-1.69,-3.0,1.18)
+	hglb("res://models/interiors/home_upper_floor.glb",sh)
+	hglb("res://models/interiors/home_bedroom_"+("girl" if who_pick=='girl' else "boy")+".glb",sh)
 func home_props(o:Vector3):
 	var F:='furniture'; var S:=2.5
 	prop(F,'bedSingle',o+Vector3(-3.4,0,-2.4),1.57,1.6)
@@ -2443,8 +2461,8 @@ func room_extras(kind:String):
 		'home':
 			var cat:=Node3D.new(); mesh(cat,ALUtil.sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,ALUtil.sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
 			for sx in [-1,1]: mesh(cat,ALUtil.sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
-			spawn_room_npc(kind,cat,Vector3(0.5,0,1.0),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
-			var bed:=Node3D.new(); spawn_room_npc(kind,bed,Vector3(-2.2,0,-1.2),"r_bed",[["أنا","كفاية النهاردة. أنام وأصحى بكرة بطاقة كاملة.",who_pick,[["أنام للصبح","الصحة",5,5]]]])
+			spawn_room_npc(kind,cat,(Vector3(-1.0,0,0.9) if home_v2 else Vector3(0.5,0,1.0)),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
+			var bed:=Node3D.new(); spawn_room_npc(kind,bed,(Vector3(1.5,0,0.8) if home_v2 else Vector3(-2.2,0,-1.2)),"r_bed",[["أنا","كفاية النهاردة. أنام وأصحى بكرة بطاقة كاملة.",who_pick,[["أنام للصبح","الصحة",5,5]]]])
 		'class':
 			var ay:=make_girl(Color(1,0.88,0.8),Color(0.45,0.2,0.65),Color(0.17,0.3,0.6),Color(0.5,0.52,0.56),Color(0.85,0.1,0.15),true,true)
 			spawn_room_npc(kind,ay.root,Vector3(0.0,0,-2.0),"r_ayane",[["أياني","ده فصلنا. أول امتحان بعد أسبوع. هتذاكر معايا؟","rana_think",[["أذاكر معاها","الدراسة",10,-1],["أنا هتصرف","الصحة",3,0]]]],0.0)
@@ -2462,6 +2480,7 @@ func enter_room(kind:String):
 	in_room=kind; var o:Vector3=room_org[kind]
 	bnd=Rect2(o.x-4.8,o.z-3.6,9.6,7.6)
 	player.position=o+Vector3(0,0,3.2); cam.position=player.position+Vector3(0,5.6,5.6)
+	if kind=='home' and home_v2: bnd=Rect2(o.x-1.8,o.z-1.8,3.6,3.6); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='nagasaki': bnd=Rect2(o.x-11.0,o.z-24,22.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='okinawa': bnd=Rect2(o.x-10.5,o.z-24,21.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='hiroshima': bnd=Rect2(o.x-10.5,o.z-26,21.0,28); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
