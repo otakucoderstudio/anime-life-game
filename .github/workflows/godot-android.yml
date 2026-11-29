@@ -10,6 +10,11 @@ on:
         description: 'What this milestone build contains (shown in the release notes)'
         required: false
         default: ''
+      publish:
+        description: 'Publish to the rolling apk-latest release (turn off for a build-only check)'
+        type: boolean
+        required: false
+        default: true
   push:
     tags:
       - 'apk-*'
@@ -32,19 +37,19 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Godot 4.3 + export templates
+      - name: Godot 4.7.2 + export templates
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
           unzip -q -o godot.zip
-          chmod +x Godot_v4.3-stable_linux.x86_64
-          curl -sSL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          curl -sSL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
           unzip -q -o templates.tpz
           mkdir -p "$HOME/.local/share/godot/export_templates"
-          rm -rf "$HOME/.local/share/godot/export_templates/4.3.stable"
-          mv templates "$HOME/.local/share/godot/export_templates/4.3.stable"
-          ls "$HOME/.local/share/godot/export_templates/4.3.stable" | head
+          rm -rf "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mv templates "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          ls "$HOME/.local/share/godot/export_templates/4.7.2.stable" | head
 
       - name: Debug keystore + editor settings
         run: |
@@ -60,19 +65,19 @@ jobs:
             printf 'export/android/debug_keystore_user="androiddebugkey"\n'
             printf 'export/android/debug_keystore_pass="android"\n'
             printf 'export/android/android_sdk_path="%s"\n' "$ANDROID_SDK_ROOT"
-          } > "$HOME/.config/godot/editor_settings-4.3.tres"
-          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+          } > "$HOME/.config/godot/editor_settings-4.7.tres"
+          cat "$HOME/.config/godot/editor_settings-4.7.tres"
 
       - name: Import project
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --import || true
+          "$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" --headless --path godot-3d --import || true
 
       - name: Export debug APK
         run: |
           set -euo pipefail
           mkdir -p godot-3d/build
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path godot-3d --export-debug "Android" build/animelife.apk
+          "$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" --headless --path godot-3d --export-debug "Android" build/animelife.apk
           ls -la godot-3d/build
 
       - uses: actions/upload-artifact@v4
@@ -83,6 +88,7 @@ jobs:
 
       # Direct download link on a phone: the asset of the rolling "apk-latest" release.
       - name: Publish APK to the rolling apk-latest release
+        if: github.event_name == 'push' || inputs.publish
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
