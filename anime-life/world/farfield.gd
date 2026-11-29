@@ -19,6 +19,9 @@ const DHEIGHT := {"Informal village": 4.0, "Old town (houses + alleys)": 6.0, "E
 const MODELS := [
 	["hotel_b_resort", -99.0, -164.0, 11.5, true], ["hotel_a_tower", -46.0, -164.0, 10.95, true], ["hotel_c_ryokan", -23.0, -164.0, 9.05, true],
 	["hotel_c_ryokan", 23.0, -164.0, 9.05, true], ["hotel_c_ryokan", 47.0, -164.0, 9.05, true], ["hotel_b_resort", 99.0, -164.0, 11.5, true],
+	["corp_b_stepped", 141.0, -130.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -130.0, 0.0, true, "corporate"],
+	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
+	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
 	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -155.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
@@ -127,6 +130,9 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 
 func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
+	if (dist.begins_with("Old town") or dist.begins_with("East town")) and l.size() > 7:
+		_house(chunks, l); return
+	if dist == "Hotel district" or dist == "Corporate / business": return  # Hotaru models stand on these plots
 	var hgt: float = DHEIGHT.get(dist, 5.0)
 	var jit := float(hash(str(l[0])) % 1000) / 1000.0
 	if dist == "Informal village": hgt = 3.0 + jit * 2.5
@@ -154,15 +160,65 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 		cs.transform = Transform3D(bas, Vector3(cx, hgt / 2.0, cz) - o); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+var house_xf := {}   # chunk key -> variant -> Array[[Transform3D, Color]]
+func _house(chunks: Dictionary, l: Array) -> void:
+	var cx: float = (l[2] + l[3]) / 2.0; var cz: float = (l[4] + l[5]) / 2.0
+	var k := Vector2i(int(floor(cx / CHUNK)), int(floor(cz / CHUNK)))
+	var jit := float(hash(str(l[0])) % 1000) / 1000.0
+	var variant := int(hash(str(l[0]) + "v") % 6)
+	var yaw := deg_to_rad(float(l[7]))
+	# model is 9.3 m deep on an 8 m lot: front garden sticks 1.3 m into the 3 m alley, so shift back by 0.65 m
+	var off := 0.65 if is_equal_approx(float(l[7]), 0.0) else -0.65
+	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + off))
+	if not house_xf.has(k): house_xf[k] = {}
+	if not house_xf[k].has(variant): house_xf[k][variant] = []
+	house_xf[k][variant].append([xf, Color(0.86 + jit * 0.14, 0.86 + fmod(jit * 7.0, 1.0) * 0.14, 0.86 + fmod(jit * 13.0, 1.0) * 0.14)])
+	# collider on the shared chunk body (box 7 x 6 x 8)
+	var c: Dictionary = _chunk(chunks, cx, cz)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(7, 6, 8); cs.shape = bs
+	cs.position = Vector3(cx, 3.0, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
+	stats.lots += 1
+
+const HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
+func _house_multimeshes() -> void:
+	var meshes := []
+	for hn in HOUSES:
+		var ps = load("res://assets/models/oldtown/%s.glb" % hn)
+		var mesh: Mesh = null
+		if ps != null:
+			var inst: Node = ps.instantiate()
+			var mi: MeshInstance3D = null
+			for g in inst.find_children("*", "MeshInstance3D", true, false): mi = g; break
+			if mi != null: mesh = mi.mesh
+			inst.free()
+		meshes.append(mesh)
+	for k in house_xf:
+		for variant in house_xf[k]:
+			var mesh: Mesh = meshes[variant]
+			if mesh == null: continue
+			var arr: Array = house_xf[k][variant]
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
+			mm.mesh = mesh; mm.instance_count = arr.size()
+			for i in arr.size():
+				mm.set_instance_transform(i, arr[i][0]); mm.set_instance_color(i, arr[i][1])
+			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.name = "Houses_%d_%d_v%d" % [k.x, k.y, variant]
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
+			add_child(mmi); far_nodes.append([mmi, 1.0]); stats.models += 1
+
 func _models() -> void:
+	_house_multimeshes()
 	for m in MODELS:
-		var ps = load("res://assets/models/seafront/%s.glb" % m[0])
+		var dir: String = m[5] if m.size() > 5 else "seafront"
+		var ps = load("res://assets/models/%s/%s.glb" % [dir, m[0]])
 		if ps == null: continue
 		var n: Node3D = ps.instantiate(); n.name = m[0]
-		n.position = Vector3(m[1], 0, m[2]); add_child(n); stats.models += 1
+		var zc: float = m[2] - (m[3] if String(m[0]).begins_with("hotel_") else 0.0)
+		m = m.duplicate(); m[2] = zc
+		n.position = Vector3(m[1], 0, zc); add_child(n); stats.models += 1
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			far_nodes.append([g, 2.0])
+			far_nodes.append([g, 2.0 if dir != "corporate" else 4.0])
 		if m[4]:
 			var aabb := AABB(); var first := true
 			for g in n.find_children("*", "MeshInstance3D", true, false):
@@ -179,7 +235,7 @@ func _labels(d: Dictionary) -> void:
 		e[0] += (l[2] + l[3]) / 2.0; e[1] += (l[4] + l[5]) / 2.0; e[2] += 1; cen[l[1]] = e
 	for k in cen:
 		var e: Array = cen[k]
-		var t := Label3D.new(); t.text = "PLACEHOLDER: %s" % k; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		var t := Label3D.new(); t.text = ("PLACEHOLDER: %s" % k) if not (k.begins_with("Old town") or k.begins_with("East") or k.begins_with("Hotel") or k.begins_with("Corporate")) else ""; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		t.font_size = 96; t.pixel_size = 0.03; t.modulate = Color(1, 0.3, 0.2); t.no_depth_test = true
 		t.position = Vector3(e[0] / e[2], 30, e[1] / e[2]); add_child(t)
 		t.visibility_range_end = 160.0
