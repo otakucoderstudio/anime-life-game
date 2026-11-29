@@ -64,7 +64,8 @@ func occ_audit():
 	for a in range(occ.size()):
 		for b in range(a+1,occ.size()):
 			var p:Array=occ[a]; var q:Array=occ[b]
-			if p[1]>q[0]+0.02 and p[0]<q[1]-0.02 and p[3]>q[2]+0.02 and p[2]<q[3]-0.02: n+=1
+			if p[1]>q[0]+0.02 and p[0]<q[1]-0.02 and p[3]>q[2]+0.02 and p[2]<q[3]-0.02:
+				n+=1; print("OVL ",p," ",q)
 	print("OCC lots=",occ.size()," overlaps=",n)
 func flush_batches():
 	for k in batches.keys():
@@ -264,7 +265,7 @@ func build_park():
 	# park behind the right-side opening of the main street (x 9..60, z -19..-2)
 	box(self,Vector3(51,0.12,18),Color(0.45,0.72,0.4),Vector3(34.5,0.0,-10.5),false)
 	box(self,Vector3(51,0.14,3),Color(0.9,0.84,0.7),Vector3(34.5,0.0,-10.5),false)
-	box(self,Vector3(8,0.14,17),Color(0.9,0.84,0.7),Vector3(13.0,0.0,-10.5),false)
+	box(self,Vector3(8,0.14,7.5),Color(0.9,0.84,0.7),Vector3(13.0,0.0,-5.75),false)   # park entrance path, shortened: the cafe stands on its old north half
 	box(self,Vector3(3,0.14,17),Color(0.9,0.84,0.7),Vector3(34.5,0.0,-10.5),false)
 	pglb("fountain",Vector3(34.5,0.1,-10.5),0.0)
 	var fw:=CPUParticles3D.new(); fw.position=Vector3(34.5,1.6,-10.5); fw.amount=40; fw.lifetime=1.3; fw.direction=Vector3(0,1,0); fw.spread=22; fw.initial_velocity_min=2.2; fw.initial_velocity_max=3.2; fw.gravity=Vector3(0,-7,0)
@@ -297,7 +298,7 @@ func build_lanes():
 		sakura(Vector3(-47.5,0.1,-8.0-float(k)*20.0),k+20)
 		sakura(Vector3(47.5,0.1,-26.0-float(k)*17.0),k+30)
 	var rows:=["house_villa","house_cottage","house_bungalow","house_minka","house_duplex"]
-	for k in range(4):
+	for k in range(2):   # k=2,3 dropped: the station now stands at z -83
 		var hn:String=rows[k%rows.size()]
 		if not HOUSE_DEPTH.has(hn) or not ResourceLoader.exists("res://models/kbld/"+hn+".glb"): continue
 		var hd:float=HOUSE_DEPTH[hn]; var hz:=-58.0-float(k)*11.0; var hx:=29.5-hd*0.5
@@ -306,6 +307,7 @@ func build_lanes():
 func build_world():
 	build_park()
 	build_lanes()
+	reserved=[[9.0,61.0,-20.0,-1.0],[-48.5,-8.5,-10.5,6.5],[-47.0,-33.0,-92.0,-1.0],[33.0,47.0,-92.0,-19.0]]
 	var gA:=Vector2(-28.8,-48.7); var gB:=Vector2(-90,-110)
 	# N-S side streets
 	for x0 in [-70.0,70.0]:
@@ -316,6 +318,7 @@ func build_world():
 	# E-W avenues
 	for z0 in [-38.75,-100.0]:
 		var gx:=[Vector2(-10.2,10.2),Vector2(59.8,80.2),Vector2(-80.2,-59.8),Vector2(-46.5,-33.5),Vector2(33.5,46.5)]
+		if z0==-38.75: gx.append(Vector2(-22.0,22.0))   # the shop block (bakery, supermarket, library) stands where this avenue used to cross Main Street
 		strip(false,z0,-112.0,112.0,gx)
 		var m:=-12
 		while m<=11:
@@ -492,7 +495,11 @@ var occ:Array=[]
 func occ_hit(x0:float,x1:float,z0:float,z1:float)->bool:
 	for b in occ:
 		if x1>b[0]+0.12 and x0<b[1]-0.12 and z1>b[2]+0.12 and z0<b[3]-0.12: return true
+	# reserved ground (park, lanes, connector): generated blocks must not be built there, but it is not solid
+	for b in reserved:
+		if x1>b[0] and x0<b[1] and z1>b[2] and z0<b[3]: return true
 	return false
+var reserved:=[]
 func occ_put(x0:float,x1:float,z0:float,z1:float):
 	occ.append([x0,x1,z0,z1])
 
@@ -649,7 +656,7 @@ func skyline():
 
 # Hotaru street layout v1 (Main Street part): shops, home and apartment placed from Hotaru's table.
 # Front of every model faces -Z, yaw +90 faces -X. Door z positions match the old game's door triggers.
-const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["home_exterior",14.1,-64.0,90.0],["apartment_b",-25.0,-56.0,90.0],["house_a",-25.0,-68.0,90.0],["house_b",-25.0,-80.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
+const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",16.0,-83.0,90.0],["home_exterior",15.3,-64.0,90.0],["apartment_b",-25.0,-56.0,90.0],["house_a",-25.0,-68.0,90.0],["house_b",-25.0,-80.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
 func layout_main():
 	for zc in [-38.75,-100.0]:
 		for sx in [-1,1]:
