@@ -1,7 +1,7 @@
 extends SceneTree
 # Budget test: loads the district, measures draw calls and triangles at fixed spots, fails (exit 1) when over budget.
 # Run: godot --path anime-life -s res://tests/budget.gd   (software renderer is fine, numbers are renderer independent)
-const MAX_DRAWS := 100
+# Phone budget (Economy tier, the phone default) is 100 draws / 250k tris. Balanced and High are optional higher tiers: 130 / 250k.
 const MAX_PRIMS := 250000
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
@@ -9,6 +9,7 @@ func _initialize():
 	for i in 5: await process_frame
 	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60)}
 	var fail := false
+	var MAX_DRAWS := 100 if int(root.get_node("Quality").tier) == 0 else 130
 	for k in spots:
 		m.player.global_position = spots[k]
 		m.player.set_physics_process(true)

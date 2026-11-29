@@ -14,6 +14,7 @@ var doors: Array = []
 var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
+var traffic: Node3D
 const InteriorScript := preload("res://world/interior.gd")
 func _ready():
 	var wenv := WorldEnvironment.new()
@@ -71,6 +72,10 @@ func _ready():
 	add_child(tc)
 	tc.view_toggled.connect(func(): player.cam_fp = not player.cam_fp)
 	player.touch = tc
+	traffic = load("res://world/traffic.gd").new()
+	traffic.name = "Traffic"
+	add_child(traffic)
+	traffic.build(int(Quality.cfg().cars), player)
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.TIERS.size()))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
