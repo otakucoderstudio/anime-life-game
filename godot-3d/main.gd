@@ -942,6 +942,9 @@ func tod()->String:
 var peds:=[]
 var ped_streets:=[[true,0.0,-110.0,4.0],[true,-70.0,-108.0,4.0],[true,70.0,-108.0,4.0],[false,-38.75,-108.0,108.0],[false,-100.0,-108.0,108.0]]
 var cars:=[]
+var drive:={}          # the car the player is in, empty when on foot
+var fuel:float=1.0     # 0..1 fuel of the driven vehicle
+var drive_btn:Button=null; var fuel_ctl:Control=null; var fuel_lbl:Label=null
 const KCAR_YAW:=0.0
 func spawn_cars():
 	pglb_load("car")
@@ -980,8 +983,58 @@ func add_bumps():
 		for i in range(8):
 			var c:=Color(0.95,0.8,0.1) if i%2==0 else Color(0.12,0.12,0.12)
 			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-3.15+i*0.9,0.045,z),false)
+func near_vehicle()->Dictionary:
+	var best:={}; var bd:=4.6
+	for c in cars:
+		var d:float=player.position.distance_to(c.n.position)
+		if d<bd: bd=d; best=c
+	return best
+func toggle_vehicle():
+	if mode!='play' or in_room!='': return
+	if not drive.is_empty(): dismount_vehicle(); return
+	var c:=near_vehicle()
+	if c.is_empty(): player_say("مفيش عربية قريبة"); return
+	drive={"c":c,"empty":false}; fuel=float(c.get("fuel",1.0))
+	player.visible=false
+	drive_btn.text="انزل"; fuel_ctl.visible=true; fuel_lbl.visible=true; fuel_ctl.queue_redraw()
+	sfx('open'); player_say("اركبت! حرّك العصاية للسواقة")
+func dismount_vehicle():
+	if drive.is_empty(): return
+	var c:Dictionary=drive.c
+	c["fuel"]=fuel
+	player.position=clamp_walk(c.n.position+Vector3(1.8,0,0))
+	player.visible=true
+	drive={}
+	drive_btn.text="اركب"; fuel_ctl.visible=false; fuel_lbl.visible=false
+	sfx('open')
+func drive_step(c:Dictionary,dt:float):
+	var st:Array=ped_streets[c.si]
+	var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
+	var v:=joy_vec
+	var k:=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	if k.length()>0.1: v=k
+	var thr:float=((-v.y) if st[0] else v.x)
+	if fuel<=0.0:
+		thr=0.0
+		if not drive.get("empty",false):
+			drive["empty"]=true; sfx('bong'); player_say("البنزين خلص! انزل ودوّر على عربية تانية")
+	var sp:float=absf(thr)*13.0
+	if absf(thr)>0.08: c.t+=c.dir*signf(thr)*sp*dt
+	c.t=clampf(c.t,lo,hi)
+	fuel=maxf(0.0,fuel-sp*dt*0.0003)
+	var off:float=2.3*c.dir*(1.0 if st[0] else -1.0)
+	var n:Node3D=c.n
+	n.position=Vector3(st[1]+off,0.0,c.t) if st[0] else Vector3(c.t,0.0,st[1]+off)
+	n.rotation.y=atan2(0.0,c.dir) if st[0] else atan2(c.dir,0.0)
+	n.visible=true
+	player.position=clamp_walk(n.position); player.rotation.y=n.rotation.y
+	if fuel_ctl!=null: fuel_ctl.queue_redraw()
+
 func update_cars(dt:float):
 	for c in cars:
+		if not drive.is_empty() and drive.c==c:
+			drive_step(c,dt)
+			continue
 		var st:Array=ped_streets[c.si]; var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
 		var sp:=7.0
 		if st[0] and st[1]==0.0:
@@ -1158,6 +1211,9 @@ func _process(dt):
 	if day>=29 and not year_shown and mode=='play' and in_room=='': year_shown=true; show_year_end()
 	var ht="يوم %d، %s، %s"%[day,tod(),["ربيع","صيف","خريف","شتاء"][int((day-1)/7)%4]]
 	if ht!=hud_time.text: hud_time.text=ht
+	if drive_btn!=null:
+		var show_btn:bool=(mode=='play' and in_room=='' and (not drive.is_empty() or not near_vehicle().is_empty()))
+		if drive_btn.visible!=show_btn: drive_btn.visible=show_btn
 	if mode=='play' and in_room=='' and player.position.x>18.0 and player.position.x<66.0:
 		bench_cd-=dt
 		var bz:float=player.position.z
@@ -1177,7 +1233,7 @@ func _process(dt):
 	var v:=joy_vec
 	var k:=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 	if k.length()>0.1: v=k
-	var moving=v.length()>0.1
+	var moving=v.length()>0.1 and drive.is_empty()
 	if moving:
 		var dir:=Vector3(v.x,0,v.y).normalized()
 		player.position+=dir*v.length()*4.2*dt
@@ -1193,7 +1249,7 @@ func _process(dt):
 	else:
 		for n in [legl,legr,arml,armr]: n.rotation.x=lerp(n.rotation.x,0.0,10*dt)
 		player.position.y=0
-	var target=player.position+(Vector3(0,5.6,5.6) if (in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki') else Vector3(0,3.6,6.0))
+	var target=player.position+(Vector3(0,5.6,5.6) if (in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki') else (Vector3(0,5.0,8.4) if not drive.is_empty() else Vector3(0,3.6,6.0)))
 	if get_tree().root.has_meta("x"): return
 	cam.position=cam.position.lerp(target,min(1.0,6*dt))
 	cam.look_at(player.position+(Vector3(0,0.3,-2.0) if (in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki') else Vector3(0,2.6,-3.0)))
@@ -1425,6 +1481,10 @@ func _physics_process(_d):
 			if 'app' not in OS.get_cmdline_user_args():
 				for q in ['ازيك','احكيلي عن طوكيو','ضحكني','انت بتحب الفيزياء']: ai_edit.text=q; ai_send()
 		if frames>=20 and frames<60 and 'carc' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-5); get_tree().root.set_meta('x',true); cars[0].t=-30.0; var cp:Vector3=cars[0].n.position; cam.fov=45; cam.position=cp+Vector3(-3.6,1.5,-6.0); cam.look_at(cp+Vector3(0,0.8,0))
+		if frames==21 and ('drv' in OS.get_cmdline_user_args() or 'vbtn' in OS.get_cmdline_user_args()): cars[0].t=-60.0; player.position=Vector3(2.3,0,-58.0)
+		if frames>=21 and ('drv' in OS.get_cmdline_user_args() or 'vbtn' in OS.get_cmdline_user_args()): scene_layer.visible=false; mode='play'; phone_btn.visible=true
+		if frames==24 and 'drv' in OS.get_cmdline_user_args(): toggle_vehicle()
+		if frames>=25 and 'drv' in OS.get_cmdline_user_args(): joy_vec=Vector2(0.0,-1.0)
 		if frames==20 and 'veh' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-14); cars[8].t=-27.0; cars[9].t=-33.0
 		if frames==20 and 'cars' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-22); cars[0].t=-30.0; cars[1].t=-34.0
 		if frames==20 and 'greet' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; peds[0].si=0; peds[0].off=7.5; peds[0].t=-20.0; player.position=Vector3(7.5,0,-16.5)
@@ -1484,6 +1544,18 @@ func build_phone():
 	hearts.queue_redraw()
 	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
+	drive_btn=Button.new(); drive_btn.text="اركب"; drive_btn.size=Vector2(150,64); drive_btn.position=Vector2(vs.x-320,vs.y-176); drive_btn.visible=false
+	drive_btn.add_theme_font_override("font",ar); drive_btn.add_theme_font_size_override("font_size",28)
+	var sbv:=StyleBoxFlat.new(); sbv.bg_color=Color(0.99,0.86,0.42); sbv.set_corner_radius_all(22); sbv.set_border_width_all(4); sbv.border_color=Color(0.15,0.1,0.2)
+	for st2 in ["normal","hover","pressed"]: drive_btn.add_theme_stylebox_override(st2,sbv)
+	for st2 in ["font_color","font_hover_color","font_pressed_color"]: drive_btn.add_theme_color_override(st2,Color(0.15,0.08,0.2))
+	drive_btn.pressed.connect(func(): toggle_vehicle()); ui.add_child(drive_btn)
+	fuel_ctl=Control.new(); fuel_ctl.position=Vector2(30,134); fuel_ctl.visible=false; ui.add_child(fuel_ctl)
+	fuel_ctl.draw.connect(func():
+		fuel_ctl.draw_rect(Rect2(0,0,190,66),Color(0.09,0.08,0.16,0.82),true)
+		fuel_ctl.draw_rect(Rect2(10,36,170,22),Color(0.02,0.02,0.06),true)
+		fuel_ctl.draw_rect(Rect2(13,39,164*fuel,16),Color(0.42,0.95,0.52) if fuel>0.25 else Color(1,0.36,0.3),true))
+	fuel_lbl=lbl("البنزين",20,Vector2(30,138),Color(1,1,1)); fuel_lbl.size=Vector2(190,26); fuel_lbl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; fuel_lbl.visible=false; ui.add_child(fuel_lbl)
 	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
 	phone_btn.draw.connect(func():
 		phone_btn.draw_rect(Rect2(30,10,60,100),Color(0.1,0.1,0.18),true); phone_btn.draw_rect(Rect2(36,22,48,70),Color(0.55,0.85,1),true)
