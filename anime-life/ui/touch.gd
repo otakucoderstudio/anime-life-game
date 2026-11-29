@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(base); add_child(knob)
 	btn = Button.new(); btn.text = "View"; btn.custom_minimum_size = Vector2(130, 70)
 	btn.add_theme_font_size_override("font_size", 24); btn.pressed.connect(func(): view_toggled.emit()); add_child(btn)
-	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(190, 70)
+	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
@@ -37,7 +37,7 @@ func _layout() -> void:
 	base.position = _origin() - Vector2(RADIUS, RADIUS)
 	knob.position = _origin() - Vector2(36, 36)
 	btn.position = Vector2(s.x - 160, 24)
-	qbtn.position = Vector2(s.x - 220, 104)
+	qbtn.position = Vector2(s.x - 260, 104)
 	hint.position = Vector2(24, 24)
 
 func _disc(r: float, col: Color) -> Control:
@@ -62,7 +62,7 @@ func _input(e: InputEvent) -> void:
 		if e.pressed:
 			if pos.x < half and _stick_id == -1:
 				_stick_id = e.index; _stick_to(pos)
-			elif pos.x >= half and _look_id == -1 and not (Rect2(s.x - 170, 14, 150, 90).has_point(pos) or Rect2(s.x - 230, 94, 210, 90).has_point(pos)):
+			elif pos.x >= half and _look_id == -1 and not (Rect2(s.x - 170, 14, 150, 90).has_point(pos) or Rect2(s.x - 270, 94, 250, 90).has_point(pos)):
 				_look_id = e.index
 		else:
 			if e.index == _stick_id:

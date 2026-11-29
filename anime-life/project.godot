@@ -14,7 +14,7 @@ Quality="*res://quality/quality.gd"
 
 window/size/viewport_width=1152
 window/size/viewport_height=648
-window/stretch/mode="canvas_items"
+window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
