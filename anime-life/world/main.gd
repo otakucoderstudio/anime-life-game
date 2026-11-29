@@ -71,6 +71,11 @@ func _ready():
 	add_child(tc)
 	tc.view_toggled.connect(func(): player.cam_fp = not player.cam_fp)
 	player.touch = tc
+	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.TIERS.size()))
+	Quality.changed.connect(func():
+		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
+		tc.qbtn.text = "Quality: " + String(Quality.cfg().name))
+	tc.qbtn.text = "Quality: " + String(Quality.cfg().name)
 	if OS.get_environment("AL_STATS") != "":
 		get_tree().create_timer(1.0).timeout.connect(_stats)
 func _stats():
@@ -81,6 +86,10 @@ func _stats():
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	if inside_kind == "":
+		var near := ""
+		for dr in doors:
+			if player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2])) < 6.0: near = String(dr.kind)
+		player.touch.hint.text = ("Walk to the door: " + near) if near != "" else ""
 		for dr in doors:
 			var p := Vector3(dr.p[0], 0, dr.p[2])
 			if player.global_position.distance_to(p) < 1.0:
@@ -89,6 +98,7 @@ func _physics_process(_dt: float) -> void:
 				enter(dr.kind, ret)
 				break
 	else:
+		player.touch.hint.text = inside_kind + "  (exit: the door wall)"
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
 		if lp.z < -float(sp.hz) + 0.25 and absf(lp.x - float(sp.door_x)) < 1.2:
