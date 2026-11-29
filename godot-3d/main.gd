@@ -3121,9 +3121,27 @@ func street_dressing():
 				box(self,Vector3(0.06,1.05,0.62),Color(0.92,0.9,0.84),Vector3(x-side*0.35,0.74,z+1.5),false)
 				box(self,Vector3(0.02,0.5,0.5),[Color(0.95,0.85,0.55),Color(0.85,0.9,0.95),Color(0.95,0.8,0.82)][i%3],Vector3(x-side*0.39,0.82,z+1.5),false)
 
+var tw_cache:={}
+# Textured world-projected material. nm="" for albedo only; normal map only on gfx_level>=2.
+func tex_mat(al:String,nm:String,tile:float,tint:=Color(1,1,1))->Material:
+	var key:=al+nm+str(tile)+str(tint)
+	if tw_cache.has(key): return tw_cache[key]
+	var p:="res://textures/"+al+"_alb.jpg"
+	if not ResourceLoader.exists(p): return null
+	var m:=ShaderMaterial.new(); m.shader=load("res://toon_world.gdshader")
+	m.set_shader_parameter("tex",load(p)); m.set_shader_parameter("tile_m",tile); m.set_shader_parameter("tint",tint)
+	var np:="res://textures/"+nm+"_nml.png"
+	if nm!="" and gfx_level>=2 and ResourceLoader.exists(np):
+		m.set_shader_parameter("nml",load(np)); m.set_shader_parameter("use_nml",true)
+	tw_cache[key]=m
+	return m
+func tbox(size:Vector3,pos:Vector3,al:String,nm:String,tile:float,fallback:Color,tint:=Color(1,1,1)):
+	var tm:Material=tex_mat(al,nm,tile,tint)
+	if tm==null: box(self,size,fallback,pos,false); return
+	var b:=MeshInstance3D.new(); var bm:=BoxMesh.new(); bm.size=size; b.mesh=bm; b.material_override=tm; b.position=pos; add_child(b)
 func street_details():
 	var asph:=Color(0.2,0.2,0.23); var wh:=Color(0.95,0.95,0.92); var yl:=Color(0.95,0.78,0.15)
-	box(self,Vector3(8.6,0.012,118),asph,Vector3(0,0.012,-53),false)
+	tbox(Vector3(8.6,0.012,118),Vector3(0,0.012,-53),"road_asphalt","",6.0,asph,Color(1.15,1.15,1.15))
 	# edge lines and dashed center line
 	for sx in [-4.0,4.0]: box(self,Vector3(0.14,0.014,118),wh,Vector3(sx,0.03,-53),false)
 	var z:=3.0
@@ -3136,13 +3154,16 @@ func street_details():
 	# curbs and sidewalk tile grid
 	for sx in [-1,1]:
 		box(self,Vector3(0.35,0.2,118),Color(0.72,0.72,0.74),Vector3(sx*4.6,0.1,-53),false)
-		box(self,Vector3(4.2,0.04,118),Color(0.62,0.6,0.62),Vector3(sx*6.9,0.2,-53),false)
-		var k:=0.0
-		while k>-112.0:
-			box(self,Vector3(4.2,0.05,0.06),Color(0.46,0.45,0.48),Vector3(sx*6.9,0.22,k),false)
-			k-=1.6
-		for xx in [-1.0,1.0]:
-			box(self,Vector3(0.05,0.05,118),Color(0.46,0.45,0.48),Vector3(sx*6.9+xx*1.0,0.22,-53),false)
+		if tex_mat("sidewalk_tile","sidewalk_tile",1.6)==null:
+			box(self,Vector3(4.2,0.04,118),Color(0.62,0.6,0.62),Vector3(sx*6.9,0.2,-53),false)
+			var k:=0.0
+			while k>-112.0:
+				box(self,Vector3(4.2,0.05,0.06),Color(0.46,0.45,0.48),Vector3(sx*6.9,0.22,k),false)
+				k-=1.6
+			for xx in [-1.0,1.0]:
+				box(self,Vector3(0.05,0.05,118),Color(0.46,0.45,0.48),Vector3(sx*6.9+xx*1.0,0.22,-53),false)
+		else:
+			tbox(Vector3(4.2,0.04,118),Vector3(sx*6.9,0.2,-53),"sidewalk_tile","sidewalk_tile",1.6,Color(0.62,0.6,0.62))
 		# tactile yellow guide strip along curb
 		box(self,Vector3(0.5,0.05,118),yl,Vector3(sx*5.0,0.23,-53),false)
 	# crosswalks wider and tactile pads
