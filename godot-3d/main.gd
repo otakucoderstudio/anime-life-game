@@ -1080,6 +1080,7 @@ func intro_begin():
 	mode='play'; phone_btn.visible=false; badge.visible=false
 	enter_room('home')
 	if exit_btn!=null: exit_btn.visible=false
+	if pc_btn!=null: pc_btn.visible=false
 	if scene_layer!=null: scene_layer.visible=false
 	var ed:LineEdit=intro_layer.get_meta("edit")
 	ed.text=("ساكورا" if who_pick=='girl' else "هاروتو"); pname=ed.text
@@ -1908,6 +1909,59 @@ var city_map:TextureRect; var city_dot:Control; var phone_layer:Control; var map
 var msgs:=[]
 var read_ids:={}
 var travel_note:Label
+# Hotaru PC desktop (icons/pc + ui/pc_window kits): opened from the home bedroom. The apps inside are placeholders for now.
+var pc_layer:Control
+var pc_btn:Button
+var pc_win:Control
+var pc_win_title:Label
+var pc_clock:Label
+const PC_APPS:=[["messages","الرسائل"],["map","الخريطة"],["camera","الكاميرا"],["music","الموسيقى"],["shop","المتجر"],["stats","الإحصائيات"],["tasks","المهام"],["weather","الطقس"],["calendar","التقويم"],["bank","البنك"],["inventory","المخزون"],["wardrobe","الدولاب"],["skills","المهارات"],["relationships","العلاقات"],["settings","الإعدادات"]]
+func pcx(path:String)->Texture2D:
+	if ResourceLoader.exists("res://"+path): return load("res://"+path) as Texture2D
+	return null
+func pc_tr(par:Control,tex:String,pos:Vector2,sz:Vector2)->TextureRect:
+	var t:=TextureRect.new(); t.texture=pcx(tex); t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode=TextureRect.STRETCH_SCALE; t.position=pos; t.size=sz; t.mouse_filter=Control.MOUSE_FILTER_IGNORE; par.add_child(t); return t
+func pc_np(par:Control,tex:String,pos:Vector2,sz:Vector2,m:Array)->NinePatchRect:
+	var n:=NinePatchRect.new(); n.texture=pcx(tex); n.position=pos; n.size=sz; n.patch_margin_left=m[0]; n.patch_margin_top=m[1]; n.patch_margin_right=m[2]; n.patch_margin_bottom=m[3]; n.mouse_filter=Control.MOUSE_FILTER_IGNORE; par.add_child(n); return n
+func pc_tbtn(par:Control,base:String,pos:Vector2,sz:Vector2,cb:Callable)->TextureButton:
+	var b:=TextureButton.new(); b.texture_normal=pcx(base+"_normal.png"); b.texture_hover=pcx(base+"_hover.png"); b.texture_pressed=pcx(base+"_pressed.png"); b.ignore_texture_size=true; b.stretch_mode=TextureButton.STRETCH_SCALE
+	b.position=pos; b.size=sz; b.pressed.connect(cb); par.add_child(b); return b
+func pc_build():
+	var vs:=get_viewport().get_visible_rect().size
+	pc_layer=Control.new(); pc_layer.size=vs; pc_layer.visible=false; ui.add_child(pc_layer)
+	var wp:=TextureRect.new(); var g:=Gradient.new(); g.colors=PackedColorArray([Color(0.16,0.18,0.42),Color(0.52,0.32,0.62),Color(0.95,0.6,0.7)]); g.offsets=PackedFloat32Array([0.0,0.6,1.0])
+	var gt:=GradientTexture2D.new(); gt.gradient=g; gt.fill_from=Vector2(0.5,0); gt.fill_to=Vector2(0.5,1); gt.width=64; gt.height=64
+	wp.texture=gt; wp.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; wp.stretch_mode=TextureRect.STRETCH_SCALE; wp.size=vs; pc_layer.add_child(wp)
+	var i:=0
+	for a in PC_APPS:
+		var col:=i%3; var row:=int(i/3); i+=1
+		var bx:=vs.x-130.0-col*120.0; var by:=14.0+row*104.0
+		var b:=TextureButton.new(); b.texture_normal=pcx("icons/pc/pc_ic_"+a[0]+".png"); b.ignore_texture_size=true; b.stretch_mode=TextureButton.STRETCH_SCALE; b.position=Vector2(bx,by); b.size=Vector2(72,72)
+		var an:String=a[1]; b.pressed.connect(func(): pc_open_win(an)); pc_layer.add_child(b)
+		var l:=lbl(a[1],20,Vector2(bx-24,by+72),Color(1,1,1)); l.size=Vector2(120,28); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_constant_override("outline_size",5); pc_layer.add_child(l)
+	var tb:=pc_np(pc_layer,"ui/pc_window/toolbar.png",Vector2(0,vs.y-52),Vector2(vs.x,52),[16,16,16,16])
+	pc_tr(pc_layer,"icons/pc/pc_start.png",Vector2(10,vs.y-46),Vector2(40,40))
+	var pw:=TextureButton.new(); pw.texture_normal=pcx("icons/pc/pc_power.png"); pw.ignore_texture_size=true; pw.stretch_mode=TextureButton.STRETCH_SCALE; pw.position=Vector2(60,vs.y-46); pw.size=Vector2(40,40); pw.pressed.connect(pc_close); pc_layer.add_child(pw)
+	pc_tr(pc_layer,"icons/pc/pc_st_wifi.png",Vector2(vs.x-190,vs.y-42),Vector2(32,32)); pc_tr(pc_layer,"icons/pc/pc_st_battery.png",Vector2(vs.x-150,vs.y-42),Vector2(32,32))
+	pc_clock=lbl("08:00",24,Vector2(vs.x-100,vs.y-46),Color(1,1,1)); pc_layer.add_child(pc_clock)
+	pc_win=Control.new(); pc_win.visible=false; pc_layer.add_child(pc_win)
+	var wx:=(vs.x-720.0)/2.0-120.0; var wy:=60.0
+	pc_np(pc_win,"ui/pc_window/window_frame.png",Vector2(wx,wy),Vector2(720,480),[36,76,36,52])
+	pc_win_title=lbl("",24,Vector2(wx+120,wy+30),Color(1,1,1)); pc_win_title.size=Vector2(480,36); pc_win_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; pc_win.add_child(pc_win_title)
+	pc_tbtn(pc_win,"ui/pc_window/btn_close",Vector2(wx+720-36-44,wy+26),Vector2(40,40),func(): pc_win.visible=false)
+	pc_np(pc_win,"ui/pc_window/content_area.png",Vector2(wx+36,wy+76),Vector2(648,352),[16,16,16,16])
+	var msg:=lbl("التطبيق ده لسه تحت التجهيز على الكمبيوتر",26,Vector2(wx+60,wy+220),Color(0.2,0.15,0.35)); msg.size=Vector2(600,40); msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; msg.add_theme_constant_override("outline_size",0); pc_win.add_child(msg)
+	pc_btn=Button.new(); pc_btn.text="الكمبيوتر"; pc_btn.size=Vector2(200,56); pc_btn.position=Vector2(30,vs.y-156); pc_btn.visible=false
+	pc_btn.add_theme_font_override("font",ar); pc_btn.add_theme_font_size_override("font_size",26)
+	pc_btn.pressed.connect(func(): if mode=='play' and in_room=='home': pc_open()); ui.add_child(pc_btn)
+func pc_open():
+	if pc_layer==null: return
+	mode='phone'; pc_layer.visible=true; pc_win.visible=false
+	pc_clock.text="%02d:%02d"%[int(hud_min/60.0)%24,int(hud_min)%60]
+func pc_open_win(nm:String):
+	pc_win_title.text=nm; pc_win.visible=true
+func pc_close():
+	pc_layer.visible=false; mode='play'
 # Hotaru phone UI kit (ui/phone/*.png). Every use is guarded, so a build without the PNGs keeps the old flat look.
 var phk_cache:={}
 func phk(name:String)->Texture2D:
@@ -2035,6 +2089,7 @@ func build_phone():
 	app_layer=Control.new(); app_svp.add_child(app_layer)
 	phone_sc_pos=sc.position; phone_sc_size=sc.size
 	app_apply_mode()
+	pc_build()
 	# map
 	map_layer=Control.new(); map_layer.size=vs; map_layer.visible=false; ui.add_child(map_layer)
 	var mbg:=ColorRect.new(); mbg.color=Color(0.96,0.93,0.85); mbg.size=vs; map_layer.add_child(mbg)
@@ -2611,11 +2666,13 @@ func enter_room(kind:String):
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
 	for p in room_pts: scene_done.erase(p.key)
 	exit_btn.visible=true
+	if pc_btn!=null: pc_btn.visible=(in_room=='home' and ResourceLoader.exists('res://icons/pc/pc_start.png'))
 	if not door_mats.has(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
 func exit_room():
-	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
+	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
+	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
 
 var app_layer:Control
