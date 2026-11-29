@@ -1,0 +1,394 @@
+تم اعتماد المواصفات النهائية
+
+# **ANIME LIFE — الوثيقة التقنية الرسمية V2.0**
+
+تم تثبيت اختياراتك الجديدة باعتبارها القرارات الرسمية للمشروع، مع الاحتفاظ بجميع القرارات السابقة التي لا تتعارض معها.
+
+الاتجاه أصبح واضحاً: **محاكاة حياة يابانية ثلاثية الأبعاد بأسلوب أنمي شديد الواقعية، مخصصة لنظام Android، بعالم مقسم إلى أحياء قابلة للتحميل التدريجي، وجودة رسومية تتكيف مع إمكانيات الجهاز.**
+
+[Someone used Unreal Engine 5 to turn Tokyo into a playable anime that you can explore right now | GamesRadar+](https://images.openai.com/static-rsc-4/YZtuZjs9kbJCaouOTdPI5vqQZUHLWZeWeJQvoyz-1yDZF1X5L5mv89NQu_jyCM_RIVM1W45TSJjimbWGCXNUQKda-AgiQ5QwBbc4fYoVq1as_ylZi7Wj3MWoljvrNwwFWTAyl_XCd-71ZDRsxHQHJc47stUMIeVzG3WSaWizV_c?purpose=inline)
+
+[空き家売却の注意点を知っていますか？前橋市での成功方法をご紹介｜高崎市の不動産売却・買取のことなら縁株式会社](https://images.openai.com/static-rsc-4/ZZ5GZJ6ilhskE3IzZpEhKENaWrCq518fl2aDKRnktsMqZKl42AeaGUXBTLwbTVh4mkNdifEIlnyWgRWL9aVmVnjFNgb34mxymD4qFYUhFqsBrdh_40XsSWXKd7Gp6bVqGwq4JUKM6ypDCtxDP2-Xv5fC673VFyJlV-Jjiaq8W1c?purpose=inline)
+
+[\[閒聊\] 仁王3 分享一些創建角色及捏臉數據 - C_Chat板 - Disp BBS](https://images.openai.com/static-rsc-4/c6_i8zZFwE92eDWzkvnb7FATvtUhnrqMltPUOItBVTA2EdWcdetR9-XpnpNsyKmyuQjyOmXF7PGEoG7bw9tmab8FSqw6s-sHjD4wBv7UqdffLk4wfEC3CcjsUQiMxig7OU2dIcRF13YfDgXcwlmLZmJJ7U-VyF7SPQlNL_l9W5c?purpose=inline)
+
+11
+
+# **ANIME LIFE**
+
+Realistic Anime Life Simulation
+
+المنصة
+
+**Android**
+
+المحرك
+
+**Godot 4**
+
+الرسومات
+
+**Realistic Anime**
+
+الجودة
+
+**Adaptive**
+
+العالم
+
+**District Streaming**
+
+الكاميرا
+
+**First + Third Person**
+
+## **1. القرارات النهائية المعتمدة**
+
+| البند          | القرار الرسمي              |
+| -------------- | -------------------------- |
+| المنصة         | Android فقط                |
+| محرك التطوير   | Godot 4                    |
+| لغة البرمجة    | GDScript                   |
+| الأسلوب البصري | أنمي قريب جداً من الواقعية |
+| الأبعاد        | 3D                         |
+| العالم         | مدن متعددة                 |
+| تقسيم المدن    | أحياء مستقلة               |
+| تحميل العالم   | تدريجي                     |
+| الجودة         | Adaptive                   |
+| الكاميرا       | أول وثالث شخص              |
+| القصة          | اختيارية                   |
+| الوقت          | واقعي وقابل للتعديل        |
+| الطقس          | متغير                      |
+| أسلوب اللعب    | محاكاة حياة حرة            |
+| اللاعب         | شخصية قابلة للتخصيص        |
+
+## **2. المواصفات الرسومية الجديدة**
+
+اعتماد Realistic Anime يعني أننا لن نستخدم رسومات أنمي كرتونية بسيطة.
+
+نريد:
+
+- وجوهاً أنمي بتفاصيل واقعية.
+- شعر ثلاثي الأبعاد بخصل واضحة.
+- عيون أنمي بتظليل وانعكاسات متقنة.
+- ملابس ذات خامات واقعية.
+- مباني يابانية بتفاصيل معمارية دقيقة.
+- إضاءة طبيعية.
+- انعكاسات زجاج وماء.
+- بيئات ليلية واقعية.
+
+[【集中串】角色捏臉分享 @AION2 哈啦板 - 巴哈姆特](https://images.openai.com/static-rsc-4/rlvSiDblAqhZfOi9ZYOUaxce1PfgNz3bEcU4GwiNCfXkHMWaeiNR-gyBSB_uXVBOZjAcX6eeZ_zjD-mQ8dBTH5TCbgCUKAXUTl-yZ6Ddvc-YQfPgwUbTH99asQ3zaz_iOpVKMLnuAMdTzdJZTHAEvB-84PhAICP_DGYD93P2mZ8?purpose=inline)
+
+[Anime-Style Streetscapes That Are Actually 3D Models - Kotaku](https://images.openai.com/static-rsc-4/kwSSJEsAy7ug0Lxqawtbvwlj_SJKXT8kLZFydqXRoQZ6DNpOnBm2MfPL8MOvYq5GklHRa-nG5uRUBDH3I8beOSyHO6KG0PWZwrnU8Xc-S6UR0O7RIQQg3zGEnVZxS4YDT_1DNcqw1SNzqFyy7cTfdRfXNzBEycGt8ImxutNOLSw?purpose=inline)
+
+[How to make Makoto Shinkai style videos with AI | Morphic](https://images.openai.com/static-rsc-4/R5uxrMkZC07avPIQYDC4IxJsLjDFffu1SV2pi8dmI_9yK-TMdhrUSfPnABmqS8QSssZU2j3gD0aTEeKt5MO-R01jmalLCLKBLW5DRL1Ctv8Ims1FtdrZQNG3nh_UeoplTeIX_RpMXVlXspMrzJy_NP8N6_A7evIYnx7aROPD3RM?purpose=inline)
+
+12
+
+**قاعدة التصميم:** الشخصيات تحتفظ بهوية الأنمي، بينما تكون البيئة والإضاءة والخامات أقرب إلى الواقعية.
+
+## **3. نظام Adaptive Graphics**
+
+لن نفرض جودة واحدة على جميع الأجهزة.
+
+سيكون لدينا نظام يحدد جودة الرسومات وفق قدرات الجهاز، مع إمكانية تعديلها يدوياً.
+
+| الخاصية        | اقتصادي | متوازن | مرتفع  |
+| -------------- | ------- | ------ | ------ |
+| الخامات        | منخفضة  | متوسطة | مرتفعة |
+| الظلال         | بسيطة   | متوسطة | محسنة  |
+| كثافة التفاصيل | قليلة   | متوسطة | مرتفعة |
+| مدى الرؤية     | قصير    | متوسط  | طويل   |
+| المؤثرات       | محدودة  | متوسطة | متقدمة |
+| FPS المستهدف   | 30      | 30–45  | 45–60  |
+
+هذه أهداف تصميمية وليست ضماناً لمعدل الإطارات على كل هاتف.
+
+## **4. أحجام العناصر والمقياس الهندسي**
+
+سنحتفظ بمقياس العالم السابق:
+
+**1 Godot Unit = 1 متر.**
+
+| العنصر                 | القياس      |
+| ---------------------- | ----------- |
+| طول الشخصية            | 1.60–1.85 م |
+| ارتفاع المنزل          | 5–8 م       |
+| ارتفاع المبنى السكني   | 12–30 م     |
+| عرض الرصيف             | 1.5–3 م     |
+| عرض الشارع باتجاه واحد | 3–3.5 م     |
+| طول السيارة            | 4–5 م       |
+| ارتفاع الباب           | 2.1 م       |
+| ارتفاع المكتب          | 0.75 م      |
+| عرض السرير             | 1 م تقريباً |
+
+وسنضيف قواعد موحدة لنسب الأبواب والنوافذ والأثاث حتى تتناسب جميع المجسمات مع الشخصية.
+
+## **5. نظام المدن والأحياء**
+
+[Tokyo's 6 Key Wards: Real Estate Data & Investment Insights \[2026\] | GSF Blog](https://images.openai.com/static-rsc-4/pwP3rOEtzTLjruFyVqYHGUojRf1EuP9OcCeSthFIvTh9zV0lQO6-Pf6hKOQ_eL29PFiSi40ZFKPm2hbwS6aUrvEVM_SRAwXbwxd35zHRGk9Bobkd_N9NydF57qCG6SAkI3poHy8o5OlMcSRhfl2zN6xXuAv3WQUHU5egOWrIq-M?purpose=inline)
+
+[gsfark.com](https://gsfark.com/posts/tokyo-6-wards-real-estate-insight/?utm_source=chatgpt.com)
+
+سيعمل العالم بنظام District Streaming.
+
+مثلاً:
+
+```
+ANIME LIFE WORLD
+│
+├── JAPAN
+│   │
+│   ├── TOKYO
+│   │   ├── Shinjuku
+│   │   ├── Shibuya
+│   │   ├── Asakusa
+│   │   ├── Ikebukuro
+│   │   ├── Akihabara
+│   │   ├── Odaiba
+│   │   ├── Meguro
+│   │   ├── Taito
+│   │   └── Koto
+│   │
+│   ├── OSAKA
+│   ├── KYOTO
+│   └── YOKOHAMA
+```
+
+### **طريقة التحميل**
+
+1. اللاعب موجود في حي معين.
+2. المحرك يحمل الحي الحالي.
+3. يحمل المناطق القريبة عند الاقتراب منها.
+4. يزيل أو يفرغ المناطق البعيدة عند عدم الحاجة.
+5. يحفظ حالة المباني والشخصيات المهمة.
+6. عند السفر إلى مدينة أخرى، يتم تحميل المدينة المطلوبة.
+
+لن نحمل جميع المدن في الذاكرة في الوقت نفسه.
+
+## **6. الكاميرات**
+
+[Someone used Unreal Engine 5 to turn Tokyo into a playable anime that you can explore right now | GamesRadar+](https://images.openai.com/static-rsc-4/pz3gAbPCUOw-a95RrOrqyDNXlTxujZXx7FpeW2YojSeMt709F_vDj6ZMD3VQ_DibVa3wGsd0e8Co0TalidUvw4ZJa-1FjkPUP3FRB9sFqG747Hxu97n-vVIcwPfJhkJM1UxmZKWJUV7JGqWRE89QpxDsQf5DhCF9jOzI6r0arCk?purpose=inline)
+
+**Third Person**
+
+الكاميرا خلف الشخصية، مع إمكانية تدويرها والتحكم في المسافة.
+
+[《幽灵线：东京》PS5版新预告 沉浸式的游戏体验_3DM单机](https://images.openai.com/static-rsc-4/FyDccKXWwH7gMVxfJKBF0a7i65ryH54m6Wc7vJcPYJD9z7tg-cSWNJPd5efb18sQPQotkmEze4rQNiB_jFKZOGvFf42s2PJfEUoRk4S_S6hJQf2ZvlE6Gj_OJeEMG8EkV3y_oLGxAu_uHTDy855afwSxy4TfMvRGJldyQUn_86g?purpose=inline)
+
+**First Person**
+
+منظور عين الشخصية للتجول داخل الشوارع والمنازل.
+
+التنفيذ:
+
+- `Camera3D`
+- `SpringArm3D`
+- `RayCast3D`
+- `Input` للتحكم.
+- نظام انتقال سلس بين المنظورين.
+- إخفاء أجزاء رأس الشخصية عند استخدام المنظور الأول.
+
+## **7. التقنيات المعتمدة في Godot 4**
+
+| التقنية             | الوظيفة                          |
+| ------------------- | -------------------------------- |
+| GDScript            | منطق اللعبة                      |
+| CharacterBody3D     | حركة اللاعب                      |
+| AnimationTree       | حركات الشخصيات                   |
+| NavigationAgent3D   | حركة NPC                         |
+| NavigationRegion3D  | مناطق التنقل                     |
+| MultiMeshInstance3D | تكرار الأشجار والعناصر           |
+| GridMap             | بناء بعض البيئات                 |
+| WorldEnvironment    | الإضاءة والجو                    |
+| ShaderMaterial      | الخامات والمؤثرات                |
+| SubViewport         | الشاشات الداخلية عند الحاجة      |
+| Resource            | تنظيم بيانات اللعبة              |
+| JSON                | ملفات البيانات والحفظ            |
+| AudioStreamPlayer3D | الصوت المكاني                    |
+| PackedScene         | المشاهد القابلة لإعادة الاستخدام |
+
+### **إعداد المحرك**
+
+أحتفظ باختيار Compatibility كخط أساس للمشروع، نظراً لاستهداف مجموعة واسعة من أجهزة Android.
+
+ونستخدم:
+
+- إضاءة محسوبة بدلاً من إضاءة ديناميكية مكلفة في كل مكان.
+- ظلال محدودة للأشياء المهمة.
+- خامات PBR محسنة.
+- LOD للمباني والعناصر.
+- Occlusion Culling.
+- تحميل تدريجي للمناطق.
+- تقليل عدد المجسمات المرسومة في الإطار الواحد.
+
+## **8. نظام الشخصية والذكاء الاصطناعي**
+
+[Anime Guy Swordsman](https://images.openai.com/static-rsc-4/EXY6n6fDghnC5uo53nE4r86nH9KzDog_jT7IRsYfCkaGKs1nukmk1WgkLfLxp-1H_3R5hhGQa0Cfr-chNaSUTBsn7SwrfB-ojwqhy1-XGLOSybV4V80G2KsBUvkE8Fk9yRTbwK6Mik4mTRGx4l6Z_GssZJ3ghdRsx_4Lf6aKFDs?purpose=inline)
+
+[gameassetdeals.com](https://www.gameassetdeals.com/asset/275382/anime-guy-swordsman?utm_source=chatgpt.com)
+
+سنقسم الشخصية إلى أنظمة مستقلة:
+
+1. Character Controller.
+2. Camera Controller.
+3. Animation Controller.
+4. Character Customization.
+5. Interaction System.
+6. Inventory.
+7. Needs System.
+8. Social System.
+
+أما NPC فسيكون لها:
+
+- جدول يومي.
+- منزل وعمل أو دراسة.
+- حركة داخل الحي.
+- تفاعلات مع البيئة.
+- حوارات.
+- علاقات مع الشخصيات الأخرى.
+
+سنستخدم State Machine لتنظيم السلوك بدلاً من كتابة كل التصرفات في سكربت واحد.
+
+## **9. نظام الهاتف والحياة**
+
+سيظل الهاتف الافتراضي جزءاً أساسياً من اللعبة، بواجهة حديثة، ومتجر داخلي وتطبيقات متعددة.
+
+[Gaming Dashboard – Dark Mode UI by Diana Scarevnea on Dribbble](https://images.openai.com/static-rsc-4/wXys_hkDrVklrcMk0yvRrp2vStruS3kZtlhRw_7t2656kYhZlIS7frMvPzmOj-AYUIwnoZ7EpVJZKtCUaaSl9lL6jKBMef8DP_fX-OvitNQ4kkFJFeuwvzVDIvGcxv7uNFuO1_Hv3EDXzU7JYLg0K7QDOqPQWuyGjmpkDU15Zsg?purpose=inline)
+
+[dribbble.com](https://dribbble.com/shots/26479455-Gaming-Dashboard-Dark-Mode-UI?utm_source=chatgpt.com)
+
+التطبيقات:
+
+| التطبيق   | الوظيفة                    |
+| --------- | -------------------------- |
+| Maps      | خريطة المدينة              |
+| Messages  | الرسائل                    |
+| Contacts  | جهات الاتصال               |
+| Calendar  | التقويم                    |
+| Bank      | الحساب البنكي              |
+| Shopping  | التسوق                     |
+| Camera    | التصوير                    |
+| Settings  | الإعدادات                  |
+| Alarm     | المنبه                     |
+| App Store | تحميل التطبيقات الافتراضية |
+
+وسيرتبط الهاتف بالعمل والدراسة والعلاقات والمواصلات والاقتصاد.
+
+# **10. خطة التنفيذ المعدلة**
+
+هذه هي خطة التطوير الرسمية الجديدة، مع إعطاء الأولوية لاختبار Android مبكراً.
+
+1. **المرحلة 1 — تأسيس المشروع**
+   - إنشاء مشروع Godot 4.
+   - إعداد Android Export.
+   - إعداد نظام الإدخال باللمس.
+   - إنشاء مجلدات المشروع.
+   - اختبار الأداء على جهاز Android.
+2. **المرحلة 2 — الشخصية والكاميرا**
+   - استيراد شخصية ثلاثية الأبعاد.
+   - حركة المشي والجري والقفز.
+   - منظور أول وثالث.
+   - أنيميشن متكامل.
+   - تحكم لمس مناسب للهواتف.
+3. **المرحلة 3 — النموذج الأول للمدينة**
+   - شارع ياباني.
+   - منازل ومحلات.
+   - مدرسة.
+   - أشجار وسيارات.
+   - إضاءة وليل ونهار.
+4. **المرحلة 4 — تحسين الرسومات**
+   - نظام Adaptive.
+   - LOD.
+   - الخامات.
+   - الظلال.
+   - تحسين معدل الإطارات واستهلاك الذاكرة.
+5. **المرحلة 5 — أنظمة الحياة**
+   - الوقت والتقويم.
+   - الطعام والنوم.
+   - المنزل.
+   - الدراسة والعمل.
+   - المال والمشتريات.
+6. **المرحلة 6 — NPC والعلاقات**
+   - الشخصيات اليومية.
+   - الذكاء الاصطناعي.
+   - الحوار.
+   - الصداقات.
+   - الأحداث.
+7. **المرحلة 7 — المدينة الكاملة**
+   - أحياء طوكيو.
+   - المواصلات.
+   - المتاجر والمرافق.
+   - تحميل المناطق تدريجياً.
+8. **المرحلة 8 — المدن الإضافية**
+   - أوساكا.
+   - كيوتو.
+   - يوكوهاما.
+   - نظام السفر.
+9. **المرحلة 9 — الأنظمة النهائية**
+   - الهاتف.
+   - القصة الاختيارية.
+   - الحفظ والتحميل.
+   - الأحداث والمناسبات.
+   - الاختبارات والإصدار.
+
+## **11. مواصفات الاختبار والأداء**
+
+سنعتبر هاتف Honor X6c الذي سبق أن ذكرت مواصفاته أحد أجهزة الاختبار المستهدفة، بمعالج Helio G81 Ultra وذاكرة RAM المعلنة 12GB. لكن لا نفترض أن اللعبة ستعمل بأعلى جودة عليه قبل الاختبار الفعلي.&#x20;
+
+أهداف الاختبار:
+
+- تشغيل مستقر عند 30 FPS.
+- عدم تحميل المدينة كاملة في الذاكرة.
+- تقليل التقطيع عند الانتقال بين الأحياء.
+- اختبار استهلاك RAM وGPU.
+- اختبار الحرارة واستهلاك البطارية.
+- اختبار التحكم على الشاشات المختلفة.
+
+## **12. القرارات السابقة التي لم تتغير**
+
+كل هذه الأنظمة تظل جزءاً من رؤية ANIME LIFE:
+
+- عدة مدن يابانية.
+- حرية الحياة دون إجبار اللاعب على القصة.
+- قصة رئيسية اختيارية.
+- وقت واقعي قابل للتعديل.
+- هاتف ذكي داخل اللعبة.
+- متجر هواتف وإكسسوارات.
+- الدراسة والجامعة والعمل.
+- الاقتصاد والشراء والبيع.
+- العلاقات الاجتماعية.
+- المنازل والأثاث.
+- السيارات والقطارات.
+- الطقس والفصول.
+- خريطة عامة للمدن وتفاصيل مستقلة لكل مدينة.
+
+## **13. معيار نجاح أول نسخة قابلة للعب**
+
+[【P4リメイク】『ペルソナ4 リバイバル』PS Store、Steamストアページが公開。ウィッシュリスト受付中 | ゲーム・エンタメ最新情報のファミ通.com](https://images.openai.com/static-rsc-4/H6lBqQPv4Q2kASZ51vcptkKMpO4Pnbn62Xtx1n1lqLD_4NCImxyIXMBIsmY0NqbbrufX5s7cNEQcMeXerBprfhiCd_hbax1WblOCSAmRFtkqjVK5FrOS6X-Gwra8Me2pRrsP30QQNSsFmXSA991xw445NxAybNih2tgsExZJ5ac?purpose=inline)
+
+[コンビニ出店の成功と失敗パターンは？事例や注意点を紹介｜【テナント専門店】京都府・大阪府で貸店舗・貸オフィスをお探しなら株式会社ムカイ・エンタープライズ](https://images.openai.com/static-rsc-4/XvJg9ksel6gzgDRrUqexXEcIygLbuld_qKnkWLkQ8XNCkah1E9EMJYoBxrexwkYTihxtYfiW_b8tRumBPKDZ8cMraXuA6t3QUvkO9T7dUzzM7celNynz94n28bJ9NSRjXj_J8q4trzm94sTcMExCMI3fBpAdDON-FufrP33eZHc?purpose=inline)
+
+[Japanese Apartment](https://images.openai.com/static-rsc-4/3O6WZHBFmgtB6USkyi0vs0vWtHjmR08zWKM4cwDDZ2hr3RAfAZD06T8lTOeVYrlWBy-7TCIofzJkvqOAQ-5k99QQmvBmcdJTC--ui6VHW8yg2ZmI55NUNKKrPkrCmpG-hyE8VrCkXsyUvE85NWVgL2tU6tE06kyvsNS4_hvUm80?purpose=inline)
+
+12
+
+لن نعتبر النموذج الأول ناجحاً لمجرد أنه يحتوي على مبانٍ جميلة.
+
+يجب أن يستطيع اللاعب:
+
+- إنشاء شخصية.
+- التحرك بحرية.
+- التبديل بين الكاميرتين.
+- دخول متجر ومنزل.
+- التفاعل مع الأبواب والأغراض.
+- رؤية الوقت يتغير.
+- تجربة الليل والنهار.
+- حفظ تقدمه.
+- تشغيل النموذج على Android بأداء مقبول.
+
+الوثيقة V2.0 معتمدة
+
+**القرار الاستراتيجي الأهم:** لن نبني لعبة صغيرة ثم نحاول تحويلها إلى عالم ضخم. سنبني من البداية بنية تقنية قابلة للتوسع، ونضيف المحتوى تدريجياً حتى نصل إلى عالم ANIME LIFE الكامل.
+
+الخطوة التنفيذية التالية: إنشاء مشروع Godot 4 وإعداد أول مشهد ثلاثي الأبعاد للمدينة اليابانية، مع الشخصية والكاميرات ونظام التحكم باللمس.
