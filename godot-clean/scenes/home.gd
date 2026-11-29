@@ -6,6 +6,7 @@ const Controls := preload("res://core/touch_controls.gd")
 const Game := preload("res://core/game.gd")
 const DOOR := Vector3(-1.46, 0.0, -3.3)
 const STAIRS := Vector3(-3.1, 0.0, -0.2)
+const STAIRS_UP := Vector3(-3.1, 0.0, -1.05)
 const UP_SHIFT := -2.82
 var door_pivot: Node3D
 var root_floor_is_ground := true
@@ -26,7 +27,15 @@ func _ready() -> void:
 	if upper and h: h.position.y = UP_SHIFT
 	if h:
 		add_child(h)
-	_box(Vector3(0, -0.5, 0), Vector3(8.4, 1.0, 7.4))
+	if upper:
+		# floor with a hole for the stairwell (NW), plus a rail on its south edge
+		_box(Vector3(0.9, -0.5, 0), Vector3(6.6, 1.0, 7.4))
+		_box(Vector3(-3.3, -0.5, 1.25), Vector3(1.8, 1.0, 4.9))
+		_box(Vector3(-3.15, 0.8, -1.4), Vector3(1.6, 1.6, 0.2))
+		for o in [[Vector3(0, 1.5, -3.6), Vector3(8.6, 3.0, 0.3)], [Vector3(0, 1.5, 3.6), Vector3(8.6, 3.0, 0.3)], [Vector3(-4.1, 1.5, 0), Vector3(0.3, 3.0, 7.4)], [Vector3(4.1, 1.5, 0), Vector3(0.3, 3.0, 7.4)]]:
+			_box(o[0], o[1])
+	else:
+		_box(Vector3(0, -0.5, 0), Vector3(8.4, 1.0, 7.4))
 	_wall_collision(h)
 	if not upper:
 		var d := Street.model("models/kbld/home_front_door.glb")
@@ -52,7 +61,7 @@ func _wall_collision(root: Node) -> void:
 		var v: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
 		var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 		var count := idx.size() if idx.size() > 0 else v.size()
-		var xf := mi.transform
+		var xf: Transform3D = (root as Node3D).transform * mi.transform
 		for i in range(0, count - 2, 3):
 			var p: Array = []
 			for k in 3: p.append(xf * v[idx[i + k] if idx.size() > 0 else i + k])
@@ -76,13 +85,13 @@ func _process(dt: float) -> void:
 	if door_pivot and player:
 		var near: bool = player.position.distance_to(DOOR) < 2.2
 		door_pivot.rotation.y = lerpf(door_pivot.rotation.y, deg_to_rad(100.0) if near else 0.0, minf(1.0, dt * 6.0))
-	if not leaving and player and Vector2(player.position.x, player.position.z).distance_to(Vector2(STAIRS.x, STAIRS.z)) < 0.5:
+	if not leaving and player and Vector2(player.position.x, player.position.z).distance_to(Vector2((STAIRS_UP if Game.home_floor == 1 else STAIRS).x, (STAIRS_UP if Game.home_floor == 1 else STAIRS).z)) < (0.4 if Game.home_floor == 1 else 0.5):
 		leaving = true; stairs = true
 	if leaving:
 		fade.color.a = minf(1.0, fade.color.a + dt * 3.0)
 		if fade.color.a >= 1.0 and stairs:
 			Game.home_floor = 1 - Game.home_floor
-			Game.home_spawn = Vector3(-3.2, 0.15, 0.7)
+			Game.home_spawn = Vector3(-3.1, 0.15, -0.35) if Game.home_floor == 1 else Vector3(-3.1, 0.15, 0.6)
 			get_tree().change_scene_to_file("res://scenes/home.tscn")
 		elif fade.color.a >= 1.0:
 			Game.home_floor = 0; Game.home_spawn = Vector3.INF

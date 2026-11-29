@@ -12,3 +12,5 @@ World plan: places (cafe, konbini, library, metro, shops...) are added one at a 
 
 Phase 2c: front door model (opens when you are near), stairs to the upper floor (fade + swap of floor mesh, upstairs spawn point is a guess), toon character shader with leg/arm swing.
 Gaps: stair door leaf is carved out of collision so she can walk through it; stairs are a trigger at the first step, not a walkable ramp; upper-floor layout and collision not yet checked room by room.
+
+Phase 2d: upper floor now has real wall collision (it was missing: the mesh offset was ignored), stairwell hole in the floor, rail at the stair top, outer walls. Corridor and the large east room verified reachable by a collision flood-fill; the lower-right bedroom was not fully verified.
