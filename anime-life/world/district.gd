@@ -1,0 +1,356 @@
+extends Node3D
+# Builds one district from data/district.json (Hotaru's master map v3). Static geometry is merged per material,
+# so roads, sidewalks and markings are 3 draw calls total no matter how many roads there are.
+const DATA := "res://data/district.json"
+var data: Dictionary
+var layout_cache := {}
+
+func build() -> void:
+	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	_ground()
+	_roads()
+	_lots()
+	_traffic_lights()
+
+func _mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 1.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	return m
+
+func _quad(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float) -> void:
+	var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z0); var c := Vector3(x1, y, z1); var d := Vector3(x0, y, z1)
+	st.set_normal(Vector3.UP)
+	for v in [a, b, c, a, c, d]:
+		st.add_vertex(v)
+	# make sure the winding faces up
+func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, c := Color.WHITE, side_shade := 0.8) -> void:
+	var v := [Vector3(x0,y0,z0), Vector3(x1,y0,z0), Vector3(x1,y0,z1), Vector3(x0,y0,z1), Vector3(x0,y1,z0), Vector3(x1,y1,z0), Vector3(x1,y1,z1), Vector3(x0,y1,z1)]
+	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
+	for f in faces:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		st.set_color(c * (1.0 if f == faces[4] else side_shade))
+		st.set_normal((b - a).cross(d - b).normalized())
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(v[f[k]])
+
+func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = st.commit()
+	mi.material_override = _mat(c)
+	if nm == "Sidewalks":
+		var vm := StandardMaterial3D.new(); vm.vertex_color_use_as_albedo = true; vm.roughness = 1.0
+		vm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		mi.material_override = vm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _ground() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_quad(st, -140, 140, -140, 40, 0.0)
+	_mesh_from(st, Color(0.45, 0.60, 0.40), "Ground")
+	var body := StaticBody3D.new(); body.name = "GroundBody"
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(280, 1, 180)
+	cs.shape = bs; body.position = Vector3(0, -0.5, -50); body.add_child(cs); add_child(body)
+
+# interval helpers: a road covers [at-w/2, at+w/2] across and [from,to] along
+func _span(r: Dictionary) -> Vector2:
+	return Vector2(minf(r.from, r.to), maxf(r.from, r.to))
+
+func _cut(lo: float, hi: float, holes: Array) -> Array:
+	var segs := [Vector2(lo, hi)]
+	for h in holes:
+		var nxt := []
+		for s in segs:
+			if h.y <= s.x or h.x >= s.y:
+				nxt.append(s)
+			else:
+				if h.x > s.x: nxt.append(Vector2(s.x, h.x))
+				if h.y < s.y: nxt.append(Vector2(h.y, s.y))
+		segs = nxt
+	return segs
+
+func _roads() -> void:
+	var rw: float = data.road_width
+	var sw: float = data.sidewalk_width
+	var asphalt := SurfaceTool.new(); asphalt.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var walk := SurfaceTool.new(); walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var paint := SurfaceTool.new(); paint.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var roads: Array = data.roads
+	for r in roads:
+		var sp := _span(r)
+		var segs := [sp]
+		if r.has("gap"):
+			segs = _cut(sp.x, sp.y, [Vector2(r.gap[0], r.gap[1])])
+		for s in segs:
+			if r.axis == "z":
+				_quad(asphalt, r.at - rw / 2, r.at + rw / 2, s.x, s.y, 0.05)
+			else:
+				_quad(asphalt, s.x, s.y, r.at - rw / 2, r.at + rw / 2, 0.05)
+	# sidewalks: both sides of every road, with holes where another road crosses
+	for r in roads:
+		var sp := _span(r)
+		var holes := []
+		for o in roads:
+			if o == r or o.axis == r.axis: continue
+			var osp := _span(o)
+			if r.at >= osp.x - rw / 2 and r.at <= osp.y + rw / 2 and sp.x <= o.at + rw / 2 and sp.y >= o.at - rw / 2:
+				holes.append(Vector2(o.at - rw / 2, o.at + rw / 2))
+		var segs := _cut(sp.x, sp.y, holes)
+		for s in segs:
+			if s.y - s.x < 0.5: continue
+			for side in [-1.0, 1.0]:
+				# Hotaru v3: sidewalk 5.4 m wide, 6.9 to 12.3 m off the centre line, 0.35 m high, with a 0.4 m curb strip at 6.9 m
+				var a0: float = r.at + side * 6.9
+				var a1: float = r.at + side * 12.3
+				var c0: float = r.at + side * 6.9
+				var c1: float = r.at + side * 7.3
+				if r.axis == "z":
+					_box(walk, minf(a0, a1), maxf(a0, a1), s.x, s.y, 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
+					_walk_body(minf(a0, a1), maxf(a0, a1), s.x, s.y)
+				else:
+					_box(walk, s.x, s.y, minf(a0, a1), maxf(a0, a1), 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
+					_walk_body(s.x, s.y, minf(a0, a1), maxf(a0, a1))
+		# dashed centre line, skipped inside junctions
+		var run := _cut(sp.x, sp.y, holes)
+		for s in run:
+			var p: float = s.x + 1.0
+			while p + 2.0 < s.y:
+				if r.axis == "z":
+					_quad(paint, r.at - 0.1, r.at + 0.1, p, p + 2.0, 0.08)
+				else:
+					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
+				p += 5.0
+	# plain zebra stripes (placeholder marking, not a Hotaru design) on N-S roads just outside each E-W road
+	for r in roads:
+		if r.axis != "z": continue
+		var sp2 := _span(r)
+		for o in roads:
+			if o.axis != "x": continue
+			var osp := _span(o)
+			if r.at < osp.x or r.at > osp.y: continue
+			if o.has("gap") and r.at > o.gap[0] and r.at < o.gap[1]: continue
+			if o.at < sp2.x + 4.0 or o.at > sp2.y - 4.0: continue
+			for side in [-1.0, 1.0]:
+				var zc: float = o.at + side * (rw / 2 + 2.0)
+				var k := -5.5
+				while k <= 5.5:
+					_quad(paint, r.at + k - 0.25, r.at + k + 0.25, zc - 1.5, zc + 1.5, 0.08)
+					k += 1.0
+	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
+	_mesh_from(walk, Color.WHITE, "Sidewalks")
+	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
+
+func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
+	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = Vector3(x1 - x0, 0.35, z1 - z0); cs.shape = bs; body.add_child(cs)
+	add_child(body); body.position = Vector3((x0 + x1) / 2.0, 0.175, (z0 + z1) / 2.0)
+
+func _lots() -> void:
+	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
+	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
+	var nblocks := 0
+	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
+	var placed := []
+	var ci := 0
+	for l in map.lots:
+		if l.kind == "generated":
+			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
+			var tries := 0
+			while tries < 5:
+				var h: float = classes[(ci + tries) % 5]
+				var clash := false
+				for p in placed:
+					if absf(p.cx - l.cx) < 22.0 and absf(p.cz - l.cz) < 22.0 and p.height == h: clash = true
+				if not clash:
+					l["height"] = h; break
+				tries += 1
+			if not l.has("height"): l["height"] = classes[ci % 5]
+			ci += 3
+			placed.append(l)
+		if not l.has("height"):
+			# map v3 stores no height for these: lane houses 6 m, school 10 m, generated blocks 11 to 23 m (STREET-SYSTEM)
+			l["height"] = 6.0 if l.kind == "lane_house" else 10.0
+		if l.kind == "numbered":
+			_place_model(holder, l)
+		else:
+			var ck := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
+			if not cells.has(ck):
+				var nst := SurfaceTool.new(); nst.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck] = nst
+			_block(cells[ck], l)
+			nblocks += 1
+			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
+			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	for ck in cells:
+		var mi := MeshInstance3D.new(); mi.name = "Blocks_%d_%d" % [ck.x, ck.y]; mi.mesh = cells[ck].commit()
+		mi.material_override = m; holder.add_child(mi)
+		far_nodes.append(mi)
+	Quality.changed.connect(apply_quality)
+	apply_quality()
+
+# distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
+var far_nodes: Array = []
+func apply_quality() -> void:
+	for n in far_nodes:
+		(n as GeometryInstance3D).visibility_range_end = d
+		(n as GeometryInstance3D).visibility_range_end_margin = 8.0
+		(n as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+func _block(st: SurfaceTool, l: Dictionary) -> void:
+	# placeholder massing box for generated blocks and lane houses: one vertex-coloured mesh for all of them
+	var h := float(hash(str(l.id)) % 1000) / 1000.0
+	var c := Color.from_hsv(0.08 + h * 0.12, 0.10 + h * 0.12, 0.72 + h * 0.15)
+	var x0: float = l.x0; var x1: float = l.x1; var z0: float = l.z0; var z1: float = l.z1; var y: float = l.height
+	var v := [Vector3(x0,0,z0), Vector3(x1,0,z0), Vector3(x1,0,z1), Vector3(x0,0,z1), Vector3(x0,y,z0), Vector3(x1,y,z0), Vector3(x1,y,z1), Vector3(x0,y,z1)]
+	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
+	for f in faces:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		var n := (b - a).cross(d - b).normalized()
+		var shade := 1.0 if f == faces[4] else 0.82
+		st.set_color(c * shade)
+		st.set_normal(n)
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(v[f[k]])
+
+# Hotaru exteriors v3: name -> [file, half_depth, door kind, door xs]
+const EXT := {
+	"shop_cafe": ["cafe", 2.95, "h", [-0.49]],
+	"shop_konbini": ["konbini", 2.8, "s", [-0.43, 0.43]],
+	"shop_ramen": ["ramen", 1.95, "s1", [0.0]],
+	"shop_bakery": ["bakery", 2.3, "h", [-0.52]],
+	"shop_supermarket": ["supermarket", 3.8, "s", [-0.58, 0.58]],
+	"shop_library": ["library", 3.3, "hd", [-0.92, 0.92]],
+	"shop_pharmacy": ["pharmacy", 2.2, "s", [-0.41, 0.41]],
+	"shop_boutique": ["boutique", 2.2, "h", [1.3]],
+	"station_exterior": ["station", 4.0, "s", [-0.59, 0.59]],
+	"home_exterior": ["home", 3.2, "h", [-0.5]],
+	"apartment_b": ["apartment_b", 4.0, "hd", [-0.85, 0.85]],
+	"house_a": ["house_a", 2.3, "h", [-0.5]],
+	"house_b": ["house_b", 2.5, "h", [-0.5]],
+	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
+}
+const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
+const LOD_DIST := 60.0
+var door_leaves: Array = []  # {node, closed, open, center(world), }
+
+func _glb(path: String) -> Node3D:
+	var ps = load(path)
+	return null if ps == null else ps.instantiate()
+
+func _place_model(holder: Node3D, l: Dictionary) -> void:
+	var ex = EXT.get(l.name)
+	var inst: Node3D
+	if ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
+	else: inst = _glb("res://assets/models/layout/%s.glb" % l.name)
+	if inst == null:
+		push_warning("missing model " + str(l.name)); return
+	inst.name = "L%s_%s" % [l.id, l.name]
+	inst.position = Vector3(l.origin_x, 0, l.origin_z)
+	inst.rotation_degrees.y = l.yaw
+	holder.add_child(inst)
+	var box := _aabb(inst)
+	if ex != null:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			g.visibility_range_end = LOD_DIST; g.visibility_range_end_margin = 4.0
+			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		var lod := _glb("res://assets/models/exteriors_v3/ext_%s_v3_lod1.glb" % ex[0])
+		if lod != null:
+			lod.name = "LOD1"; inst.add_child(lod)
+			for g in lod.find_children("*", "GeometryInstance3D", true, false):
+				g.visibility_range_begin = LOD_DIST; g.visibility_range_begin_margin = 4.0
+				far_nodes.append(g)
+		_doors(inst, ex, l)
+	else:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false): far_nodes.append(g)
+	if box.size != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+		bs.size = box.size * Vector3(0.96, 1, 0.96)
+		cs.shape = bs; body.add_child(cs)
+		holder.add_child(body)
+		body.global_position = inst.to_global(box.get_center())
+		body.global_rotation = inst.global_rotation
+
+func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
+	var kind: String = ex[2]
+	var names: Array = []
+	var f: String = ex[0]
+	match kind:
+		"h": names = ["door_hinged"]
+		"hd": names = ["door_hinged_L", "door_hinged_R"]
+		"s": names = ["door_slide_L", "door_slide_R"]
+		"s1": names = ["door_slide"]
+	for i in names.size():
+		var leaf := _glb("res://assets/models/exteriors_v3/ext_%s_v3_%s.glb" % [f, names[i]])
+		if leaf == null: continue
+		leaf.name = names[i]
+		leaf.position = Vector3(ex[3][i], 0, -(float(ex[1]) + 0.12))
+		inst.add_child(leaf)
+		for g in leaf.find_children("*", "GeometryInstance3D", true, false):
+			g.visibility_range_end = 40.0
+		var open := leaf.position
+		var rot := 0.0
+		if kind.begins_with("s"):
+			var sx: float = SLIDE.get(f, 0.9)
+			var dir := -1.0 if names[i].ends_with("L") else 1.0
+			if kind == "s1": dir = 1.0
+			open = leaf.position + Vector3(dir * sx, 0, 0)
+		else:
+			rot = 90.0 * (1.0 if names[i].ends_with("L") or kind == "h" else -1.0)
+		door_leaves.append({"node": leaf, "closed": leaf.position, "open": open, "rot": rot, "t": 0.0,
+			"center": inst.to_global(Vector3(ex[3][i], 0, -(float(ex[1]) + 0.12)))})
+
+var player_ref: Node3D
+func _process(delta: float) -> void:
+	if player_ref == null or door_leaves.is_empty(): return
+	var pp := player_ref.global_position
+	for dl in door_leaves:
+		var near: bool = pp.distance_to(dl.center) < 3.5
+		var t: float = move_toward(dl.t, 1.0 if near else 0.0, delta * 2.5)
+		if t == dl.t: continue
+		dl.t = t
+		var n: Node3D = dl.node
+		n.position = dl.closed.lerp(dl.open, t)
+		n.rotation_degrees.y = dl.rot * t
+
+func _aabb(n: Node) -> AABB:
+	var out := AABB(); var first := true
+	for c in n.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		var a: AABB = mi.get_aabb()
+		# bring into the instance's local frame
+		var t: Transform3D = (n as Node3D).global_transform.affine_inverse() * mi.global_transform
+		a = t * a
+		out = a if first else out.merge(a)
+		first = false
+	return out
+
+func _traffic_lights() -> void:
+	var ps = load("res://assets/models/layout/traffic_light.glb")
+	if ps == null: return
+	var tl: Dictionary = data.traffic_lights
+	for zc in tl.z_centres:
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var inst: Node3D = ps.instantiate()
+				inst.name = "TL_%d_%d_%d" % [int(zc), int(sx), int(sz)]
+				add_child(inst)
+				inst.position = Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)
+				# measured on the GLB: pole at the origin, mast arm toward local +X, lamp lenses face local -Z.
+				# Hotaru rule: pole at crossing - 6.9 faces -Z (yaw 0), pole at crossing + 6.9 faces +Z (yaw 180).
+				# The arm must reach over the road, so poles whose arm would point away from x=0 are mirrored in X.
+				var yaw := 0.0 if sz < 0.0 else 180.0
+				inst.rotation_degrees.y = yaw
+				var arm_dir := 1.0 if sz < 0.0 else -1.0
+				if arm_dir * (-sx) < 0.0:
+					inst.scale.x = -1.0

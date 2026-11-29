@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b7nfsdoliteel"
+
+[deps]
+
+files=["res://docs/hotaru/map_v3_roads.axis.translation", "res://docs/hotaru/map_v3_roads.centre.translation", "res://docs/hotaru/map_v3_roads.from.translation", "res://docs/hotaru/map_v3_roads.to.translation", "res://docs/hotaru/map_v3_roads.asphalt.translation", "res://docs/hotaru/map_v3_roads.note.translation"]
+
+source_file="res://docs/hotaru/map_v3_roads.csv"
+dest_files=["res://docs/hotaru/map_v3_roads.axis.translation", "res://docs/hotaru/map_v3_roads.centre.translation", "res://docs/hotaru/map_v3_roads.from.translation", "res://docs/hotaru/map_v3_roads.to.translation", "res://docs/hotaru/map_v3_roads.asphalt.translation", "res://docs/hotaru/map_v3_roads.note.translation"]
+
+[params]
+
+compress=true
+delimiter=0
