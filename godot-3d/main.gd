@@ -2046,7 +2046,7 @@ func build_phone():
 	ph_sbar=ColorRect.new(); ph_sbar.size=Vector2(sc.size.x,30); ph_sbar.position=sc.position; phone_layer.add_child(ph_sbar)
 	if phk("home_clock_card")!=null:
 		ph_clock_card=TextureRect.new(); ph_clock_card.texture=phk("home_clock_card"); ph_clock_card.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; ph_clock_card.stretch_mode=TextureRect.STRETCH_SCALE
-		ph_clock_card.size=Vector2(260,110); ph_clock_card.position=sc.position+Vector2(25,26); ph_clock_card.mouse_filter=Control.MOUSE_FILTER_IGNORE; phone_layer.add_child(ph_clock_card)
+		ph_clock_card.size=Vector2(260,116); ph_clock_card.position=sc.position+Vector2(25,38); ph_clock_card.mouse_filter=Control.MOUSE_FILTER_IGNORE; phone_layer.add_child(ph_clock_card)
 	phone_time=lbl("٨:٠٠",20,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time); ph_lbls.append(phone_time)
 	var sx:=sc.position.x+sc.size.x-10.0
 	ph_st_icons=[]
@@ -2054,15 +2054,15 @@ func build_phone():
 		var stx:=icon_tex(nm)
 		if stx==null: continue
 		var sr:=TextureRect.new(); sr.texture=stx; sr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; sr.size=Vector2(20,20); sx-=26.0; sr.position=Vector2(sx,sc.position.y+4); phone_layer.add_child(sr); ph_st_icons.append(sr)
-	phone_big=lbl("08:00",52,sc.position+Vector2(sc.size.x*0.5-70,26),Color(1,1,1)); phone_layer.add_child(phone_big); ph_lbls.append(phone_big)
-	var ptag:=lbl("طوكيو · ربيع",16,sc.position+Vector2(sc.size.x*0.5-62,94),Color(1,1,1,0.9)); phone_layer.add_child(ptag); ph_lbls.append(ptag)
+	phone_big=lbl("08:00",48,sc.position+Vector2(sc.size.x*0.5-66,44),Color(1,1,1)); phone_layer.add_child(phone_big); ph_lbls.append(phone_big)
+	var ptag:=lbl("طوكيو · ربيع",16,sc.position+Vector2(sc.size.x*0.5-62,112),Color(1,1,1,0.9)); phone_layer.add_child(ptag); ph_lbls.append(ptag)
 	var apps=[["الرسائل",Color(0.35,0.8,0.55),8,"msg"],["الخريطة",Color(1,0.75,0.35),0,"map"],["الكاميرا",Color(0.4,0.4,0.5),9,"cam"],["الذكاء",Color(0.6,0.45,0.95),10,"ai"],
 		["المخزون",Color(0.45,0.7,1),1,"box"],["المتجر",Color(1,0.5,0.65),2,"bag"],["الإحصائيات",Color(0.3,0.8,0.7),3,"bars"],["العلاقات",Color(1,0.45,0.6),5,"heart"],
 		["الدولاب",Color(0.9,0.7,0.35),6,"shirt"],["المهام",Color(0.55,0.8,0.35),7,"check"],["الإعدادات",Color(0.6,0.6,0.75),4,"gear"]]
 	var ai:=0
 	for a in apps:
-		var cx:=body.position.x+28+(ai%3)*100.0; var cy:=body.position.y+146+int(ai/3)*94.0; ai+=1
-		var ic:=Button.new(); ic.size=Vector2(72,72); ic.position=Vector2(cx,cy)
+		var cx:=sc.position.x+13.0+(ai%4)*76.0; var cy:=sc.position.y+172.0+int(ai/4)*100.0; ai+=1
+		var ic:=Button.new(); ic.size=Vector2(56,56); ic.position=Vector2(cx,cy)
 		var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(22); sbb.set_border_width_all(2); sbb.border_color=Color(1,1,1,0.55); sbb.shadow_size=7; sbb.shadow_color=Color(0,0,0,0.3); sbb.shadow_offset=Vector2(0,3); ph_tiles.append([sbb,a[1]])
 		for st in ["normal","hover","pressed"]: ic.add_theme_stylebox_override(st,sbb)
 		var kk:int=a[2]; ic.pressed.connect(func(): open_app(kk)); phone_layer.add_child(ic)
@@ -2075,15 +2075,13 @@ func build_phone():
 			var g:Control=Control.new(); g.size=Vector2(72,72); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g)
 			g.draw.connect(func(): draw_glyph(g,kind))
 			g.queue_redraw()
-		var t:=lbl(a[0],15,Vector2(cx-14,cy+76),Color(1,1,1)); t.size=Vector2(100,24); t.clip_text=true; t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t); ph_lbls.append(t)
+		var t:=lbl(a[0],14,Vector2(cx-10,cy+64),Color(1,1,1)); t.size=Vector2(76,22); t.clip_text=true; t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t); ph_lbls.append(t)
 	phone_apply_theme()
-	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(170,46); cb.position=body.position+Vector2(85,body.size.y-84); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",22)
-	phk_button(cb,"btn_home_close")
-	cb.pressed.connect(close_phone); phone_layer.add_child(cb)
 	if phk("phone_body")!=null:
 		var fr:=TextureRect.new(); fr.texture=phk("phone_body"); fr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; fr.stretch_mode=TextureRect.STRETCH_SCALE; fr.size=body.size; fr.position=body.position; fr.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		phone_layer.add_child(fr); phone_layer.move_child(fr,cb.get_index())
-	travel_note=lbl("",24,body.position+Vector2(30,520),Color(0.1,0.1,0.3)); travel_note.size=Vector2(280,200); travel_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; travel_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; phone_layer.add_child(travel_note)
+		phone_layer.add_child(fr)
+	ph_build_nav(sc.position,sc.size)
+	travel_note=lbl("",16,sc.position+Vector2(14,466),Color(0.1,0.1,0.3)); travel_note.size=Vector2(282,40); travel_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; travel_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; phone_layer.add_child(travel_note)
 	app_cont=SubViewportContainer.new(); app_cont.visible=false; ui.add_child(app_cont)
 	app_svp=SubViewport.new(); app_svp.transparent_bg=false; app_svp.handle_input_locally=true; app_cont.add_child(app_svp)
 	app_layer=Control.new(); app_svp.add_child(app_layer)
@@ -2234,12 +2232,58 @@ var phone_sc_size:=Vector2(310,558)
 var ai_hist:="البوت: أهلاً! أنا صاحبك في طوكيو. اسألني أي حاجة."
 func avs()->Vector2:
 	return Vector2(app_svp.size)
+# Phone navigation bar inside the screen: back (triangle), apps (square), home/close (circle). Temporary drawn shapes until Hotaru's icons arrive.
+var ph_toast:Label
+func ph_leave_app():
+	app_layer.visible=false; app_cont.visible=false; app_full=false; cur_app=-1; phone_layer.visible=true; mode='phone'
+func ph_nav_back():
+	sfx('click')
+	if cur_app>=0 and app_cont!=null and app_cont.visible: ph_leave_app()
+	else: close_phone()
+func ph_nav_apps():
+	sfx('click')
+	if cur_app>=0 and app_cont!=null and app_cont.visible: ph_leave_app()
+	else: ph_say("قائمة التطبيقات المفتوحة قريباً")
+func ph_say(t:String):
+	if ph_toast==null: return
+	ph_toast.text=t; ph_toast.modulate.a=1.0
+	var tw:=create_tween(); tw.tween_interval(1.4); tw.tween_property(ph_toast,"modulate:a",0.0,0.4)
+var ph_nav_bar:TextureRect
+func ph_navtex(n:String)->Texture2D:
+	var path:="res://ui/phone_nav/%s.png"%n
+	if ResourceLoader.exists(path): return load(path) as Texture2D
+	return null
+func ph_nav_btn(par:Control,x:float,w:float,shape:String,cb:Callable):
+	var nm:String={"tri":"nav_back","sq":"nav_recents","circ":"nav_home"}[shape]
+	if ph_navtex(nm+"_normal")!=null:
+		var tb:=TextureButton.new(); tb.texture_normal=ph_navtex(nm+"_normal"); tb.texture_pressed=ph_navtex(nm+"_pressed"); tb.ignore_texture_size=true; tb.stretch_mode=TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.size=Vector2(48,48); tb.position=Vector2(x+w*0.5-24.0,4); tb.focus_mode=Control.FOCUS_NONE; tb.pressed.connect(cb); par.add_child(tb); return
+	var b:=Button.new(); b.flat=true; b.size=Vector2(w,46); b.position=Vector2(x,2); b.focus_mode=Control.FOCUS_NONE
+	for st in ["normal","hover","pressed","focus"]: b.add_theme_stylebox_override(st,StyleBoxEmpty.new())
+	b.pressed.connect(cb); par.add_child(b)
+	var g:=Control.new(); g.size=b.size; g.mouse_filter=Control.MOUSE_FILTER_IGNORE; b.add_child(g)
+	g.draw.connect(func():
+		var c:=Vector2(w*0.5,23.0); var col:=Color(1,1,1,0.92)
+		if shape=="tri": g.draw_colored_polygon(PackedVector2Array([c+Vector2(8,-10),c+Vector2(8,10),c+Vector2(-9,0)]),col)
+		elif shape=="sq": g.draw_rect(Rect2(c-Vector2(9,9),Vector2(18,18)),col,false,3.0)
+		else: g.draw_arc(c,10.0,0.0,TAU,24,col,3.0))
+	g.queue_redraw()
+func ph_build_nav(pos:Vector2,sz:Vector2):
+	var bar:=Panel.new(); bar.position=pos+Vector2(0,sz.y-56.0); bar.size=Vector2(sz.x,56)
+	var st:=StyleBoxFlat.new(); st.bg_color=Color(0.08,0.07,0.16,0.92); st.corner_radius_bottom_left=24; st.corner_radius_bottom_right=24
+	bar.add_theme_stylebox_override("panel",st); phone_layer.add_child(bar)
+	if ph_navtex("nav_bar_bg_dark")!=null:
+		bar.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+		ph_nav_bar=TextureRect.new(); ph_nav_bar.texture=ph_navtex("nav_bar_bg_dark"); ph_nav_bar.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; ph_nav_bar.stretch_mode=TextureRect.STRETCH_SCALE; ph_nav_bar.size=bar.size; ph_nav_bar.mouse_filter=Control.MOUSE_FILTER_IGNORE; bar.add_child(ph_nav_bar)
+	var w:=sz.x/3.0
+	ph_nav_btn(bar,0.0,w,"tri",ph_nav_back); ph_nav_btn(bar,w,w,"sq",ph_nav_apps); ph_nav_btn(bar,w*2.0,w,"circ",close_phone)
+	ph_toast=lbl("",15,pos+Vector2(10,sz.y-90.0),Color(0.1,0.08,0.25)); ph_toast.size=Vector2(sz.x-20.0,26); ph_toast.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; ph_toast.modulate.a=0.0; ph_toast.mouse_filter=Control.MOUSE_FILTER_IGNORE; phone_layer.add_child(ph_toast)
 func app_apply_mode():
 	var vs:=get_viewport().get_visible_rect().size
 	if app_full:
 		app_cont.scale=Vector2.ONE; app_cont.position=Vector2.ZERO; app_svp.size=Vector2i(int(vs.x),int(vs.y)); app_cont.size=vs
 	else:
-		var k:=phone_sc_size.x/540.0; var h:=phone_sc_size.y-30.0
+		var k:=phone_sc_size.x/540.0; var h:=phone_sc_size.y-30.0-58.0
 		app_svp.size=Vector2i(540,int(h/k)); app_cont.scale=Vector2(k,k); app_cont.position=phone_sc_pos+Vector2(0,30); app_cont.size=Vector2(540,h/k)
 	app_layer.size=Vector2(app_svp.size)
 func app_enter():
@@ -2293,6 +2337,9 @@ func open_phone():
 	var body:Control=phone_layer.get_node("body"); var y0:=body.position.y
 	phone_layer.position.y=700; var tw:=create_tween(); tw.tween_property(phone_layer,"position:y",0.0,0.25)
 func close_phone():
+	if app_cont!=null: app_cont.visible=false
+	if app_layer!=null: app_layer.visible=false
+	app_full=false; cur_app=-1
 	phone_layer.visible=false; mode='play'; phone_layer.position.y=0
 func open_map():
 	phone_layer.visible=false; map_layer.visible=true; mode='map'
@@ -2705,7 +2752,7 @@ func app_head(title:String,col:Color,fg:=Color(1,1,1),raw:=false):
 		var ex:=Button.new(); ex.text="تصغير" if app_full else "تكبير"; ex.size=Vector2(130,52); ex.position=Vector2(vs.x-144,10) if narrow else Vector2(vs.x-170,10); ex.add_theme_font_override("font",ar); ex.add_theme_font_size_override("font_size",26)
 		phk_button(ex,"btn_secondary"); ex.size=Vector2(110,48); ex.position.y=12; ex.add_theme_font_size_override("font_size",22); if narrow: ex.position.x=vs.x-124
 		ex.pressed.connect(app_toggle); app_layer.add_child(ex)
-	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],22 if narrow else 26,Vector2(vs.x/2-120 if narrow else vs.x-500,64 if narrow else 16),fg); app_layer.add_child(m)
+	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],20 if narrow else 26,Vector2(vs.x/2-170 if narrow else vs.x-500,80 if narrow else 16),fg); app_layer.add_child(m)
 var fit_pending:=false
 func fit_labels():
 	var vs:=avs()
@@ -2718,6 +2765,9 @@ func fit_labels():
 				if fs>20: l.add_theme_font_size_override("font_size",20)
 				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.position.x=12; l.custom_minimum_size=Vector2(vs.x-24,0); l.size=Vector2(vs.x-24,l.size.y); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable)->Button:
+	var vsx:=avs().x
+	if pos.x<20.0 or pos.x+sz.x>vsx-20.0:
+		sz.x=minf(sz.x,vsx-40.0); pos.x=(vsx-sz.x)*0.5
 	var b:=Button.new(); b.text=txt; b.size=sz; b.position=pos; b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",26)
 	var kit:=""; var dk:=false
 	if absf(col.r-col.g)<0.02 and absf(col.g-col.b)<0.02: kit="btn_secondary"
@@ -2925,31 +2975,31 @@ func apply_gfx():
 	for n in chunks:
 		if is_instance_valid(n): (n as MeshInstance3D).visibility_range_end=[70.0,100.0,160.0,0.0][L]
 func set_slider(label:String,val:float,lo:float,hi:float,stp:float,y:int,vs:Vector2,cb:Callable):
-	var w:=vs.x-24.0
-	var l:=lbl(label,22,Vector2(12,y),Color(1,1,1)); l.size=Vector2(w,34); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(l)
-	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=val; sl.position=Vector2(12,y+38); sl.size=Vector2(w,32)
+	var w:=vs.x-40.0
+	var l:=lbl(label,22,Vector2(20,y),Color(1,1,1)); l.size=Vector2(w,34); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(l)
+	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=val; sl.position=Vector2(20,y+38); sl.size=Vector2(w,32)
 	sl.value_changed.connect(cb); app_layer.add_child(sl)
 func set_note(t:String,y:int,vs:Vector2):
-	var l:=lbl(t,20,Vector2(12,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-24.0,0); l.size=Vector2(vs.x-24.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
+	var l:=lbl(t,20,Vector2(20,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-40.0,0); l.size=Vector2(vs.x-40.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
 func show_settings():
 	app_head("الإعدادات",Color(0.55,0.5,0.75)); var vs:=avs()
 	var tabs:=["عام","الشكل","الصوت","التحكم","عن اللعبة"]
-	var tw:=(vs.x-16.0)/5.0
+	var tw:=(vs.x-40.0)/5.0
 	for i in range(5):
 		var ti:int=i
-		var tb:=app_btn(tabs[i],Vector2(vs.x-8.0-tw*float(i+1)+3.0,150),Vector2(tw-6.0,44),Color(1,0.85,0.5) if i==set_tab else Color(0.85,0.85,0.95),func(): set_tab=ti; show_settings())
-		tb.add_theme_font_size_override("font_size",15)
-	var w:=vs.x-24.0
-	var y0:=214
+		var tb:=app_btn(tabs[i],Vector2(vs.x-20.0-tw*float(i+1)+4.0,124),Vector2(tw-8.0,52),Color(1,0.85,0.5) if i==set_tab else Color(0.85,0.85,0.95),func(): set_tab=ti; show_settings())
+		tb.add_theme_font_size_override("font_size",19)
+	var w:=vs.x-40.0
+	var y0:=204
 	if set_tab==0:
-		app_btn("الجرافيك: "+GFX_NAMES[gfx_level],Vector2(12,y0),Vector2(w,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
-		app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(12,y0+66),Vector2(w,56),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
-		app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(12,y0+132),Vector2(w,56),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
-		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+200,vs)
-		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(12,y0+296),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
+		app_btn("الجرافيك: "+GFX_NAMES[gfx_level],Vector2(20,y0),Vector2(w,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
+		app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(20,y0+70),Vector2(w,56),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
+		app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(20,y0+140),Vector2(w,56),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
+		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+216,vs)
+		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(20,y0+330),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
 	elif set_tab==1:
-		app_btn("الوضع: "+("داكن" if ph_dark else "فاتح"),Vector2(12,y0),Vector2(w,56),Color(0.85,0.85,1),func(): ph_dark=not ph_dark; phone_prefs_save(); phone_apply_theme(); show_settings())
-		set_note("خلفية التليفون",y0+70,vs)
+		app_btn("الوضع: "+("داكن" if ph_dark else "فاتح"),Vector2(20,y0),Vector2(w,56),Color(0.85,0.85,1),func(): ph_dark=not ph_dark; phone_prefs_save(); phone_apply_theme(); show_settings())
+		set_note("خلفية التليفون",y0+76,vs)
 		var cw:=(w-12.0)/3.0
 		for wi in range(6):
 			var wk:int=wi
@@ -2960,7 +3010,7 @@ func show_settings():
 			fr.add_theme_stylebox_override("panel",fs); fr.size=wb.size; fr.position=wb.position; fr.mouse_filter=Control.MOUSE_FILTER_IGNORE; app_layer.add_child(fr)
 			var nl:=lbl(WP_NAMES[wk],14,wb.position+Vector2(0,106),Color(1,1,1)); nl.size=Vector2(cw-6.0,20); nl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; nl.clip_text=true; app_layer.add_child(nl)
 	elif set_tab==2:
-		app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(12,y0),Vector2(w,56),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
+		app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(20,y0),Vector2(w,56),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
 		var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
 		var yy:=y0+76
 		for k in ["Music","Ambience","SFX"]:
@@ -2969,7 +3019,7 @@ func show_settings():
 			yy+=84
 	elif set_tab==3:
 		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
-		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(12,y0+90),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
+		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
 		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
 	else:
 		set_note("Anime Life - حياة في طوكيو\n\nشكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",y0-10,vs)
