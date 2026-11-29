@@ -38,3 +38,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 Player house exterior, floors, door and girl/boy bedrooms: assets built by Instinct for the Anime Life game. Free to use within this game project only.
 ## Hotaru houses
 Houses and office tower: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+## Hotaru houses
+Houses and office tower (house_bungalow, cottage, duplex, machiya, minka, villa, aframe, mediterranean, pencil, terrace, office_tower): assets built by Instinct for the Anime Life game. Free to use within this game project only.
