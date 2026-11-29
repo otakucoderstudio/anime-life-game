@@ -626,8 +626,14 @@ func skyline():
 
 # Hotaru street layout v1 (Main Street part): shops, home and apartment placed from Hotaru's table.
 # Front of every model faces -Z, yaw +90 faces -X. Door z positions match the old game's door triggers.
-const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
+const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["home_exterior",14.1,-64.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
 func layout_main():
+	for zc in [-38.75,-100.0]:
+		for sx in [-1,1]:
+			for sz in [-1,1]:
+				var tl:Node3D=inst3("res://models/layout/traffic_light.glb")
+				tl.position=Vector3(sx*6.6,0,zc+sz*6.9); tl.rotation_degrees.y=(180.0 if sx>0 else 0.0); add_child(tl)
+				solids.append([Vector2(sx*6.6,zc+sz*6.9),0.25])
 	for q in LAYOUT:
 		var path:String="res://models/layout/%s.glb"%q[0]
 		var n:Node3D=inst3(path)
@@ -2561,7 +2567,7 @@ func travel(key:String):
 		qadd('park')
 		hud_min+=20.0; hud_clock.queue_redraw(); energy=mini(5,energy+1); hearts.queue_redraw()
 		if in_room!='': exit_room()
-		player.position=Vector3(14.0,0,-10.5); player.rotation.y=-PI/2; return
+		player.position=Vector3(12.5,0,-5.5); player.rotation.y=-PI/2; return
 	var rooms={"school":"class","home":"home","cafe":"cafe","store":"store","konbini":"konbini","library":"library","boutique":"boutique"}
 	if rooms.has(key):
 		hud_min+=30.0; hud_clock.queue_redraw(); enter_room(rooms[key]); return
