@@ -44,7 +44,7 @@ func mat(c:Color, outline:=true, th:=0.025)->Material:
 	if mcache.has(key): return mcache[key]
 	var m:=ShaderMaterial.new(); m.shader=toon; m.set_shader_parameter("albedo",c)
 	if outline:
-		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",th); m.next_pass=o
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",th); m.next_pass=o; reg_outl(m,o,"w")
 	mcache[key]=m
 	return m
 var batching:=false
@@ -150,6 +150,16 @@ func wire(a:Vector3,b:Vector3,sag:float):
 		line(prev,p,0.015,Color(0.12,0.12,0.15)); prev=p
 
 var pshader:Shader
+# world outline passes: each one doubles the draw calls of its mesh, so the graphics preset can switch them off (0 none, 1 no trees, 2 all)
+var outl_regs:Array=[]
+func reg_outl(m:ShaderMaterial,o:ShaderMaterial,cat:String):
+	outl_regs.append([m,o,cat])
+	if not gs.is_empty(): apply_outlines()
+func apply_outlines():
+	var lv:int=int(gs.get("ol",2 if gfx_preset>=2 else (1 if gfx_preset==1 else 0)))
+	for r in outl_regs:
+		var on:bool=(lv>=2) or (lv==1 and r[2]!="t")
+		(r[0] as ShaderMaterial).next_pass=(r[1] if on else null)
 var pmats:={}
 var pmeshes:={}
 func pmat(tint:Color,acc:Color,glow:=0.0)->Material:
@@ -158,7 +168,7 @@ func pmat(tint:Color,acc:Color,glow:=0.0)->Material:
 	if pshader==null: pshader=load("res://prop.gdshader")
 	var m:=ShaderMaterial.new(); m.shader=pshader
 	m.set_shader_parameter("glow",glow); m.set_shader_parameter("tint",Vector3(tint.srgb_to_linear().r,tint.srgb_to_linear().g,tint.srgb_to_linear().b)); m.set_shader_parameter("accent",Vector3(acc.srgb_to_linear().r,acc.srgb_to_linear().g,acc.srgb_to_linear().b))
-	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); m.next_pass=o
+	var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); m.next_pass=o; reg_outl(m,o,"w")
 	pmats[key]=m; return m
 # Load a model scene; a missing file (some district packs are not shipped) gives an empty Node3D instead of a crash.
 func inst3(path:String)->Node3D:
@@ -760,7 +770,7 @@ func sakura(p:Vector3,i:int):
 		tree_mat.set_shader_parameter("tint",Vector3(1,1,1))
 		var lc:=Color(1,0.78,0.88).srgb_to_linear(); tree_mat.set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
 		tree_mat.set_shader_parameter("sway",0.12); tree_mat.set_shader_parameter("sway_speed",1.2); tree_mat.set_shader_parameter("sway_height",7.0)
-		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); tree_mat.next_pass=o
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); tree_mat.next_pass=o; reg_outl(tree_mat,o,"t")
 	if not pmeshes.has(nm): pglb_load(nm)
 	var n:=MeshInstance3D.new(); n.mesh=pmeshes[nm]; n.material_override=tree_mat
 	var sc:=0.9+0.06*float(i%4)
@@ -3284,10 +3294,10 @@ var gfx_cull:=[]
 var gfx_lights:=[]
 var gs:={}
 const GFX_PRESETS:=[
-	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30,"peds":2,"lodc":10.0},
-	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60,"peds":4,"lodc":16.0},
-	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60,"peds":6,"lodc":30.0},
-	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60,"peds":6,"lodc":60.0}]
+	{"ol":0,"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30,"peds":2,"lodc":10.0},
+	{"ol":1,"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60,"peds":4,"lodc":16.0},
+	{"ol":2,"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60,"peds":6,"lodc":30.0},
+	{"ol":2,"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60,"peds":6,"lodc":60.0}]
 func gfx_name()->String:
 	return GFX_NAMES[gfx_preset] if gfx_preset>=0 else "مخصص"
 func gfx_set_preset(p:int):
@@ -3319,6 +3329,7 @@ func apply_gfx():
 	var vp:=get_viewport(); var tx:=clampi(int(gs.tex),0,2); hq=(tx>=2)
 	if gfx_preset<0: gfx_level=tx
 	vp.scaling_3d_scale=clampf(float(gs.scale),0.5,1.0)
+	apply_outlines()
 	vp.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][clampi(int(gs.msaa),0,2)]
 	vp.use_debanding=float(gs.scale)>=0.85
 	vp.mesh_lod_threshold=[6.0,2.0,0.0][tx]
@@ -3911,7 +3922,7 @@ func wall_mat(c:Color,i:int)->Material:
 	if m==null: return null
 	var mm:=(m as ShaderMaterial).duplicate() as ShaderMaterial
 	if not no_outline:
-		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.04); mm.next_pass=o
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.04); mm.next_pass=o; reg_outl(mm,o,"w")
 	tw_cache[key]=mm
 	return mm
 func wbox(g:Node,size:Vector3,pos:Vector3,c:Color,i:int):
