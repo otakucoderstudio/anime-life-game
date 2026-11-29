@@ -250,5 +250,11 @@ func _traffic_lights() -> void:
 				inst.name = "TL_%d_%d_%d" % [int(zc), int(sx), int(sz)]
 				add_child(inst)
 				inst.position = Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)
-				# placeholder facing: look at the junction centre (Hotaru has not given the facing rule)
-				inst.look_at(Vector3(0, 0.35, zc), Vector3.UP)
+				# measured on the GLB: pole at the origin, mast arm toward local +X, lamp lenses face local -Z.
+				# Hotaru rule: pole at crossing - 6.9 faces -Z (yaw 0), pole at crossing + 6.9 faces +Z (yaw 180).
+				# The arm must reach over the road, so poles whose arm would point away from x=0 are mirrored in X.
+				var yaw := 0.0 if sz < 0.0 else 180.0
+				inst.rotation_degrees.y = yaw
+				var arm_dir := 1.0 if sz < 0.0 else -1.0
+				if arm_dir * (-sx) < 0.0:
+					inst.scale.x = -1.0
