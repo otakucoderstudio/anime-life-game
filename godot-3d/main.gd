@@ -1549,9 +1549,11 @@ func door_check(dt:float):
 				if ResourceLoader.exists('res://models/interiors/home_ground_floor.glb'): fade_to(func(): home_from_up=true; enter_room('homeg'); door_cd=1.2)
 				else: fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 		elif in_room=='homeg':
-			if Vector2(player.position.x-(o.x-3.1),player.position.z-(o.z-0.2)).length()<0.5:
-				fade_to(func(): enter_room('home'); door_cd=1.2)
-			elif player.position.z<o.z-3.1 and absf(player.position.x-(o.x-1.46))<0.8:
+			if climbing: return
+			var dA:=Vector2(player.position.x-(o.x+STAIR_A.x),player.position.z-(o.z+STAIR_A.z)).length()
+			if stair_lock and dA>1.0: stair_lock=false
+			if not stair_lock and dA<0.45: stair_move(true)
+			elif player.position.z<o.z-3.1 and absf(player.position.x-(o.x-1.5))<0.8:
 				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 		elif player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
 			fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
@@ -1648,6 +1650,7 @@ func _process(dt):
 	# gravity + slide, then the walk area still bounds the whole block
 	# Fall-through guard: after the long load (or any hitch) the frame delta can be seconds. move_and_slide
 	# then moves by velocity*delta in one jump, so skip the step on hitch frames and cap gravity.
+	if climbing: pbody.velocity=Vector3.ZERO
 	if dt>0.1:
 		# slow frame (under 10 fps) or a load hitch: no gravity, but never freeze the walk.
 		# Move a capped step by hand, otherwise a phone below 10 fps cannot move at all.
@@ -2581,7 +2584,7 @@ func build_room(kind:String):
 	if kind=='okinawa': build_okinawa(o); flush_batches(); batching=false; return
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
-	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); flush_batches(); batching=false; return
+	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); hglb("res://models/interiors/home_stairs_detail.glb",o); room_walls['homeg']=[Rect2(o.x-2.6,o.z-2.6,0.2,1.65),Rect2(o.x-4.0,o.z-1.0,1.65,0.12)]; flush_batches(); batching=false; return
 	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
 	if kind=='konbini' or kind=='store': floor_c=Color(0.92,0.94,0.98); wall_c=Color(0.85,0.95,1)
@@ -2668,6 +2671,23 @@ func konbini_props(o:Vector3,big:bool):
 	if big: prop(M,'shopping-cart',o+Vector3(-4.2,0,3.0),0.5,S)
 	prop('furniture','pottedPlant',o+Vector3(-4.6,0,3.0),0.0,S)
 var home_v2:=false
+const STAIR_A:=Vector3(-3.36,0.0,-3.3)    # foot of the stairs (Hotaru plan, ground-floor model coordinates)
+const STAIR_B:=Vector3(-3.36,3.04,-1.45)  # top of the stairs
+var climbing:=false
+var stair_lock:=false
+# Scripted climb: the character walks the stair run while rising 3.04 m; controls are off meanwhile.
+func stair_move(up:bool):
+	if climbing or not room_org.has('homeg'): return
+	climbing=true; stair_lock=true
+	var o:Vector3=room_org['homeg']
+	var a:Vector3=o+(STAIR_A if up else STAIR_B); var b:Vector3=o+(STAIR_B if up else STAIR_A)
+	player.position=a; pbody.velocity=Vector3.ZERO
+	player.rotation.y=atan2(b.x-a.x,b.z-a.z)
+	var tw:=create_tween()
+	tw.tween_method(func(t:float): player.position=a.lerp(b,t); pbody.velocity=Vector3.ZERO; joy_vec=Vector2(0.0,-0.6),0.0,1.0,3.0)
+	tw.tween_callback(func():
+		joy_vec=Vector2.ZERO; climbing=false
+		if up: fade_to(func(): home_from_up=false; enter_room('home'); door_cd=1.2))
 var home_from_up:=true   # coming down the stairs (true) or in from the street (false)
 func hglb(path:String,pos:Vector3,ry:=0.0):
 	if not ResourceLoader.exists(path): return
@@ -2806,7 +2826,9 @@ func enter_room(kind:String):
 	player.position=o+Vector3(0,0,3.2); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='home' and home_v2: bnd=Rect2(o.x-1.8,o.z-1.8,3.6,3.6); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='homeg':
-		bnd=Rect2(o.x-4.0,o.z-3.5,8.0,7.0); player.position=o+(Vector3(-3.1,0,0.7) if home_from_up else Vector3(-1.46,0,-2.5)); cam.position=player.position+Vector3(0,5.6,5.6)
+		bnd=Rect2(o.x-4.0,o.z-3.5,8.0,7.0); player.position=o+(STAIR_B if home_from_up else Vector3(-1.5,0,-2.5)); cam.position=player.position+Vector3(0,5.6,5.6)
+		stair_lock=true
+		if home_from_up: stair_move.call_deferred(false)
 	if kind=='nagasaki': bnd=Rect2(o.x-11.0,o.z-24,22.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='okinawa': bnd=Rect2(o.x-10.5,o.z-24,21.0,26); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='hiroshima': bnd=Rect2(o.x-10.5,o.z-26,21.0,28); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
