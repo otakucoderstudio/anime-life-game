@@ -322,6 +322,9 @@ func build_school_plot():
 	walk_rects.append(Rect2(22.0,-111.5,28.4,6.0))
 	doors.append({"p":Vector3(36.2,0,-110.4),"kind":"class","side":1,"ret":Vector3(36.2,0,-108.0)})
 	glow_box(Vector3(1.8,0.04,1.0),Color(0.7,0.85,1.0),Vector3(36.2,0.05,-110.0),1.4)
+	# metro station: entrance centre (10,-80) (local (-3,-6) at origin (16,-83) yaw 90), faces -X
+	doors.append({"p":Vector3(7.4,0,-80.0),"kind":"metro","side":-1,"ret":Vector3(5.6,0,-80.0)})
+	glow_box(Vector3(1.0,0.04,2.0),Color(0.6,0.8,1.0),Vector3(6.9,0.05,-80.0),1.4)
 func build_world():
 	build_park()
 	build_lanes()
@@ -1625,7 +1628,7 @@ func door_check(dt:float):
 	else:
 		var o:Vector3=room_org[in_room]
 		if in_room=='home' and home_v2:
-			if player.position.z<o.z-1.55 and absf(player.position.x-o.x)<0.7:
+			if player.position.z<o.z-(1.95 if home_large else 1.55) and absf(player.position.x-o.x)<0.7:
 				# the bedroom door leads down to the ground floor, not out to the street
 				if ResourceLoader.exists('res://models/interiors/home_ground_floor.glb'): fade_to(func(): home_from_up=true; enter_room('homeg'); door_cd=1.2)
 				else: fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
@@ -1635,6 +1638,10 @@ func door_check(dt:float):
 			if stair_lock and dA>1.0: stair_lock=false
 			if not stair_lock and dA<0.45: stair_move(true)
 			elif player.position.z<o.z-3.1 and absf(player.position.x-(o.x-1.5))<0.8:
+				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
+		elif newint_ok(in_room):
+			var ni:Dictionary=NEWINT[in_room]
+			if player.position.z<o.z+float(ni.ex) and absf(player.position.x-(o.x+float(ni.dx)))<0.9:
 				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 		elif player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
 			fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
@@ -2681,6 +2688,8 @@ func build_room(kind:String):
 	if kind=='okinawa': build_okinawa(o); flush_batches(); batching=false; return
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
+	if newint_ok(kind):
+		hglb("res://models/interiors/%s.glb"%NEWINT[kind].g,o); room_walls[kind]=[]; flush_batches(); batching=false; return
 	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); hglb("res://models/interiors/home_stairs_detail.glb",o); room_walls['homeg']=[Rect2(o.x-2.6,o.z-2.6,0.2,1.65),Rect2(o.x-4.0,o.z-1.0,1.65,0.12)]; flush_batches(); batching=false; return
 	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
@@ -2768,6 +2777,16 @@ func konbini_props(o:Vector3,big:bool):
 	if big: prop(M,'shopping-cart',o+Vector3(-4.2,0,3.0),0.5,S)
 	prop('furniture','pottedPlant',o+Vector3(-4.6,0,3.0),0.0,S)
 var home_v2:=false
+var home_large:=false
+var yaw_flip:=false
+# Hotaru interiors v1 (door on the -Z wall). g = glb, hx/hz = inner half size, dx = door x, sp = spawn, ex = exit trigger z
+const NEWINT:={
+	"cafe":{"g":"interior_cafe","hx":3.5,"hz":3.0,"dx":0.0,"sp":Vector3(0,0,-2.3),"ex":-2.75},
+	"konbini":{"g":"interior_konbini","hx":4.0,"hz":3.5,"dx":1.0,"sp":Vector3(1.0,0,-2.8),"ex":-3.2},
+	"library":{"g":"interior_library","hx":5.0,"hz":4.0,"dx":0.0,"sp":Vector3(0,0,-3.3),"ex":-3.7},
+	"metro":{"g":"interior_metro_station","hx":8.0,"hz":6.0,"dx":-3.0,"sp":Vector3(-3.0,0,-5.3),"ex":-5.7}}
+func newint_ok(kind:String)->bool:
+	return NEWINT.has(kind) and ResourceLoader.exists("res://models/interiors/%s.glb"%NEWINT[kind].g)
 const STAIR_A:=Vector3(-3.36,0.0,-3.3)    # foot of the stairs (Hotaru plan, ground-floor model coordinates)
 const STAIR_B:=Vector3(-3.36,3.04,-1.45)  # top of the stairs
 var climbing:=false
@@ -2797,6 +2816,14 @@ func hglb(path:String,pos:Vector3,ry:=0.0):
 # Player home v2 (Hotaru). Only the protagonist's bedroom on the upper floor is reachable for now. Shift puts the bedroom centre at o and the floor top at y=0.04.
 func build_home_v2(o:Vector3):
 	home_v2=true
+	var big:="res://models/interiors/home_bedroom_large_"+("girl" if who_pick=='girl' else "boy")+".glb"
+	if ResourceLoader.exists(big):
+		home_large=true
+		hglb(big,o)
+		# solid furniture from Hotaru's notes (room centred on o, door wall at -Z)
+		room_walls['home']=[Rect2(o.x-2.7,o.z+0.1,2.1,1.7),Rect2(o.x-2.7,o.z-2.5,1.6,0.6),Rect2(o.x+0.75,o.z-2.5,1.85,0.7),Rect2(o.x+2.3,o.z+0.8,0.45,1.4)]
+		glow_box(Vector3(1.0,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.05,-1.75),1.8)
+		return
 	var sh:=o+Vector3(-1.69,-3.0,1.18)
 	hglb("res://models/interiors/home_upper_floor.glb",sh)
 	hglb("res://models/interiors/home_bedroom_"+("girl" if who_pick=='girl' else "boy")+".glb",sh)
@@ -2880,22 +2907,24 @@ func cafe_props(o:Vector3):
 	var lb:=Label3D.new(); lb.text="كافيه الهدوء"; lb.font=ar; lb.font_size=140; lb.pixel_size=0.006; lb.modulate=Color(1,0.85,0.5); lb.outline_modulate=Color(0.3,0.15,0.1); lb.outline_size=24
 	lb.position=o+Vector3(0.9,2.9,-4.0); add_child(lb)
 func spawn_room_npc(kind:String,node:Node3D,rel:Vector3,key:String,lines:Array,face:=0.0):
-	node.position=room_org[kind]+rel; node.rotation.y=face; add_child(node); room_pts.append({"n":node,"key":key,"bg":"","lines":lines,"r":(0.9 if (kind=="home" and home_v2) else 2.4)})
+	node.position=room_org[kind]+rel; node.rotation.y=face
+	if newint_ok(kind): node.rotation.y=atan2(float(NEWINT[kind].sp.x)-rel.x,float(NEWINT[kind].sp.z)-rel.z)   # turn to the door side
+	add_child(node); room_pts.append({"n":node,"key":key,"bg":"","lines":lines,"r":(0.9 if (kind=="home" and home_v2) else 2.4)})
 func room_extras(kind:String):
 	no_outline=false
 	match kind:
 		'cafe':
 			var ka:=make_boy(Color(0.9,0.68,0.52),Color(0.42,0.24,0.12),true)
-			spawn_room_npc(kind,ka.root,Vector3(-3.2,0,1.8),"r_cafe_k",[["كايتو","اتأخرت! اقعد، النهاردة عليّ. تحب تشتغل ورديّة هنا بعد القهوة؟","youssef_joy",[["أقعد معاه","العلاقات",8,-1],["أشتغل ورديّة باريستا","الفلوس",15,-2]]]],3.14)
+			spawn_room_npc(kind,ka.root,(Vector3(-0.6,0,2.4) if newint_ok(kind) else Vector3(-3.2,0,1.8)),"r_cafe_k",[["كايتو","اتأخرت! اقعد، النهاردة عليّ. تحب تشتغل ورديّة هنا بعد القهوة؟","youssef_joy",[["أقعد معاه","العلاقات",8,-1],["أشتغل ورديّة باريستا","الفلوس",15,-2]]]],3.14)
 		'konbini','store':
 			var cs:=make_girl(Color(1,0.88,0.8),Color(0.3,0.25,0.2),Color(0.2,0.6,0.35),Color(0.2,0.6,0.35),Color(1,1,1),false)
-			spawn_room_npc(kind,cs.root,Vector3(-3.5,0,-2.3),"r_shop",[["البائعة","أهلاً وسهلاً! اتفضل، عروض النهاردة على الأونيجيري والعصير.","rana_smile",[["أشتري أكل (-٥ فلوس)","الصحة",8,-1],["أتفرج بس","المجتمع",2,0]]]],0.0)
+			spawn_room_npc(kind,cs.root,(Vector3(3.1,0,-1.0) if newint_ok(kind) else Vector3(-3.5,0,-2.3)),"r_shop",[["البائعة","أهلاً وسهلاً! اتفضل، عروض النهاردة على الأونيجيري والعصير.","rana_smile",[["أشتري أكل (-٥ فلوس)","الصحة",8,-1],["أتفرج بس","المجتمع",2,0]]]],0.0)
 		'boutique':
 			var bu:=make_girl(Color(1,0.86,0.78),Color(0.15,0.1,0.15),Color(0.9,0.3,0.5),Color(0.9,0.3,0.5),Color(1,1,1),true)
 			spawn_room_npc(kind,bu.root,Vector3(0.0,0,-1.9),"r_boutique",[["صاحبة البوتيك","أهلاً بيك! ستايلات جديدة كل أسبوع. افتح الدولاب في الهاتف وشوف الجديد.","rana_smile",[["أسألها عن الموضة","المجتمع",5],["أتفرج بس","العلاقات",2]]]])
 		'library':
 			var hu:=make_girl(Color(0.98,0.84,0.74),Color(0.55,0.3,0.15),Color(0.5,0.7,0.9),Color(0.9,0.9,0.95),Color(1,0.5,0.6),true)
-			spawn_room_npc(kind,hu.root,Vector3(0.0,0,-1.6),"r_huda",[["هدى","أهلاً في مكتبة النور! الهدوء هنا بيخلي المذاكرة أسهل بكتير.","pt_w4",[["أذاكر ساعة","الدراسة",10,-1],["أقرا رواية","الصحة",4,0]]]])
+			spawn_room_npc(kind,hu.root,(Vector3(-2.4,0,-2.1) if newint_ok(kind) else Vector3(0.0,0,-1.6)),"r_huda",[["هدى","أهلاً في مكتبة النور! الهدوء هنا بيخلي المذاكرة أسهل بكتير.","pt_w4",[["أذاكر ساعة","الدراسة",10,-1],["أقرا رواية","الصحة",4,0]]]])
 		'boutique':
 			var mr:=make_girl(Color(1,0.86,0.78),Color(0.2,0.12,0.1),Color(0.95,0.5,0.7),Color(0.9,0.9,0.95),Color(1,0.85,0.3),true)
 			spawn_room_npc(kind,mr.root,Vector3(1.7,0,-1.9),"r_mira",[["ميرا","أهلاً في بوتيك ساكورا! كل فستان هنا اتصمم بإيد حد من الحي.","pt_w2",[["أسألها عن الموضة","المجتمع",4,0],["أقيس فستان","العلاقات",3,0]]]])
@@ -2913,7 +2942,7 @@ func enter_room(kind:String):
 	if not room_org.has(kind):
 		var before:=get_children().size()
 		build_room(kind)
-		reg_walls(kind,before)
+		if not (kind=='home' and home_large) and not newint_ok(kind): reg_walls(kind,before)
 	# clear old points
 	for p in room_pts: p.n.queue_free()
 	room_pts.clear()
@@ -2921,7 +2950,14 @@ func enter_room(kind:String):
 	in_room=kind; var o:Vector3=room_org[kind]
 	bnd=Rect2(o.x-4.8,o.z-3.6,9.6,7.6)
 	player.position=o+Vector3(0,0,3.2); cam.position=player.position+Vector3(0,5.6,5.6)
-	if kind=='home' and home_v2: bnd=Rect2(o.x-1.95,o.z-1.8,3.9,3.7); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
+	if newint_ok(kind):
+		var ni:Dictionary=NEWINT[kind]; var hx:float=ni.hx; var hz:float=ni.hz
+		bnd=Rect2(o.x-hx+0.4,o.z-hz+0.2,hx*2.0-0.8,hz*2.0-0.4)
+		if kind=='metro': bnd=Rect2(o.x-hx+0.4,o.z-hz+0.2,hx*2.0-0.8,8.7)   # walkable floor only, z -6..+2.9 (track pit is blocked)
+		player.position=o+(ni.sp as Vector3); cam.position=player.position+Vector3(0,5.6,5.6)
+		if cam_fp: cam_yaw=PI; yaw_flip=true   # these doors are on the -Z wall: first person must look into the room
+	if kind=='home' and home_v2 and home_large: bnd=Rect2(o.x-2.6,o.z-2.3,5.2,4.6); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
+	elif kind=='home' and home_v2: bnd=Rect2(o.x-1.95,o.z-1.8,3.9,3.7); player.position=o+Vector3(0,0,0.8); cam.position=player.position+Vector3(0,5.6,5.6)
 	if kind=='homeg':
 		bnd=Rect2(o.x-4.0,o.z-3.5,8.0,7.0); player.position=o+(STAIR_B if home_from_up else Vector3(-1.5,0,-2.5)); cam.position=player.position+Vector3(0,5.6,5.6)
 		stair_lock=true
@@ -2935,9 +2971,14 @@ func enter_room(kind:String):
 	if kind=='kyoto': bnd=Rect2(o.x-10.5,o.z-34,21,36); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	petals.visible=false
 	# small interiors do not need sun shadows or bloom; this is the biggest cost on a phone GPU
-	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class']:
+	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
 		sun.shadow_enabled=false; env.glow_enabled=false
 	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55
+	if newint_ok(kind):
+		env.ambient_light_color=Color(1,0.93,0.82); env.ambient_light_energy=0.95; sun.light_energy=0.7
+		if get_node_or_null('hl_'+kind)==null:
+			var NL:=OmniLight3D.new(); NL.name='hl_'+kind; NL.light_color=Color(1,0.92,0.8); NL.light_energy=0.9; NL.omni_range=float(NEWINT[kind].hx)*1.7; NL.shadow_enabled=false
+			NL.position=room_org[kind]+Vector3(0,3.4,0); add_child(NL)
 	if kind=='home' or kind=='homeg':
 		env.ambient_light_color=Color(1,0.92,0.8); env.ambient_light_energy=0.9; sun.light_energy=0.8
 		home_lights(kind); env.adjustment_saturation=1.3
@@ -2952,7 +2993,7 @@ func enter_room(kind:String):
 	for p in room_pts: scene_done.erase(p.key)
 	exit_btn.visible=not (kind=='home' and home_v2)
 	if pc_btn!=null: pc_btn.visible=(in_room=='home' and ResourceLoader.exists('res://icons/pc/pc_start.png'))
-	if not door_mats.has(kind):
+	if not door_mats.has(kind) and not newint_ok(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
 func home_lights(kind:String):
@@ -2964,6 +3005,7 @@ func home_lights(kind:String):
 	L.position=o+(Vector3(0,3.2,0) if kind=='homeg' else Vector3(0,2.0,0.3))
 	add_child(L)
 func exit_room():
+	if yaw_flip: cam_yaw=0.0; yaw_flip=false
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
 	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
