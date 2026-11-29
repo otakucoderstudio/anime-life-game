@@ -2,9 +2,9 @@ extends Node
 # Quality tiers. Every cost knob lives here so the budget is controlled from one place.
 # 0 Economy (target 30 fps phones), 1 Balanced, 2 High. No fps claims: use tests/budget.gd for draws and triangles.
 const TIERS := [
-	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"cars":3,"npcs":4},
-	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"cars":6,"npcs":8},
-	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"cars":10,"npcs":14},
+	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"cars":3,"parked":4,"npcs":4},
+	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"cars":6,"parked":6,"npcs":8},
+	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"cars":10,"parked":8,"npcs":14},
 ]
 var tier := 0
 signal changed
