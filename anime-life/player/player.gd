@@ -8,13 +8,18 @@ var cam_fp := false
 var indoor := false
 var touch: Node = null
 var pitch := 0.0
+var body: Node3D = null
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_V: cam_fp = not cam_fp
 func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3; cap.height = 1.7
 	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
-	var vis := MeshInstance3D.new(); var cm := CapsuleMesh.new(); cm.radius = 0.35; cm.height = 1.7
-	vis.mesh = cm; vis.position.y = 0.85; add_child(vis)
+	body = load("res://actors/character.gd").new()
+	add_child(body)
+	if not body.setup():
+		body.queue_free(); body = null
+		var vis := MeshInstance3D.new(); var cm := CapsuleMesh.new(); cm.radius = 0.35; cm.height = 1.7
+		vis.mesh = cm; vis.position.y = 0.85; add_child(vis)
 	cam = Camera3D.new(); cam.fov = 55; cam.near = 0.3; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func _physics_process(dt: float) -> void:
@@ -32,6 +37,10 @@ func _physics_process(dt: float) -> void:
 	if is_on_floor() and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45, 0)), hmove):
 		global_position.y += 0.4
 	move_and_slide()
+	if body != null:
+		body.visible = not cam_fp
+		if dir.length() > 0.1: body.rotation.y = lerp_angle(body.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, dt * 12.0))
+		body.animate(Vector2(velocity.x, velocity.z).length(), dt)
 	if cam_fp:
 		cam.global_position = global_position + Vector3(0, 1.6, 0)
 		cam.global_rotation = Vector3(pitch, yaw, 0)
