@@ -2,10 +2,13 @@ extends Node3D
 # One interior room (Hotaru GLB + collider boxes from colliders.json). Built far from the street at room_org.
 # Rules from STREET-SYSTEM / COLLIDERS: origin = floor centre, door on the -Z wall, lighting 0.8 / 0.5 / 0.75.
 const FILES := {
+	"school_gym": "res://assets/models/interiors_v3/interior_school_gym_v1.glb",
+	"school_classroom": "res://assets/models/interiors_v3/interior_school_classroom_v1.glb",
+	"school": "res://assets/models/interiors_v3/interior_school_corridor_v1.glb",
 	"house_b": "res://assets/models/interiors_v3/interior_house_b_v1.glb",
 	"house_a": "res://assets/models/interiors_v3/interior_house_a_v1.glb",
-	"apartment_b": "res://assets/models/interiors_v3/interior_apartment_v1.glb",
-	"apartment_a": "res://assets/models/interiors_v3/interior_apartment_v1.glb",
+	"apartment_b": "res://assets/models/interiors_v3/interior_apartment_v11.glb",
+	"apartment_a": "res://assets/models/interiors_v3/interior_apartment_v11.glb",
 	"pharmacy": "res://assets/models/interiors_v3/interior_pharmacy_v1.glb",
 	"bakery": "res://assets/models/interiors_v3/interior_bakery_v1.glb",
 	"ramen": "res://assets/models/interiors_v3/interior_ramen_v1.glb",
