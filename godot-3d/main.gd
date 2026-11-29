@@ -53,6 +53,13 @@ func bt(mt:Material,o:Vector3)->SurfaceTool:
 	var key:=str(mt.get_instance_id())+"_"+str(int(floor(o.x/45.0)))+"_"+str(int(floor(o.z/45.0)))
 	if not batches.has(key): batches[key]={"mt":mt,"st":SurfaceTool.new(),"o":chunk_o(o)}
 	return batches[key].st
+func occ_audit():
+	var n:=0
+	for a in range(occ.size()):
+		for b in range(a+1,occ.size()):
+			var p:Array=occ[a]; var q:Array=occ[b]
+			if p[1]>q[0]+0.02 and p[0]<q[1]-0.02 and p[3]>q[2]+0.02 and p[2]<q[3]-0.02: n+=1
+	print("OCC lots=",occ.size()," overlaps=",n)
 func flush_batches():
 	for k in batches.keys():
 		var e:Dictionary=batches[k]
@@ -193,7 +200,7 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		else:
 			var fpos:=Vector3(c+side*16.6,0,t) if ns else Vector3(t,0,c+side*16.6)
 			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
-			code_facade(fpos,fry,8.0+float((idx*2+(1 if side>0 else 0))%3)*0.8,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
+			code_facade(fpos,fry,7.8+float((idx*2+(1 if side>0 else 0))%3)*0.6,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
 	if sak:
 		var pp:=Vector3(c-5.9,0,t) if ns else Vector3(t,0,c-5.9)
 		sakura(pp,idx)
@@ -389,10 +396,27 @@ func roof_kit(g:Node3D,w:float,h:float,d:float,c:Color,i:int):
 	box(g,Vector3(0.9,0.9,0.6),Color(0.74,0.76,0.78),Vector3(w*0.08,h+1.1,-d*0.4),false)
 	box(g,Vector3(0.08,3.2,0.08),Color(0.3,0.3,0.34),Vector3(w*0.32,h+1.6,-d*0.7),false)
 
+var occ:Array=[]
+func occ_hit(x0:float,x1:float,z0:float,z1:float)->bool:
+	for b in occ:
+		if x1>b[0]+0.12 and x0<b[1]-0.12 and z1>b[2]+0.12 and z0<b[3]-0.12: return true
+	return false
+func occ_put(x0:float,x1:float,z0:float,z1:float):
+	occ.append([x0,x1,z0,z1])
+
 func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
 	# full code-built building used wherever the gitignored Kobo GLBs are absent (fresh clones)
-	var g:=Node3D.new(); g.position=pos; g.rotation_degrees.y=ry; add_child(g)
 	var d:=6.0+float(i%3)*0.8
+	# world footprint of the slab; skip the lot if another building already owns that space
+	var bs:=Basis(Vector3.UP,deg_to_rad(ry))
+	var ax:=1e9; var bx:=-1e9; var az:=1e9; var bz:=-1e9
+	for cx in [-w*0.5,w*0.5]:
+		for cz in [-d,0.0]:
+			var wp:=pos+bs*Vector3(cx,0.0,cz)
+			ax=minf(ax,wp.x); bx=maxf(bx,wp.x); az=minf(az,wp.z); bz=maxf(bz,wp.z)
+	if occ_hit(ax,bx,az,bz): return
+	occ_put(ax,bx,az,bz)
+	var g:=Node3D.new(); g.position=pos; g.rotation_degrees.y=ry; add_child(g)
 	var litc:Color=[Color(0.98,0.9,0.7),Color(0.99,0.93,0.78),Color(0.95,0.88,0.68)][i%3]
 	var tiers:=2 if h>15.0 else 1
 	var h1:float=h*(0.64 if tiers==2 else 1.0)
@@ -485,7 +509,7 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 		kn.rotation_degrees.y=90.0 if side<0 else -90.0
 		add_child(kn)  # natural Kobo palette colours, no tint
 	else:
-		code_facade(Vector3(side*12.9,0,z),90.0 if side<0 else -90.0,8.0+float((i*2+(1 if side>0 else 0))%3)*0.8,h,c,i)
+		code_facade(Vector3(side*12.9,0,z),90.0 if side<0 else -90.0,7.8+float((i*2+(1 if side>0 else 0))%3)*0.6,h,c,i)
 	var jpf:Font=load("res://fonts/jp.ttf")
 	var jw:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var jc:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
@@ -531,6 +555,7 @@ func skyline():
 func build_street():
 	batching=true
 	skyline()
+	occ_put(13.5,23.5,-21.0,-7.0)  # station block
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
@@ -566,6 +591,7 @@ func build_street():
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
 	street_details()
 	build_world()
+	occ_audit()
 	# wires: along street and across
 	for side in [-1,1]:
 		for i in range(0,9,2):
@@ -583,12 +609,19 @@ func lamp(p:Vector3):
 	var m:=mesh(self,sph(0.28),Color(1,0.9,0.6),p+Vector3(0,3.5,0),false)
 
 var tree_mat:Material
+var sakura_names:=["sakura_a","sakura_b","sakura_c"]
 func sakura(p:Vector3,i:int):
-	var nm:="sakura_"+str(i%3)
-	if tree_mat==null: tree_mat=pmat(Color(1,1,1),Color(1,0.78,0.88)).duplicate(); var lc:=Color(1,0.78,0.88).srgb_to_linear(); (tree_mat as ShaderMaterial).set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+	var nm:String=sakura_names[i%3]
+	if tree_mat==null:
+		tree_mat=ShaderMaterial.new(); tree_mat.shader=load("res://prop_foliage.gdshader")
+		tree_mat.set_shader_parameter("tint",Vector3(1,1,1))
+		var lc:=Color(1,0.78,0.88).srgb_to_linear(); tree_mat.set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+		tree_mat.set_shader_parameter("sway",0.12); tree_mat.set_shader_parameter("sway_speed",1.2); tree_mat.set_shader_parameter("sway_height",7.0)
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); tree_mat.next_pass=o
 	if not pmeshes.has(nm): pglb_load(nm)
 	var n:=MeshInstance3D.new(); n.mesh=pmeshes[nm]; n.material_override=tree_mat
-	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))),p); n.visibility_range_end=90.0; add_child(n)
+	var sc:=0.9+0.06*float(i%4)
+	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))).scaled(Vector3(sc,sc,sc)),p); n.visibility_range_end=90.0; add_child(n)
 func pglb_load(name:String):
 	var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
 	var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
@@ -1530,6 +1563,8 @@ func _physics_process(_d):
 		if frames==20 and ('rain' in OS.get_cmdline_user_args() or 'mist' in OS.get_cmdline_user_args()): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); env_t=0.0
 		if frames==20 and 'newday' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); env_t=0.0
 		if frames==40 and 'newday' in OS.get_cmdline_user_args(): hud_min=1440.0*2+480.0; env_t=0.0
+		if frames==20 and 'top' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; ui.visible=false; player.visible=false; get_tree().root.set_meta('x',true)
+		if frames>=20 and frames<60 and 'top' in OS.get_cmdline_user_args(): cam.fov=62; cam.position=Vector3(14,46,26); cam.look_at(Vector3(0,2,-34))
 		if frames==20 and 'facade' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.visible=false; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,-14)
 		if frames>=20 and frames<60 and 'facade' in OS.get_cmdline_user_args():
 			scene_layer.visible=false; ui.visible=false; phone_btn.visible=false; cam.fov=46; cam.position=Vector3(-0.5,2.0,-6.0); cam.look_at(Vector3(-10.5,4.6,-15.0))
