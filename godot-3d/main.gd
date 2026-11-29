@@ -1068,6 +1068,7 @@ func lbl(txt:String,size:int,pos:Vector2,col:=Color(1,1,1))->Label:
 var title_layer:CanvasLayer=null
 var title_on:=false
 var title_t:=0.0
+var title_lite:=false
 func has_save()->bool:
 	return FileAccess.file_exists(ALSave.PATH)
 func tbtn(text:String,pos:Vector2,size:Vector2,col:Color)->Button:
@@ -1103,11 +1104,13 @@ func build_title():
 	skip_btn.add_theme_font_override("font",ar); skip_btn.add_theme_font_size_override("font_size",26)
 	skip_btn.pressed.connect(func(): intro_fly_end()); ui.add_child(skip_btn)
 	title_on=true; title_t=0.0
+	# the title only shows the street behind a dim layer: render it cheap (no shadows or bloom, lower resolution, short view)
 	if ui!=null: ui.visible=false
 func title_start(new_game:bool):
 	if not title_on: return
 	if new_game: ALSave.erase()
 	title_on=false
+	apply_gfx()   # full quality again after the title
 	if title_layer!=null: title_layer.visible=false
 	if ui!=null: ui.visible=true
 	sfx('bong')
@@ -1619,6 +1622,13 @@ func _process(dt):
 		return
 	if title_on:
 		title_t+=dt
+		if not title_lite:
+			# apply_gfx() runs after the title is built, so lighten it here, once
+			title_lite=true
+			if sun: sun.shadow_enabled=false
+			if env: env.glow_enabled=false
+			get_viewport().scaling_3d_scale=minf(get_viewport().scaling_3d_scale,0.6)
+			cam.far=90.0
 		cam.fov=56.0
 		cam.position=Vector3(sin(title_t*0.11)*7.0,10.5+sin(title_t*0.17)*0.8,16.0+cos(title_t*0.11)*4.0)
 		cam.look_at(Vector3(0.0,2.5,-42.0))
