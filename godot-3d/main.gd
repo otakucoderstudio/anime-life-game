@@ -706,7 +706,7 @@ func build_street():
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	# one big grass quad (never chunk-culled) so there is no black void past the outer grid
-	var gq:=MeshInstance3D.new(); var gqm:=PlaneMesh.new(); gqm.size=Vector2(900,900); gq.mesh=gqm
+	gq=MeshInstance3D.new(); var gqm:=PlaneMesh.new(); gqm.size=Vector2(900,900); gq.mesh=gqm
 	gq.material_override=mat(Color(0.42,0.62,0.36),false); gq.position=Vector3(0,-0.27,-60); add_child(gq)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
 	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(13.0,118.0); wet.mesh=wp
@@ -2778,6 +2778,7 @@ func konbini_props(o:Vector3,big:bool):
 	prop('furniture','pottedPlant',o+Vector3(-4.6,0,3.0),0.0,S)
 var home_v2:=false
 var home_large:=false
+var gq:MeshInstance3D=null   # the big grass quad under the street; hidden inside rooms
 var yaw_flip:=false
 # Hotaru interiors v1 (door on the -Z wall). g = glb, hx/hz = inner half size, dx = door x, sp = spawn, ex = exit trigger z
 const NEWINT:={
@@ -2970,6 +2971,10 @@ func enter_room(kind:String):
 	if kind=='shinjuku': bnd=Rect2(o.x-5.2,o.z-42,10.4,44); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='kyoto': bnd=Rect2(o.x-10.5,o.z-34,21,36); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	petals.visible=false
+	# no street grass or sky behind a room: a dark warm backdrop so the camera never shows the outside
+	if gq!=null: gq.visible=false
+	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
+		env.background_mode=Environment.BG_COLOR; env.background_color=Color(0.2,0.15,0.15); env.background_energy_multiplier=1.0
 	# small interiors do not need sun shadows or bloom; this is the biggest cost on a phone GPU
 	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
 		sun.shadow_enabled=false; env.glow_enabled=false
@@ -3005,6 +3010,8 @@ func home_lights(kind:String):
 	L.position=o+(Vector3(0,3.2,0) if kind=='homeg' else Vector3(0,2.0,0.3))
 	add_child(L)
 func exit_room():
+	if gq!=null: gq.visible=true
+	env.background_mode=Environment.BG_SKY
 	if yaw_flip: cam_yaw=0.0; yaw_flip=false
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
 	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
