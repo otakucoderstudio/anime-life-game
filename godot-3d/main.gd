@@ -112,6 +112,7 @@ func _ready():
 
 var jp:Font=load("res://fonts/jp_s.ttf")
 var ar:Font=load("res://fonts/arabic.ttf")
+var ar_hd:Font=load("res://fonts/cairo.ttf")  # display face for dialogue, subtitles and place names
 func _enter_tree(): ThemeDB.fallback_font=ar
 func tag(txt:String,pos:Vector3,rot_y:float,size:float,col:Color,font:Font,outline:=Color(0.15,0.1,0.2)):
 	var l:=Label3D.new(); l.text=txt; l.font=font; l.font_size=96; l.pixel_size=size; l.position=pos; l.rotation_degrees.y=rot_y
@@ -738,7 +739,7 @@ func build_ui():
 	var f:Font=load("res://fonts/arabic.ttf")
 	var lb:=Label.new(); loc_lbl=lb; lb.text="شيبويا، طوكيو"; lb.add_theme_font_override("font",f); lb.add_theme_font_size_override("font_size",34)
 	lb.add_theme_color_override("font_outline_color",Color(0.3,0.1,0.4)); lb.add_theme_constant_override("outline_size",10)
-	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb)
+	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb); lb.add_theme_font_override("font",ar_hd)
 	hud_time=Label.new(); hud_time.add_theme_font_override("font",f); hud_time.add_theme_font_size_override("font_size",20); hud_time.add_theme_color_override("font_color",Color(1,1,1))
 	var ys0:=get_viewport().get_visible_rect().size
 	var panel:=Panel.new(); panel.position=Vector2(ys0.x-330,16); panel.size=Vector2(300,64)
@@ -808,8 +809,8 @@ func build_scene_ui():
 	var box:=Panel.new(); box.size=Vector2(vs.x-80,170); box.position=Vector2(40,vs.y-200)
 	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.12,0.1,0.25,0.9); sb.set_corner_radius_all(22); sb.set_border_width_all(3); sb.border_color=Color(1,0.75,0.85); box.add_theme_stylebox_override("panel",sb); scene_layer.add_child(box)
 	sc_face=TextureRect.new(); sc_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sc_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; sc_face.size=Vector2(190,190); sc_face.position=Vector2(vs.x-260,vs.y-250); scene_layer.add_child(sc_face)
-	sc_name=lbl("",34,Vector2(vs.x-480,vs.y-190),Color(1,0.8,0.9)); scene_layer.add_child(sc_name)
-	sc_txt=lbl("",30,Vector2(80,vs.y-150)); sc_txt.size=Vector2(vs.x-380,100); sc_txt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; sc_txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; scene_layer.add_child(sc_txt)
+	sc_name=lbl("",34,Vector2(vs.x-480,vs.y-190),Color(1,0.8,0.9)); sc_name.add_theme_font_override("font",ar_hd); scene_layer.add_child(sc_name)
+	sc_txt=lbl("",30,Vector2(80,vs.y-150)); sc_txt.add_theme_font_override("font",ar_hd); sc_txt.size=Vector2(vs.x-380,100); sc_txt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; sc_txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; scene_layer.add_child(sc_txt)
 	scene_layer.add_child(lbl("اضغط للمتابعة",22,Vector2(60,vs.y-45),Color(1,1,0.8)))
 	for k in range(2):
 		var b:=Button.new(); b.size=Vector2(560,64); b.position=Vector2(vs.x/2-280,vs.y-420+k*80); b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",30); b.visible=false
@@ -818,7 +819,7 @@ func build_scene_ui():
 		b.pressed.connect(func(): choose(k)); scene_layer.add_child(b); choice_btns.append(b)
 	stats_layer=Control.new(); stats_layer.size=vs; stats_layer.visible=false; ui.add_child(stats_layer)
 	var sbg:=ColorRect.new(); sbg.color=Color(0.1,0.08,0.2,0.92); sbg.size=vs; stats_layer.add_child(sbg)
-	stats_layer.add_child(lbl("إحصائياتك",46,Vector2(vs.x/2-100,24)))
+	var stt:=lbl("إحصائياتك",46,Vector2(vs.x/2-100,24)); stt.add_theme_font_override("font",ar_hd); stats_layer.add_child(stt)
 	var pc:=Control.new(); pc.position=Vector2(vs.x/2,vs.y/2+30); stats_layer.add_child(pc)
 	pc.draw.connect(func():
 		var keys=stats.keys(); var n=keys.size(); var R=190.0
@@ -2283,7 +2284,7 @@ func subtitle(t:String,secs:=3.0):
 	if sub_panel==null:
 		sub_panel=PanelContainer.new(); var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.1,0.08,0.2,0.82); sb.set_corner_radius_all(16); sb.set_border_width_all(2); sb.border_color=Color(1,0.75,0.88)
 		sb.content_margin_left=28; sb.content_margin_right=28; sb.content_margin_top=10; sb.content_margin_bottom=12; sub_panel.add_theme_stylebox_override("panel",sb)
-		sub_lbl=Label.new(); sub_lbl.add_theme_font_override("font",ar); sub_lbl.add_theme_font_size_override("font_size",32); sub_lbl.add_theme_color_override("font_color",Color(1,1,1)); sub_lbl.text_direction=Control.TEXT_DIRECTION_RTL; sub_lbl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		sub_lbl=Label.new(); sub_lbl.add_theme_font_override("font",ar_hd); sub_lbl.add_theme_font_size_override("font_size",32); sub_lbl.add_theme_color_override("font_color",Color(1,1,1)); sub_lbl.text_direction=Control.TEXT_DIRECTION_RTL; sub_lbl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		sub_panel.add_child(sub_lbl); sub_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE; sub_lbl.mouse_filter=Control.MOUSE_FILTER_IGNORE; ui.add_child(sub_panel); sub_panel.visible=false
 	sub_lbl.text=t; sub_panel.visible=true; bench_t=secs
 	var vs:=get_viewport().get_visible_rect().size
