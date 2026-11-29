@@ -98,9 +98,9 @@ func _ready():
 	if OS.has_feature('mobile'):
 		Engine.max_fps=60
 	gfx_load()
-	if 'hq' in OS.get_cmdline_user_args(): gfx_level=2
+	if 'hq' in OS.get_cmdline_user_args(): gfx_set_preset(2)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with('gfx'): gfx_level=int(a.substr(3))
+		if a.begins_with('gfx'): gfx_set_preset(clampi(int(a.substr(3)),0,3))
 	build_street()
 	build_player()
 	spawn_kickables()
@@ -113,6 +113,7 @@ func _ready():
 	var vg:=TextureRect.new(); vg.texture=load('res://art/vignette.png'); vg.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; vg.size=get_viewport().get_visible_rect().size; vg.mouse_filter=Control.MOUSE_FILTER_IGNORE; ui.add_child(vg); ui.move_child(vg,0)
 	petal_fx()
 	build_select(); build_title(); build_intro(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
+	gfx_cull_build(); apply_gfx()
 	if 'shot' in OS.get_cmdline_user_args() and not ('select' in OS.get_cmdline_user_args() or 'title' in OS.get_cmdline_user_args()): pick('girl')
 	if loading_layer!=null: loading_layer.queue_free(); loading_layer=null
 	if player!=null and in_room=='': pbody.velocity=Vector3.ZERO; player.position.y=maxf(player.position.y,0.0)
@@ -1756,6 +1757,8 @@ func _physics_process(_d):
 		if frames==44 and 'districtz' in OS.get_cmdline_user_args(): mv_zoom=3.4; mv_pan=-(WDIST[1][2]*mv_size*3.4-mv_size*0.5); mv_clamp(); mv.queue_redraw()
 		if frames==40 and ('districts' in OS.get_cmdline_user_args() or 'mapicons' in OS.get_cmdline_user_args() or 'districtz' in OS.get_cmdline_user_args()): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true; district_layer.visible=true; district_select(1)
 		if frames==40 and 'worldmap' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true
+		if frames==40 and 'gfxtab' in OS.get_cmdline_user_args(): mode='play'; open_phone(); set_tab=1; open_app(4)
+		if frames==50 and 'gfxscroll' in OS.get_cmdline_user_args() and gx_scroll: gx_scroll.scroll_vertical=620
 		if frames==40 and 'sett' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(4)
 		if frames==40 and 'year' in OS.get_cmdline_user_args(): mode='play'; add_aff('أياني',7); stats['الدراسة']=80; hud_min=28*1440.0+600.0
 		if frames==40 and ('lib' in OS.get_cmdline_user_args() or 'libtalk' in OS.get_cmdline_user_args()): mode='play'; scene_layer.visible=false; travel('library')
@@ -2934,49 +2937,110 @@ func buy(nm:String):
 	if stats['الفلوس']<it[0]: sfx('click'); return
 	stats['الفلوس']-=it[0]; inv[nm]=inv.get(nm,0)+1; qadd('buy'); sfx('bong'); show_shop()
 const GFX_NAMES=["منخفض","متوسط","عالي","فوق العالي"]
-var gfx_level:=3
+var gfx_level:=1
+var gfx_preset:=1
+var gfx_cull:=[]
+var gfx_lights:=[]
+var gs:={}
+const GFX_PRESETS:=[
+	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30},
+	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60},
+	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60},
+	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60}]
+func gfx_name()->String:
+	return GFX_NAMES[gfx_preset] if gfx_preset>=0 else "مخصص"
+func gfx_set_preset(p:int):
+	gfx_preset=p; gs=GFX_PRESETS[p].duplicate(); gfx_level=p
 var gfx_auto:=true
 var sky_nodes:=[]
 var chunks:=[]
 func gfx_save():
-	ALSettings.gfx_save(gfx_auto,fps_on,gfx_level)
+	ALSettings.gfx2_save(gs,gfx_preset,gfx_auto,fps_on)
 var ctl_sens:=1.0
 var ctl_invy:=false
 var set_tab:=0
 func gfx_load():
 	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy)
-	var g:=ALSettings.gfx_load()
+	var g:=ALSettings.gfx2_load()
 	var phc:=ALSettings.phone_load(); ph_wp=int(phc.wp); ph_dark=bool(phc.dark)
 	gfx_auto=g.auto; fps_on=g.fps
-	if g.has_level: gfx_level=int(g.level)
+	gfx_set_preset(1)
+	if g.has:
+		var base:Dictionary=GFX_PRESETS[clampi(int(g.preset),0,3) if int(g.preset)>=0 else 1].duplicate()
+		for k in g.s.keys():
+			if base.has(k): base[k]=g.s[k]
+		gs=base; gfx_preset=int(g.preset); gfx_level=clampi(int(gs.tex),0,2) if gfx_preset<0 else gfx_preset
+func gfx_range(v:float)->float:
+	return 0.0 if v>=120.0 else v
 func apply_gfx():
-	# default is now the top tier: native resolution, MSAA 4x, long shadows, strong glow.
-	# every step down drops one of those so a weaker phone still runs it.
-	var L:=clampi(gfx_level,0,3); hq=(L>=2)
-	var vp:=get_viewport()
-	vp.scaling_3d_scale=[0.55,0.75,0.9,1.0][L]
-	vp.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_4X][L]
-	vp.use_debanding=(L>=2)
-	vp.mesh_lod_threshold=[6.0,3.0,1.0,0.0][L]
+	if gs.is_empty(): gfx_set_preset(1)
+	var vp:=get_viewport(); var tx:=clampi(int(gs.tex),0,2); hq=(tx>=2)
+	if gfx_preset<0: gfx_level=tx
+	vp.scaling_3d_scale=clampf(float(gs.scale),0.5,1.0)
+	vp.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][clampi(int(gs.msaa),0,2)]
+	vp.use_debanding=float(gs.scale)>=0.85
+	vp.mesh_lod_threshold=[6.0,2.0,0.0][tx]
+	Engine.max_fps=clampi(int(gs.fps),20,120)
+	var far:float=float(gs.far)
 	if sun:
-		sun.shadow_enabled=(L>=1)
-		sun.directional_shadow_mode=[DirectionalLight3D.SHADOW_ORTHOGONAL,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][L]
-		sun.directional_shadow_max_distance=[20.0,40.0,85.0,130.0][L]; sun.shadow_blur=[1.0,1.8,2.6,3.4][L]
-		sun.directional_shadow_blend_splits=(L>=3); sun.shadow_bias=[0.1,0.08,0.06,0.05][L]
+		var shd:float=float(gs.shd)
+		sun.shadow_enabled=bool(gs.sh)
+		sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if shd<=32.0 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if shd<=70.0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+		sun.directional_shadow_max_distance=shd; sun.shadow_blur=clampf(shd/40.0,1.0,3.4)
+		sun.directional_shadow_blend_splits=(shd>70.0); sun.shadow_bias=clampf(0.12-shd*0.0007,0.05,0.1)
 	if env:
-		env.glow_enabled=(L>=1)
-		env.glow_intensity=[0.2,0.35,0.4,0.45][L]; env.glow_bloom=[0.0,0.08,0.08,0.08][L]; env.glow_hdr_threshold=[1.4,1.2,1.18,1.15][L]
-		env.fog_density=[0.008,0.006,0.0045,0.0035][L]
-	if cam: cam.far=[130.0,200.0,280.0,360.0][L]
+		env.glow_enabled=bool(gs.glow)
+		env.glow_intensity=0.4; env.glow_bloom=0.08; env.glow_hdr_threshold=1.18
+		env.fog_enabled=bool(gs.fog); env.fog_density=clampf(0.9/far,0.0028,0.009)
+	if cam: cam.far=far
 	if petals:
-		petals.amount=[0,60,160,260][L]
-		petals.visible=(L>=1) and in_room==''
+		petals.amount=maxi(1,int(gs.petals))
+		petals.visible=(int(gs.petals)>0) and in_room==''
 	for n in sky_nodes:
 		if is_instance_valid(n):
-			for mi in n.find_children('*','MeshInstance3D',true,false): (mi as MeshInstance3D).visibility_range_end=[70.0,110.0,200.0,0.0][L]
-	# batched street geometry is drawn further out on the higher tiers
+			for mi in n.find_children('*','MeshInstance3D',true,false): (mi as MeshInstance3D).visibility_range_end=(0.0 if far>=320.0 else far*0.55)
 	for n in chunks:
-		if is_instance_valid(n): (n as MeshInstance3D).visibility_range_end=[70.0,100.0,160.0,0.0][L]
+		if is_instance_valid(n): (n as MeshInstance3D).visibility_range_end=(0.0 if far>=320.0 else far*0.55)
+	gfx_cull_apply()
+	for i in range(cars.size()):
+		if is_instance_valid(cars[i].n): cars[i].n.visible=(i<int(gs.cars))
+	gfx_lights_tick()
+# Distance culling for small loose meshes (props, NPCs, signs) and omni lights.
+# Only meshes with no range set already (vehicle LODs, chunks, sky) are touched, and
+# only objects under ~6 m: buildings and big ground pieces are never culled by distance.
+func gfx_cull_build():
+	gfx_cull=[]; gfx_lights=[]
+	var vpt:=get_viewport(); var chars:={}
+	for e in npcs:
+		if is_instance_valid(e.n):
+			for m in (e.n as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+	for e in peds:
+		if is_instance_valid(e.d):
+			for m in (e.d as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+	for m in find_children('*','MeshInstance3D',true,false):
+		var mi:=m as MeshInstance3D
+		if mi.mesh==null or mi.visibility_range_end>0.0 or mi.get_viewport()!=vpt: continue
+		if player!=null and (mi==player or player.is_ancestor_of(mi)): continue
+		if chars.has(mi.get_instance_id()): gfx_cull.append([mi,2]); continue
+		var sz:=mi.get_aabb().size*mi.global_transform.basis.get_scale()
+		var big:=maxf(sz.x,maxf(sz.y,sz.z))
+		if big>=6.0: continue
+		gfx_cull.append([mi,0 if big<2.0 else 1])
+	for l in find_children('*','OmniLight3D',true,false): gfx_lights.append(l)
+func gfx_cull_apply():
+	if gs.is_empty(): return
+	var npc_r:=gfx_range(float(gs.npc)); var pr:=float(gs.prop)
+	var rng:Array=[npc_r if false else gfx_range(pr*0.7 if pr<120.0 else pr),gfx_range(pr*1.4 if pr<120.0 else pr),npc_r]
+	for e in gfx_cull:
+		if is_instance_valid(e[0]): (e[0] as MeshInstance3D).visibility_range_end=rng[e[1]]
+func gfx_lights_tick():
+	if player==null or gs.is_empty(): return
+	var pp:=player.global_position; var n:=int(gs.lights)
+	var arr:=[]
+	for l in gfx_lights:
+		if is_instance_valid(l): arr.append([(l as OmniLight3D).global_position.distance_to(pp),l])
+	arr.sort_custom(func(a,b): return a[0]<b[0])
+	for i in range(arr.size()): (arr[i][1] as OmniLight3D).visible=(i<n and arr[i][0]<60.0)
 func set_slider(label:String,val:float,lo:float,hi:float,stp:float,y:int,vs:Vector2,cb:Callable):
 	var w:=vs.x-40.0
 	var l:=lbl(label,22,Vector2(20,y),Color(1,1,1)); l.size=Vector2(w,34); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(l)
@@ -2984,23 +3048,78 @@ func set_slider(label:String,val:float,lo:float,hi:float,stp:float,y:int,vs:Vect
 	sl.value_changed.connect(cb); app_layer.add_child(sl)
 func set_note(t:String,y:int,vs:Vector2):
 	var l:=lbl(t,20,Vector2(20,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-40.0,0); l.size=Vector2(vs.x-40.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
+var gx_state:Label=null
+var gx_scroll:ScrollContainer=null
+func gx_refresh():
+	if gx_state: gx_state.text="الإعداد الحالي: "+gfx_name()
+func gx_edit(k:String,v):
+	gs[k]=v; gfx_preset=-1; fps_low=0; fps_note=''; apply_gfx(); gx_refresh()
+func gx_toggle(box:Control,txt:String,key:String,w:float):
+	var b:=app_btn(txt+": "+("شغال" if bool(gs[key]) else "مقفول"),Vector2(20,0),Vector2(w,52),Color(0.85,1,0.85) if bool(gs[key]) else Color(0.85,0.85,0.9),func(): gx_edit(key,not bool(gs[key])); gfx_save(); show_settings())
+	app_layer.remove_child(b); b.custom_minimum_size=Vector2(w,52); box.add_child(b)
+func gx_cycle(box:Control,txt:String,key:String,names:Array,w:float):
+	var b:=app_btn(txt+": "+names[clampi(int(gs[key]),0,names.size()-1)],Vector2(20,0),Vector2(w,52),Color(1,0.95,0.7),func(): gx_edit(key,(int(gs[key])+1)%names.size()); gfx_save(); show_settings())
+	app_layer.remove_child(b); b.custom_minimum_size=Vector2(w,52); box.add_child(b)
+func gx_slider(box:Control,txt:String,key:String,lo:float,hi:float,stp:float,w:float,unit:String="",inf_at:float=-1.0,pct:=false):
+	var v:=VBoxContainer.new(); v.custom_minimum_size=Vector2(w,76); v.add_theme_constant_override("separation",4)
+	var l:=Label.new(); l.add_theme_font_override("font",ar); l.add_theme_font_size_override("font_size",21); l.add_theme_color_override("font_color",Color(1,1,1)); l.add_theme_color_override("font_outline_color",Color(0.15,0.1,0.25)); l.add_theme_constant_override("outline_size",6)
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; l.text_direction=Control.TEXT_DIRECTION_RTL
+	var fmt:=func(x:float)->String:
+		if inf_at>0.0 and x>=inf_at: return txt+": بلا حد"
+		return txt+": "+(str(int(round(x*100.0)))+"%" if pct else str(int(round(x)))+unit)
+	l.text=fmt.call(float(gs[key])); v.add_child(l)
+	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=float(gs[key]); sl.custom_minimum_size=Vector2(w-16,34)
+	sl.value_changed.connect(func(x): l.text=fmt.call(x); gx_edit(key,(x if (stp<1.0 or key in ["shd","npc","prop","far","scale"]) else int(x))))
+	sl.drag_ended.connect(func(_c): gfx_save())
+	v.add_child(sl); box.add_child(v)
+func show_gfx_tab(vs:Vector2,y0:int,w:float):
+	var pw:=w/4.0
+	for i in range(4):
+		var pi:int=i
+		var pb:=app_btn(GFX_NAMES[i],Vector2(vs.x-20.0-pw*float(i+1)+3.0,y0),Vector2(pw-6.0,52),Color(1,0.9,0.5) if gfx_preset==i else Color(0.85,0.85,0.95),func(): gfx_set_preset(pi); fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
+		pb.add_theme_font_size_override("font_size",18)
+	gx_state=lbl("الإعداد الحالي: "+gfx_name(),22,Vector2(20,y0+62),Color(1,0.95,0.7)); gx_state.size=Vector2(w,34); gx_state.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(gx_state)
+	var top:=y0+106; var bot:=int(vs.y)-76
+	var sc:=ScrollContainer.new(); sc.position=Vector2(20,top); sc.size=Vector2(w,bot-top); sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED; sc.clip_contents=true; app_layer.add_child(sc); gx_scroll=sc
+	var box:=VBoxContainer.new(); box.add_theme_constant_override("separation",14); sc.add_child(box)
+	var bw:=w-20.0
+	gx_slider(box,"حد الإطارات (قد تحدده الشاشة)","fps",20.0,120.0,5.0,bw," fps")
+	gx_slider(box,"دقة الرسم","scale",0.5,1.0,0.05,bw,"",-1.0,true)
+	gx_cycle(box,"التنعيم MSAA","msaa",["مقفول","2x","4x"],bw)
+	gx_toggle(box,"الظلال","sh",bw)
+	gx_slider(box,"مسافة الظلال","shd",10.0,120.0,5.0,bw," م")
+	gx_toggle(box,"الضباب","fog",bw)
+	gx_toggle(box,"الإضاءة المتوهجة (Bloom)","glow",bw)
+	gx_slider(box,"مدى الرؤية","far",80.0,330.0,10.0,bw," م")
+	gx_slider(box,"مسافة ظهور الشخصيات","npc",20.0,120.0,5.0,bw," م",120.0)
+	gx_slider(box,"مسافة ظهور الأغراض","prop",20.0,120.0,5.0,bw," م",120.0)
+	gx_slider(box,"عدد الإضاءات","lights",0.0,7.0,1.0,bw)
+	gx_slider(box,"عدد المركبات","cars",0.0,14.0,1.0,bw)
+	gx_slider(box,"جزيئات الورد","petals",0.0,260.0,10.0,bw)
+	gx_cycle(box,"جودة الخامات","tex",["منخفضة","متوسطة","عالية"],bw)
+	var ab:=app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(20,0),Vector2(bw,52),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
+	app_layer.remove_child(ab); ab.custom_minimum_size=Vector2(bw,52); box.add_child(ab)
+	var nt:=Label.new(); nt.text="لو عدّلت أي حاجة الإعداد يبقى مخصص، والتخفيض التلقائي بيشتغل بس مع الإعدادات الجاهزة.\nالتغييرات بتتحفظ وبتفضل بعد ما تقفل اللعبة."; nt.add_theme_font_override("font",ar); nt.add_theme_font_size_override("font_size",17); nt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; nt.custom_minimum_size=Vector2(bw,70); nt.text_direction=Control.TEXT_DIRECTION_RTL; nt.add_theme_color_override("font_color",Color(1,1,1,0.85)); box.add_child(nt)
+	var hw:=(w-10.0)*0.5
+	app_btn("▼ لتحت",Vector2(20,bot+10),Vector2(hw,52),Color(0.85,0.85,0.95),func(): sc.scroll_vertical+=240)
+	app_btn("▲ لفوق",Vector2(30.0+hw,bot+10),Vector2(hw,52),Color(0.85,0.85,0.95),func(): sc.scroll_vertical-=240)
 func show_settings():
 	app_head("الإعدادات",Color(0.55,0.5,0.75)); var vs:=avs()
-	var tabs:=["عام","الشكل","الصوت","التحكم","عن اللعبة"]
-	var tw:=(vs.x-40.0)/5.0
-	for i in range(5):
+	var tabs:=["عام","الجرافيك","الشكل","الصوت","التحكم","عن"]
+	var tw:=(vs.x-40.0)/6.0
+	for i in range(6):
 		var ti:int=i
 		var tb:=app_btn(tabs[i],Vector2(vs.x-20.0-tw*float(i+1)+4.0,124),Vector2(tw-8.0,52),Color(1,0.85,0.5) if i==set_tab else Color(0.85,0.85,0.95),func(): set_tab=ti; show_settings())
-		tb.add_theme_font_size_override("font_size",19)
+		tb.add_theme_font_size_override("font_size",17)
 	var w:=vs.x-40.0
 	var y0:=204
 	if set_tab==0:
-		app_btn("الجرافيك: "+GFX_NAMES[gfx_level],Vector2(20,y0),Vector2(w,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
-		app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(20,y0+70),Vector2(w,56),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
-		app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(20,y0+140),Vector2(w,56),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
-		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+216,vs)
-		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(20,y0+330),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
+		app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(20,y0),Vector2(w,56),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
+		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+80,vs)
+		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(20,y0+190),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
 	elif set_tab==1:
+		show_gfx_tab(vs,y0,w)
+	elif set_tab==2:
 		app_btn("الوضع: "+("داكن" if ph_dark else "فاتح"),Vector2(20,y0),Vector2(w,56),Color(0.85,0.85,1),func(): ph_dark=not ph_dark; phone_prefs_save(); phone_apply_theme(); show_settings())
 		set_note("خلفية التليفون",y0+76,vs)
 		var cw:=(w-12.0)/3.0
@@ -3012,7 +3131,7 @@ func show_settings():
 			var fr:=Panel.new(); var fs:=StyleBoxFlat.new(); fs.bg_color=Color(0,0,0,0); fs.set_border_width_all(5 if wk==ph_wp else 2); fs.border_color=Color(1,0.9,0.4) if wk==ph_wp else Color(1,1,1,0.5); fs.set_corner_radius_all(8)
 			fr.add_theme_stylebox_override("panel",fs); fr.size=wb.size; fr.position=wb.position; fr.mouse_filter=Control.MOUSE_FILTER_IGNORE; app_layer.add_child(fr)
 			var nl:=lbl(WP_NAMES[wk],14,wb.position+Vector2(0,106),Color(1,1,1)); nl.size=Vector2(cw-6.0,20); nl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; nl.clip_text=true; app_layer.add_child(nl)
-	elif set_tab==2:
+	elif set_tab==3:
 		app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(20,y0),Vector2(w,56),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
 		var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
 		var yy:=y0+76
@@ -3020,7 +3139,7 @@ func show_settings():
 			var kk:String=k
 			set_slider(names_ar[k],vols[k],0.0,1.0,0.05,yy,vs,func(v): vols[kk]=v; apply_vol(kk); save_vols())
 			yy+=84
-	elif set_tab==3:
+	elif set_tab==4:
 		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
 		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
 		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
@@ -3769,14 +3888,15 @@ func build_shinjuku(o:Vector3):
 
 
 func fps_tick():
+	gfx_lights_tick()
 	var f:=Engine.get_frames_per_second()
-	if fps_lbl: fps_lbl.text=("FPS "+str(int(f))+"  ["+GFX_NAMES[gfx_level]+"]"+("  "+fps_note if fps_note!='' else ""))
+	if fps_lbl: fps_lbl.text=("FPS "+str(int(f))+"  ["+gfx_name()+"]"+("  "+fps_note if fps_note!='' else ""))
 	if 'shot' in OS.get_cmdline_user_args(): return
-	if gfx_auto and gfx_level>0 and mode=='play':
-		if f<20.0: fps_low+=1
+	if gfx_auto and gfx_preset>0 and mode=='play':
+		if f<24.0: fps_low+=1
 		else: fps_low=maxi(0,fps_low-1)
-		if fps_low>=5:
-			gfx_level-=1; apply_gfx(); gfx_save(); fps_low=0; fps_note="(نزل تلقائي)"
+		if fps_low>=3:
+			gfx_set_preset(gfx_preset-1); apply_gfx(); gfx_save(); fps_low=0; fps_note="(نزل تلقائي)"
 
 
 func build_osaka(o:Vector3):
