@@ -2,6 +2,7 @@ extends Node3D
 var toon:Shader=load("res://toon.gdshader")
 var outl:Shader=load("res://outline.gdshader")
 var player:Node3D
+var pbody:CharacterBody3D
 var arml:Node3D; var armr:Node3D; var legl:Node3D; var legr:Node3D
 var cam:Camera3D
 var joy_vec:=Vector2.ZERO
@@ -598,6 +599,7 @@ func build_street():
 	street_dressing()
 	build_world()
 	occ_audit()
+	build_collisions()
 	# wires: along street and across
 	for side in [-1,1]:
 		for i in range(0,9,2):
@@ -820,7 +822,11 @@ func vrm_pose():
 			v.sk.set_bone_pose_rotation(bi,q)
 
 func build_player():
-	player=Node3D.new(); add_child(player)
+	# real controller: a capsule that collides with the world instead of a hand-clamped point
+	pbody=CharacterBody3D.new(); pbody.collision_layer=1; pbody.collision_mask=1
+	var pcs:=CollisionShape3D.new(); var pcap:=CapsuleShape3D.new(); pcap.radius=0.32; pcap.height=1.7
+	pcs.shape=pcap; pcs.position=Vector3(0,0.85,0); pbody.add_child(pcs)
+	player=pbody; add_child(player)
 	var g:=vrm_char('res://models/shino_hq.glb',Color(0.8,0.5,0.32),1.05)
 	player.add_child(g.root); legl=g.legl; legr=g.legr; arml=g.arml; armr=g.armr
 	player.position=Vector3(0,0,2)
@@ -1333,8 +1339,8 @@ func _process(dt):
 	var moving=v.length()>0.1
 	if moving:
 		var dir:=Vector3(v.x,0,v.y).normalized()
-		player.position+=dir*v.length()*4.2*dt
-		player.position=clamp_walk(player.position)
+		pbody.velocity.x=dir.x*v.length()*4.2
+		pbody.velocity.z=dir.z*v.length()*4.2
 		var tgt=atan2(dir.x,dir.z)
 		player.rotation.y=lerp_angle(player.rotation.y,tgt,10*dt)
 		walk_t+=dt*9.0*v.length()
@@ -1342,10 +1348,13 @@ func _process(dt):
 		if foot_t<=0: foot_t=0.36/max(v.length(),0.4); sfx('foot',randf_range(0.85,1.15))
 		var sw=sin(walk_t)*0.7
 		legl.rotation.x=sw; legr.rotation.x=-sw; arml.rotation.x=-sw*0.8; armr.rotation.x=sw*0.8
-		player.position.y=abs(sin(walk_t))*0.05
 	else:
+		pbody.velocity.x=0.0; pbody.velocity.z=0.0
 		for n in [legl,legr,arml,armr]: n.rotation.x=lerp(n.rotation.x,0.0,10*dt)
-		player.position.y=0
+	# gravity + slide, then the walk area still bounds the whole block
+	pbody.velocity.y-=22.0*dt
+	pbody.move_and_slide()
+	player.position=clamp_walk(player.position)
 	var indoors:bool=(in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki')
 	# third-person orbit: the look finger turns this yaw/pitch around the player
 	var cdist:=5.6 if indoors else 6.0
@@ -1451,6 +1460,21 @@ func push_walls(p:Vector3)->Vector3:
 			elif m==dt: p.z=rr.position.y
 			else: p.z=rr.end.y
 	return p
+
+func build_collisions():
+	# ground slab wide enough to cover the street and the room areas at x 300+
+	var gb:=StaticBody3D.new(); var gcs:=CollisionShape3D.new(); var gsh:=BoxShape3D.new()
+	gsh.size=Vector3(900,0.4,900); gcs.shape=gsh; gcs.position=Vector3(250,-0.2,-50); gb.add_child(gcs); add_child(gb)
+	# one box per building footprint registered while the street was built
+	var n:=0
+	for r in occ:
+		var w:float=absf(float(r[1])-float(r[0])); var d:float=absf(float(r[3])-float(r[2]))
+		if w<1.0 or d<1.0: continue
+		var b:=StaticBody3D.new(); var c:=CollisionShape3D.new(); var sh:=BoxShape3D.new()
+		sh.size=Vector3(w,12.0,d); c.shape=sh
+		c.position=Vector3((float(r[0])+float(r[1]))*0.5,6.0,(float(r[2])+float(r[3]))*0.5)
+		b.add_child(c); add_child(b); n+=1
+	print("COLL bodies=",n," lots=",occ.size())
 
 func clamp_walk(p:Vector3)->Vector3:
 	if in_room!='':
