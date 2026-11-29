@@ -17,8 +17,8 @@ const DHEIGHT := {"Informal village": 4.0, "Old town (houses + alleys)": 6.0, "E
 	"Prison": 8.0, "Airport": 10.0, "Seafront attractions": 0.4, "Hills / onsen": 5.0, "Hotel district": 0.3, "Corporate / business": 0.3}
 # models: file, position, yaw (deg). Hotel back edge sits on the plot's south edge z=-164 (lobby canopy sticks out toward the sea).
 const MODELS := [
-	["hotel_b_resort", -99.0, -164.0, 11.5, true], ["hotel_a_tower", -46.0, -164.0, 10.95, true], ["hotel_c_ryokan", -23.0, -164.0, 9.05, true],
-	["hotel_c_ryokan", 23.0, -164.0, 9.05, true], ["hotel_c_ryokan", 47.0, -164.0, 9.05, true], ["hotel_b_resort", 99.0, -164.0, 11.5, true],
+	["hotel_b_resort", -99.0, -164.0, 9.75, true], ["hotel_a_tower", -46.0, -164.0, 9.0, true], ["hotel_c_ryokan", -23.0, -164.0, 9.55, true],
+	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true], ["hotel_b_resort", 99.0, -164.0, 9.75, true],
 	["corp_b_stepped", 141.0, -130.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -130.0, 0.0, true, "corporate"],
 	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
 	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
@@ -130,7 +130,7 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 
 func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
-	if (dist.begins_with("Old town") or dist.begins_with("East town")) and l.size() > 7:
+	if (dist.begins_with("Old town") or dist.begins_with("East town") or dist == "Informal village") and l.size() > 7:
 		_house(chunks, l); return
 	if dist == "Hotel district" or dist == "Corporate / business": return  # Hotaru models stand on these plots
 	var hgt: float = DHEIGHT.get(dist, 5.0)
@@ -160,51 +160,59 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 		cs.transform = Transform3D(bas, Vector3(cx, hgt / 2.0, cz) - o); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
-var house_xf := {}   # chunk key -> variant -> Array[[Transform3D, Color]]
+var house_xf := {}   # chunk key -> "kit:variant" -> Array[[Transform3D, Color]]
 func _house(chunks: Dictionary, l: Array) -> void:
 	var cx: float = (l[2] + l[3]) / 2.0; var cz: float = (l[4] + l[5]) / 2.0
+	var informal: bool = l[1] == "Informal village"
 	var k := Vector2i(int(floor(cx / CHUNK)), int(floor(cz / CHUNK)))
 	var jit := float(hash(str(l[0])) % 1000) / 1000.0
-	var variant := int(hash(str(l[0]) + "v") % 6)
 	var yaw := deg_to_rad(float(l[7]))
-	# model is 9.3 m deep on an 8 m lot: front garden sticks 1.3 m into the 3 m alley, so shift back by 0.65 m
-	var off := 0.65 if is_equal_approx(float(l[7]), 0.0) else -0.65
-	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + off))
+	var front0 := is_equal_approx(float(l[7]), 0.0)
+	var xf: Transform3D; var key: String
+	if informal:
+		# lot is 5.1-6.4 x 6-7 m; kits are 5.8-7.7 x 7.2-8.5 m with balconies, so squeeze the kit to the lot (never above 1.0)
+		var sc := Vector3(clampf((l[3] - l[2]) / 6.0, 0.85, 1.0), 1.0, clampf((l[5] - l[4]) / 6.8, 0.85, 1.0))
+		xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
+		key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
+	else:
+		# model is 9.3 m deep on an 8 m lot: front garden sticks 1.3 m into the 3 m alley, so shift back by 0.65 m
+		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + (0.65 if front0 else -0.65)))
+		key = "ot:%d" % int(hash(str(l[0]) + "v") % 6)
 	if not house_xf.has(k): house_xf[k] = {}
-	if not house_xf[k].has(variant): house_xf[k][variant] = []
-	house_xf[k][variant].append([xf, Color(0.86 + jit * 0.14, 0.86 + fmod(jit * 7.0, 1.0) * 0.14, 0.86 + fmod(jit * 13.0, 1.0) * 0.14)])
-	# collider on the shared chunk body (box 7 x 6 x 8)
+	if not house_xf[k].has(key): house_xf[k][key] = []
+	var t := 0.14 if informal else 0.14
+	house_xf[k][key].append([xf, Color(0.86 + jit * t, 0.86 + fmod(jit * 7.0, 1.0) * t, 0.86 + fmod(jit * 13.0, 1.0) * t)])
 	var c: Dictionary = _chunk(chunks, cx, cz)
-	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(7, 6, 8); cs.shape = bs
-	cs.position = Vector3(cx, 3.0, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(l[3] - l[2], 5.0, l[5] - l[4]) if informal else Vector3(7, 6, 8); cs.shape = bs
+	cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
-const HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
+const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
+const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
+func _first_mesh(path: String) -> Mesh:
+	var ps = load(path)
+	if ps == null: return null
+	var inst: Node = ps.instantiate(); var mesh: Mesh = null
+	for g in inst.find_children("*", "MeshInstance3D", true, false): mesh = (g as MeshInstance3D).mesh; break
+	inst.free(); return mesh
+
 func _house_multimeshes() -> void:
-	var meshes := []
-	for hn in HOUSES:
-		var ps = load("res://assets/models/oldtown/%s.glb" % hn)
-		var mesh: Mesh = null
-		if ps != null:
-			var inst: Node = ps.instantiate()
-			var mi: MeshInstance3D = null
-			for g in inst.find_children("*", "MeshInstance3D", true, false): mi = g; break
-			if mi != null: mesh = mi.mesh
-			inst.free()
-		meshes.append(mesh)
+	var meshes := {}
+	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
+	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
-		for variant in house_xf[k]:
-			var mesh: Mesh = meshes[variant]
+		for key in house_xf[k]:
+			var mesh: Mesh = meshes.get(key)
 			if mesh == null: continue
-			var arr: Array = house_xf[k][variant]
+			var arr: Array = house_xf[k][key]
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
 			mm.mesh = mesh; mm.instance_count = arr.size()
 			for i in arr.size():
 				mm.set_instance_transform(i, arr[i][0]); mm.set_instance_color(i, arr[i][1])
-			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.name = "Houses_%d_%d_v%d" % [k.x, k.y, variant]
+			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.name = "Houses_%d_%d_%s" % [k.x, k.y, key.replace(":", "_")]
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
-			add_child(mmi); far_nodes.append([mmi, 1.0]); stats.models += 1
+			add_child(mmi); far_nodes.append([mmi, 0.75 if key.begins_with("inf") else 1.0]); stats.models += 1
 
 func _models() -> void:
 	_house_multimeshes()
@@ -219,6 +227,15 @@ func _models() -> void:
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			far_nodes.append([g, 2.0 if dir != "corporate" else 4.0])
+		if m[0] == "hotel_a_tower":
+			for e in far_nodes.filter(func(x): return n.is_ancestor_of(x[0])):
+				(e[0] as GeometryInstance3D).visibility_range_end = 150.0; far_nodes.erase(e)
+			var lp = load("res://assets/models/informal/hotel_a_tower_lod1.glb")
+			if lp != null:
+				var lod: Node3D = lp.instantiate(); lod.position = n.position; add_child(lod)
+				for g in lod.find_children("*", "GeometryInstance3D", true, false):
+					(g as GeometryInstance3D).visibility_range_begin = 150.0; (g as GeometryInstance3D).visibility_range_end = 400.0
+					(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if m[4]:
 			var aabb := AABB(); var first := true
 			for g in n.find_children("*", "MeshInstance3D", true, false):
