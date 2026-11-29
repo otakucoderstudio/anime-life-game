@@ -49,10 +49,10 @@ jobs:
       - name: Debug keystore + editor settings
         run: |
           set -euo pipefail
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey \
-            -keypass android -keystore "$RUNNER_TEMP/debug.keystore" \
-            -storepass android -dname "CN=Android Debug,O=Android,C=US" \
-            -validity 9999 -deststoretype pkcs12
+          # Persistent debug keystore (throwaway debug key, not a secret): every
+          # build is signed with the same key so new APKs install over older ones.
+          base64 -d .github/ci/debug.keystore.b64 > "$RUNNER_TEMP/debug.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/debug.keystore" -storepass android | head -3
           mkdir -p "$HOME/.config/godot"
           {
             printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'

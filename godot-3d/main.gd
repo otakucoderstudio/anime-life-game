@@ -390,8 +390,7 @@ func win_row(g:Node3D,w:float,y0:float,y1:float,zf:float,sv:int,lit:Color):
 func roof_kit(g:Node3D,w:float,h:float,d:float,c:Color,i:int):
 	box(g,Vector3(w,0.5,0.25),c.darkened(0.12),Vector3(0,h+0.25,0.0))
 	box(g,Vector3(2.4,2.6,2.4),c.lightened(0.06),Vector3(w*0.2,h+1.3,-d*0.55))
-	var cyl:=CylinderMesh.new(); cyl.top_radius=0.9; cyl.bottom_radius=0.9; cyl.height=1.8; cyl.radial_segments=12
-	mesh(g,cyl,Color(0.86,0.87,0.9),Vector3(-w*0.22,h+1.9,-d*0.6),false)
+	pglb("water_tank",g.to_global(Vector3(-w*0.22,h+0.05,-d*0.6)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
 	box(g,Vector3(0.9,0.9,0.6),Color(0.78,0.8,0.82),Vector3(-w*0.02,h+1.1,-d*0.35),false)
 	box(g,Vector3(0.9,0.9,0.6),Color(0.74,0.76,0.78),Vector3(w*0.08,h+1.1,-d*0.4),false)
 	box(g,Vector3(0.08,3.2,0.08),Color(0.3,0.3,0.34),Vector3(w*0.32,h+1.6,-d*0.7),false)
@@ -440,7 +439,8 @@ func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
 		box(g,Vector3(0.09,2.6,0.1),Color(0.28,0.24,0.26),Vector3(-w*0.5+1.2+float(k)*1.0,1.55,-0.12),false)
 	box(g,Vector3(w-2.4,0.1,0.1),Color(0.28,0.24,0.26),Vector3(0,2.5,-0.12),false)
 	box(g,Vector3(1.1,2.5,0.12),Color(0.35,0.3,0.35),Vector3(w*0.5-2.1,1.3,-0.1),false)
-	box(g,Vector3(w*0.94,0.28,0.7),c.darkened(0.22),Vector3(0,3.18,0.2),false)
+	pglb("shop_awning",g.to_global(Vector3(0,2.95,0.55)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
+	pglb("shop_awning",g.to_global(Vector3(w*0.28,2.95,0.55)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
 	win_row(g,w-0.5,3.6,h1-0.5,0.02,i,litc)
 	if tiers==2: win_row(g,w*0.84-0.5,h1+0.4,h-0.6,-0.43,i+7,litc)
 	if i%2==0:
@@ -457,7 +457,7 @@ func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
 	box(g,Vector3(w*0.2,1.1,0.16),Color(0.96,0.96,0.98),Vector3(w*0.3,4.3,0.08),false)
 	for r in range(2):
 		var ay:=3.6+float((i+r)%3+1)*3.0
-		if ay<h-1.0: box(g,Vector3(0.72,0.45,0.5),Color(0.78,0.8,0.82),Vector3(w*0.3*(-1.0 if r%2==0 else 1.0),ay,0.22),false)
+		if ay<h-1.0: pglb("ac_unit",g.to_global(Vector3(w*0.3*(-1.0 if r%2==0 else 1.0),ay,0.35)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
 	roof_kit(g,w,h,d,c,i)
 
 func facade_detail(side:int,z:float,i:int):
