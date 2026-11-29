@@ -2187,14 +2187,15 @@ func buy(nm:String):
 	if stats['الفلوس']<it[0]: sfx('click'); return
 	stats['الفلوس']-=it[0]; inv[nm]=inv.get(nm,0)+1; qadd('buy'); sfx('bong'); show_shop()
 const GFX_NAMES=["منخفض","متوسط","عالي","فوق العالي"]
-var gfx_level:=1
+var cam_attr:CameraAttributesPractical=null
+var gfx_level:=2  # High by default; the auto fallback and the settings button drop it
 var gfx_auto:=true
 var sky_nodes:=[]
 func gfx_save():
 	var c:=ConfigFile.new(); c.set_value("g","level",gfx_level); c.set_value("g","auto",gfx_auto); c.set_value("g","fps",fps_on); c.save("user://gfx.cfg")
 func gfx_load():
 	var c:=ConfigFile.new()
-	if c.load("user://gfx.cfg")==OK: gfx_level=int(c.get_value("g","level",1)); gfx_auto=bool(c.get_value("g","auto",true)); fps_on=bool(c.get_value("g","fps",false))
+	if c.load("user://gfx.cfg")==OK: gfx_level=int(c.get_value("g","level",2)); gfx_auto=bool(c.get_value("g","auto",true)); fps_on=bool(c.get_value("g","fps",false))
 func apply_gfx():
 	var L:=gfx_level; hq=(L>=2)
 	var vp:=get_viewport()
@@ -2204,12 +2205,23 @@ func apply_gfx():
 	if sun:
 		sun.shadow_enabled=(L>=1)
 		sun.directional_shadow_mode=[DirectionalLight3D.SHADOW_ORTHOGONAL,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][L]
-		sun.directional_shadow_max_distance=[20.0,30.0,60.0,90.0][L]; sun.shadow_blur=[1.0,1.6,2.2,2.8][L]
+		sun.directional_shadow_max_distance=[20.0,30.0,60.0,90.0][L]; sun.shadow_blur=[1.0,1.6,2.2,2.8][L]; sun.directional_shadow_blend_splits=(L>=2)
 	if env:
 		env.glow_enabled=(L>=1)
 		env.glow_intensity=[0.2,0.35,0.5,0.65][L]; env.glow_bloom=[0.0,0.08,0.14,0.2][L]; env.glow_hdr_threshold=[1.4,1.2,1.0,0.9][L]
 		env.fog_density=[0.008,0.006,0.005,0.004][L]
-	if cam: cam.far=[130.0,200.0,260.0,330.0][L]
+		env.ssao_enabled=(L>=2)
+		env.ssao_radius=[0.0,0.0,1.4,2.2][L]; env.ssao_intensity=[0.0,0.0,1.8,2.4][L]; env.ssao_power=[0.0,0.0,1.6,1.3][L]
+		env.ssao_detail=[0.0,0.0,0.6,1.0][L]; env.ssao_sharpness=[0.0,0.0,0.98,0.95][L]; env.ssao_light_affect=[0.0,0.0,0.15,0.25][L]
+		env.volumetric_fog_enabled=(L>=3)
+		if L>=3:
+			env.volumetric_fog_density=0.010; env.volumetric_fog_albedo=Color(0.88,0.92,1.0); env.volumetric_fog_length=70.0; env.volumetric_fog_anisotropy=0.4
+
+	if cam:
+		cam.far=[130.0,200.0,260.0,330.0][L]
+		if cam_attr==null: cam_attr=CameraAttributesPractical.new(); cam.attributes=cam_attr
+		cam_attr.dof_blur_far_enabled=(L>=3)
+		cam_attr.dof_blur_far_distance=50.0; cam_attr.dof_blur_far_transition=40.0; cam_attr.dof_blur_amount=0.06
 	if petals: petals.visible=(L>=1) and in_room==''
 	for n in sky_nodes:
 		if is_instance_valid(n):
