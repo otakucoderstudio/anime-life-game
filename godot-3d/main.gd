@@ -208,7 +208,8 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var bp:=Vector3(c+6.3,0.2,t-3) if ns else Vector3(t-3,0.2,c+6.3)
 		bike(bp,90.0 if ns else 0.0,Color(0.3,0.5,0.8)); 
 		var vp:=Vector3(c-6.2,0.2,t+1) if ns else Vector3(t+1,0.2,c-6.2)
-		vending2(vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(0.9,0.2,0.25),0)
+		var vn:=["vending_can","vending_bottle","vending_snack","vending_hot","vending_ice","gachapon"]
+		pglb(vn[idx%vn.size()],vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(1,1,1),Color(1,1,1))
 	if idx%2==0:
 		pole(Vector3(c+5.1,0,t) if ns else Vector3(t,0,c+5.1))
 
