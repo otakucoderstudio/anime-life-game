@@ -1048,7 +1048,7 @@ func intro_fly_end():
 	if not fly_on: return
 	fly_on=false
 	if skip_btn!=null: skip_btn.visible=false
-	exit_room(); save_game()
+	enter_room('home'); save_game()
 	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
 func build_intro():
 	var vs:=get_viewport().get_visible_rect().size
@@ -1114,10 +1114,18 @@ func pick(who:String):
 		player.get_child(0).queue_free()
 		var g:=make_boy(Color(1,0.88,0.8),Color(0.1,0.15,0.4),false)
 		player.add_child(g.root); legl=g.legl; legr=g.legr; arml=g.arml; armr=g.armr
-	if 'shot' in OS.get_cmdline_user_args():
+	if 'shot' in OS.get_cmdline_user_args() and not ('introtest' in OS.get_cmdline_user_args()):
 		start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
+	elif pname!="":
+		intro_resume()
 	else:
 		intro_begin()
+# Continue with a saved named game: no name prompt, no fly-over, back on the street where it was saved.
+func intro_resume():
+	title_on=false; intro_on=false
+	if title_layer!=null: title_layer.visible=false
+	if ui!=null: ui.visible=true
+	scene_done['room']=true; mode='play'; phone_btn.visible=true; refresh_badge(); refresh_hud_time()
 func build_scene_ui():
 	var vs:=get_viewport().get_visible_rect().size
 	scene_layer=Control.new(); scene_layer.size=vs; scene_layer.visible=false; ui.add_child(scene_layer)
@@ -1569,6 +1577,9 @@ func _process(dt):
 	# Fall-through guard: after the long load (or any hitch) the frame delta can be seconds. move_and_slide
 	# then moves by velocity*delta in one jump, so skip the step on hitch frames and cap gravity.
 	if dt>0.1:
+		# slow frame (under 10 fps) or a load hitch: no gravity, but never freeze the walk.
+		# Move a capped step by hand, otherwise a phone below 10 fps cannot move at all.
+		player.position+=Vector3(pbody.velocity.x,0.0,pbody.velocity.z)*minf(dt,0.15)
 		pbody.velocity=Vector3.ZERO
 	else:
 		pbody.velocity.y=maxf(pbody.velocity.y-22.0*dt,-12.0)
