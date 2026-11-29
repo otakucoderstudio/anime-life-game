@@ -226,7 +226,7 @@ func kglb(path:String,pos:Vector3,ry:float):
 	inst.free()
 func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 	tokyo_tower(Vector3(4,0,-235))
-	station(Vector3(18.5,0,-14))
+	# old procedural station removed: the Hotaru layout puts shops there (the metro exterior is at z -103)
 	var cols=[Color(0.9,0.84,0.72),Color(0.7,0.78,0.85),Color(0.86,0.7,0.62),Color(0.78,0.82,0.7),Color(0.92,0.9,0.86),Color(0.68,0.66,0.74)]
 	var accs=[Color(0.95,0.3,0.3),Color(0.25,0.55,0.95),Color(0.35,0.75,0.5),Color(0.95,0.7,0.2)]
 	for side in [-1,1]:
@@ -624,10 +624,25 @@ func skyline():
 				kbuild(Vector3(side*(33.0+float(k%3)*3.0),0,z),90.0 if side<0 else -90.0,k)
 			z-=36.0+float((k*5)%4)*4.0; k+=1
 
+# Hotaru street layout v1 (Main Street part): shops, home and apartment placed from Hotaru's table.
+# Front of every model faces -Z, yaw +90 faces -X. Door z positions match the old game's door triggers.
+const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
+func layout_main():
+	for q in LAYOUT:
+		var path:String="res://models/layout/%s.glb"%q[0]
+		var n:Node3D=inst3(path)
+		n.position=Vector3(q[1],0,q[2]); n.rotation_degrees.y=q[3]; add_child(n)
+		var bb:AABB; var first:=true
+		for mi in n.find_children("*","MeshInstance3D",true,false):
+			var a:AABB=(mi as MeshInstance3D).global_transform*(mi as MeshInstance3D).get_aabb()
+			bb=a if first else bb.merge(a); first=false
+		if not first:
+			occ_put(bb.position.x,bb.end.x,bb.position.z,bb.end.z)
+			print("LAYOUT ",q[0]," x ",snapped(bb.position.x,0.1),"..",snapped(bb.end.x,0.1)," z ",snapped(bb.position.z,0.1),"..",snapped(bb.end.z,0.1)," h ",snapped(bb.size.y,0.1))
+
 func build_street():
 	batching=true
 	skyline()
-	occ_put(13.5,23.5,-21.0,-7.0)  # station block
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
@@ -642,12 +657,7 @@ func build_street():
 		for side in ([] if i==4 or i==5 else ([-1] if i==1 or i==2 else [-1,1])):
 			var h=14.0+float((i+(1 if side>0 else 0))%2)*3.0   # even skyline: two heights alternating along the street
 			var z=-float(i)*9.5+4
-			building(side,z,h,cols[(i+(1 if side>0 else 0))%cols.size()],i)
-			shop(side,z,i+(1 if side>0 else 0))
-			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*11.0,2.7,z),false)
-			aw.rotation_degrees.z=side*14.0
-			planter(Vector3(side*11.5,0,z+3.2+float((i*3)%3)*0.4),i)
-			planter(Vector3(side*11.5,0,z-3.0),i+2)
+			pass   # buildings come from the Hotaru layout (layout_main), not the old procedural rows
 		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i) if i%2==0 else null
 		if i%2==0: pglb("lamp",Vector3(5.7,0.1,-float(i)*9.5-8.6),0.0)
 		else: pglb("lamp",Vector3(-5.7,0.1,-float(i)*9.5-3.0),180.0)
@@ -661,6 +671,7 @@ func build_street():
 			vending2(Vector3(-6.2,0.0,-float(i)*9.5-1),90,Color(0.2,0.5,0.9),1); bike(Vector3(6.3,0.2,-float(i)*9.5-2),90,Color(0.3,0.7,0.5))
 		if i%2==0:
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
+	layout_main()
 	street_details()
 	street_pets()
 	street_props2()
