@@ -8,6 +8,7 @@ const GFX_PATH := "user://gfx.cfg"
 const GFX_VERSION := 2
 const AUDIO_PATH := "user://audio.cfg"
 const CTL_PATH := "user://controls.cfg"
+const PHONE_PATH := "user://phone.cfg"
 
 static func gfx_save(auto:bool, fps:bool, level:int) -> void:
 	var c := ConfigFile.new()
@@ -59,3 +60,18 @@ static func ctl_save(sens:float, invy:bool) -> void:
 	cf.set_value("c", "sens", clampf(sens, 0.4, 2.5))
 	cf.set_value("c", "invy", invy)
 	cf.save(CTL_PATH)
+
+static func phone_load() -> Dictionary:
+	var out := {"wp": 0, "dark": false}
+	var cf := ConfigFile.new()
+	if cf.load(PHONE_PATH) != OK:
+		return out
+	out["wp"] = clampi(int(cf.get_value("p", "wp", 0)), 0, 5)
+	out["dark"] = bool(cf.get_value("p", "dark", false))
+	return out
+
+static func phone_save(wp:int, dark:bool) -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("p", "wp", clampi(wp, 0, 5))
+	cf.set_value("p", "dark", dark)
+	cf.save(PHONE_PATH)

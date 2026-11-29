@@ -1877,39 +1877,38 @@ func build_phone():
 	var body:=Panel.new(); body.size=Vector2(340,vs.y-30); body.position=Vector2(vs.x/2-170,15); body.name="body"
 	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.14,0.15,0.3); sb.set_corner_radius_all(36); sb.set_border_width_all(6); sb.border_color=Color(0.05,0.05,0.1); body.add_theme_stylebox_override("panel",sb); phone_layer.add_child(body)
 	var sc:=ColorRect.new(); sc.color=Color(0.75,0.88,1); sc.size=body.size-Vector2(30,60); sc.position=body.position+Vector2(15,30); phone_layer.add_child(sc)
-	# wallpaper and status bar
-	sc.color=Color(0.98,0.72,0.8)
-	var gr:=Gradient.new(); gr.colors=PackedColorArray([Color(0.42,0.5,0.9),Color(0.78,0.6,0.92),Color(1,0.72,0.8),Color(1,0.86,0.72)]); gr.offsets=PackedFloat32Array([0.0,0.38,0.72,1.0])
-	var gt:=GradientTexture2D.new(); gt.gradient=gr; gt.fill_from=Vector2(0.5,0.0); gt.fill_to=Vector2(0.5,1.0); gt.width=64; gt.height=256
-	var wpt:=TextureRect.new(); wpt.texture=gt; wpt.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; wpt.stretch_mode=TextureRect.STRETCH_SCALE; wpt.size=sc.size; wpt.position=sc.position; phone_layer.add_child(wpt)
+	# wallpaper and status bar (theme and wallpaper are applied by phone_apply_theme)
+	ph_wp_rect=TextureRect.new(); ph_wp_rect.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; ph_wp_rect.stretch_mode=TextureRect.STRETCH_SCALE; ph_wp_rect.size=sc.size; ph_wp_rect.position=sc.position; phone_layer.add_child(ph_wp_rect)
+	ph_tint=ColorRect.new(); ph_tint.size=sc.size; ph_tint.position=sc.position; ph_tint.mouse_filter=Control.MOUSE_FILTER_IGNORE; phone_layer.add_child(ph_tint)
+	ph_petals=[]
 	for pi in range(9):
-		var pet:=ColorRect.new(); pet.color=Color(1,0.85,0.92,0.55); pet.size=Vector2(9,6); pet.position=sc.position+Vector2(20+pi*34.0,40+((pi*53)%90)); pet.rotation=0.5+pi*0.4; phone_layer.add_child(pet)
-	var sbar:=ColorRect.new(); sbar.color=Color(0,0,0,0.25); sbar.size=Vector2(sc.size.x,30); sbar.position=sc.position; phone_layer.add_child(sbar)
-	phone_time=lbl("٨:٠٠",20,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time)
-	var sx:=sc.position.x+sc.size.x-8.0
+		var pet:=ColorRect.new(); pet.color=Color(1,0.85,0.92,0.55); pet.size=Vector2(9,6); pet.position=sc.position+Vector2(20+pi*34.0,40+((pi*53)%90)); pet.rotation=0.5+pi*0.4; phone_layer.add_child(pet); ph_petals.append(pet)
+	ph_sbar=ColorRect.new(); ph_sbar.size=Vector2(sc.size.x,30); ph_sbar.position=sc.position; phone_layer.add_child(ph_sbar)
+	phone_time=lbl("٨:٠٠",20,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time); ph_lbls.append(phone_time)
+	var sx:=sc.position.x+sc.size.x-10.0
+	ph_st_icons=[]
 	for nm in ["st_battery","st_wifi","st_signal"]:
 		var stx:=icon_tex(nm)
 		if stx==null: continue
-		var sr:=TextureRect.new(); sr.texture=stx; sr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; sr.size=Vector2(24,24); sx-=28.0; sr.position=Vector2(sx,sc.position.y+3); phone_layer.add_child(sr)
-	phone_big=lbl("08:00",46,sc.position+Vector2(sc.size.x*0.5-62,30),Color(1,1,1)); phone_layer.add_child(phone_big)
-	phone_layer.add_child(lbl("طوكيو · ربيع",18,sc.position+Vector2(sc.size.x*0.5-62,80),Color(1,1,1,0.9)))
-	var bat:=ColorRect.new(); bat.color=Color(1,1,1); bat.size=Vector2(28,13); bat.position=sc.position+Vector2(sc.size.x-44,9); phone_layer.add_child(bat)
-	var sig:=ColorRect.new(); sig.color=Color(1,1,1); sig.size=Vector2(16,13); sig.position=sc.position+Vector2(sc.size.x-70,9); phone_layer.add_child(sig)
+		var sr:=TextureRect.new(); sr.texture=stx; sr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; sr.size=Vector2(20,20); sx-=26.0; sr.position=Vector2(sx,sc.position.y+4); phone_layer.add_child(sr); ph_st_icons.append(sr)
+	phone_big=lbl("08:00",52,sc.position+Vector2(sc.size.x*0.5-70,26),Color(1,1,1)); phone_layer.add_child(phone_big); ph_lbls.append(phone_big)
+	var ptag:=lbl("طوكيو · ربيع",16,sc.position+Vector2(sc.size.x*0.5-62,86),Color(1,1,1,0.9)); phone_layer.add_child(ptag); ph_lbls.append(ptag)
 	var apps=[["الرسائل",Color(0.35,0.8,0.55),8,"msg"],["الخريطة",Color(1,0.75,0.35),0,"map"],["الكاميرا",Color(0.4,0.4,0.5),9,"cam"],["الذكاء",Color(0.6,0.45,0.95),10,"ai"],
 		["المخزون",Color(0.45,0.7,1),1,"box"],["المتجر",Color(1,0.5,0.65),2,"bag"],["الإحصائيات",Color(0.3,0.8,0.7),3,"bars"],["العلاقات",Color(1,0.45,0.6),5,"heart"],
 		["الدولاب",Color(0.9,0.7,0.35),6,"shirt"],["المهام",Color(0.55,0.8,0.35),7,"check"],["الإعدادات",Color(0.6,0.6,0.75),4,"gear"]]
 	var ai:=0
 	for a in apps:
-		var cx:=body.position.x+28+(ai%3)*100.0; var cy:=body.position.y+134+int(ai/3)*92.0; ai+=1
-		var ic:=Button.new(); ic.size=Vector2(76,76); ic.position=Vector2(cx,cy)
-		var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(20); sbb.set_border_width_all(0); sbb.shadow_size=4; sbb.shadow_color=Color(0,0,0,0.25)
+		var cx:=body.position.x+28+(ai%3)*100.0; var cy:=body.position.y+146+int(ai/3)*94.0; ai+=1
+		var ic:=Button.new(); ic.size=Vector2(72,72); ic.position=Vector2(cx,cy)
+		var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(22); sbb.set_border_width_all(2); sbb.border_color=Color(1,1,1,0.55); sbb.shadow_size=7; sbb.shadow_color=Color(0,0,0,0.3); sbb.shadow_offset=Vector2(0,3); ph_tiles.append([sbb,a[1]])
 		for st in ["normal","hover","pressed"]: ic.add_theme_stylebox_override(st,sbb)
 		var kk:int=a[2]; ic.pressed.connect(func(): open_app(kk)); phone_layer.add_child(ic)
-		var g:Control=Control.new(); g.size=Vector2(76,76); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g); var kind:String=a[3]
+		var g:Control=Control.new(); g.size=Vector2(72,72); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g); var kind:String=a[3]
 		g.draw.connect(func(): draw_glyph(g,kind))
 		g.queue_redraw()
-		var t:=lbl(a[0],17,Vector2(cx-12,cy+78),Color(1,1,1)); t.size=Vector2(100,24); t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t)
-	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(200,56); cb.position=body.position+Vector2(70,body.size.y-110); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",26)
+		var t:=lbl(a[0],15,Vector2(cx-14,cy+76),Color(1,1,1)); t.size=Vector2(100,24); t.clip_text=true; t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t); ph_lbls.append(t)
+	phone_apply_theme()
+	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(170,46); cb.position=body.position+Vector2(85,body.size.y-84); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",22)
 	cb.pressed.connect(close_phone); phone_layer.add_child(cb)
 	travel_note=lbl("",24,body.position+Vector2(30,520),Color(0.1,0.1,0.3)); travel_note.size=Vector2(280,200); travel_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; travel_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; phone_layer.add_child(travel_note)
 	app_cont=SubViewportContainer.new(); app_cont.visible=false; ui.add_child(app_cont)
@@ -1978,6 +1977,77 @@ func new_msgs()->Array:
 func refresh_badge():
 	badge.visible=false
 var phone_time:Label
+var ph_wp:=0
+var ph_dark:=false
+var ph_wp_rect:TextureRect
+var ph_tint:ColorRect
+var ph_sbar:ColorRect
+var ph_petals:Array=[]
+var ph_st_icons:Array=[]
+var ph_tiles:Array=[]
+var ph_lbls:Array=[]
+var wp_cache:={}
+const WP_NAMES:=["غروب الساكورا","طوكيو بالليل","صباح هادي","نعناع","لافندر","منتصف الليل"]
+func wp_tex(i:int)->Texture2D:
+	if wp_cache.has(i): return wp_cache[i]
+	var W:=120; var H:=240
+	var img:=Image.create(W,H,false,Image.FORMAT_RGBA8)
+	var cols:=[]; var offs:=[]
+	match i:
+		0: cols=[Color(0.42,0.5,0.9),Color(0.78,0.6,0.92),Color(1,0.72,0.8),Color(1,0.86,0.72)]; offs=[0.0,0.38,0.72,1.0]
+		1: cols=[Color(0.04,0.04,0.14),Color(0.2,0.1,0.38),Color(0.62,0.2,0.5),Color(0.98,0.5,0.45)]; offs=[0.0,0.45,0.8,1.0]
+		2: cols=[Color(0.6,0.82,1),Color(0.85,0.93,1),Color(1,0.95,0.88),Color(1,0.88,0.8)]; offs=[0.0,0.4,0.75,1.0]
+		3: cols=[Color(0.55,0.9,0.85),Color(0.7,0.95,0.9),Color(0.9,1,0.95)]; offs=[0.0,0.5,1.0]
+		4: cols=[Color(0.7,0.62,0.95),Color(0.88,0.75,0.97),Color(1,0.85,0.92)]; offs=[0.0,0.5,1.0]
+		_: cols=[Color(0.02,0.02,0.07),Color(0.07,0.06,0.2),Color(0.2,0.12,0.35)]; offs=[0.0,0.55,1.0]
+	for y in range(H):
+		var f:=float(y)/float(H-1)
+		var k:=0
+		while k<offs.size()-2 and f>offs[k+1]: k+=1
+		var t:=clampf((f-offs[k])/(offs[k+1]-offs[k]),0.0,1.0)
+		var c:Color=cols[k].lerp(cols[k+1],t)
+		for x in range(W): img.set_pixel(x,y,c)
+	var rng:=RandomNumberGenerator.new(); rng.seed=100+i
+	if i==0:
+		for y in range(H):
+			for x in range(W):
+				var d:=Vector2(x-84,y-62).length()
+				if d<16.0: img.set_pixel(x,y,img.get_pixel(x,y).lerp(Color(1,0.93,0.95),clampf((16.0-d)/6.0,0.0,0.85)))
+	if i==1:
+		var x0:=0
+		while x0<W:
+			var bw:=rng.randi_range(7,15); var bh:=rng.randi_range(int(H*0.12),int(H*0.4))
+			for y in range(H-bh,H):
+				for x in range(x0,mini(x0+bw,W)):
+					var win:=((x-x0)%4==1 and (y%5)==2 and rng.randf()<0.55)
+					img.set_pixel(x,y,Color(1,0.85,0.45) if win else Color(0.05,0.04,0.12))
+			x0+=bw+rng.randi_range(0,2)
+	if i==5 or i==1:
+		for n in range(40 if i==5 else 18):
+			var sx:=rng.randi_range(0,W-1); var sy:=rng.randi_range(0,int(H*0.55))
+			img.set_pixel(sx,sy,Color(1,1,1))
+	var tx:=ImageTexture.create_from_image(img)
+	wp_cache[i]=tx
+	return tx
+func ph_fg()->Color:
+	return Color(1,1,1) if ph_dark else Color(0.14,0.11,0.3)
+func phone_apply_theme():
+	if ph_wp_rect==null: return
+	ph_wp_rect.texture=wp_tex(ph_wp)
+	ph_tint.color=Color(0,0,0,0.38) if ph_dark else Color(1,1,1,0.1)
+	ph_sbar.color=Color(0,0,0,0.35) if ph_dark else Color(1,1,1,0.3)
+	var fg:=ph_fg()
+	if ph_wp==1 or ph_wp==5: fg=Color(1,1,1)
+	var ol:=Color(0.05,0.04,0.12,0.8) if fg.r>0.5 else Color(1,1,1,0.85)
+	for l in ph_lbls:
+		l.add_theme_color_override("font_color",fg); l.add_theme_color_override("font_outline_color",ol); l.add_theme_constant_override("outline_size",5)
+	for ic in ph_st_icons: ic.modulate=fg
+	for pt in ph_petals: pt.visible=(ph_wp==0)
+	for tl in ph_tiles:
+		var bgc:Color=tl[1]
+		tl[0].bg_color=bgc.darkened(0.18) if ph_dark else bgc
+func phone_prefs_save():
+	ALSettings.phone_save(ph_wp,ph_dark)
 var phone_big:Label
 var app_cont:SubViewportContainer
 var app_svp:SubViewport
@@ -2413,11 +2483,12 @@ var fps_note:=''
 var items:={"أونيجيري":[5,1,'الصحة',3],"قهوة":[8,1,'الصحة',2],"كيكة":[12,2,'الصحة',4],"دبدوب هدية":[20,0,'العلاقات',8]}
 func clear_app():
 	for c in app_layer.get_children(): c.queue_free()
-func app_head(title:String,col:Color):
+func app_head(title:String,col:Color,fg:=Color(1,1,1),raw:=false):
 	clear_app(); var vs:=avs()
+	if ph_dark and not raw: col=col.darkened(0.55)
 	var bg:=ColorRect.new(); bg.color=col; bg.size=vs; app_layer.add_child(bg)
 	var narrow:=vs.x<700.0
-	var tl:=lbl(title,28 if narrow else 40,Vector2(vs.x/2-60 if narrow else vs.x/2-80,10 if not narrow else 12),Color(1,1,1)); app_layer.add_child(tl)
+	var tl:=lbl(title,28 if narrow else 40,Vector2(vs.x/2-60 if narrow else vs.x/2-80,10 if not narrow else 12),fg); app_layer.add_child(tl)
 	if narrow: tl.size=Vector2(240,50); tl.position.x=150; tl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; tl.clip_text=true
 	fit_pending=narrow
 	var back:=Button.new(); back.text="رجوع"; back.size=Vector2(130,52); back.position=Vector2(14 if narrow else 30,10); back.add_theme_font_override("font",ar); back.add_theme_font_size_override("font_size",26)
@@ -2425,7 +2496,7 @@ func app_head(title:String,col:Color):
 	if cur_app>=0:
 		var ex:=Button.new(); ex.text="تصغير" if app_full else "تكبير"; ex.size=Vector2(130,52); ex.position=Vector2(vs.x-144,10) if narrow else Vector2(vs.x-170,10); ex.add_theme_font_override("font",ar); ex.add_theme_font_size_override("font_size",26)
 		ex.pressed.connect(app_toggle); app_layer.add_child(ex)
-	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],22 if narrow else 26,Vector2(vs.x/2-120 if narrow else vs.x-500,64 if narrow else 16)); app_layer.add_child(m)
+	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],22 if narrow else 26,Vector2(vs.x/2-120 if narrow else vs.x-500,64 if narrow else 16),fg); app_layer.add_child(m)
 var fit_pending:=false
 func fit_labels():
 	var vs:=avs()
@@ -2439,9 +2510,9 @@ func fit_labels():
 				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.position.x=12; l.custom_minimum_size=Vector2(vs.x-24,0); l.size=Vector2(vs.x-24,l.size.y); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable)->Button:
 	var b:=Button.new(); b.text=txt; b.size=sz; b.position=pos; b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",26)
-	var sbb:=StyleBoxFlat.new(); sbb.bg_color=col; sbb.set_corner_radius_all(14); sbb.set_border_width_all(3); sbb.border_color=Color(0.2,0.15,0.3)
+	var sbb:=StyleBoxFlat.new(); sbb.bg_color=(col.darkened(0.6) if ph_dark else col); sbb.set_corner_radius_all(14); sbb.set_border_width_all(3); sbb.border_color=(Color(0.7,0.65,0.95) if ph_dark else Color(0.2,0.15,0.3))
 	for st in ["normal","hover","pressed"]: b.add_theme_stylebox_override(st,sbb)
-	for st in ["font_color","font_hover_color","font_pressed_color"]: b.add_theme_color_override(st,Color(0.1,0.08,0.2))
+	for st in ["font_color","font_hover_color","font_pressed_color"]: b.add_theme_color_override(st,Color(1,1,1) if ph_dark else Color(0.1,0.08,0.2))
 	b.pressed.connect(cb); app_layer.add_child(b)
 	return b
 func open_app(k:int):
@@ -2603,6 +2674,7 @@ var set_tab:=0
 func gfx_load():
 	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy)
 	var g:=ALSettings.gfx_load()
+	var phc:=ALSettings.phone_load(); ph_wp=int(phc.wp); ph_dark=bool(phc.dark)
 	gfx_auto=g.auto; fps_on=g.fps
 	if g.has_level: gfx_level=int(g.level)
 func apply_gfx():
@@ -2642,12 +2714,12 @@ func set_note(t:String,y:int,vs:Vector2):
 	var l:=lbl(t,20,Vector2(12,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-24.0,0); l.size=Vector2(vs.x-24.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
 func show_settings():
 	app_head("الإعدادات",Color(0.55,0.5,0.75)); var vs:=avs()
-	var tabs:=["عام","الصوت","التحكم","عن اللعبة"]
-	var tw:=(vs.x-16.0)/4.0
-	for i in range(4):
+	var tabs:=["عام","الشكل","الصوت","التحكم","عن اللعبة"]
+	var tw:=(vs.x-16.0)/5.0
+	for i in range(5):
 		var ti:int=i
 		var tb:=app_btn(tabs[i],Vector2(vs.x-8.0-tw*float(i+1)+3.0,150),Vector2(tw-6.0,44),Color(1,0.85,0.5) if i==set_tab else Color(0.85,0.85,0.95),func(): set_tab=ti; show_settings())
-		tb.add_theme_font_size_override("font_size",18)
+		tb.add_theme_font_size_override("font_size",15)
 	var w:=vs.x-24.0
 	var y0:=214
 	if set_tab==0:
@@ -2657,6 +2729,18 @@ func show_settings():
 		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+200,vs)
 		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(12,y0+296),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
 	elif set_tab==1:
+		app_btn("الوضع: "+("داكن" if ph_dark else "فاتح"),Vector2(12,y0),Vector2(w,56),Color(0.85,0.85,1),func(): ph_dark=not ph_dark; phone_prefs_save(); phone_apply_theme(); show_settings())
+		set_note("خلفية التليفون",y0+70,vs)
+		var cw:=(w-12.0)/3.0
+		for wi in range(6):
+			var wk:int=wi
+			var wb:=TextureButton.new(); wb.texture_normal=wp_tex(wk); wb.ignore_texture_size=true; wb.stretch_mode=TextureButton.STRETCH_SCALE
+			wb.size=Vector2(cw-6.0,104); wb.position=Vector2(12.0+float(wi%3)*cw,y0+104.0+float(wi/3)*128.0)
+			wb.pressed.connect(func(): ph_wp=wk; phone_prefs_save(); phone_apply_theme(); show_settings()); app_layer.add_child(wb)
+			var fr:=Panel.new(); var fs:=StyleBoxFlat.new(); fs.bg_color=Color(0,0,0,0); fs.set_border_width_all(5 if wk==ph_wp else 2); fs.border_color=Color(1,0.9,0.4) if wk==ph_wp else Color(1,1,1,0.5); fs.set_corner_radius_all(8)
+			fr.add_theme_stylebox_override("panel",fs); fr.size=wb.size; fr.position=wb.position; fr.mouse_filter=Control.MOUSE_FILTER_IGNORE; app_layer.add_child(fr)
+			var nl:=lbl(WP_NAMES[wk],14,wb.position+Vector2(0,106),Color(1,1,1)); nl.size=Vector2(cw-6.0,20); nl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; nl.clip_text=true; app_layer.add_child(nl)
+	elif set_tab==2:
 		app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(12,y0),Vector2(w,56),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
 		var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
 		var yy:=y0+76
@@ -2664,7 +2748,7 @@ func show_settings():
 			var kk:String=k
 			set_slider(names_ar[k],vols[k],0.0,1.0,0.05,yy,vs,func(v): vols[kk]=v; apply_vol(kk); save_vols())
 			yy+=84
-	elif set_tab==2:
+	elif set_tab==3:
 		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
 		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(12,y0+90),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
 		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
