@@ -1,5 +1,5 @@
 extends Node3D
-# Entry point. Builds the district from data/district.json, then the player.
+# Entry point. Builds the district from data/map_v4.json, then the player, touch UI and door/interior logic.
 const Builder := preload("res://world/district.gd")
 const PlayerScript := preload("res://player/player.gd")
 var player: CharacterBody3D
@@ -42,11 +42,7 @@ func _ready():
 	d.build()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
-	doors = []
 	var have := {}
-	for dd in doors: have[dd.kind] = true
-	for dd in doors:
-		if not interior_specs.has(dd.kind): interior_specs[dd.kind] = {"kind": dd.kind, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
 	for l in map.lots:
 		if l.kind != "numbered" and l.kind != "school": continue
 		var kd: String = String(l.name).replace("shop_", "").replace("_exterior", "").replace("station", "metro")

@@ -1,9 +1,8 @@
 extends Node3D
-# Builds one district from data/district.json (Hotaru's master map v3). Static geometry is merged per material,
+# Builds one district: roads/sidewalks/lights from data/district.json, lots from data/map_v4.json (Hotaru's master map v4).
 # so roads, sidewalks and markings are 3 draw calls total no matter how many roads there are.
-const DATA := "res://data/district.json"
+const DATA := "res://data/district.json"  # roads, sidewalk widths, traffic lights; lots come from map_v4.json
 var data: Dictionary
-var layout_cache := {}
 
 func build() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -178,7 +177,7 @@ func _lots() -> void:
 		if not l.has("height"):
 			# map v3 stores no height for these: lane houses 6 m, school 10 m, generated blocks 11 to 23 m (STREET-SYSTEM)
 			l["height"] = 6.0 if l.kind == "lane_house" else 10.0
-		if l.kind == "numbered":
+		if l.kind == "numbered" or l.kind == "school":
 			_place_model(holder, l)
 		else:
 			var ck := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
@@ -201,6 +200,7 @@ func _lots() -> void:
 # distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
 var far_nodes: Array = []
 func apply_quality() -> void:
+	var d: float = float(Quality.cfg().draw_dist)
 	for n in far_nodes:
 		(n as GeometryInstance3D).visibility_range_end = d
 		(n as GeometryInstance3D).visibility_range_end_margin = 8.0
@@ -238,6 +238,7 @@ const EXT := {
 	"house_a": ["house_a", 2.3, "h", [-0.5]],
 	"house_b": ["house_b", 2.5, "h", [-0.5]],
 	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
+	"school": ["school", 4.5, "hd", [-4.5, -1.5]],
 }
 const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
 const LOD_DIST := 60.0
