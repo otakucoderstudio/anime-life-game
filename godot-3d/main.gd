@@ -115,6 +115,7 @@ func _ready():
 	build_select(); build_title(); build_intro(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
 	if 'shot' in OS.get_cmdline_user_args() and not ('select' in OS.get_cmdline_user_args() or 'title' in OS.get_cmdline_user_args()): pick('girl')
 	if loading_layer!=null: loading_layer.queue_free(); loading_layer=null
+	if player!=null and in_room=='': pbody.velocity=Vector3.ZERO; player.position.y=maxf(player.position.y,0.0)
 
 var jp:Font=load("res://fonts/jp_s.ttf")
 var ar:Font=load("res://fonts/arabic.ttf")
@@ -1504,9 +1505,17 @@ func _process(dt):
 		pbody.velocity.x=0.0; pbody.velocity.z=0.0
 		for n in [legl,legr,arml,armr]: n.rotation.x=lerp(n.rotation.x,0.0,10*dt)
 	# gravity + slide, then the walk area still bounds the whole block
-	pbody.velocity.y-=22.0*dt
-	pbody.move_and_slide()
+	# Fall-through guard: after the long load (or any hitch) the frame delta can be seconds. move_and_slide
+	# then moves by velocity*delta in one jump, so skip the step on hitch frames and cap gravity.
+	if dt>0.1:
+		pbody.velocity=Vector3.ZERO
+	else:
+		pbody.velocity.y=maxf(pbody.velocity.y-22.0*dt,-12.0)
+		pbody.move_and_slide()
 	player.position=clamp_walk(player.position)
+	if player.position.y<-0.3:
+		# safety net: never let the player end up under the ground (all floors are at y=0)
+		player.position.y=0.0; pbody.velocity=Vector3.ZERO
 	var indoors:bool=(in_room!='' and in_room!='kyoto' and in_room!='shinjuku' and in_room!='osaka' and in_room!='sendai' and in_room!='hiroshima' and in_room!='okinawa' and in_room!='nagasaki')
 	# third-person orbit: the look finger turns this yaw/pitch around the player
 	var cdist:=5.6 if indoors else 6.0
@@ -1616,7 +1625,7 @@ func push_walls(p:Vector3)->Vector3:
 func build_collisions():
 	# ground slab wide enough to cover the street and the room areas at x 300+
 	var gb:=StaticBody3D.new(); var gcs:=CollisionShape3D.new(); var gsh:=BoxShape3D.new()
-	gsh.size=Vector3(900,0.4,900); gcs.shape=gsh; gcs.position=Vector3(250,-0.2,-50); gb.add_child(gcs); add_child(gb)
+	gsh.size=Vector3(900,4.0,900); gcs.shape=gsh; gcs.position=Vector3(250,-2.0,-50); gb.add_child(gcs); add_child(gb)
 	# one box per building footprint registered while the street was built
 	var n:=0
 	for r in occ:
