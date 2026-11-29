@@ -13,9 +13,14 @@ func _initialize():
 	cam.look_at(p.global_position + Vector3(0, 0.9, 0), Vector3.UP)
 	for i in 4: await process_frame
 	root.get_viewport().get_texture().get_image().save_png("/tmp/al_char_stand.png")
-	p.body.amp = 1.0; p.body._pose(0.6)
-	for i in 4: await process_frame
+	print("CHAR anim idle=", p.body.current)
+	for i in 12: p.body.animate(3.0, 0.016); await process_frame
+	print("CHAR anim walk=", p.body.current, " ap_playing=", p.body.ap.is_playing(), " pos=", p.body.ap.current_animation_position)
+	await create_timer(0.4).timeout
 	root.get_viewport().get_texture().get_image().save_png("/tmp/al_char_walk.png")
+	p.body.animate(5.0, 0.016); await create_timer(0.4).timeout
+	print("CHAR anim run=", p.body.current)
+	root.get_viewport().get_texture().get_image().save_png("/tmp/al_char_run.png")
 	var rs := RenderingServer
 	print("CHAR draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	quit()

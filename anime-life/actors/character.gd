@@ -1,56 +1,39 @@
 extends Node3D
-# Third-person character: the VRoid "fumi" model from the old game (assets only), posed in code (no animation clips exist).
-# Arms are brought down from the T-pose; legs and arms swing with walk speed. Faces local -Z like the player body.
-const MODEL := "res://assets/models/chars/fumi.glb"
-const BONES := {"legl": "J_Bip_L_UpperLeg", "legr": "J_Bip_R_UpperLeg", "arml": "J_Bip_L_UpperArm", "armr": "J_Bip_R_UpperArm"}
-const ARM_DOWN := {"arml": 1.35, "armr": -1.35}
-var sk: Skeleton3D
-var idx := {}
-var rest := {}
-var phase := 0.0
-var amp := 0.0
+# Third-person character: Hotaru player_female.glb / player_male.glb (18 bones, 5 clips: idle, walk, run, sit, wave).
+# Glb front is +Z, the player body faces local -Z, so the model sits in a node turned 180 degrees. Falls back to the fumi VRoid script if the file is missing.
+const FEMALE := "res://assets/models/chars/player_female.glb"
+const MALE := "res://assets/models/chars/player_male.glb"
+const USE_MALE := false
+var ap: AnimationPlayer
+var current := ""
+var wave_left := 0.0
 
-func setup(scale_factor: float = 1.12) -> bool:
-	var ps = load(MODEL)
+func setup(_scale_factor: float = 1.0) -> bool:
+	var ps = load(MALE if USE_MALE else FEMALE)
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
-	hold.rotation_degrees.y = 180.0; hold.scale = Vector3.ONE * scale_factor
+	hold.rotation_degrees.y = 180.0
 	var inst: Node3D = ps.instantiate(); hold.add_child(inst)
-	sk = inst.find_child("Skeleton3D", true, false)
-	if sk == null: return false
-	for k in BONES:
-		var bi := sk.find_bone(BONES[k])
-		if bi < 0: return false
-		idx[k] = bi; rest[k] = sk.get_bone_rest(bi).basis.get_rotation_quaternion()
+	ap = inst.find_child("AnimationPlayer", true, false)
+	if ap == null: return false
+	for n in ["idle", "walk", "run"]:
+		if not ap.has_animation(n): return false
+		ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for i in m.mesh.get_surface_count():
-			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
-			if mat == null: continue
-			var rn := mat.resource_name
-			if rn.find("_SKIN") >= 0 or rn.find("_CLOTH") >= 0:
-				var m2 := mat.duplicate() as BaseMaterial3D
-				m2.vertex_color_use_as_albedo = false; m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-				m2.cull_mode = BaseMaterial3D.CULL_DISABLED
-				m.set_surface_override_material(i, m2)
-	_pose(0.0)
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_play("idle")
 	return true
 
-# speed in m/s, called every physics frame by the player
-func animate(speed: float, dt: float) -> void:
-	if sk == null: return
-	var target := clampf(speed / 5.0, 0.0, 1.0)
-	amp = move_toward(amp, target, dt * 6.0)
-	phase += dt * (4.0 + speed * 1.6) * (1.0 if amp > 0.02 else 0.0)
-	_pose(sin(phase) * 0.7 * amp)
+func _play(n: String) -> void:
+	if n == current: return
+	current = n
+	ap.play(n, 0.15)
 
-func _pose(s: float) -> void:
-	for k in BONES:
-		var q: Quaternion = rest[k]
-		if k.begins_with("arm"):
-			var dir := 1.0 if k == "arml" else -1.0
-			q = q * Quaternion(Vector3(0, 0, 1), ARM_DOWN[k]) * Quaternion(Vector3(1, 0, 0), -s * dir * 0.8)
-		else:
-			q = q * Quaternion(Vector3(1, 0, 0), s * (1.0 if k == "legl" else -1.0))
-		sk.set_bone_pose_rotation(idx[k], q)
+# speed in m/s, called every physics frame by the player
+func animate(speed: float, _dt: float) -> void:
+	if ap == null: return
+	if speed > 5.5: _play("run")
+	elif speed > 0.3: _play("walk")
+	else: _play("idle")
+	if speed > 0.3: ap.speed_scale = clampf(speed / 2.5, 0.6, 2.0) if current == "walk" else 1.0
+	else: ap.speed_scale = 1.0
