@@ -9,3 +9,6 @@ Phone performance is unmeasured until a device reports numbers from the overlay.
 Phase 2: home ground floor (one mesh, one draw call) + front-door walk-out to the street, and walk back in at the gate.
 Phase 2b: interior wall + furniture collision built from the mesh itself (vertical faces 0.2-2.2 m). Known gaps: no front door model in the doorway, house exterior box collider is a guess.
 World plan: places (cafe, konbini, library, metro, shops...) are added one at a time as separate scenes after the street is proven on the phone.
+
+Phase 2c: front door model (opens when you are near), stairs to the upper floor (fade + swap of floor mesh, upstairs spawn point is a guess), toon character shader with leg/arm swing.
+Gaps: stair door leaf is carved out of collision so she can walk through it; stairs are a trigger at the first step, not a walkable ramp; upper-floor layout and collision not yet checked room by room.
