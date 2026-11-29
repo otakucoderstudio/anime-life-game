@@ -2,7 +2,7 @@ extends Node3D
 # One interior room (Hotaru GLB + collider boxes from colliders.json). Built far from the street at room_org.
 # Rules from STREET-SYSTEM / COLLIDERS: origin = floor centre, door on the -Z wall, lighting 0.8 / 0.5 / 0.75.
 const FILES := {
-	"cafe": "res://assets/models/interiors_v3/interior_cafe_v3.glb",
+	"cafe": "res://assets/models/interiors_v3/interior_cafe_v31.glb",
 	"library": "res://assets/models/interiors_v3/interior_library_v3.glb",
 	"metro": "res://assets/models/interiors_v3/interior_metro_station_v3.glb",
 	"konbini": "res://assets/models/interiors/interior_konbini.glb",
@@ -45,7 +45,7 @@ func _solid(c: Vector3, size: Vector3) -> void:
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
 
 # rooms whose v1.1 boxes leave unreachable pockets (cafe: only 23% reachable): every box shrunk 0.15 per side until Hotaru sends the cafe v3.1 with a 0.8 m aisle
-const TIGHT := ["cafe"]
+const TIGHT := []
 # spawn offset from the door x, per room (none needed now that colliders v1.1 split konbini_16)
 const SPAWN_DX := {}
 func spawn_point() -> Vector3:
