@@ -1934,8 +1934,8 @@ func pc_build():
 	wp.texture=gt; wp.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; wp.stretch_mode=TextureRect.STRETCH_SCALE; wp.size=vs; pc_layer.add_child(wp)
 	var i:=0
 	for a in PC_APPS:
-		var col:=i%3; var row:=int(i/3); i+=1
-		var bx:=vs.x-130.0-col*120.0; var by:=14.0+row*104.0
+		var col:=i%4; var row:=int(i/4); i+=1
+		var bx:=vs.x-130.0-col*136.0; var by:=24.0+row*128.0
 		var b:=TextureButton.new(); b.texture_normal=pcx("icons/pc/pc_ic_"+a[0]+".png"); b.ignore_texture_size=true; b.stretch_mode=TextureButton.STRETCH_SCALE; b.position=Vector2(bx,by); b.size=Vector2(72,72)
 		var an:String=a[1]; b.pressed.connect(func(): pc_open_win(an)); pc_layer.add_child(b)
 		var l:=lbl(a[1],20,Vector2(bx-24,by+72),Color(1,1,1)); l.size=Vector2(120,28); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_constant_override("outline_size",5); pc_layer.add_child(l)
@@ -2752,7 +2752,7 @@ func app_head(title:String,col:Color,fg:=Color(1,1,1),raw:=false):
 		var ex:=Button.new(); ex.text="تصغير" if app_full else "تكبير"; ex.size=Vector2(130,52); ex.position=Vector2(vs.x-144,10) if narrow else Vector2(vs.x-170,10); ex.add_theme_font_override("font",ar); ex.add_theme_font_size_override("font_size",26)
 		phk_button(ex,"btn_secondary"); ex.size=Vector2(110,48); ex.position.y=12; ex.add_theme_font_size_override("font_size",22); if narrow: ex.position.x=vs.x-124
 		ex.pressed.connect(app_toggle); app_layer.add_child(ex)
-	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],20 if narrow else 26,Vector2(vs.x/2-170 if narrow else vs.x-500,80 if narrow else 16),fg); app_layer.add_child(m)
+	var m:=lbl("الفلوس: %d   الطاقة: %d/5"%[stats['الفلوس'],energy],20 if narrow else 26,Vector2(vs.x/2-170 if narrow else vs.x-500,76 if narrow else 16),fg); app_layer.add_child(m)
 var fit_pending:=false
 func fit_labels():
 	var vs:=avs()
@@ -2768,7 +2768,10 @@ func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable)->Button:
 	var vsx:=avs().x
 	if pos.x<20.0 or pos.x+sz.x>vsx-20.0:
 		sz.x=minf(sz.x,vsx-40.0); pos.x=(vsx-sz.x)*0.5
-	var b:=Button.new(); b.text=txt; b.size=sz; b.position=pos; b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",26)
+	var b:=Button.new(); b.text=txt; b.size=sz; b.position=pos; b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",26); b.clip_text=true
+	var fsz:=26
+	while fsz>15 and ar.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,fsz).x>sz.x-26.0: fsz-=1
+	b.add_theme_font_size_override("font_size",fsz)
 	var kit:=""; var dk:=false
 	if absf(col.r-col.g)<0.02 and absf(col.g-col.b)<0.02: kit="btn_secondary"
 	elif col.b<0.6: kit="btn_warn"; dk=true
@@ -2776,7 +2779,7 @@ func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable)->Button:
 	elif col.r>col.g+0.15 and col.r>col.b: kit="btn_danger"
 	else: kit="btn_primary"
 	if kit!="" and phk_button(b,kit,dk):
-		b.add_theme_font_size_override("font_size",24)
+		b.add_theme_font_size_override("font_size",mini(fsz,24))
 		if kit=="btn_secondary": b.disabled=false
 	else:
 		var sbb:=StyleBoxFlat.new(); sbb.bg_color=(col.darkened(0.6) if ph_dark else col); sbb.set_corner_radius_all(14); sbb.set_border_width_all(3); sbb.border_color=(Color(0.7,0.65,0.95) if ph_dark else Color(0.2,0.15,0.3))
