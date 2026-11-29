@@ -1020,7 +1020,7 @@ func spawn_npcs():
 	var ay2:=make_girl(Color(1,0.88,0.8),Color(0.45,0.2,0.65),Color(0.17,0.3,0.6),Color(0.5,0.52,0.56),Color(0.85,0.1,0.15),true,true)
 	add_npc(ay2.root,Vector3(1.5,0,-88),"class","",[["أياني","ده فصلنا. أول امتحان بعد أسبوع، استعد.","rana_think",[["أذاكر معاها","الدراسة",10],["أنا هتصرف","الصحة",3]]]])
 	var cat:Node3D=load_char("cat",cmat(Color(1,0.95,0.9),Color(0.95,0.6,0.35),Color(1,1,1),Color(1,1,1),Color(1,1,1),Color(0.3,0.6,0.35))).root
-	add_npc(cat,Vector3(1.8,0,-12),"momo","",[["مومو","مياو! 🐱 (القطة مومو بتحك نفسها في رجلك)","youssef_joy",[["أحضنها","الصحة",5],["أديها أكل","العلاقات",4]]]])
+	add_npc(cat,Vector3(1.8,0,-12),"momo","",[["مومو","مياو! 🐱 (القطة مومو بتحك نفسها في رجلك)","cat_momo",[["أحضنها","الصحة",5],["أديها أكل","العلاقات",4]]]])
 	var n1:=make_boy(Color(0.95,0.78,0.62),Color(0.25,0.2,0.18),false,Color(0.2,0.5,0.3))
 	add_npc(n1.root,Vector3(-68.5,0,-22),"w1","",[["سعيد","أهلاً يا بني! أنا بعمل أحلى طيّارات ورق في الحي.","pt_w1",[["أسأله عن الحي","المجتمع",6],["أساعده","الفلوس",4]]]])
 	var n2:=make_girl(Color(1,0.86,0.78),Color(0.2,0.15,0.12),Color(0.9,0.6,0.2),Color(0.3,0.5,0.4),Color(1,0.9,0.3),false)
@@ -1676,6 +1676,7 @@ func _process(dt):
 		cam_fp=false; if player!=null: player.visible=true
 		cam.fov=55.0
 	if fp_btn!=null: fp_btn.visible=(mode=='play' and not fading and in_room!='home' and in_room!='homeg')
+	if fp_btn!=null: fp_btn.text=("منظور: أول" if cam_fp else "منظور: ثالث")
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
@@ -1880,6 +1881,18 @@ func reg_walls(kind:String,before:int):
 # Hotaru's interior collider boxes (room-origin relative). Boxes are shrunk 0.15 m per side because push_walls grows them by the player radius,
 # so a 0.8 m aisle stays about 0.5 m wide for the player instead of closing up.
 const IC=preload("res://interior_colliders.gd")
+# The cafe and library models hide their window glass inside the wall slab, so the two back-wall windows showed the dark frame back.
+# A soft sky-coloured pane on the inside face fixes that until the models get proper glass.
+const WGLASS:={"cafe":{"x":[-2.05,2.05],"w":1.9,"y0":1.15,"y1":2.2,"z":-2.92},"library":{"x":[-2.4,2.4],"w":2.2,"y0":1.3,"y1":2.7,"z":-3.915}}
+func win_glass(kind:String,o:Vector3):
+	if not WGLASS.has(kind): return
+	var d:Dictionary=WGLASS[kind]
+	for cx in d.x:
+		var q:=QuadMesh.new(); q.size=Vector2(float(d.w),float(d.y1)-float(d.y0))
+		var mt:=StandardMaterial3D.new(); mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_color=Color(0.74,0.87,0.96)
+		mt.emission_enabled=true; mt.emission=Color(0.74,0.87,0.96); mt.emission_energy_multiplier=0.35
+		q.material=mt
+		var mi:=MeshInstance3D.new(); mi.mesh=q; mi.position=o+Vector3(float(cx),(float(d.y0)+float(d.y1))*0.5,float(d.z)); add_child(mi)
 func ic_walls(key:String,o:Vector3)->Array:
 	var arr:=[]
 	var d:Dictionary=IC.INTERIOR_COLLIDERS
@@ -2253,6 +2266,7 @@ func build_phone():
 	for st in ["normal","hover","pressed"]: fp_btn.add_theme_stylebox_override(st,fpsb)
 	for st in ["font_color","font_hover_color","font_pressed_color"]: fp_btn.add_theme_color_override(st,Color(1,1,1))
 	fp_btn.pressed.connect(func(): set_view(not cam_fp)); ui.add_child(fp_btn)
+	fp_btn.text=("منظور: أول" if cam_fp else "منظور: ثالث")   # was empty until the first toggle
 	phone_btn.draw.connect(func():
 		var body:=StyleBoxFlat.new(); body.bg_color=Color(0.12,0.12,0.2); body.set_corner_radius_all(15); body.set_border_width_all(3); body.border_color=Color(0.05,0.05,0.1)
 		phone_btn.draw_style_box(body,Rect2(26,4,68,112))
@@ -2710,7 +2724,7 @@ func build_room(kind:String):
 	if kind=='hiroshima': build_hiroshima(o); flush_batches(); batching=false; return
 	if kind=='sendai': build_sendai(o); flush_batches(); batching=false; return
 	if newint_ok(kind):
-		hglb("res://models/interiors/%s.glb"%NEWINT[kind].g,o); room_walls[kind]=ic_walls(kind,o); flush_batches(); batching=false; return
+		hglb("res://models/interiors/%s.glb"%NEWINT[kind].g,o); room_walls[kind]=ic_walls(kind,o); win_glass(kind,o); flush_batches(); batching=false; return
 	if kind=='homeg': hglb("res://models/interiors/home_ground_floor.glb",o); hglb("res://models/interiors/home_stairs_detail.glb",o); room_walls['homeg']=[Rect2(o.x-2.6,o.z-2.6,0.2,1.65),Rect2(o.x-4.0,o.z-1.0,1.65,0.12)]; flush_batches(); batching=false; return
 	if kind=='home' and ResourceLoader.exists("res://models/interiors/home_upper_floor.glb"): build_home_v2(o); flush_batches(); batching=false; return
 	var floor_c:=Color(0.72,0.5,0.32); var wall_c:=Color(1,0.93,0.82)
@@ -2956,7 +2970,7 @@ func room_extras(kind:String):
 				mesh(cat,ALUtil.sph(0.22),Color(1,0.95,0.9),Vector3(0,0.22,0)); mesh(cat,ALUtil.sph(0.15),Color(1,0.95,0.9),Vector3(0,0.42,0.2))
 			if not home_large:
 				for sx in [-1,1]: mesh(cat,ALUtil.sph(0.05),Color(1,0.7,0.5),Vector3(sx*0.09,0.58,0.2))
-			spawn_room_npc(kind,cat,(Vector3(0.45,0,0.75) if home_large else (Vector3(-1.0,0,0.9) if home_v2 else Vector3(0.5,0,1.0))),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","youssef_joy",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
+			spawn_room_npc(kind,cat,(Vector3(0.45,0,0.75) if home_large else (Vector3(-1.0,0,0.9) if home_v2 else Vector3(0.5,0,1.0))),"r_momo",[["مومو","مياو! (مومو جت تسلم عليك)","cat_momo",[["أحضنها","الصحة",5,0],["أديها لبن","العلاقات",4,0]]]],0.5)
 			var bed:=Node3D.new(); spawn_room_npc(kind,bed,(Vector3(1.5,0,0.8) if home_v2 else Vector3(-2.2,0,-1.2)),"r_bed",[["أنا","كفاية النهاردة. أنام وأصحى بكرة بطاقة كاملة.",who_pick,[["أنام للصبح","الصحة",5,5]]]])
 		'class':
 			var ay:=make_girl(Color(1,0.88,0.8),Color(0.45,0.2,0.65),Color(0.17,0.3,0.6),Color(0.5,0.52,0.56),Color(0.85,0.1,0.15),true,true)
@@ -3160,9 +3174,9 @@ func rel_scene(who:String,lv:int)->Array:
 		"أياني3": return [["أياني","بصراحة... اتفاجئت إنك مش زي ما توقعت. مش وحش.",f2],["أياني","لسه المنافسة قايمة، بس هسيبك تذاكر معايا لو حبيت.","rana_smile"]]
 		"أياني6": return [["أياني","كنت فاكرة إني بحب أبقى الأولى لوحدي. بس معاك الدراسة بقت أحلى.","rana_calm"],["أياني","متفهمش غلط. ده مجرد اعتراف بالموهبة.","rana_think"]]
 		"أياني10": return [["أياني","أنا... مش بعرف أقول حاجات زي دي. بس وجودك بقى حاجة مهمة في أيامي.","rana_close"],["أياني","[نهاية المنافسة اللطيفة: بقيتوا أقرب من أي حد]","rana_smile"]]
-		"مومو3": return [["مومو","مياو~ (مومو بدأت تتبعك وتنام جنب رجلك)","youssef_joy"]]
-		"مومو6": return [["مومو","مياو! (مومو بتجيلك كل ما تعدي الشارع دلوقتي)","youssef_joy"]]
-		"مومو10": return [["مومو","مرررر... (مومو قررت إنك صاحبها للأبد)","youssef_joy"],["أنا","[نهاية القطة: عندك رفيق مخلص]","youssef_smile"]]
+		"مومو3": return [["مومو","مياو~ (مومو بدأت تتبعك وتنام جنب رجلك)","cat_momo"]]
+		"مومو6": return [["مومو","مياو! (مومو بتجيلك كل ما تعدي الشارع دلوقتي)","cat_momo"]]
+		"مومو10": return [["مومو","مرررر... (مومو قررت إنك صاحبها للأبد)","cat_momo"],["أنا","[نهاية القطة: عندك رفيق مخلص]","youssef_smile"]]
 	return [["أنا","...",f]]
 var qday:=-1
 var qp:={}
