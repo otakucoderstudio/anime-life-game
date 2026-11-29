@@ -101,7 +101,7 @@ func _physics_process(_dt: float) -> void:
 		player.touch.hint.text = inside_kind + "  (exit: the door wall)"
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
-		if lp.z < -float(sp.hz) + 0.25 and absf(lp.x - float(sp.door_x)) < 1.2:
+		if lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
 			exit_interior()
 
 func enter(kind: String, ret: Vector3) -> void:
