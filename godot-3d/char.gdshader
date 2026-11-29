@@ -7,6 +7,8 @@ uniform vec3 p_bot : source_color = vec3(0.17,0.3,0.6);
 uniform vec3 p_acc : source_color = vec3(1.0,0.35,0.5);
 uniform vec3 p_iris : source_color = vec3(0.2,0.45,0.7);
 uniform vec4 shade_color : source_color = vec4(0.52,0.42,0.74,1.0);
+uniform float rim = 0.55;
+uniform float spec = 0.06;
 varying float reg;
 varying float rimv;
 void vertex(){ reg = floor(COLOR.r*16.0+0.5); }
@@ -31,7 +33,7 @@ void fragment(){
 	}
 	if(r==0 || r==8) c = mix(c, vec3(1.0,0.78,0.72), pow(1.0-ndv,2.5)*0.35);
 	ALBEDO = c;
-	EMISSION = c * pow(1.0-ndv,3.0) * 0.28;
+	EMISSION = c * pow(1.0-ndv,3.0) * 0.12;
 }
 void light(){
 	float d = clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0);
@@ -40,5 +42,9 @@ void light(){
 	vec3 deep = ALBEDO * shade_color.rgb * vec3(0.78,0.74,0.9);
 	vec3 c = mix(deep, ALBEDO * shade_color.rgb, s2);
 	c = mix(c, ALBEDO, s);
-	DIFFUSE_LIGHT += c * LIGHT_COLOR / PI * ATTENUATION;
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * smoothstep(-0.2, 0.5, dot(NORMAL, LIGHT));
+	vec3 h = normalize(LIGHT + VIEW);
+	float sp = smoothstep(0.88, 0.96, dot(NORMAL, h)) * s;
+	DIFFUSE_LIGHT += (c + vec3(1.0,0.95,0.9) * fr * rim) * LIGHT_COLOR / PI * ATTENUATION;
+	SPECULAR_LIGHT += LIGHT_COLOR * sp * spec * ATTENUATION;
 }
