@@ -1221,8 +1221,8 @@ func _input(e):
 		if is_look:
 			var dd:Vector2=e.position-look_last
 			look_last=e.position
-			cam_yaw=wrapf(cam_yaw-dd.x*0.006,-PI,PI)
-			cam_pitch=clampf(cam_pitch-dd.y*0.004,-0.32,0.30)
+			cam_yaw=wrapf(cam_yaw-dd.x*0.006*ctl_sens,-PI,PI)
+			cam_pitch=clampf(cam_pitch-dd.y*0.004*ctl_sens*(-1.0 if ctl_invy else 1.0),-0.32,0.30)
 		elif idx2==joy_id and joy_id!=-1:
 			var d:Vector2=e.position-joy_center
 			joy_vec=(d/80.0).limit_length(1.0); knob.position=joy_center+joy_vec*80
@@ -2415,12 +2415,13 @@ func fit_labels():
 				var fs:int=l.get_theme_font_size("font_size")
 				if fs>20: l.add_theme_font_size_override("font_size",20)
 				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.position.x=12; l.custom_minimum_size=Vector2(vs.x-24,0); l.size=Vector2(vs.x-24,l.size.y); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable):
+func app_btn(txt:String,pos:Vector2,sz:Vector2,col:Color,cb:Callable)->Button:
 	var b:=Button.new(); b.text=txt; b.size=sz; b.position=pos; b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",26)
 	var sbb:=StyleBoxFlat.new(); sbb.bg_color=col; sbb.set_corner_radius_all(14); sbb.set_border_width_all(3); sbb.border_color=Color(0.2,0.15,0.3)
 	for st in ["normal","hover","pressed"]: b.add_theme_stylebox_override(st,sbb)
 	for st in ["font_color","font_hover_color","font_pressed_color"]: b.add_theme_color_override(st,Color(0.1,0.08,0.2))
 	b.pressed.connect(cb); app_layer.add_child(b)
+	return b
 func open_app(k:int):
 	sfx('click'); cur_app=k
 	if k==0: open_map(); return
@@ -2574,7 +2575,11 @@ var sky_nodes:=[]
 var chunks:=[]
 func gfx_save():
 	ALSettings.gfx_save(gfx_auto,fps_on,gfx_level)
+var ctl_sens:=1.0
+var ctl_invy:=false
+var set_tab:=0
 func gfx_load():
+	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy)
 	var g:=ALSettings.gfx_load()
 	gfx_auto=g.auto; fps_on=g.fps
 	if g.has_level: gfx_level=int(g.level)
@@ -2606,23 +2611,43 @@ func apply_gfx():
 	# batched street geometry is drawn further out on the higher tiers
 	for n in chunks:
 		if is_instance_valid(n): (n as MeshInstance3D).visibility_range_end=[70.0,100.0,160.0,0.0][L]
+func set_slider(label:String,val:float,lo:float,hi:float,stp:float,y:int,vs:Vector2,cb:Callable):
+	var w:=vs.x-24.0
+	var l:=lbl(label,22,Vector2(12,y),Color(1,1,1)); l.size=Vector2(w,34); l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(l)
+	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=val; sl.position=Vector2(12,y+38); sl.size=Vector2(w,32)
+	sl.value_changed.connect(cb); app_layer.add_child(sl)
+func set_note(t:String,y:int,vs:Vector2):
+	var l:=lbl(t,20,Vector2(12,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-24.0,0); l.size=Vector2(vs.x-24.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
 func show_settings():
 	app_head("الإعدادات",Color(0.55,0.5,0.75)); var vs:=avs()
-	app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(vs.x/2-250,140),Vector2(500,70),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
-	app_btn("مستوى الجرافيك: "+GFX_NAMES[gfx_level],Vector2(vs.x/2-250,224),Vector2(500,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
-	app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(vs.x/2-250,288),Vector2(500,48),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
-	app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(vs.x/2-250,344),Vector2(500,48),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
-	app_btn("لعبة جديدة (يمسح التقدم)",Vector2(vs.x/2-250,400),Vector2(500,48),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
-	var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
-	var yy:=464
-	for k in ["Music","Ambience","SFX"]:
-		var kk:String=k
-		var l:=lbl(names_ar[k],24,Vector2(vs.x/2+110,yy),Color(1,1,1)); l.size=Vector2(140,40); app_layer.add_child(l)
-		var sl:=HSlider.new(); sl.min_value=0.0; sl.max_value=1.0; sl.step=0.05; sl.value=vols[k]; sl.position=Vector2(vs.x/2-250,yy+4); sl.size=Vector2(350,36)
-		sl.value_changed.connect(func(v): vols[kk]=v; apply_vol(kk); save_vols()); app_layer.add_child(sl)
-		yy+=56
-	var cr:=lbl("شكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",20,Vector2(12,610))
-	cr.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; cr.custom_minimum_size=Vector2(vs.x-24,0); cr.size=Vector2(vs.x-24,100); cr.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(cr)
+	var tabs:=["عام","الصوت","التحكم","عن اللعبة"]
+	var tw:=(vs.x-16.0)/4.0
+	for i in range(4):
+		var ti:int=i
+		var tb:=app_btn(tabs[i],Vector2(vs.x-8.0-tw*float(i+1)+3.0,150),Vector2(tw-6.0,44),Color(1,0.85,0.5) if i==set_tab else Color(0.85,0.85,0.95),func(): set_tab=ti; show_settings())
+		tb.add_theme_font_size_override("font_size",18)
+	var w:=vs.x-24.0
+	var y0:=214
+	if set_tab==0:
+		app_btn("الجرافيك: "+GFX_NAMES[gfx_level],Vector2(12,y0),Vector2(w,56),Color(1,0.95,0.7),func(): gfx_level=(gfx_level+1)%4; fps_low=0; fps_note=''; apply_gfx(); gfx_save(); show_settings())
+		app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(12,y0+66),Vector2(w,56),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
+		app_btn("عداد الإطارات: "+("شغال" if fps_on else "مقفول"),Vector2(12,y0+132),Vector2(w,56),Color(0.8,0.95,1),func(): fps_on=not fps_on; fps_lbl.visible=fps_on; gfx_save(); show_settings())
+		set_note("اللغة: العربية\n(الإنجليزي واليابانية لسه مش جاهزين)",y0+200,vs)
+		app_btn("لعبة جديدة (يمسح التقدم)",Vector2(12,y0+296),Vector2(w,56),Color(1,0.75,0.75),func(): ALSave.erase(); get_tree().reload_current_scene())
+	elif set_tab==1:
+		app_btn("الصوت: "+("شغال" if snd_on else "مقفول"),Vector2(12,y0),Vector2(w,56),Color(1,0.95,0.7),func(): snd_on=not snd_on; AudioServer.set_bus_mute(0,not snd_on); show_settings())
+		var names_ar={"Music":"الموسيقى","Ambience":"الأجواء","SFX":"المؤثرات"}
+		var yy:=y0+76
+		for k in ["Music","Ambience","SFX"]:
+			var kk:String=k
+			set_slider(names_ar[k],vols[k],0.0,1.0,0.05,yy,vs,func(v): vols[kk]=v; apply_vol(kk); save_vols())
+			yy+=84
+	elif set_tab==2:
+		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
+		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(12,y0+90),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
+		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
+	else:
+		set_note("Anime Life - حياة في طوكيو\n\nشكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",y0-10,vs)
 # audio
 var mus:AudioStreamPlayer; var amb:AudioStreamPlayer; var sfxp:Array=[]; var sfx_i:=0; var snd:={}
 var foot_t:=0.0
