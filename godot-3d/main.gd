@@ -53,6 +53,13 @@ func bt(mt:Material,o:Vector3)->SurfaceTool:
 	var key:=str(mt.get_instance_id())+"_"+str(int(floor(o.x/45.0)))+"_"+str(int(floor(o.z/45.0)))
 	if not batches.has(key): batches[key]={"mt":mt,"st":SurfaceTool.new(),"o":chunk_o(o)}
 	return batches[key].st
+func occ_audit():
+	var n:=0
+	for a in range(occ.size()):
+		for b in range(a+1,occ.size()):
+			var p:Array=occ[a]; var q:Array=occ[b]
+			if p[1]>q[0]+0.02 and p[0]<q[1]-0.02 and p[3]>q[2]+0.02 and p[2]<q[3]-0.02: n+=1
+	print("OCC lots=",occ.size()," overlaps=",n)
 func flush_batches():
 	for k in batches.keys():
 		var e:Dictionary=batches[k]
@@ -82,10 +89,10 @@ func _ready():
 	env=Environment.new()
 	var sky:=ProceduralSkyMaterial.new()
 	sky.sky_top_color=Color(0.2,0.5,0.95); sky.sky_horizon_color=Color(0.8,0.9,1.0); sky.ground_horizon_color=Color(0.85,0.9,0.95); sky.ground_bottom_color=Color(0.6,0.65,0.7)
-	var s:=Sky.new(); var psm:=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
+	var s:=Sky.new(); psm=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
 	env.background_mode=Environment.BG_SKY; env.sky=s
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36
-	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=1.2; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
+	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=0.9; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
 	env.fog_enabled=true; env.fog_light_color=Color(0.86,0.92,1.0); env.fog_density=0.005
 	var we:=WorldEnvironment.new(); we.environment=env; add_child(we)
 	sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-26,-48,0); sun.light_color=Color(1,0.84,0.6); sun.light_energy=0.7; sun.shadow_enabled=true; sun.directional_shadow_max_distance=38; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.shadow_blur=1.6; sun.light_energy=0.85; sun.shadow_opacity=0.75; add_child(sun)
@@ -152,7 +159,7 @@ func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 	var len:=absf(t1-t0); var mid:=(t0+t1)*0.5
 	var P=func(off:float,t:float,y:float)->Vector3: return Vector3(c+off,y,t) if ns else Vector3(t,y,c+off)
 	var S=func(w:float,l:float,h:float)->Vector3: return Vector3(w,h,l) if ns else Vector3(l,h,w)
-	box(self,S.call(9.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
+	box(self,S.call(13.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
 	# segments between gaps
 	var lo:=minf(t0,t1); var hi:=maxf(t0,t1)
 	var cuts:=[[lo,hi]]
@@ -168,9 +175,9 @@ func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 		var l2:float=sg[1]-sg[0]; var m2:float=(sg[0]+sg[1])*0.5
 		if l2<0.5: continue
 		for side in [-1,1]:
-			box(self,S.call(0.14,l2,0.01),Color(1,1,1),P.call(side*4.0,m2,0.02),false)
-			box(self,S.call(5.4,l2,0.35),Color(0.8,0.76,0.72),P.call(side*7.5,m2,0.0),false)
-			box(self,S.call(0.4,l2,0.5),Color(0.72,0.7,0.68),P.call(side*4.9,m2,0.05),false)
+			box(self,S.call(0.14,l2,0.01),Color(1,1,1),P.call(side*6.0,m2,0.02),false)
+			box(self,S.call(5.4,l2,0.35),Color(0.8,0.76,0.72),P.call(side*9.6,m2,0.0),false)
+			box(self,S.call(0.4,l2,0.5),Color(0.72,0.7,0.68),P.call(side*6.9,m2,0.05),false)
 		var n:=int(l2/4.0)
 		for k in range(n): box(self,S.call(0.12,2.2,0.01),Color(0.98,0.98,0.9),P.call(0.0,sg[0]+2.0+k*4.0,0.02),false)
 func overlaps(a0:float,a1:float,gaps:Array)->bool:
@@ -183,13 +190,17 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 	var cols=[Color(0.9,0.84,0.72),Color(0.7,0.78,0.85),Color(0.86,0.7,0.62),Color(0.78,0.82,0.7),Color(0.92,0.9,0.86),Color(0.68,0.66,0.74)]
 	var accs=[Color(0.95,0.3,0.3),Color(0.25,0.55,0.95),Color(0.35,0.75,0.5),Color(0.95,0.7,0.2)]
 	for side in [-1,1]:
-		var h:=7.0+float((idx*7+side*3+20)%5)*2.2
+		var h:=11.0+float((idx*7+side*3+20)%5)*3.0
 		var vi:int=clampi(int(round((h-7.0)/2.2)),0,4)
 		var pos:=Vector3(c+side*13.5,0,t) if ns else Vector3(t,0,c+side*13.5)
 		var ry:float=(0.0 if side<0 else 180.0) if ns else (-90.0 if side<0 else 90.0)
 		var bn:String=["tb_tenant_building_7f_01","tb_mansion_5f_01","tb_pencil_building_6f_01","tb_mansion_5f_01","tb_tenant_building_7f_01"][vi]
-		var bw:=load("res://models/kobo/"+bn+".glb") as PackedScene
-		var bk:Node3D=bw.instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
+		if ResourceLoader.exists("res://models/kobo/"+bn+".glb"):
+			var bk:Node3D=(load("res://models/kobo/"+bn+".glb") as PackedScene).instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
+		else:
+			var fpos:=Vector3(c+side*15.3,0,t) if ns else Vector3(t,0,c+side*15.3)
+			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
+			code_facade(fpos,fry,7.8+float((idx*2+(1 if side>0 else 0))%3)*0.6,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
 	if sak:
 		var pp:=Vector3(c-5.9,0,t) if ns else Vector3(t,0,c-5.9)
 		sakura(pp,idx)
@@ -197,7 +208,8 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var bp:=Vector3(c+6.3,0.2,t-3) if ns else Vector3(t-3,0.2,c+6.3)
 		bike(bp,90.0 if ns else 0.0,Color(0.3,0.5,0.8)); 
 		var vp:=Vector3(c-6.2,0.2,t+1) if ns else Vector3(t+1,0.2,c-6.2)
-		vending2(vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(0.9,0.2,0.25),0)
+		var vn:=["vending_can","vending_bottle","vending_snack","vending_hot","vending_ice","gachapon"]
+		pglb(vn[idx%vn.size()],vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(1,1,1),Color(1,1,1))
 	if idx%2==0:
 		pole(Vector3(c+5.1,0,t) if ns else Vector3(t,0,c+5.1))
 
@@ -289,7 +301,7 @@ func vending2(p:Vector3,ry:float,body:Color,kind:int=0):
 	solids.append([Vector2(p.x,p.z),0.5])
 
 func shop(side:int,z:float,kind:int):
-	var fx=side*(13.5-3.55)
+	var fx=side*11.7
 	var ry=90.0 if side<0 else -90.0
 	if kind%4==0:
 		for q in range(3):
@@ -353,13 +365,109 @@ func glow_box(size:Vector3,c:Color,pos:Vector3,energy:float=1.6):
 	var m:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=size; m.mesh=b
 	var mt:=StandardMaterial3D.new(); mt.albedo_color=c; mt.emission_enabled=true; mt.emission=c; mt.emission_energy_multiplier=energy; mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.material_override=mt; m.position=pos; add_child(m)
+
+func lglow(g:Node3D,size:Vector3,c:Color,pos:Vector3,energy:=1.6):
+	var m:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=size; m.mesh=b
+	var mt:=StandardMaterial3D.new(); mt.albedo_color=c; mt.emission_enabled=true; mt.emission=c; mt.emission_energy_multiplier=energy; mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material_override=mt; m.position=pos; g.add_child(m)
+
+func win_row(g:Node3D,w:float,y0:float,y1:float,zf:float,sv:int,lit:Color):
+	# recessed window rows: sill, header and a glass pane set back behind the wall face
+	var fh:=3.0
+	var rows:=int((y1-y0)/fh)
+	var cols:=maxi(1,int(w/2.0))
+	var glass:=[Color(0.36,0.42,0.52),Color(0.31,0.37,0.47),Color(0.4,0.46,0.56)]
+	var rng:=RandomNumberGenerator.new(); rng.seed=sv*131+int(w*10.0)+int(y1*7.0)
+	for r in range(rows):
+		for k in range(cols):
+			var wx:=(w-float(cols)*1.9)*0.5+k*1.9+0.2
+			var wy:=y0+float(r)*fh+0.7
+			var litq:=rng.randf()<0.12
+			box(g,Vector3(1.5,0.1,0.3),Color(0.9,0.88,0.82),Vector3(wx+0.7,wy-0.05,zf+0.08),false)
+			box(g,Vector3(1.5,0.1,0.3),Color(0.9,0.88,0.82),Vector3(wx+0.7,wy+1.95,zf+0.08),false)
+			box(g,Vector3(1.3,1.8,0.1),lit if litq else glass[(r+k+sv)%3],Vector3(wx+0.7,wy+0.95,zf-0.05),false)
+			box(g,Vector3(0.06,1.8,0.14),Color(0.9,0.88,0.82),Vector3(wx+0.7,wy+0.95,zf),false)
+
+func roof_kit(g:Node3D,w:float,h:float,d:float,c:Color,i:int):
+	box(g,Vector3(w,0.5,0.25),c.darkened(0.12),Vector3(0,h+0.25,0.0))
+	box(g,Vector3(2.4,2.6,2.4),c.lightened(0.06),Vector3(w*0.2,h+1.3,-d*0.55))
+	pglb("water_tank",g.to_global(Vector3(-w*0.22,h+0.05,-d*0.6)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
+	box(g,Vector3(0.9,0.9,0.6),Color(0.78,0.8,0.82),Vector3(-w*0.02,h+1.1,-d*0.35),false)
+	box(g,Vector3(0.9,0.9,0.6),Color(0.74,0.76,0.78),Vector3(w*0.08,h+1.1,-d*0.4),false)
+	box(g,Vector3(0.08,3.2,0.08),Color(0.3,0.3,0.34),Vector3(w*0.32,h+1.6,-d*0.7),false)
+
+var occ:Array=[]
+func occ_hit(x0:float,x1:float,z0:float,z1:float)->bool:
+	for b in occ:
+		if x1>b[0]+0.12 and x0<b[1]-0.12 and z1>b[2]+0.12 and z0<b[3]-0.12: return true
+	return false
+func occ_put(x0:float,x1:float,z0:float,z1:float):
+	occ.append([x0,x1,z0,z1])
+
+func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
+	# full code-built building used wherever the gitignored Kobo GLBs are absent (fresh clones)
+	var d:=6.0+float(i%3)*0.8
+	# world footprint of the slab; skip the lot if another building already owns that space
+	var bs:=Basis(Vector3.UP,deg_to_rad(ry))
+	var ax:=1e9; var bx:=-1e9; var az:=1e9; var bz:=-1e9
+	for cx in [-w*0.5,w*0.5]:
+		for cz in [-d,0.0]:
+			var wp:=pos+bs*Vector3(cx,0.0,cz)
+			ax=minf(ax,wp.x); bx=maxf(bx,wp.x); az=minf(az,wp.z); bz=maxf(bz,wp.z)
+	if occ_hit(ax,bx,az,bz): return
+	occ_put(ax,bx,az,bz)
+	var g:=Node3D.new(); g.position=pos; g.rotation_degrees.y=ry; add_child(g)
+	var litc:Color=[Color(0.98,0.9,0.7),Color(0.99,0.93,0.78),Color(0.95,0.88,0.68)][i%3]
+	var tiers:=2 if h>15.0 else 1
+	var h1:float=h*(0.64 if tiers==2 else 1.0)
+	# ground floor built as corner piers + lintel so the shopfront is a real opening
+	box(g,Vector3(1.2,3.2,d),c,Vector3(-w*0.5+0.6,1.6,-d*0.5))
+	box(g,Vector3(1.2,3.2,d),c,Vector3(w*0.5-0.6,1.6,-d*0.5))
+	box(g,Vector3(w-2.4,0.32,d),c,Vector3(0,3.04,-d*0.5))
+	box(g,Vector3(w,h1-3.2,d),c,Vector3(0,3.2+(h1-3.2)*0.5,-d*0.5))
+	box(g,Vector3(w+0.35,0.4,d+0.35),c.darkened(0.18),Vector3(0,h1+0.2,-d*0.5))
+	if tiers==2:
+		var w2:=w*0.84; var d2:=d*0.9; var h2:float=h-h1
+		box(g,Vector3(w2,h2,d2),c.lightened(0.04),Vector3(0,h1+h2*0.5,-0.45-d2*0.5))
+		box(g,Vector3(w2+0.3,0.38,d2+0.3),c.darkened(0.18),Vector3(0,h+0.19,-0.45-d2*0.5))
+	else:
+		box(g,Vector3(w+0.3,0.38,d+0.3),c.darkened(0.18),Vector3(0,h+0.19,-d*0.5))
+	# recessed shopfront: lit interior wall at the back of the opening, glass line in front
+	lglow(g,Vector3(w-2.6,2.5,0.06),Color(1.0,0.88,0.62),Vector3(0,1.6,-1.35),1.15)
+	box(g,Vector3(w-2.4,0.1,1.5),Color(0.55,0.52,0.5),Vector3(0,0.05,-0.75),false)
+	box(g,Vector3(w-2.4,0.12,1.5),c.darkened(0.3),Vector3(0,3.0,-0.75),false)
+	for k in range(int((w-2.4)/1.0)+1):
+		box(g,Vector3(0.09,2.6,0.1),Color(0.28,0.24,0.26),Vector3(-w*0.5+1.2+float(k)*1.0,1.55,-0.12),false)
+	box(g,Vector3(w-2.4,0.1,0.1),Color(0.28,0.24,0.26),Vector3(0,2.5,-0.12),false)
+	box(g,Vector3(1.1,2.5,0.12),Color(0.35,0.3,0.35),Vector3(w*0.5-2.1,1.3,-0.1),false)
+	pglb("shop_awning",g.to_global(Vector3(0,2.95,0.55)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
+	pglb("shop_awning",g.to_global(Vector3(w*0.28,2.95,0.55)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
+	win_row(g,w-0.5,3.6,h1-0.5,0.02,i,litc)
+	if tiers==2: win_row(g,w*0.84-0.5,h1+0.4,h-0.6,-0.43,i+7,litc)
+	if i%2==0:
+		var f:=0
+		while 3.6+float(f+1)*3.0<h1-1.0:
+			var by:=3.6+float(f+1)*3.0-0.55
+			box(g,Vector3(w*0.8,0.1,0.8),c.lightened(0.14),Vector3(0,by,0.4),false)
+			box(g,Vector3(w*0.8,0.06,0.06),Color(0.92,0.92,0.95),Vector3(0,by+0.5,0.78),false)
+			box(g,Vector3(w*0.8,0.06,0.06),Color(0.92,0.92,0.95),Vector3(0,by+0.25,0.78),false)
+			f+=1
+	var acc:Color=[Color(1.0,0.32,0.4),Color(0.25,0.62,1.0),Color(1.0,0.8,0.25),Color(0.4,0.9,0.55)][i%4]
+	box(g,Vector3(w*0.66,1.0,0.22),Color(0.97,0.96,0.94),Vector3(-w*0.08,h1-1.05,0.04),false)
+	box(g,Vector3(w*0.66,0.16,0.24),acc.darkened(0.12),Vector3(-w*0.08,h1-1.48,0.06),false)
+	box(g,Vector3(w*0.2,1.1,0.16),Color(0.96,0.96,0.98),Vector3(w*0.3,4.3,0.08),false)
+	for r in range(2):
+		var ay:=3.6+float((i+r)%3+1)*3.0
+		if ay<h-1.0: pglb("ac_unit",g.to_global(Vector3(w*0.3*(-1.0 if r%2==0 else 1.0),ay,0.35)),g.rotation_degrees.y,Color(1,1,1),Color(1,1,1))
+	roof_kit(g,w,h,d,c,i)
+
 func facade_detail(side:int,z:float,i:int):
 	var jp:Font=load("res://fonts/jp.ttf")
 	var words:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var cols:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var w:String=words[(i*3+(1 if side>0 else 0))%words.size()]
 	var c:Color=cols[(i+(1 if side>0 else 0))%cols.size()]
-	var x:=side*6.6; var y:=5.6+float(i%3)*0.9; var zz:=z+2.0
+	var x:=side*11.7; var y:=5.8+float(i%3)*1.2; var zz:=z+2.0
 	var txt:=""
 	for k in range(w.length()): txt+=w[k]+("\n" if k<w.length()-1 else "")
 	var hgt:=0.95*w.length()+0.4
@@ -367,11 +475,11 @@ func facade_detail(side:int,z:float,i:int):
 	glow_box(Vector3(1.32,hgt+0.12,0.06),c,Vector3(x,y,zz-0.08),3.5)
 	var l:=Label3D.new(); l.text=txt; l.font=jp; l.font_size=96; l.pixel_size=0.0095; l.position=Vector3(x,y,zz+0.075); l.modulate=Color(1,1,1); l.outline_modulate=c.darkened(0.6); l.outline_size=10; l.shaded=false; add_child(l)
 	for r in range(3):
-		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*7.6,3.6,z-1.5+r*1.1),false)
+		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*12.0,3.6+r*1.2,z-1.5),false)
 
 func street_props(side:int,z:float,i:int):
 	var ry:float=90.0 if side<0 else -90.0
-	var fx:float=side*8.7
+	var fx:float=side*11.9
 	var ln:=izk("round_paper_lantern" if i%2==0 else "cylindrical_paper_lantern",Vector3(fx-side*0.6,2.6,z-0.2),ry,1.3)
 	glow_node(ln,Color(1.0,0.55,0.25),2.2)
 	var ln2:=izk("round_paper_lantern",Vector3(fx-side*0.6,2.6,z+3.6),ry,1.3)
@@ -379,9 +487,9 @@ func street_props(side:int,z:float,i:int):
 	if i%2==1:
 		izk("noren_curtain",Vector3(fx-side*0.15,2.2,z+0.5),ry)
 	if i%3==0:
-		izk("a_frame_pavement_sign",Vector3(side*7.2,0,z+1.5),ry+20.0)
+		izk("a_frame_pavement_sign",Vector3(side*10.8,0,z+1.5),ry+20.0)
 	if i%4==2:
-		izk("utility_pole_with_transformer",Vector3(side*8.2,0,z-3.0),ry)
+		izk("utility_pole_with_transformer",Vector3(side*11.6,0,z-3.0),ry)
 func glow_node(n:Node,c:Color,e:float):
 	for mi in n.find_children('*','MeshInstance3D',true,false):
 		var m:=StandardMaterial3D.new(); m.albedo_color=c; m.emission_enabled=true; m.emission=c; m.emission_energy_multiplier=e
@@ -394,17 +502,22 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 	var nms:=["tb_tenant_building_7f_01","tb_shop_house_3f_01","tb_pencil_building_6f_01","tb_kanban_shop_2f_01","tb_office_building_8f_01","tb_shop_house_3f_01","tb_pencil_building_6f_01","tb_tenant_building_7f_01","tb_kanban_shop_2f_01","tb_shop_house_3f_01"]
 	var wds:=[8.09,7.0,5.09,6.98,8.5,7.0,5.09,8.09,6.98,7.0]
 	var ki:int=(i*3+(1 if side>0 else 0)*4)%nms.size()
-	var kn:Node3D=(load("res://models/kobo/"+nms[ki]+".glb") as PackedScene).instantiate()
-	var kw:float=wds[ki]
-	kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
-	kn.rotation_degrees.y=90.0 if side<0 else -90.0
-	add_child(kn)  # natural Kobo palette colours, no tint
+	var kpath:String="res://models/kobo/"+nms[ki]+".glb"
+	if ResourceLoader.exists(kpath):
+		var kn:Node3D=(load(kpath) as PackedScene).instantiate()
+		var kw:float=wds[ki]
+		kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
+		kn.rotation_degrees.y=90.0 if side<0 else -90.0
+		add_child(kn)  # natural Kobo palette colours, no tint
+	else:
+		code_facade(Vector3(side*15.3,0,z),90.0 if side<0 else -90.0,7.8+float((i*2+(1 if side>0 else 0))%3)*0.6,h,c,i)
 	var jpf:Font=load("res://fonts/jp.ttf")
 	var jw:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var jc:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var jcol:Color=jc[(i+(1 if side>0 else 0))%jc.size()]
-	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*7.95,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
+	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*11.95,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
 	street_props(side,z,i)
+	if i%2==0: facade_detail(side,z,i)
 
 func toonify(root:Node,tint:Color,th:float,shade:=Color(0.55,0.5,0.8)):
 	for mi in root.find_children('*','MeshInstance3D',true,false):
@@ -430,36 +543,40 @@ func skyline():
 		var z:=-4.0
 		while z>-112.0:
 			var nm:String=names[(k*7+(1 if side>0 else 0)*3)%names.size()]
-			var n:Node3D=(load("res://models/kobo/"+nm+".glb") as PackedScene).instantiate()
-			var sc:=2.9
-			n.scale=Vector3(sc,sc,sc); n.position=Vector3(side*(33.0+float(k%3)*3.0),0,z); n.rotation_degrees.y=90.0 if side<0 else -90.0
-			toonify(n,Color(1,1,1),0.02)
-			add_child(n); sky_nodes.append(n)
+			if ResourceLoader.exists("res://models/kobo/"+nm+".glb"):
+				var n:Node3D=(load("res://models/kobo/"+nm+".glb") as PackedScene).instantiate()
+				var sc:=2.9
+				n.scale=Vector3(sc,sc,sc); n.position=Vector3(side*(33.0+float(k%3)*3.0),0,z); n.rotation_degrees.y=90.0 if side<0 else -90.0
+				toonify(n,Color(1,1,1),0.02)
+				add_child(n); sky_nodes.append(n)
+			else:
+				kbuild(Vector3(side*(33.0+float(k%3)*3.0),0,z),90.0 if side<0 else -90.0,k)
 			z-=36.0+float((k*5)%4)*4.0; k+=1
 
 func build_street():
 	batching=true
 	skyline()
+	occ_put(13.5,23.5,-21.0,-7.0)  # station block
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
-	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(9.0,118.0); wet.mesh=wp
+	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(13.0,118.0); wet.mesh=wp
 	var wm:=StandardMaterial3D.new(); wm.albedo_color=Color(0.25,0.28,0.45,0.42); wm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; wm.metallic=0.9; wm.metallic_specular=1.0; wm.roughness=0.1
 	wet.material_override=wm; wet.position=Vector3(0,0.035,-53); add_child(wet)
 	for c in range(4):
 		var zc=-c*36.0-6
-		for k in range(8): box(self,Vector3(8.0,0.01,0.55),Color(1,1,1),Vector3(0,0.025,zc-k*1.0),false)
+		for k in range(12): box(self,Vector3(12.0,0.01,0.55),Color(1,1,1),Vector3(0,0.025,zc-k*1.0),false)
 	var cols=[Color(0.9,0.84,0.72),Color(0.7,0.78,0.85),Color(0.86,0.7,0.62),Color(0.78,0.82,0.7),Color(0.92,0.9,0.86),Color(0.68,0.66,0.74)]
 	for i in range(10):
 		for side in ([] if i==4 or i==5 else ([-1] if i==1 or i==2 else [-1,1])):
-			var h=7.0+float((i*7+side*3+20)%5)*2.2
+			var h=11.0+float((i*7+side*3+20)%5)*3.0
 			var z=-float(i)*9.5+4
 			building(side,z,h,cols[(i+(1 if side>0 else 0))%cols.size()],i)
 			shop(side,z,i+(1 if side>0 else 0))
-			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*(13.5-3.55)-side*0.7,2.7,z),false)
+			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*11.0,2.7,z),false)
 			aw.rotation_degrees.z=side*14.0
-			planter(Vector3(side*9.1,0,z+3.2+float((i*3)%3)*0.4),i)
-			planter(Vector3(side*9.1,0,z-3.0),i+2)
+			planter(Vector3(side*11.5,0,z+3.2+float((i*3)%3)*0.4),i)
+			planter(Vector3(side*11.5,0,z-3.0),i+2)
 		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i) if i%2==0 else null
 		if i%2==0: pglb("lamp",Vector3(5.7,0.1,-float(i)*9.5-8.6),0.0)
 		else: pglb("lamp",Vector3(-5.7,0.1,-float(i)*9.5-3.0),180.0)
@@ -475,6 +592,7 @@ func build_street():
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
 	street_details()
 	build_world()
+	occ_audit()
 	# wires: along street and across
 	for side in [-1,1]:
 		for i in range(0,9,2):
@@ -492,12 +610,19 @@ func lamp(p:Vector3):
 	var m:=mesh(self,sph(0.28),Color(1,0.9,0.6),p+Vector3(0,3.5,0),false)
 
 var tree_mat:Material
+var sakura_names:=["sakura_a","sakura_b","sakura_c"]
 func sakura(p:Vector3,i:int):
-	var nm:="sakura_"+str(i%3)
-	if tree_mat==null: tree_mat=pmat(Color(1,1,1),Color(1,0.78,0.88)).duplicate(); var lc:=Color(1,0.78,0.88).srgb_to_linear(); (tree_mat as ShaderMaterial).set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+	var nm:String=sakura_names[i%3]
+	if tree_mat==null:
+		tree_mat=ShaderMaterial.new(); tree_mat.shader=load("res://prop_foliage.gdshader")
+		tree_mat.set_shader_parameter("tint",Vector3(1,1,1))
+		var lc:=Color(1,0.78,0.88).srgb_to_linear(); tree_mat.set_shader_parameter("accent",Vector3(lc.r,lc.g,lc.b))
+		tree_mat.set_shader_parameter("sway",0.12); tree_mat.set_shader_parameter("sway_speed",1.2); tree_mat.set_shader_parameter("sway_height",7.0)
+		var o:=ShaderMaterial.new(); o.shader=outl; o.set_shader_parameter("thickness",0.035); tree_mat.next_pass=o
 	if not pmeshes.has(nm): pglb_load(nm)
 	var n:=MeshInstance3D.new(); n.mesh=pmeshes[nm]; n.material_override=tree_mat
-	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))),p); n.visibility_range_end=90.0; add_child(n)
+	var sc:=0.9+0.06*float(i%4)
+	n.transform=Transform3D(Basis(Vector3.UP,deg_to_rad(float(i*47))).scaled(Vector3(sc,sc,sc)),p); n.visibility_range_end=90.0; add_child(n)
 func pglb_load(name:String):
 	var inst:Node=(load("res://props/"+name+".glb") as PackedScene).instantiate()
 	var f:={}; _collect(inst,f); pmeshes[name]=(f.values()[0] as MeshInstance3D).mesh; inst.free()
@@ -977,9 +1102,9 @@ func build_moto()->Node3D:
 	return n
 func add_bumps():
 	for z in [-26.0,-52.0,-78.0]:
-		for i in range(8):
+		for i in range(12):
 			var c:=Color(0.95,0.8,0.1) if i%2==0 else Color(0.12,0.12,0.12)
-			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-3.15+i*0.9,0.045,z),false)
+			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-4.95+i*0.9,0.045,z),false)
 func update_cars(dt:float):
 	for c in cars:
 		var st:Array=ped_streets[c.si]; var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
@@ -998,7 +1123,7 @@ func update_cars(dt:float):
 		c.t+=c.dir*sp*dt
 		if c.t>hi: c.t=lo
 		if c.t<lo: c.t=hi
-		var off:float=2.3*c.dir*(1.0 if st[0] else -1.0)
+		var off:float=3.3*c.dir*(1.0 if st[0] else -1.0)
 		var n:Node3D=c.n
 		n.position=Vector3(st[1]+off,0.0,c.t) if st[0] else Vector3(c.t,0.0,st[1]+off)
 		n.rotation.y=atan2(0.0,c.dir) if st[0] else atan2(c.dir,0.0)
@@ -1013,7 +1138,7 @@ func spawn_peds():
 		if i%2==0: g=make_girl(skins[i%3],hairs[(i*2)%5],outf[i%5],outf[(i+2)%5],outf[(i+3)%5],i%4==0)
 		else: g=make_boy(skins[(i+1)%3],hairs[(i*3)%5],i%3==0,outf[(i+1)%5])
 		add_child(g.root)
-		peds.append({"d":g,"si":i%5,"t":rng.randf_range(-100,-5),"off":(7.5 if i%2==0 else -7.5),"dir":(1.0 if i%3==0 else -1.0),"ph":rng.randf()*6.0})
+		peds.append({"d":g,"si":i%5,"t":rng.randf_range(-100,-5),"off":(9.6 if i%2==0 else -9.6),"dir":(1.0 if i%3==0 else -1.0),"ph":rng.randf()*6.0})
 		place_ped(peds[-1])
 func ped_pos(p:Dictionary)->Vector3:
 	var st:Array=ped_streets[p.si]
@@ -1042,7 +1167,7 @@ func update_peds(dt:float):
 			if best>=0:
 				p.si=best; var s3:Array=ped_streets[best]
 				var pt:float=(player.position.z if s3[0] else player.position.x)+randf_range(25,45)*(1.0 if randf()<0.5 else -1.0)
-				p.t=clampf(pt,minf(s3[2],s3[3]),maxf(s3[2],s3[3])); p.off=7.5*(1.0 if randf()<0.5 else -1.0)
+				p.t=clampf(pt,minf(s3[2],s3[3]),maxf(s3[2],s3[3])); p.off=9.6*(1.0 if randf()<0.5 else -1.0)
 				if d>1e8: pass
 		place_ped(p)
 		var deep:bool=fmod(hud_min/60.0,24.0)<4.5
@@ -1427,7 +1552,7 @@ func _physics_process(_d):
 		if frames>=20 and frames<60 and 'carc' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-5); get_tree().root.set_meta('x',true); cars[0].t=-30.0; var cp:Vector3=cars[0].n.position; cam.fov=45; cam.position=cp+Vector3(-3.6,1.5,-6.0); cam.look_at(cp+Vector3(0,0.8,0))
 		if frames==20 and 'veh' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-14); cars[8].t=-27.0; cars[9].t=-33.0
 		if frames==20 and 'cars' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-22); cars[0].t=-30.0; cars[1].t=-34.0
-		if frames==20 and 'greet' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; peds[0].si=0; peds[0].off=7.5; peds[0].t=-20.0; player.position=Vector3(7.5,0,-16.5)
+		if frames==20 and 'greet' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; peds[0].si=0; peds[0].off=9.6; peds[0].t=-20.0; player.position=Vector3(9.6,0,-16.5)
 		if frames==20 and 'talk' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(-68.5,0,-17.5)
 		if frames==30 and 'talk' in OS.get_cmdline_user_args(): start_scene('w1','',npcs[5].lines)
 		if frames==20 and 'momo' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6)
@@ -1439,6 +1564,11 @@ func _physics_process(_d):
 		if frames==20 and ('rain' in OS.get_cmdline_user_args() or 'mist' in OS.get_cmdline_user_args()): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); env_t=0.0
 		if frames==20 and 'newday' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); env_t=0.0
 		if frames==40 and 'newday' in OS.get_cmdline_user_args(): hud_min=1440.0*2+480.0; env_t=0.0
+		if frames==20 and 'top' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; ui.visible=false; player.visible=false; get_tree().root.set_meta('x',true)
+		if frames>=20 and frames<60 and 'top' in OS.get_cmdline_user_args(): cam.fov=62; cam.position=Vector3(14,46,26); cam.look_at(Vector3(0,2,-34))
+		if frames==20 and 'facade' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.visible=false; get_tree().root.set_meta('x',true); player.position=Vector3(0,0,-14)
+		if frames>=20 and frames<60 and 'facade' in OS.get_cmdline_user_args():
+			scene_layer.visible=false; ui.visible=false; phone_btn.visible=false; cam.fov=46; cam.position=Vector3(-0.5,2.0,-6.0); cam.look_at(Vector3(-10.5,4.6,-15.0))
 		if frames==20 and 'street' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-20)
 		if frames==20 and 'park' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(34.5,0,-4.5)
 		if frames==20 and 'world' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-30)
@@ -1457,10 +1587,22 @@ var bench_cd:=0.0
 var bench_t:=0.0
 var bench_lb:Label3D=null
 var sun:DirectionalLight3D
+var psm:PanoramaSkyMaterial
+var sky_kind:=""
+var sky_tex:={}
+func set_sky(kind:String):
+	# 2K painted panoramas from the Blender sky batch, swapped by time of day
+	if kind==sky_kind: return
+	if not sky_tex.has(kind):
+		var p:String="res://art/sky/sky_2k_"+kind+".jpg"
+		if not ResourceLoader.exists(p): return
+		sky_tex[kind]=load(p)
+	if psm==null: return
+	psm.panorama=sky_tex[kind]; sky_kind=kind
 var env_t:=0.0
 var season_i:=-1
 var env:Environment
-var bnd:=Rect2(-8.5,-120,17,126)
+var bnd:=Rect2(-10.6,-120,21.2,126)
 var in_room:=''
 var room_pts:=[]
 var room_org:={}
@@ -1995,7 +2137,7 @@ func enter_room(kind:String):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
 func exit_room():
-	in_room=''; bnd=Rect2(-8.5,-120,17,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
+	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
 
 var app_layer:Control
@@ -2329,6 +2471,10 @@ func apply_tod(dt:float):
 	elif h>=11 and h<16: sc=Color(1,0.9,0.7); se=0.78; am=Color(0.7,0.8,1.0); ae=0.38; fog=Color(0.86,0.93,1)
 	elif h>=16 and h<19.5: sc=Color(1,0.62,0.38); se=0.75; am=Color(1,0.78,0.72); ae=0.5; fog=Color(1,0.82,0.7)
 	else: sc=Color(0.5,0.55,0.95); se=0.35; am=Color(0.5,0.55,0.85); ae=0.42; fog=Color(0.35,0.4,0.6)
+	if h>=6 and h<11: set_sky("morning")
+	elif h>=11 and h<16: set_sky("noon")
+	elif h>=16 and h<19.5: set_sky("dusk")
+	else: set_sky("night")
 	var dday:=int(hud_min/1440.0)
 	if dday!=last_dday:
 		if last_dday>=0 and mode=='play' and in_room=='': player_say("يوم جديد: يوم %d"%(dday+1))
