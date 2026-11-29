@@ -1,8 +1,8 @@
 extends Node3D
 # Third-person character: Hotaru player_female.glb / player_male.glb (18 bones, 5 clips: idle, walk, run, sit, wave).
 # Glb front is +Z, the player body faces local -Z, so the model sits in a node turned 180 degrees. Falls back to the fumi VRoid script if the file is missing.
-const FEMALE := "res://assets/models/chars/player_female.glb"
-const MALE := "res://assets/models/chars/player_male.glb"
+const FEMALE := "res://assets/models/chars/player_female_v2.glb"
+const MALE := "res://assets/models/chars/player_male_v21.glb"
 const USE_MALE := false
 var ap: AnimationPlayer
 var current := ""
