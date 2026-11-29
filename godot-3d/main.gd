@@ -112,7 +112,7 @@ func _ready():
 	apply_gfx()
 	var vg:=TextureRect.new(); vg.texture=load('res://art/vignette.png'); vg.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; vg.size=get_viewport().get_visible_rect().size; vg.mouse_filter=Control.MOUSE_FILTER_IGNORE; ui.add_child(vg); ui.move_child(vg,0)
 	petal_fx()
-	build_select(); build_title(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
+	build_select(); build_title(); build_intro(); build_scene_ui(); build_phone(); spawn_npcs(); spawn_peds(); spawn_cars(); build_audio()
 	if 'shot' in OS.get_cmdline_user_args() and not ('select' in OS.get_cmdline_user_args() or 'title' in OS.get_cmdline_user_args()): pick('girl')
 	if loading_layer!=null: loading_layer.queue_free(); loading_layer=null
 
@@ -954,6 +954,53 @@ func title_start(new_game:bool):
 	if mode=='select' and select_layer!=null: select_layer.visible=true
 	sfx('bong')
 
+# ---- intro: wake up at home, then name the character, then the opening scene
+var intro_layer:CanvasLayer=null
+var intro_on:=false
+var pname:=""
+func build_intro():
+	var vs:=get_viewport().get_visible_rect().size
+	intro_layer=CanvasLayer.new(); intro_layer.layer=94; intro_layer.visible=false; add_child(intro_layer)
+	var dim:=ColorRect.new(); dim.color=Color(0.04,0.03,0.1,0.72); dim.size=vs; intro_layer.add_child(dim)
+	var p:=Panel.new(); p.size=Vector2(minf(760.0,vs.x-60.0),380); p.position=Vector2(vs.x/2-p.size.x/2,vs.y*0.26)
+	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.12,0.1,0.24,0.94); sb.set_corner_radius_all(22); sb.set_border_width_all(3); sb.border_color=Color(1,0.82,0.92,0.8)
+	p.add_theme_stylebox_override("panel",sb); intro_layer.add_child(p)
+	var t:=lbl("أول يوم ليك في طوكيو",34,Vector2(30,24),Color(1,0.9,0.75)); p.add_child(t)
+	var body:=lbl("صحيت من النوم في أوضتك. الشمس داخلة من الشباك، والمدينة برّه بتصحى معاك.",24,Vector2(30,78),Color(0.92,0.94,1))
+	body.size=Vector2(p.size.x-60,84); body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; body.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; p.add_child(body)
+	var nl:=lbl("اسمك إيه؟",26,Vector2(30,186),Color(1,1,1)); p.add_child(nl)
+	var ed:=LineEdit.new(); ed.size=Vector2(p.size.x-60,60); ed.position=Vector2(30,228); ed.max_length=16
+	ed.add_theme_font_override("font",ar); ed.add_theme_font_size_override("font_size",30); ed.text_direction=Control.TEXT_DIRECTION_RTL
+	ed.alignment=HORIZONTAL_ALIGNMENT_CENTER; ed.placeholder_text="اكتب اسمك"
+	ed.add_theme_color_override("font_color",Color(1,1,1)); ed.add_theme_color_override("font_placeholder_color",Color(1,1,1,0.45)); ed.add_theme_color_override("caret_color",Color(1,0.9,0.6))
+	var ebs:=StyleBoxFlat.new(); ebs.bg_color=Color(0.06,0.05,0.14,0.9); ebs.set_corner_radius_all(12); ebs.set_border_width_all(2); ebs.border_color=Color(1,0.8,0.9,0.6); ebs.content_margin_left=12; ebs.content_margin_right=12
+	ed.add_theme_stylebox_override("normal",ebs); var ebf:=ebs.duplicate() as StyleBoxFlat; ebf.border_color=Color(1,0.95,0.7); ed.add_theme_stylebox_override("focus",ebf)
+	p.add_child(ed)
+	ed.text_changed.connect(func(t2:String): pname=t2.strip_edges())
+	ed.text_submitted.connect(func(_t:String): intro_finish())
+	var go:=tbtn("يلا نبدأ",Vector2(p.size.x/2-120,308),Vector2(240,56),Color(0.24,0.55,0.5))
+	go.pressed.connect(intro_finish); p.add_child(go)
+	intro_layer.set_meta("edit",ed)
+func intro_begin():
+	intro_on=true; pname=""
+	if title_layer!=null: title_layer.visible=false
+	title_on=false
+	if ui!=null: ui.visible=true
+	mode='play'; phone_btn.visible=false; badge.visible=false
+	enter_room('home')
+	if exit_btn!=null: exit_btn.visible=false
+	if scene_layer!=null: scene_layer.visible=false
+	var ed:LineEdit=intro_layer.get_meta("edit")
+	ed.text=("ساكورا" if who_pick=='girl' else "هاروتو"); pname=ed.text
+	intro_layer.visible=true
+	ed.grab_focus()
+func intro_finish():
+	if pname=="": pname=("ساكورا" if who_pick=='girl' else "هاروتو")
+	intro_layer.visible=false; intro_on=false
+	exit_room()
+	save_game(); sfx('bong')
+	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
+
 func build_select():
 	var vs:=get_viewport().get_visible_rect().size
 	select_layer=Control.new(); select_layer.size=vs; ui.add_child(select_layer)
@@ -975,7 +1022,10 @@ func pick(who:String):
 		player.get_child(0).queue_free()
 		var g:=make_boy(Color(1,0.88,0.8),Color(0.1,0.15,0.4),false)
 		player.add_child(g.root); legl=g.legl; legr=g.legr; arml=g.arml; armr=g.armr
-	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
+	if 'shot' in OS.get_cmdline_user_args():
+		start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
+	else:
+		intro_begin()
 func build_scene_ui():
 	var vs:=get_viewport().get_visible_rect().size
 	scene_layer=Control.new(); scene_layer.size=vs; scene_layer.visible=false; ui.add_child(scene_layer)
@@ -1258,7 +1308,7 @@ var save_t:=0.0
 func save_game():
 	ALSave.write(save_dict())
 func save_dict()->Dictionary:
-	return {'stats':stats,'inv':inv,'aff':aff,'aff_day':aff_day,'rel_seen':rel_seen,'min':hud_min,'outfit':outfit_i,'qday':qday,'qp':qp,'qdone':qdone,'year':year_shown,'owned':owned.keys(),'energy':energy,'who':who_pick,'read':read_ids.keys(),'px':(street_ret.x if in_room!='' else player.position.x),'pz':(street_ret.z if in_room!='' else player.position.z)}
+	return {'stats':stats,'inv':inv,'aff':aff,'aff_day':aff_day,'rel_seen':rel_seen,'min':hud_min,'outfit':outfit_i,'qday':qday,'qp':qp,'qdone':qdone,'year':year_shown,'owned':owned.keys(),'energy':energy,'who':who_pick,'name':pname,'read':read_ids.keys(),'px':(street_ret.x if in_room!='' else player.position.x),'pz':(street_ret.z if in_room!='' else player.position.z)}
 func load_game():
 	var d:=ALSave.read()
 	if d.is_empty(): return
@@ -1267,6 +1317,7 @@ func load_game():
 	for k in d.get('aff',{}): aff[k]=int(d.aff[k])
 	aff_day=d.get('aff_day',{}); rel_seen=d.get('rel_seen',{})
 	hud_min=float(d.get('min',hud_min)); if d.has('px') and in_room=='': player.position=Vector3(clampf(float(d.px),-8.0,60.0),0,clampf(float(d.pz),-118.0,4.0))
+	pname=str(d.get('name',pname))
 	energy=int(d.get('energy',energy))
 	for k in d.get('read',[]): read_ids[k]=true
 	qday=int(d.get('qday',-1)); qp=d.get('qp',{}); qdone=d.get('qdone',{}); year_shown=bool(d.get('year',false))
@@ -1573,6 +1624,7 @@ func _physics_process(_d):
 		if frames==52 and 'libtalk' in OS.get_cmdline_user_args():
 			for nn in npcs:
 				if nn.key=='r_huda': player.position=nn.n.position+Vector3(0,0,2.5)
+		if frames==30 and 'name' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; who_pick='girl'; intro_begin()
 		if frames==40 and 'bout' in OS.get_cmdline_user_args(): mode='play'; scene_layer.visible=false; travel('boutique')
 		if frames==40 and 'quest' in OS.get_cmdline_user_args(): mode='play'; qadd('talk','a'); qadd('park'); qadd('rest'); qadd('greet'); qadd('greet'); open_phone(); open_app(7)
 		if frames==40 and 'phone7' in OS.get_cmdline_user_args(): mode='play'; open_phone()
