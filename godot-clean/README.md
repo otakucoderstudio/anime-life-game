@@ -14,3 +14,5 @@ Phase 2c: front door model (opens when you are near), stairs to the upper floor 
 Gaps: stair door leaf is carved out of collision so she can walk through it; stairs are a trigger at the first step, not a walkable ramp; upper-floor layout and collision not yet checked room by room.
 
 Phase 2d: upper floor now has real wall collision (it was missing: the mesh offset was ignored), stairwell hole in the floor, rail at the stair top, outer walls. Corridor and the large east room verified reachable by a collision flood-fill; the lower-right bedroom was not fully verified.
+
+Phase 3a: greybox konbini (scenes/place.gd, boxes + shared materials, about 40 draws desktop counter) entered from a green marker on the right side of the street (core/game.gd PLACES table), exit door returns to the street. Placeholder until the real interior model arrives.
