@@ -18,12 +18,8 @@ func _ready() -> void:
 	var h := Street.model("models/interiors/home_ground_floor.glb")
 	if h:
 		add_child(h)
-	# Simple collision for now: floor plus the four outer walls (inner walls are visual only, see README).
 	_box(Vector3(0, -0.5, 0), Vector3(8.4, 1.0, 7.4))
-	_box(Vector3(0, 1.5, -3.55), Vector3(8.4, 3.0, 0.3), true)
-	_box(Vector3(0, 1.5, 3.55), Vector3(8.4, 3.0, 0.3))
-	_box(Vector3(-4.05, 1.5, 0), Vector3(0.3, 3.0, 7.4))
-	_box(Vector3(4.05, 1.5, 0), Vector3(0.3, 3.0, 7.4))
+	_wall_collision(h)
 	var c := Controls.new(); add_child(c)
 	player = Player.new(); player.position = Vector3(-1.46, 0.15, -2.2); player.yaw = 0.0; player.cam_dist = 2.2; player.controls = c; add_child(player)
 	player.set_view(false)
@@ -31,6 +27,31 @@ func _ready() -> void:
 	c.back_pressed.connect(func(): get_tree().change_scene_to_file("res://bench/bench.tscn"))
 	var cl := CanvasLayer.new(); cl.layer = 80; add_child(cl)
 	fade = ColorRect.new(); fade.color = Color(0, 0, 0, 0); fade.size = Vector2(1152, 648); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(fade)
+
+# Collision from the walls and furniture of the interior mesh itself: only vertical faces
+# between 0.2 m and 2.2 m high (no floor, no ceiling), so the shape stays small.
+func _wall_collision(root: Node) -> void:
+	if root == null: return
+	var tris := PackedVector3Array()
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null: continue
+		var arrs := mi.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var count := idx.size() if idx.size() > 0 else v.size()
+		var xf := mi.transform
+		for i in range(0, count - 2, 3):
+			var p: Array = []
+			for k in 3: p.append(xf * v[idx[i + k] if idx.size() > 0 else i + k])
+			var nrm: Vector3 = ((p[1] - p[0]).cross(p[2] - p[0])).normalized()
+			var lo := minf(p[0].y, minf(p[1].y, p[2].y)); var hi := maxf(p[0].y, maxf(p[1].y, p[2].y))
+			if absf(nrm.y) < 0.35 and hi > 0.25 and lo < 2.2:
+				tris.append(p[0]); tris.append(p[1]); tris.append(p[2])
+	print("wall tris ", tris.size() / 3)
+	if tris.is_empty(): return
+	var sh := ConcavePolygonShape3D.new(); sh.set_faces(tris); sh.backface_collision = true
+	var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = sh; sb.add_child(cs); add_child(sb)
 
 func _box(pos: Vector3, size: Vector3, door_gap := false) -> void:
 	var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = size; cs.shape = bx
