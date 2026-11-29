@@ -188,8 +188,12 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var pos:=Vector3(c+side*13.5,0,t) if ns else Vector3(t,0,c+side*13.5)
 		var ry:float=(0.0 if side<0 else 180.0) if ns else (-90.0 if side<0 else 90.0)
 		var bn:String=["tb_tenant_building_7f_01","tb_mansion_5f_01","tb_pencil_building_6f_01","tb_mansion_5f_01","tb_tenant_building_7f_01"][vi]
-		var bw:=load("res://models/kobo/"+bn+".glb") as PackedScene
-		var bk:Node3D=bw.instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
+		if ResourceLoader.exists("res://models/kobo/"+bn+".glb"):
+			var bk:Node3D=(load("res://models/kobo/"+bn+".glb") as PackedScene).instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
+		else:
+			var fpos:=Vector3(c+side*16.6,0,t) if ns else Vector3(t,0,c+side*16.6)
+			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
+			code_facade(fpos,fry,8.8,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
 	if sak:
 		var pp:=Vector3(c-5.9,0,t) if ns else Vector3(t,0,c-5.9)
 		sakura(pp,idx)
@@ -353,13 +357,68 @@ func glow_box(size:Vector3,c:Color,pos:Vector3,energy:float=1.6):
 	var m:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=size; m.mesh=b
 	var mt:=StandardMaterial3D.new(); mt.albedo_color=c; mt.emission_enabled=true; mt.emission=c; mt.emission_energy_multiplier=energy; mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.material_override=mt; m.position=pos; add_child(m)
+
+var fac_tex_cache:={}
+func facade_tex(wm:float,hm:float,v:int)->Texture2D:
+	# code-drawn window grid + lit shopfront, alpha background so the toon slab shows through
+	var key:=str(int(wm*2.0))+"_"+str(int(hm+0.5))+"_"+str(v)
+	if fac_tex_cache.has(key): return fac_tex_cache[key]
+	var pxm:=14
+	var W:=int(wm*pxm); var H:=int(hm*pxm)
+	var img:=Image.create(W,H,false,Image.FORMAT_RGBA8); img.fill(Color(0,0,0,0))
+	var rng:=RandomNumberGenerator.new(); rng.seed=v*7919+W*13+H*7
+	var glass:=[Color(0.3,0.4,0.56,1),Color(0.24,0.32,0.47,1),Color(0.36,0.46,0.6,1)]
+	var warm:=Color(1.0,0.82,0.5,1)
+	var frame:=Color(0.8,0.78,0.72,1)
+	var y0:=3.3
+	while y0<hm-1.7:
+		var cols:=int(wm/1.7)
+		for k in range(cols):
+			var wx:=(wm-float(cols)*1.45)*0.5+k*1.45+0.1
+			var gc:Color=warm if rng.randf()<0.22 else glass[(k+int(y0)+v)%3]
+			var x0:=int(wx*pxm); var x1:=int((wx+1.15)*pxm)
+			var y1:=H-int(y0*pxm); var y2:=H-int((y0+1.45)*pxm)
+			img.fill_rect(Rect2i(x0-1,y2-1,x1-x0+2,y1-y2+2),frame)
+			img.fill_rect(Rect2i(x0,y2,x1-x0,y1-y2),gc)
+			img.fill_rect(Rect2i(x0,y2+(y1-y2)/2,x1-x0,1),frame)
+		y0+=2.7
+	# ground-floor shopfront: warm lit interior behind glass, dark mullions and door
+	var sh:=2.6
+	var sy:=H-int(sh*pxm)
+	img.fill_rect(Rect2i(2,sy,W-4,H-sy-2),Color(1.0,0.86,0.58,1))
+	for k in range(int(wm/1.1)+1):
+		img.fill_rect(Rect2i(int((0.4+k*1.1)*pxm),sy,2,H-sy-2),Color(0.25,0.2,0.22,1))
+	img.fill_rect(Rect2i(2,sy,W-4,3),Color(0.3,0.26,0.3,1))
+	img.fill_rect(Rect2i(W/2-int(0.5*pxm),sy+4,int(1.0*pxm),H-sy-6),Color(0.35,0.3,0.35,1))
+	var tex:=ImageTexture.create_from_image(img)
+	fac_tex_cache[key]=tex
+	return tex
+
+func code_facade(pos:Vector3,ry:float,w:float,h:float,c:Color,i:int):
+	# full code-built facade used wherever the gitignored Kobo GLBs are absent (fresh clones)
+	var g:=Node3D.new(); g.position=pos; g.rotation_degrees.y=ry; add_child(g)
+	box(g,Vector3(w,h,6.0),c,Vector3(0,h*0.5,-3.0))
+	box(g,Vector3(w+0.25,0.45,6.25),c.darkened(0.2),Vector3(0,h+0.18,-3.0))
+	box(g,Vector3(w*0.98,0.32,0.55),c.darkened(0.15),Vector3(0,3.05,0.12),false)
+	var m:=MeshInstance3D.new(); var b:=BoxMesh.new(); b.size=Vector3(w-0.15,h-0.1,0.08); m.mesh=b
+	var mt:=StandardMaterial3D.new(); mt.albedo_texture=facade_tex(w-0.2,h-0.1,i); mt.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; mt.roughness=0.85
+	mt.emission_enabled=true; mt.emission=Color(1,1,1); mt.emission_energy_multiplier=0.38; mt.emission_texture=mt.albedo_texture; mt.emission_operator=BaseMaterial3D.EMISSION_OP_MULTIPLY
+	m.material_override=mt; m.position=Vector3(0,h*0.5,0.05); m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.add_child(m)
+	if i%2==0:
+		var f:=1
+		while 3.3+f*2.7<h-0.8:
+			box(g,Vector3(w*0.86,0.1,0.7),c.lightened(0.12),Vector3(0,3.3+f*2.7-0.85,0.35),false)
+			f+=1
+	for r in range(2):
+		var ay:=3.3+float((i+r)%3+1)*2.7
+		if ay<h-1.0: box(g,Vector3(0.72,0.45,0.5),Color(0.78,0.8,0.82),Vector3(w*0.28*(-1.0 if r%2==0 else 1.0),ay,0.22),false)
 func facade_detail(side:int,z:float,i:int):
 	var jp:Font=load("res://fonts/jp.ttf")
 	var words:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var cols:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var w:String=words[(i*3+(1 if side>0 else 0))%words.size()]
 	var c:Color=cols[(i+(1 if side>0 else 0))%cols.size()]
-	var x:=side*6.6; var y:=5.6+float(i%3)*0.9; var zz:=z+2.0
+	var x:=side*9.3; var y:=5.6+float(i%3)*0.9; var zz:=z+2.0
 	var txt:=""
 	for k in range(w.length()): txt+=w[k]+("\n" if k<w.length()-1 else "")
 	var hgt:=0.95*w.length()+0.4
@@ -367,7 +426,7 @@ func facade_detail(side:int,z:float,i:int):
 	glow_box(Vector3(1.32,hgt+0.12,0.06),c,Vector3(x,y,zz-0.08),3.5)
 	var l:=Label3D.new(); l.text=txt; l.font=jp; l.font_size=96; l.pixel_size=0.0095; l.position=Vector3(x,y,zz+0.075); l.modulate=Color(1,1,1); l.outline_modulate=c.darkened(0.6); l.outline_size=10; l.shaded=false; add_child(l)
 	for r in range(3):
-		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*7.6,3.6,z-1.5+r*1.1),false)
+		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*9.62,3.6+r*1.2,z-1.5),false)
 
 func street_props(side:int,z:float,i:int):
 	var ry:float=90.0 if side<0 else -90.0
@@ -394,17 +453,22 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 	var nms:=["tb_tenant_building_7f_01","tb_shop_house_3f_01","tb_pencil_building_6f_01","tb_kanban_shop_2f_01","tb_office_building_8f_01","tb_shop_house_3f_01","tb_pencil_building_6f_01","tb_tenant_building_7f_01","tb_kanban_shop_2f_01","tb_shop_house_3f_01"]
 	var wds:=[8.09,7.0,5.09,6.98,8.5,7.0,5.09,8.09,6.98,7.0]
 	var ki:int=(i*3+(1 if side>0 else 0)*4)%nms.size()
-	var kn:Node3D=(load("res://models/kobo/"+nms[ki]+".glb") as PackedScene).instantiate()
-	var kw:float=wds[ki]
-	kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
-	kn.rotation_degrees.y=90.0 if side<0 else -90.0
-	add_child(kn)  # natural Kobo palette colours, no tint
+	var kpath:String="res://models/kobo/"+nms[ki]+".glb"
+	if ResourceLoader.exists(kpath):
+		var kn:Node3D=(load(kpath) as PackedScene).instantiate()
+		var kw:float=wds[ki]
+		kn.position=Vector3(side*8.6,0,z+kw*0.5-0.3 if side<0 else z-kw*0.5+0.3)
+		kn.rotation_degrees.y=90.0 if side<0 else -90.0
+		add_child(kn)  # natural Kobo palette colours, no tint
+	else:
+		code_facade(Vector3(side*12.9,0,z),90.0 if side<0 else -90.0,8.9,h,c,i)
 	var jpf:Font=load("res://fonts/jp.ttf")
 	var jw:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var jc:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var jcol:Color=jc[(i+(1 if side>0 else 0))%jc.size()]
-	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*7.95,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
+	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*9.55,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
 	street_props(side,z,i)
+	if i%2==0: facade_detail(side,z,i)
 
 func toonify(root:Node,tint:Color,th:float,shade:=Color(0.55,0.5,0.8)):
 	for mi in root.find_children('*','MeshInstance3D',true,false):
@@ -430,11 +494,14 @@ func skyline():
 		var z:=-4.0
 		while z>-112.0:
 			var nm:String=names[(k*7+(1 if side>0 else 0)*3)%names.size()]
-			var n:Node3D=(load("res://models/kobo/"+nm+".glb") as PackedScene).instantiate()
-			var sc:=2.9
-			n.scale=Vector3(sc,sc,sc); n.position=Vector3(side*(33.0+float(k%3)*3.0),0,z); n.rotation_degrees.y=90.0 if side<0 else -90.0
-			toonify(n,Color(1,1,1),0.02)
-			add_child(n); sky_nodes.append(n)
+			if ResourceLoader.exists("res://models/kobo/"+nm+".glb"):
+				var n:Node3D=(load("res://models/kobo/"+nm+".glb") as PackedScene).instantiate()
+				var sc:=2.9
+				n.scale=Vector3(sc,sc,sc); n.position=Vector3(side*(33.0+float(k%3)*3.0),0,z); n.rotation_degrees.y=90.0 if side<0 else -90.0
+				toonify(n,Color(1,1,1),0.02)
+				add_child(n); sky_nodes.append(n)
+			else:
+				kbuild(Vector3(side*(33.0+float(k%3)*3.0),0,z),90.0 if side<0 else -90.0,k)
 			z-=36.0+float((k*5)%4)*4.0; k+=1
 
 func build_street():
