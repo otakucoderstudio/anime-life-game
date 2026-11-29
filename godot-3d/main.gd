@@ -1623,7 +1623,11 @@ func _process(dt):
 		cam.position=Vector3(sin(title_t*0.11)*7.0,10.5+sin(title_t*0.17)*0.8,16.0+cos(title_t*0.11)*4.0)
 		cam.look_at(Vector3(0.0,2.5,-42.0))
 	if title_on: return
-	if fp_btn!=null: fp_btn.visible=(mode=='play' and not fading)
+	# first person clips into the stairs and walls of the home: indoors there it is always third person
+	if cam_fp and (in_room=='home' or in_room=='homeg'):
+		cam_fp=false; if player!=null: player.visible=true
+		cam.fov=55.0
+	if fp_btn!=null: fp_btn.visible=(mode=='play' and not fading and in_room!='home' and in_room!='homeg')
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
@@ -1645,8 +1649,8 @@ func _process(dt):
 			var al=n.n.get_node_or_null("arml"); var ar2=n.n.get_node_or_null("armr")
 			if al: al.rotation.z=0.06+0.05*sin(tt+0.8)
 			if ar2: ar2.rotation.z=-0.06-0.05*sin(tt+0.8)
-	if peds.size()>0: update_peds(dt)
-	if cars.size()>0: update_cars(dt)
+	if in_room=='' and peds.size()>0: update_peds(dt)
+	if in_room=='' and cars.size()>0: update_cars(dt)
 	if city_map and city_map.visible and map_layer.visible: city_dot.queue_redraw()
 	if mode!='play':
 		if mode=='scene': return
@@ -2171,7 +2175,7 @@ func build_phone():
 			var fill:=StyleBoxFlat.new(); fill.bg_color=(Color(0.55,0.86,1.0) if ef>0.6 else (Color(1,0.8,0.42) if ef>0.35 else Color(1,0.46,0.46))); fill.set_corner_radius_all(7)
 			hearts.draw_style_box(fill,Rect2(54,17,maxf(12.0,122.0*ef),20)))
 	hearts.queue_redraw()
-	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
+	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(vs.x*0.5-100.0,14); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
 	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
 	fp_btn=Button.new(); fp_btn.size=Vector2(150,46); fp_btn.position=Vector2(vs.x-165,vs.y-208); fp_btn.add_theme_font_override("font",ar); fp_btn.add_theme_font_size_override("font_size",19); fp_btn.visible=false
@@ -2888,6 +2892,9 @@ func enter_room(kind:String):
 	if kind=='shinjuku': bnd=Rect2(o.x-5.2,o.z-42,10.4,44); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	if kind=='kyoto': bnd=Rect2(o.x-10.5,o.z-34,21,36); player.position=o+Vector3(0,0,0.6); cam.position=player.position+Vector3(0,3.6,6.0)
 	petals.visible=false
+	# small interiors do not need sun shadows or bloom; this is the biggest cost on a phone GPU
+	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class']:
+		sun.shadow_enabled=false; env.glow_enabled=false
 	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55; env.adjustment_saturation=1.3
 	if kind=='nagasaki': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.25; loc_lbl.text='ناغاساكي (نسخة أولى)'
 	if kind=='okinawa': env.ambient_light_color=Color(1,0.96,0.9); env.ambient_light_energy=0.36; sun.light_energy=0.6; sun.light_color=Color(1,0.92,0.78); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='أوكيناوا (نسخة أولى)'
@@ -2907,6 +2914,7 @@ func exit_room():
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
 	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
+	apply_gfx()   # brings sun shadows and bloom back after an interior
 
 var app_layer:Control
 var inv:={}
