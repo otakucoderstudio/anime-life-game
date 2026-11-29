@@ -72,6 +72,7 @@ func sph(r:float)->SphereMesh:
 var loading_layer:CanvasLayer=null
 func _ready():
 	RenderingServer.global_shader_parameter_add('snow',RenderingServer.GLOBAL_VAR_TYPE_FLOAT,0.0)
+	var uifv:=FontVariation.new(); uifv.base_font=load("res://fonts/cairo.ttf"); uifv.variation_embolden=0.4; ar=uifv
 	if not ('shot' in OS.get_cmdline_user_args()):
 		loading_layer=CanvasLayer.new(); loading_layer.layer=100; add_child(loading_layer)
 		var lbg:=ColorRect.new(); lbg.color=Color(0.1,0.08,0.18); lbg.set_anchors_preset(Control.PRESET_FULL_RECT); loading_layer.add_child(lbg)
@@ -111,7 +112,7 @@ func _ready():
 	if loading_layer!=null: loading_layer.queue_free(); loading_layer=null
 
 var jp:Font=load("res://fonts/jp_s.ttf")
-var ar:Font=load("res://fonts/arabic.ttf")
+var ar:Font=null           # Cairo UI face, built in _ready (see uifont init)
 func _enter_tree(): ThemeDB.fallback_font=ar
 func tag(txt:String,pos:Vector3,rot_y:float,size:float,col:Color,font:Font,outline:=Color(0.15,0.1,0.2)):
 	var l:=Label3D.new(); l.text=txt; l.font=font; l.font_size=96; l.pixel_size=size; l.position=pos; l.rotation_degrees.y=rot_y
@@ -735,7 +736,7 @@ func _nox():
 	no_outline=false
 func build_ui():
 	var cl:=CanvasLayer.new(); add_child(cl); ui=cl
-	var f:Font=load("res://fonts/arabic.ttf")
+	var f:Font=ar
 	var lb:=Label.new(); loc_lbl=lb; lb.text="شيبويا، طوكيو"; lb.add_theme_font_override("font",f); lb.add_theme_font_size_override("font_size",34)
 	lb.add_theme_color_override("font_outline_color",Color(0.3,0.1,0.4)); lb.add_theme_constant_override("outline_size",10)
 	lb.position=Vector2(24,20); lb.text_direction=Control.TEXT_DIRECTION_RTL; cl.add_child(lb)
@@ -808,8 +809,8 @@ func build_scene_ui():
 	var box:=Panel.new(); box.size=Vector2(vs.x-80,170); box.position=Vector2(40,vs.y-200)
 	var sb:=StyleBoxFlat.new(); sb.bg_color=Color(0.12,0.1,0.25,0.9); sb.set_corner_radius_all(22); sb.set_border_width_all(3); sb.border_color=Color(1,0.75,0.85); box.add_theme_stylebox_override("panel",sb); scene_layer.add_child(box)
 	sc_face=TextureRect.new(); sc_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sc_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; sc_face.size=Vector2(190,190); sc_face.position=Vector2(vs.x-260,vs.y-250); scene_layer.add_child(sc_face)
-	sc_name=lbl("",34,Vector2(vs.x-480,vs.y-190),Color(1,0.8,0.9)); scene_layer.add_child(sc_name)
-	sc_txt=lbl("",30,Vector2(80,vs.y-150)); sc_txt.size=Vector2(vs.x-380,100); sc_txt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; sc_txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; scene_layer.add_child(sc_txt)
+	sc_name=lbl("",32,Vector2(vs.x-480,vs.y-190),Color(1,0.8,0.9)); scene_layer.add_child(sc_name)
+	sc_txt=lbl("",28,Vector2(80,vs.y-158)); sc_txt.size=Vector2(vs.x-380,128); sc_txt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; sc_txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; scene_layer.add_child(sc_txt)
 	scene_layer.add_child(lbl("اضغط للمتابعة",22,Vector2(60,vs.y-45),Color(1,1,0.8)))
 	for k in range(2):
 		var b:=Button.new(); b.size=Vector2(560,64); b.position=Vector2(vs.x/2-280,vs.y-420+k*80); b.add_theme_font_override("font",ar); b.add_theme_font_size_override("font_size",30); b.visible=false
@@ -836,7 +837,7 @@ func build_scene_ui():
 			var lb2:Label=stat_lbls[i]; lb2.text="%s %d"%[keys[i],stats[keys[i]]]
 			lb2.position=pc.position+Vector2(sin(i*TAU/n),-cos(i*TAU/n))*(R+50)-Vector2(60,18))
 	for i in range(5):
-		var l2:=lbl("",28,Vector2.ZERO); l2.size=Vector2(120,40); l2.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; stats_layer.add_child(l2); stat_lbls.append(l2)
+		var l2:=lbl("",24,Vector2.ZERO); l2.size=Vector2(120,40); l2.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; stats_layer.add_child(l2); stat_lbls.append(l2)
 	stats_layer.set_meta("pc",pc)
 	stats_layer.add_child(lbl("اضغط للرجوع",24,Vector2(60,vs.y-50),Color(1,1,0.8)))
 func start_scene(key:String,bg:String,lines:Array):
@@ -1333,6 +1334,8 @@ func _physics_process(_d):
 		if frames==40 and ('night' in OS.get_cmdline_user_args() or 'deep' in OS.get_cmdline_user_args()): env_t=0.0
 		if frames==100 and ('night' in OS.get_cmdline_user_args() or 'deep' in OS.get_cmdline_user_args()): pass
 		if frames==40 and 'map' in OS.get_cmdline_user_args(): mode='play'; open_map()
+		if frames==40 and 'phonehome' in OS.get_cmdline_user_args(): mode='play'; open_phone()
+		if frames==40 and 'appn' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(int(OS.get_cmdline_user_args()[-1]))
 		if frames==40 and 'rel' in OS.get_cmdline_user_args(): mode='play'; add_aff('كايتو',4); add_aff('أياني',7); add_aff('مومو',1); open_phone(); open_app(5)
 		if frames==40 and 'ward' in OS.get_cmdline_user_args(): mode='play'; apply_outfit(1); open_phone(); open_app(6)
 		if frames==40 and 'mapapp' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(0)
@@ -1504,9 +1507,9 @@ func build_phone():
 	for pi in range(9):
 		var pet:=ColorRect.new(); pet.color=Color(1,0.85,0.92,0.55); pet.size=Vector2(9,6); pet.position=sc.position+Vector2(20+pi*34.0,40+((pi*53)%90)); pet.rotation=0.5+pi*0.4; phone_layer.add_child(pet)
 	var sbar:=ColorRect.new(); sbar.color=Color(0,0,0,0.25); sbar.size=Vector2(sc.size.x,30); sbar.position=sc.position; phone_layer.add_child(sbar)
-	phone_time=lbl("٨:٠٠",20,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time)
+	phone_time=lbl("٨:٠٠",18,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time)
 	phone_big=lbl("08:00",46,sc.position+Vector2(sc.size.x*0.5-62,30),Color(1,1,1)); phone_layer.add_child(phone_big)
-	phone_layer.add_child(lbl("طوكيو · ربيع",18,sc.position+Vector2(sc.size.x*0.5-62,80),Color(1,1,1,0.9)))
+	phone_layer.add_child(lbl("طوكيو · ربيع",16,sc.position+Vector2(sc.size.x*0.5-58,84),Color(1,1,1,0.9)))
 	var bat:=ColorRect.new(); bat.color=Color(1,1,1); bat.size=Vector2(28,13); bat.position=sc.position+Vector2(sc.size.x-44,9); phone_layer.add_child(bat)
 	var sig:=ColorRect.new(); sig.color=Color(1,1,1); sig.size=Vector2(16,13); sig.position=sc.position+Vector2(sc.size.x-70,9); phone_layer.add_child(sig)
 	var apps=[["الرسائل",Color(0.35,0.8,0.55),8,"msg"],["الخريطة",Color(1,0.75,0.35),0,"map"],["الكاميرا",Color(0.4,0.4,0.5),9,"cam"],["الذكاء",Color(0.6,0.45,0.95),10,"ai"],
@@ -1514,15 +1517,15 @@ func build_phone():
 		["الدولاب",Color(0.9,0.7,0.35),6,"shirt"],["المهام",Color(0.55,0.8,0.35),7,"check"],["الإعدادات",Color(0.6,0.6,0.75),4,"gear"]]
 	var ai:=0
 	for a in apps:
-		var cx:=body.position.x+28+(ai%3)*100.0; var cy:=body.position.y+134+int(ai/3)*92.0; ai+=1
-		var ic:=Button.new(); ic.size=Vector2(76,76); ic.position=Vector2(cx,cy)
+		var cx:=body.position.x+34+(ai%3)*100.0; var cy:=body.position.y+140+int(ai/3)*91.0; ai+=1
+		var ic:=Button.new(); ic.size=Vector2(64,64); ic.position=Vector2(cx,cy)
 		var sbb:=StyleBoxFlat.new(); sbb.bg_color=a[1]; sbb.set_corner_radius_all(20); sbb.set_border_width_all(0); sbb.shadow_size=4; sbb.shadow_color=Color(0,0,0,0.25)
 		for st in ["normal","hover","pressed"]: ic.add_theme_stylebox_override(st,sbb)
 		var kk:int=a[2]; ic.pressed.connect(func(): open_app(kk)); phone_layer.add_child(ic)
-		var g:Control=Control.new(); g.size=Vector2(76,76); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g); var kind:String=a[3]
+		var g:Control=Control.new(); g.size=Vector2(64,64); g.mouse_filter=Control.MOUSE_FILTER_IGNORE; ic.add_child(g); var kind:String=a[3]
 		g.draw.connect(func(): draw_glyph(g,kind))
 		g.queue_redraw()
-		var t:=lbl(a[0],17,Vector2(cx-12,cy+78),Color(1,1,1)); t.size=Vector2(100,24); t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t)
+		var t:=lbl(a[0],14,Vector2(cx-18,cy+65),Color(1,1,1)); t.size=Vector2(100,27); t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_constant_override("outline_size",5); phone_layer.add_child(t)
 	var cb:=Button.new(); cb.text="إغلاق"; cb.size=Vector2(200,56); cb.position=body.position+Vector2(70,body.size.y-110); cb.add_theme_font_override("font",ar); cb.add_theme_font_size_override("font_size",26)
 	cb.pressed.connect(close_phone); phone_layer.add_child(cb)
 	travel_note=lbl("",24,body.position+Vector2(30,520),Color(0.1,0.1,0.3)); travel_note.size=Vector2(280,200); travel_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; travel_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; phone_layer.add_child(travel_note)
@@ -2229,7 +2232,7 @@ func show_settings():
 		var sl:=HSlider.new(); sl.min_value=0.0; sl.max_value=1.0; sl.step=0.05; sl.value=vols[k]; sl.position=Vector2(vs.x/2-250,yy+4); sl.size=Vector2(350,36)
 		sl.value_changed.connect(func(v): vols[kk]=v; apply_vol(kk); save_vols()); app_layer.add_child(sl)
 		yy+=56
-	var cr:=lbl("شكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",20,Vector2(12,610))
+	var cr:=lbl("شكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",16,Vector2(12,622))
 	cr.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; cr.custom_minimum_size=Vector2(vs.x-24,0); cr.size=Vector2(vs.x-24,100); cr.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT; app_layer.add_child(cr)
 # audio
 var mus:AudioStreamPlayer; var amb:AudioStreamPlayer; var sfxp:Array=[]; var sfx_i:=0; var snd:={}
