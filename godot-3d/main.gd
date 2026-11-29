@@ -1511,6 +1511,7 @@ func _process(dt):
 		cam.position=Vector3(sin(title_t*0.11)*7.0,10.5+sin(title_t*0.17)*0.8,16.0+cos(title_t*0.11)*4.0)
 		cam.look_at(Vector3(0.0,2.5,-42.0))
 	if title_on: return
+	if fp_btn!=null: fp_btn.visible=(mode=='play' and not fading)
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
@@ -1605,7 +1606,6 @@ func _process(dt):
 	var lift:=sin(cam_pitch)*cdist
 	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(7.0 if hv2 else (5.6 if indoors else 3.6))+lift,0)
 	if get_tree().root.has_meta("x"): return
-	if fp_btn!=null: fp_btn.visible=(mode=='play')
 	if cam_fp:
 		cam.position=player.position+Vector3(0,1.55,0); cam.rotation=Vector3(fp_pitch,cam_yaw,0)
 		petals.position=player.position+Vector3(0,6,-9)
@@ -1782,6 +1782,7 @@ func _physics_process(_d):
 		if frames==44 and 'districtz' in OS.get_cmdline_user_args(): mv_zoom=3.4; mv_pan=-(WDIST[1][2]*mv_size*3.4-mv_size*0.5); mv_clamp(); mv.queue_redraw()
 		if frames==40 and ('districts' in OS.get_cmdline_user_args() or 'mapicons' in OS.get_cmdline_user_args() or 'districtz' in OS.get_cmdline_user_args()): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true; district_layer.visible=true; district_select(1)
 		if frames==40 and 'worldmap' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true
+		if frames==40 and 'ctltab' in OS.get_cmdline_user_args(): mode='play'; open_phone(); set_tab=4; open_app(4)
 		if frames==40 and 'gfxtab' in OS.get_cmdline_user_args(): mode='play'; open_phone(); set_tab=1; open_app(4)
 		if frames==50 and 'gfxscroll' in OS.get_cmdline_user_args() and gx_scroll: gx_scroll.scroll_vertical=620
 		if frames==40 and 'sett' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(4)
@@ -2978,10 +2979,10 @@ var gfx_cull:=[]
 var gfx_lights:=[]
 var gs:={}
 const GFX_PRESETS:=[
-	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30},
-	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60},
-	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60},
-	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60}]
+	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30,"peds":2,"lodc":10.0},
+	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60,"peds":4,"lodc":16.0},
+	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60,"peds":6,"lodc":30.0},
+	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60,"peds":6,"lodc":60.0}]
 func gfx_name()->String:
 	return GFX_NAMES[gfx_preset] if gfx_preset>=0 else "مخصص"
 func gfx_set_preset(p:int):
@@ -3040,24 +3041,38 @@ func apply_gfx():
 	gfx_cull_apply()
 	for i in range(cars.size()):
 		if is_instance_valid(cars[i].n): cars[i].n.visible=(i<int(gs.cars))
+	for i in range(peds.size()):
+		var pr2=peds[i].d.root if peds[i].d is Dictionary else peds[i].d
+		if is_instance_valid(pr2): (pr2 as Node3D).visible=(i<int(gs.peds))
 	gfx_lights_tick()
 # Distance culling for small loose meshes (props, NPCs, signs) and omni lights.
 # Only meshes with no range set already (vehicle LODs, chunks, sky) are touched, and
 # only objects under ~6 m: buildings and big ground pieces are never culled by distance.
 func gfx_cull_build():
 	gfx_cull=[]; gfx_lights=[]
-	var vpt:=get_viewport(); var chars:={}
+	var vpt:=get_viewport(); var chars:={}; var roots:Array=[]
 	for e in npcs:
-		if is_instance_valid(e.n):
-			for m in (e.n as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+		if is_instance_valid(e.n): roots.append(e.n)
 	for e in peds:
-		if is_instance_valid(e.d):
-			for m in (e.d as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+		var r=e.d.root if e.d is Dictionary else e.d
+		if is_instance_valid(r): roots.append(r)
+	for root in roots:
+		var ms:Array=(root as Node).find_children('*','MeshInstance3D',true,false); var surf:=0
+		for m in ms:
+			chars[m.get_instance_id()]=true
+			if (m as MeshInstance3D).mesh: surf+=(m as MeshInstance3D).mesh.get_surface_count()
+		if surf>=20:
+			# detailed characters (many surfaces = many draw calls) are swapped for one cheap capsule when far away
+			for m in ms: gfx_cull.append([m,3])
+			var px:=MeshInstance3D.new(); var cm:=CapsuleMesh.new(); cm.radius=0.26; cm.height=1.6; px.mesh=cm; px.position=Vector3(0,0.85,0)
+			var pm:=StandardMaterial3D.new(); pm.albedo_color=Color(0.55,0.5,0.62); pm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; px.material_override=pm
+			px.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; (root as Node3D).add_child(px); gfx_cull.append([px,4])
+		else:
+			for m in ms: gfx_cull.append([m,2])
 	for m in find_children('*','MeshInstance3D',true,false):
 		var mi:=m as MeshInstance3D
-		if mi.mesh==null or mi.visibility_range_end>0.0 or mi.get_viewport()!=vpt: continue
+		if mi.mesh==null or mi.visibility_range_end>0.0 or mi.get_viewport()!=vpt or chars.has(mi.get_instance_id()): continue
 		if player!=null and (mi==player or player.is_ancestor_of(mi)): continue
-		if chars.has(mi.get_instance_id()): gfx_cull.append([mi,2]); continue
 		var sz:=mi.get_aabb().size*mi.global_transform.basis.get_scale()
 		var big:=maxf(sz.x,maxf(sz.y,sz.z))
 		if big>=6.0: continue
@@ -3066,9 +3081,16 @@ func gfx_cull_build():
 func gfx_cull_apply():
 	if gs.is_empty(): return
 	var npc_r:=gfx_range(float(gs.npc)); var pr:=float(gs.prop)
-	var rng:Array=[npc_r if false else gfx_range(pr*0.7 if pr<120.0 else pr),gfx_range(pr*1.4 if pr<120.0 else pr),npc_r]
+	var lo:=float(gs.lodc); lo=(0.0 if lo>=60.0 else lo)
+	var hq_end:=npc_r
+	if lo>0.0 and (npc_r==0.0 or lo<npc_r): hq_end=lo
+	var rng:Array=[gfx_range(pr*0.7 if pr<120.0 else pr),gfx_range(pr*1.4 if pr<120.0 else pr),npc_r,hq_end]
 	for e in gfx_cull:
-		if is_instance_valid(e[0]): (e[0] as MeshInstance3D).visibility_range_end=rng[e[1]]
+		if not is_instance_valid(e[0]): continue
+		var mi:=e[0] as MeshInstance3D
+		if e[1]==4:
+			mi.visible=(lo>0.0 and (npc_r==0.0 or lo<npc_r)); mi.visibility_range_begin=lo; mi.visibility_range_end=npc_r
+		else: mi.visibility_range_end=rng[e[1]]
 func gfx_lights_tick():
 	if player==null or gs.is_empty(): return
 	var pp:=player.global_position; var n:=int(gs.lights)
@@ -3111,7 +3133,7 @@ func gx_slider(box:Control,txt:String,key:String,lo:float,hi:float,stp:float,w:f
 		return txt+": "+(str(int(round(x*100.0)))+"%" if pct else str(int(round(x)))+unit)
 	l.text=fmt.call(float(gs[key])); v.add_child(l)
 	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=float(gs[key]); sl.custom_minimum_size=Vector2(w-16,34)
-	sl.value_changed.connect(func(x): l.text=fmt.call(x); gx_edit(key,(x if (stp<1.0 or key in ["shd","npc","prop","far","scale"]) else int(x))))
+	sl.value_changed.connect(func(x): l.text=fmt.call(x); gx_edit(key,(x if (stp<1.0 or key in ["shd","npc","prop","far","scale","lodc"]) else int(x))))
 	sl.drag_ended.connect(func(_c): gfx_save())
 	v.add_child(sl); box.add_child(v)
 func show_gfx_tab(vs:Vector2,y0:int,w:float):
@@ -3137,6 +3159,8 @@ func show_gfx_tab(vs:Vector2,y0:int,w:float):
 	gx_slider(box,"مسافة ظهور الأغراض","prop",20.0,120.0,5.0,bw," م",120.0)
 	gx_slider(box,"عدد الإضاءات","lights",0.0,7.0,1.0,bw)
 	gx_slider(box,"عدد المركبات","cars",0.0,14.0,1.0,bw)
+	gx_slider(box,"عدد المارة","peds",0.0,6.0,1.0,bw)
+	gx_slider(box,"تبسيط الشخصيات البعيدة من","lodc",5.0,60.0,5.0,bw," م",60.0)
 	gx_slider(box,"جزيئات الورد","petals",0.0,260.0,10.0,bw)
 	gx_cycle(box,"جودة الخامات","tex",["منخفضة","متوسطة","عالية"],bw)
 	var ab:=app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(20,0),Vector2(bw,52),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
