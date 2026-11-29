@@ -74,7 +74,7 @@ func _placeholder(k: String) -> void:
 
 # ---- Home v3: ground floor + upper floor + bedroom, scripted stair climb (Hotaru INTEGRATION.md, home v3) ----
 const HOME_UPPER := "res://assets/models/interiors_v3/interior_home_upper_v3.glb"
-const HOME_BEDROOM := "res://assets/models/interiors/home_bedroom_large_girl.glb"
+const HOME_BEDROOM := "res://assets/models/interiors_v3/home_bedroom_large_girl_v3.glb"
 const HOME_COLL := "res://docs/hotaru/home-interior/colliders_home_v3.json"
 var upper_nodes: Array = []
 var upper_bodies: Array = []

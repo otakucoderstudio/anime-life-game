@@ -1,0 +1,5 @@
+Room-local file coords (origin = room centre on the floor, y up, front/door wall = -Z). Same room bounds as v2: inner 5.5 x 5.0.
+MOMO (interactive cat, sits upright, faces -Z toward the door): position (0.95, 0.0, 0.55). Suggested interaction trigger: sphere radius 1.2 m around that point. Collider: box centre (0.95, 0.2, 0.60) size 0.5 x 0.7 x 0.6.
+Momo is baked into the room mesh (static pose). If she should move or animate, she needs a separate small mesh; tell us and we will export her as her own GLB.
+NEW colliders vs v2: door leaf box centre (0.61, 1.1, -1.9) size 0.07 x 2.2 x 1.05; tall mirror on door wall is flush (no collider); cat bowls are floor decals (no collider).
+All v2 colliders (bed, wardrobe, desk, bookcase, window seat) are unchanged.
