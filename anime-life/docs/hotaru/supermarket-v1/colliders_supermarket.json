@@ -1,0 +1,233 @@
+{
+ "supermarket": {
+  "room": [
+   8.8,
+   3.4,
+   7.2
+  ],
+  "note": "Godot coords, centre/size, z=-y, floor at y=0. Hand-written from the layout (auto extraction dropped the coolers and shelf heights).",
+  "boxes": [
+   {
+    "id": "supermarket_01",
+    "center": [
+     -2.2,
+     1.0,
+     3.25
+    ],
+    "size": [
+     4.0,
+     2.0,
+     0.7
+    ]
+   },
+   {
+    "id": "supermarket_02",
+    "center": [
+     2.2,
+     1.0,
+     3.25
+    ],
+    "size": [
+     4.0,
+     2.0,
+     0.7
+    ]
+   },
+   {
+    "id": "supermarket_03",
+    "center": [
+     -4.1,
+     0.95,
+     1.3
+    ],
+    "size": [
+     0.5,
+     1.9,
+     2.4
+    ]
+   },
+   {
+    "id": "supermarket_04",
+    "center": [
+     -4.1,
+     0.95,
+     -1.3
+    ],
+    "size": [
+     0.5,
+     1.9,
+     2.4
+    ]
+   },
+   {
+    "id": "supermarket_05",
+    "center": [
+     -1.5,
+     0.75,
+     1.6
+    ],
+    "size": [
+     3.0,
+     1.5,
+     0.5
+    ]
+   },
+   {
+    "id": "supermarket_06",
+    "center": [
+     -1.5,
+     0.75,
+     0.1
+    ],
+    "size": [
+     3.0,
+     1.5,
+     0.5
+    ]
+   },
+   {
+    "id": "supermarket_07",
+    "center": [
+     -1.5,
+     0.75,
+     -1.4
+    ],
+    "size": [
+     3.0,
+     1.5,
+     0.5
+    ]
+   },
+   {
+    "id": "supermarket_08",
+    "center": [
+     4.1,
+     1.1,
+     1.5
+    ],
+    "size": [
+     0.6,
+     2.2,
+     2.6
+    ]
+   },
+   {
+    "id": "supermarket_09",
+    "center": [
+     2.5,
+     0.45,
+     2.3
+    ],
+    "size": [
+     1.14,
+     0.9,
+     0.94
+    ]
+   },
+   {
+    "id": "supermarket_10",
+    "center": [
+     2.5,
+     0.45,
+     0.9
+    ],
+    "size": [
+     1.14,
+     0.9,
+     0.94
+    ]
+   },
+   {
+    "id": "supermarket_11",
+    "center": [
+     2.0,
+     0.5,
+     -2.3
+    ],
+    "size": [
+     0.78,
+     1.0,
+     1.9
+    ]
+   },
+   {
+    "id": "supermarket_12",
+    "center": [
+     3.6,
+     0.5,
+     -2.3
+    ],
+    "size": [
+     0.78,
+     1.0,
+     1.9
+    ]
+   },
+   {
+    "id": "supermarket_13",
+    "center": [
+     -3.0,
+     0.5,
+     -2.7
+    ],
+    "size": [
+     1.4,
+     1.0,
+     0.9
+    ]
+   },
+   {
+    "id": "supermarket_14",
+    "center": [
+     -2.1,
+     0.2,
+     -3.2
+    ],
+    "size": [
+     0.4,
+     0.4,
+     0.3
+    ]
+   },
+   {
+    "id": "supermarket_15",
+    "center": [
+     3.6,
+     0.4,
+     -3.2
+    ],
+    "size": [
+     0.5,
+     0.8,
+     0.45
+    ]
+   },
+   {
+    "id": "supermarket_16",
+    "center": [
+     -3.9,
+     0.5,
+     -3.1
+    ],
+    "size": [
+     0.4,
+     1.0,
+     0.4
+    ]
+   },
+   {
+    "id": "supermarket_17",
+    "center": [
+     3.9,
+     0.5,
+     -3.1
+    ],
+    "size": [
+     0.4,
+     1.0,
+     0.4
+    ]
+   }
+  ]
+ }
+}

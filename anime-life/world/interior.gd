@@ -6,6 +6,7 @@ const FILES := {
 	"library": "res://assets/models/interiors_v3/interior_library_v3.glb",
 	"metro": "res://assets/models/interiors_v3/interior_metro_station_v3.glb",
 	"konbini": "res://assets/models/interiors/interior_konbini.glb",
+	"supermarket": "res://assets/models/interiors_v3/interior_supermarket_v1.glb",
 }
 var kind: String
 var hx := 3.0
