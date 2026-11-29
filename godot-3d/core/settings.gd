@@ -72,18 +72,20 @@ static func vol_save(vols:Dictionary) -> void:
 	cf.save(AUDIO_PATH)
 
 static func ctl_load() -> Dictionary:
-	var out := {"sens": 1.0, "invy": false}
+	var out := {"sens": 1.0, "invy": false, "fp": false}
 	var cf := ConfigFile.new()
 	if cf.load(CTL_PATH) != OK:
 		return out
 	out["sens"] = clampf(float(cf.get_value("c", "sens", 1.0)), 0.4, 2.5)
 	out["invy"] = bool(cf.get_value("c", "invy", false))
+	out["fp"] = bool(cf.get_value("c", "fp", false))
 	return out
 
-static func ctl_save(sens:float, invy:bool) -> void:
+static func ctl_save(sens:float, invy:bool, fp:bool = false) -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("c", "sens", clampf(sens, 0.4, 2.5))
 	cf.set_value("c", "invy", invy)
+	cf.set_value("c", "fp", fp)
 	cf.save(CTL_PATH)
 
 static func phone_load() -> Dictionary:

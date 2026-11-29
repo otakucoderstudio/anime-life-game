@@ -11,6 +11,9 @@ var look_id:=-1
 var look_last:=Vector2.ZERO
 var cam_yaw:=0.0
 var cam_pitch:=0.0
+var cam_fp:=false
+var fp_pitch:=0.0
+var fp_btn:Button=null
 var joy_center:=Vector2.ZERO
 var knob:Control; var base:Control
 var walk_t:=0.0
@@ -107,6 +110,7 @@ func _ready():
 	no_outline=false
 	cam=Camera3D.new(); cam.fov=55; cam.far=300.0; add_child(cam); spawn_petals()
 	build_ui(); refresh_hud_time()
+	set_view(cam_fp)
 	fps_lbl=Label.new(); fps_lbl.position=Vector2(get_viewport().get_visible_rect().size.x*0.5-90,4); fps_lbl.add_theme_font_size_override('font_size',22); fps_lbl.add_theme_color_override('font_color',Color(1,1,0.6)); fps_lbl.add_theme_color_override('font_outline_color',Color(0,0,0)); fps_lbl.add_theme_constant_override('outline_size',6); fps_lbl.visible=false; ui.add_child(fps_lbl)
 	var ft:=Timer.new(); ft.wait_time=1.0; ft.autostart=true; ft.timeout.connect(fps_tick); add_child(ft)
 	apply_gfx()
@@ -1267,6 +1271,7 @@ func _input(e):
 			look_last=e.position
 			cam_yaw=wrapf(cam_yaw-dd.x*0.006*ctl_sens,-PI,PI)
 			cam_pitch=clampf(cam_pitch-dd.y*0.004*ctl_sens*(-1.0 if ctl_invy else 1.0),-0.32,0.30)
+			fp_pitch=clampf(fp_pitch-dd.y*0.004*ctl_sens*(-1.0 if ctl_invy else 1.0),-1.2,1.2)
 		elif idx2==joy_id and joy_id!=-1:
 			var d:Vector2=e.position-joy_center
 			joy_vec=(d/80.0).limit_length(1.0); knob.position=joy_center+joy_vec*80
@@ -1483,7 +1488,10 @@ func door_check(dt:float):
 				return
 	else:
 		var o:Vector3=room_org[in_room]
-		if player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
+		if in_room=='home' and home_v2:
+			if player.position.z<o.z-1.55 and absf(player.position.x-o.x)<0.7:
+				fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
+		elif player.position.z>o.z+3.35 and absf(player.position.x-o.x)<1.6:
 			fade_to(func(): print('DOOR_EXIT'); exit_room(); door_cd=1.2)
 
 func _process(dt):
@@ -1503,6 +1511,7 @@ func _process(dt):
 		cam.position=Vector3(sin(title_t*0.11)*7.0,10.5+sin(title_t*0.17)*0.8,16.0+cos(title_t*0.11)*4.0)
 		cam.look_at(Vector3(0.0,2.5,-42.0))
 	if title_on: return
+	if fp_btn!=null: fp_btn.visible=(mode=='play' and not fading)
 	door_check(dt)
 	vrm_pose()
 	phys_step(minf(dt,0.05))
@@ -1561,6 +1570,7 @@ func _process(dt):
 	var moving=v.length()>0.1
 	if moving:
 		var dir:=Vector3(v.x,0,v.y).normalized()
+		if cam_fp: dir=dir.rotated(Vector3.UP,cam_yaw)
 		pbody.velocity.x=dir.x*v.length()*4.2
 		pbody.velocity.z=dir.z*v.length()*4.2
 		var tgt=atan2(dir.x,dir.z)
@@ -1596,6 +1606,10 @@ func _process(dt):
 	var lift:=sin(cam_pitch)*cdist
 	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(7.0 if hv2 else (5.6 if indoors else 3.6))+lift,0)
 	if get_tree().root.has_meta("x"): return
+	if cam_fp:
+		cam.position=player.position+Vector3(0,1.55,0); cam.rotation=Vector3(fp_pitch,cam_yaw,0)
+		petals.position=player.position+Vector3(0,6,-9)
+		return
 	cam.position=cam.position.lerp(target,min(1.0,6*dt))
 	cam.look_at(player.position+Vector3(0,0,-1.4).rotated(Vector3.UP,cam_yaw)+Vector3(0,(0.3 if indoors else 2.6)+lift*0.85,0))
 	petals.position=player.position+Vector3(0,6,-9)
@@ -1768,6 +1782,7 @@ func _physics_process(_d):
 		if frames==44 and 'districtz' in OS.get_cmdline_user_args(): mv_zoom=3.4; mv_pan=-(WDIST[1][2]*mv_size*3.4-mv_size*0.5); mv_clamp(); mv.queue_redraw()
 		if frames==40 and ('districts' in OS.get_cmdline_user_args() or 'mapicons' in OS.get_cmdline_user_args() or 'districtz' in OS.get_cmdline_user_args()): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true; district_layer.visible=true; district_select(1)
 		if frames==40 and 'worldmap' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(0); world_refresh(); world_layer.visible=true
+		if frames==40 and 'ctltab' in OS.get_cmdline_user_args(): mode='play'; open_phone(); set_tab=4; open_app(4)
 		if frames==40 and 'gfxtab' in OS.get_cmdline_user_args(): mode='play'; open_phone(); set_tab=1; open_app(4)
 		if frames==50 and 'gfxscroll' in OS.get_cmdline_user_args() and gx_scroll: gx_scroll.scroll_vertical=620
 		if frames==40 and 'sett' in OS.get_cmdline_user_args(): mode='play'; open_phone(); open_app(4)
@@ -2035,6 +2050,11 @@ func build_phone():
 	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
 	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
+	fp_btn=Button.new(); fp_btn.size=Vector2(150,46); fp_btn.position=Vector2(vs.x-165,vs.y-208); fp_btn.add_theme_font_override("font",ar); fp_btn.add_theme_font_size_override("font_size",19); fp_btn.visible=false
+	var fpsb:=StyleBoxFlat.new(); fpsb.bg_color=Color(0.12,0.1,0.25,0.8); fpsb.set_corner_radius_all(14); fpsb.set_border_width_all(2); fpsb.border_color=Color(1,0.85,0.9,0.8)
+	for st in ["normal","hover","pressed"]: fp_btn.add_theme_stylebox_override(st,fpsb)
+	for st in ["font_color","font_hover_color","font_pressed_color"]: fp_btn.add_theme_color_override(st,Color(1,1,1))
+	fp_btn.pressed.connect(func(): set_view(not cam_fp)); ui.add_child(fp_btn)
 	phone_btn.draw.connect(func():
 		var body:=StyleBoxFlat.new(); body.bg_color=Color(0.12,0.12,0.2); body.set_corner_radius_all(15); body.set_border_width_all(3); body.border_color=Color(0.05,0.05,0.1)
 		phone_btn.draw_style_box(body,Rect2(26,4,68,112))
@@ -2591,6 +2611,11 @@ func build_home_v2(o:Vector3):
 	var sh:=o+Vector3(-1.69,-3.0,1.18)
 	hglb("res://models/interiors/home_upper_floor.glb",sh)
 	hglb("res://models/interiors/home_bedroom_"+("girl" if who_pick=='girl' else "boy")+".glb",sh)
+	# the way out: a door in the north wall, walk onto the glowing mat to leave
+	box(self,Vector3(1.3,2.2,0.12),Color(0.35,0.2,0.12),o+Vector3(0,1.1,-2.0))
+	box(self,Vector3(1.0,2.0,0.08),Color(0.62,0.42,0.25),o+Vector3(0,1.0,-1.93))
+	box(self,Vector3(0.1,0.1,0.1),Color(0.95,0.8,0.3),o+Vector3(0.36,1.0,-1.86))
+	glow_box(Vector3(1.0,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,-1.6),1.8)
 func home_props(o:Vector3):
 	var F:='furniture'; var S:=2.5
 	prop(F,'bedSingle',o+Vector3(-3.4,0,-2.4),1.57,1.6)
@@ -2726,7 +2751,7 @@ func enter_room(kind:String):
 	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.15; loc_lbl.text='كيوتو (نسخة أولى)'
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
 	for p in room_pts: scene_done.erase(p.key)
-	exit_btn.visible=true
+	exit_btn.visible=not (kind=='home' and home_v2)
 	if pc_btn!=null: pc_btn.visible=(in_room=='home' and ResourceLoader.exists('res://icons/pc/pc_start.png'))
 	if not door_mats.has(kind):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
@@ -2954,10 +2979,10 @@ var gfx_cull:=[]
 var gfx_lights:=[]
 var gs:={}
 const GFX_PRESETS:=[
-	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30},
-	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60},
-	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60},
-	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60}]
+	{"scale":0.6,"msaa":0,"sh":false,"shd":20.0,"fog":true,"glow":false,"npc":30.0,"prop":25.0,"lights":2,"cars":5,"petals":0,"tex":0,"far":110.0,"fps":30,"peds":2,"lodc":10.0},
+	{"scale":0.75,"msaa":0,"sh":true,"shd":26.0,"fog":true,"glow":false,"npc":45.0,"prop":40.0,"lights":4,"cars":8,"petals":30,"tex":1,"far":160.0,"fps":60,"peds":4,"lodc":16.0},
+	{"scale":0.9,"msaa":1,"sh":true,"shd":60.0,"fog":true,"glow":true,"npc":70.0,"prop":60.0,"lights":7,"cars":14,"petals":120,"tex":2,"far":240.0,"fps":60,"peds":6,"lodc":30.0},
+	{"scale":1.0,"msaa":2,"sh":true,"shd":110.0,"fog":true,"glow":true,"npc":120.0,"prop":120.0,"lights":7,"cars":14,"petals":260,"tex":2,"far":330.0,"fps":60,"peds":6,"lodc":60.0}]
 func gfx_name()->String:
 	return GFX_NAMES[gfx_preset] if gfx_preset>=0 else "مخصص"
 func gfx_set_preset(p:int):
@@ -2971,7 +2996,7 @@ var ctl_sens:=1.0
 var ctl_invy:=false
 var set_tab:=0
 func gfx_load():
-	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy)
+	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy); cam_fp=bool(cl_.fp)
 	var g:=ALSettings.gfx2_load()
 	var phc:=ALSettings.phone_load(); ph_wp=int(phc.wp); ph_dark=bool(phc.dark)
 	gfx_auto=g.auto; fps_on=g.fps
@@ -3016,24 +3041,38 @@ func apply_gfx():
 	gfx_cull_apply()
 	for i in range(cars.size()):
 		if is_instance_valid(cars[i].n): cars[i].n.visible=(i<int(gs.cars))
+	for i in range(peds.size()):
+		var pr2=peds[i].d.root if peds[i].d is Dictionary else peds[i].d
+		if is_instance_valid(pr2): (pr2 as Node3D).visible=(i<int(gs.peds))
 	gfx_lights_tick()
 # Distance culling for small loose meshes (props, NPCs, signs) and omni lights.
 # Only meshes with no range set already (vehicle LODs, chunks, sky) are touched, and
 # only objects under ~6 m: buildings and big ground pieces are never culled by distance.
 func gfx_cull_build():
 	gfx_cull=[]; gfx_lights=[]
-	var vpt:=get_viewport(); var chars:={}
+	var vpt:=get_viewport(); var chars:={}; var roots:Array=[]
 	for e in npcs:
-		if is_instance_valid(e.n):
-			for m in (e.n as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+		if is_instance_valid(e.n): roots.append(e.n)
 	for e in peds:
-		if is_instance_valid(e.d):
-			for m in (e.d as Node).find_children('*','MeshInstance3D',true,false): chars[m.get_instance_id()]=true
+		var r=e.d.root if e.d is Dictionary else e.d
+		if is_instance_valid(r): roots.append(r)
+	for root in roots:
+		var ms:Array=(root as Node).find_children('*','MeshInstance3D',true,false); var surf:=0
+		for m in ms:
+			chars[m.get_instance_id()]=true
+			if (m as MeshInstance3D).mesh: surf+=(m as MeshInstance3D).mesh.get_surface_count()
+		if surf>=20:
+			# detailed characters (many surfaces = many draw calls) are swapped for one cheap capsule when far away
+			for m in ms: gfx_cull.append([m,3])
+			var px:=MeshInstance3D.new(); var cm:=CapsuleMesh.new(); cm.radius=0.26; cm.height=1.6; px.mesh=cm; px.position=Vector3(0,0.85,0)
+			var pm:=StandardMaterial3D.new(); pm.albedo_color=Color(0.55,0.5,0.62); pm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; px.material_override=pm
+			px.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; (root as Node3D).add_child(px); gfx_cull.append([px,4])
+		else:
+			for m in ms: gfx_cull.append([m,2])
 	for m in find_children('*','MeshInstance3D',true,false):
 		var mi:=m as MeshInstance3D
-		if mi.mesh==null or mi.visibility_range_end>0.0 or mi.get_viewport()!=vpt: continue
+		if mi.mesh==null or mi.visibility_range_end>0.0 or mi.get_viewport()!=vpt or chars.has(mi.get_instance_id()): continue
 		if player!=null and (mi==player or player.is_ancestor_of(mi)): continue
-		if chars.has(mi.get_instance_id()): gfx_cull.append([mi,2]); continue
 		var sz:=mi.get_aabb().size*mi.global_transform.basis.get_scale()
 		var big:=maxf(sz.x,maxf(sz.y,sz.z))
 		if big>=6.0: continue
@@ -3042,9 +3081,16 @@ func gfx_cull_build():
 func gfx_cull_apply():
 	if gs.is_empty(): return
 	var npc_r:=gfx_range(float(gs.npc)); var pr:=float(gs.prop)
-	var rng:Array=[npc_r if false else gfx_range(pr*0.7 if pr<120.0 else pr),gfx_range(pr*1.4 if pr<120.0 else pr),npc_r]
+	var lo:=float(gs.lodc); lo=(0.0 if lo>=60.0 else lo)
+	var hq_end:=npc_r
+	if lo>0.0 and (npc_r==0.0 or lo<npc_r): hq_end=lo
+	var rng:Array=[gfx_range(pr*0.7 if pr<120.0 else pr),gfx_range(pr*1.4 if pr<120.0 else pr),npc_r,hq_end]
 	for e in gfx_cull:
-		if is_instance_valid(e[0]): (e[0] as MeshInstance3D).visibility_range_end=rng[e[1]]
+		if not is_instance_valid(e[0]): continue
+		var mi:=e[0] as MeshInstance3D
+		if e[1]==4:
+			mi.visible=(lo>0.0 and (npc_r==0.0 or lo<npc_r)); mi.visibility_range_begin=lo; mi.visibility_range_end=npc_r
+		else: mi.visibility_range_end=rng[e[1]]
 func gfx_lights_tick():
 	if player==null or gs.is_empty(): return
 	var pp:=player.global_position; var n:=int(gs.lights)
@@ -3062,6 +3108,12 @@ func set_note(t:String,y:int,vs:Vector2):
 	var l:=lbl(t,20,Vector2(20,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-40.0,0); l.size=Vector2(vs.x-40.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
 var gx_state:Label=null
 var gx_scroll:ScrollContainer=null
+func set_view(fp:bool):
+	cam_fp=fp; fp_pitch=0.0
+	if player!=null: player.visible=not fp
+	if cam!=null: cam.fov=(72.0 if fp else 55.0)
+	if fp_btn!=null: fp_btn.text=("منظور: أول" if fp else "منظور: ثالث")
+	ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp)
 func gx_refresh():
 	if gx_state: gx_state.text="الإعداد الحالي: "+gfx_name()
 func gx_edit(k:String,v):
@@ -3081,7 +3133,7 @@ func gx_slider(box:Control,txt:String,key:String,lo:float,hi:float,stp:float,w:f
 		return txt+": "+(str(int(round(x*100.0)))+"%" if pct else str(int(round(x)))+unit)
 	l.text=fmt.call(float(gs[key])); v.add_child(l)
 	var sl:=HSlider.new(); sl.min_value=lo; sl.max_value=hi; sl.step=stp; sl.value=float(gs[key]); sl.custom_minimum_size=Vector2(w-16,34)
-	sl.value_changed.connect(func(x): l.text=fmt.call(x); gx_edit(key,(x if (stp<1.0 or key in ["shd","npc","prop","far","scale"]) else int(x))))
+	sl.value_changed.connect(func(x): l.text=fmt.call(x); gx_edit(key,(x if (stp<1.0 or key in ["shd","npc","prop","far","scale","lodc"]) else int(x))))
 	sl.drag_ended.connect(func(_c): gfx_save())
 	v.add_child(sl); box.add_child(v)
 func show_gfx_tab(vs:Vector2,y0:int,w:float):
@@ -3107,6 +3159,8 @@ func show_gfx_tab(vs:Vector2,y0:int,w:float):
 	gx_slider(box,"مسافة ظهور الأغراض","prop",20.0,120.0,5.0,bw," م",120.0)
 	gx_slider(box,"عدد الإضاءات","lights",0.0,7.0,1.0,bw)
 	gx_slider(box,"عدد المركبات","cars",0.0,14.0,1.0,bw)
+	gx_slider(box,"عدد المارة","peds",0.0,6.0,1.0,bw)
+	gx_slider(box,"تبسيط الشخصيات البعيدة من","lodc",5.0,60.0,5.0,bw," م",60.0)
 	gx_slider(box,"جزيئات الورد","petals",0.0,260.0,10.0,bw)
 	gx_cycle(box,"جودة الخامات","tex",["منخفضة","متوسطة","عالية"],bw)
 	var ab:=app_btn("تخفيض تلقائي لو بطيء: "+("شغال" if gfx_auto else "مقفول"),Vector2(20,0),Vector2(bw,52),Color(0.85,1,0.85),func(): gfx_auto=not gfx_auto; gfx_save(); show_settings())
@@ -3152,9 +3206,10 @@ func show_settings():
 			set_slider(names_ar[k],vols[k],0.0,1.0,0.05,yy,vs,func(v): vols[kk]=v; apply_vol(kk); save_vols())
 			yy+=84
 	elif set_tab==4:
-		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
-		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
-		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
+		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp))
+		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp); show_settings())
+		app_btn("منظور اللعب: "+("أول (من عيون الشخصية)" if cam_fp else "ثالث (من ورا الشخصية)"),Vector2(20,y0+166),Vector2(w,56),Color(1,0.95,0.7),func(): set_view(not cam_fp); show_settings())
+		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+240,vs)
 	else:
 		set_note("Anime Life - حياة في طوكيو\n\nشكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",y0-10,vs)
 # audio
