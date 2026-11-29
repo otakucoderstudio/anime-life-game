@@ -1886,6 +1886,11 @@ func build_phone():
 		var pet:=ColorRect.new(); pet.color=Color(1,0.85,0.92,0.55); pet.size=Vector2(9,6); pet.position=sc.position+Vector2(20+pi*34.0,40+((pi*53)%90)); pet.rotation=0.5+pi*0.4; phone_layer.add_child(pet)
 	var sbar:=ColorRect.new(); sbar.color=Color(0,0,0,0.25); sbar.size=Vector2(sc.size.x,30); sbar.position=sc.position; phone_layer.add_child(sbar)
 	phone_time=lbl("٨:٠٠",20,sc.position+Vector2(14,0),Color(1,1,1)); phone_layer.add_child(phone_time)
+	var sx:=sc.position.x+sc.size.x-8.0
+	for nm in ["st_battery","st_wifi","st_signal"]:
+		var stx:=icon_tex(nm)
+		if stx==null: continue
+		var sr:=TextureRect.new(); sr.texture=stx; sr.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; sr.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; sr.size=Vector2(24,24); sx-=28.0; sr.position=Vector2(sx,sc.position.y+3); phone_layer.add_child(sr)
 	phone_big=lbl("08:00",46,sc.position+Vector2(sc.size.x*0.5-62,30),Color(1,1,1)); phone_layer.add_child(phone_big)
 	phone_layer.add_child(lbl("طوكيو · ربيع",18,sc.position+Vector2(sc.size.x*0.5-62,80),Color(1,1,1,0.9)))
 	var bat:=ColorRect.new(); bat.color=Color(1,1,1); bat.size=Vector2(28,13); bat.position=sc.position+Vector2(sc.size.x-44,9); phone_layer.add_child(bat)
@@ -1925,6 +1930,10 @@ func build_phone():
 		var sbm:=StyleBoxFlat.new(); sbm.bg_color=Color(1,0.93,0.6,0.95); sbm.set_corner_radius_all(14); sbm.set_border_width_all(3); sbm.border_color=Color(0.35,0.2,0.3)
 		for st in ["normal","hover","pressed"]: b.add_theme_stylebox_override(st,sbm)
 		for st in ["font_color","font_hover_color","font_pressed_color"]: b.add_theme_color_override(st,Color(0.15,0.08,0.2))
+		var pik:=icon_tex(ICON_FOR[p[1]]) if ICON_FOR.has(p[1]) else null
+		if pik!=null:
+			b.icon=pik; b.expand_icon=true; b.add_theme_constant_override("icon_max_width",30)
+			for st in ["icon_normal_color","icon_hover_color","icon_pressed_color"]: b.add_theme_color_override(st,Color(0.35,0.2,0.3))
 		var key:String=p[1]; b.pressed.connect(func(): travel(key)); map_layer.add_child(b)
 	# city grid minimap
 	var cm:=TextureRect.new(); cm.texture=img_tex("res://art/citymap.png"); cm.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -1992,7 +2001,20 @@ func app_enter():
 func app_toggle():
 	app_full=not app_full; sfx('click')
 	if cur_app>=0: open_app(cur_app)
+const ICON_FOR:={"msg":"ic_messages","map":"ic_map","cam":"ic_camera","ai":"ic_ai","box":"ic_inventory","bag":"ic_shop","bars":"ic_stats","heart":"ic_relationships","shirt":"ic_wardrobe","check":"ic_tasks","gear":"ic_settings","school":"pl_school","home":"pl_home","cafe":"pl_cafe","store":"pl_store","park":"pl_park","konbini":"pl_konbini"}
+var icon_cache:={}
+func icon_tex(name:String)->Texture2D:
+	if icon_cache.has(name): return icon_cache[name]
+	var path:="res://art/icons/%s.png"%name
+	var t:Texture2D=null
+	if ResourceLoader.exists(path): t=load(path) as Texture2D
+	icon_cache[name]=t
+	return t
 func draw_glyph(g:Control,kind:String):
+	var itx:=icon_tex(ICON_FOR[kind]) if ICON_FOR.has(kind) else null
+	if itx!=null:
+		g.draw_texture_rect(itx,Rect2(10,10,56,56),false)
+		return
 	var w:=Color(1,1,1); var c:=Vector2(38,38)
 	match kind:
 		"msg":
