@@ -11,6 +11,9 @@ var look_id:=-1
 var look_last:=Vector2.ZERO
 var cam_yaw:=0.0
 var cam_pitch:=0.0
+var cam_fp:=false
+var fp_pitch:=0.0
+var fp_btn:Button=null
 var joy_center:=Vector2.ZERO
 var knob:Control; var base:Control
 var walk_t:=0.0
@@ -107,6 +110,7 @@ func _ready():
 	no_outline=false
 	cam=Camera3D.new(); cam.fov=55; cam.far=300.0; add_child(cam); spawn_petals()
 	build_ui(); refresh_hud_time()
+	set_view(cam_fp)
 	fps_lbl=Label.new(); fps_lbl.position=Vector2(get_viewport().get_visible_rect().size.x*0.5-90,4); fps_lbl.add_theme_font_size_override('font_size',22); fps_lbl.add_theme_color_override('font_color',Color(1,1,0.6)); fps_lbl.add_theme_color_override('font_outline_color',Color(0,0,0)); fps_lbl.add_theme_constant_override('outline_size',6); fps_lbl.visible=false; ui.add_child(fps_lbl)
 	var ft:=Timer.new(); ft.wait_time=1.0; ft.autostart=true; ft.timeout.connect(fps_tick); add_child(ft)
 	apply_gfx()
@@ -1267,6 +1271,7 @@ func _input(e):
 			look_last=e.position
 			cam_yaw=wrapf(cam_yaw-dd.x*0.006*ctl_sens,-PI,PI)
 			cam_pitch=clampf(cam_pitch-dd.y*0.004*ctl_sens*(-1.0 if ctl_invy else 1.0),-0.32,0.30)
+			fp_pitch=clampf(fp_pitch-dd.y*0.004*ctl_sens*(-1.0 if ctl_invy else 1.0),-1.2,1.2)
 		elif idx2==joy_id and joy_id!=-1:
 			var d:Vector2=e.position-joy_center
 			joy_vec=(d/80.0).limit_length(1.0); knob.position=joy_center+joy_vec*80
@@ -1564,6 +1569,7 @@ func _process(dt):
 	var moving=v.length()>0.1
 	if moving:
 		var dir:=Vector3(v.x,0,v.y).normalized()
+		if cam_fp: dir=dir.rotated(Vector3.UP,cam_yaw)
 		pbody.velocity.x=dir.x*v.length()*4.2
 		pbody.velocity.z=dir.z*v.length()*4.2
 		var tgt=atan2(dir.x,dir.z)
@@ -1599,6 +1605,11 @@ func _process(dt):
 	var lift:=sin(cam_pitch)*cdist
 	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(7.0 if hv2 else (5.6 if indoors else 3.6))+lift,0)
 	if get_tree().root.has_meta("x"): return
+	if fp_btn!=null: fp_btn.visible=(mode=='play')
+	if cam_fp:
+		cam.position=player.position+Vector3(0,1.55,0); cam.rotation=Vector3(fp_pitch,cam_yaw,0)
+		petals.position=player.position+Vector3(0,6,-9)
+		return
 	cam.position=cam.position.lerp(target,min(1.0,6*dt))
 	cam.look_at(player.position+Vector3(0,0,-1.4).rotated(Vector3.UP,cam_yaw)+Vector3(0,(0.3 if indoors else 2.6)+lift*0.85,0))
 	petals.position=player.position+Vector3(0,6,-9)
@@ -2038,6 +2049,11 @@ func build_phone():
 	exit_btn=Button.new(); exit_btn.text="خروج للشارع"; exit_btn.size=Vector2(200,56); exit_btn.position=Vector2(30,vs.y-90); exit_btn.visible=false
 	exit_btn.add_theme_font_override("font",ar); exit_btn.add_theme_font_size_override("font_size",26); exit_btn.pressed.connect(func(): if mode=='play': exit_room()); ui.add_child(exit_btn)
 	phone_btn=Control.new(); phone_btn.position=Vector2(vs.x-150,vs.y-150); ui.add_child(phone_btn)
+	fp_btn=Button.new(); fp_btn.size=Vector2(150,46); fp_btn.position=Vector2(vs.x-165,vs.y-208); fp_btn.add_theme_font_override("font",ar); fp_btn.add_theme_font_size_override("font_size",19); fp_btn.visible=false
+	var fpsb:=StyleBoxFlat.new(); fpsb.bg_color=Color(0.12,0.1,0.25,0.8); fpsb.set_corner_radius_all(14); fpsb.set_border_width_all(2); fpsb.border_color=Color(1,0.85,0.9,0.8)
+	for st in ["normal","hover","pressed"]: fp_btn.add_theme_stylebox_override(st,fpsb)
+	for st in ["font_color","font_hover_color","font_pressed_color"]: fp_btn.add_theme_color_override(st,Color(1,1,1))
+	fp_btn.pressed.connect(func(): set_view(not cam_fp)); ui.add_child(fp_btn)
 	phone_btn.draw.connect(func():
 		var body:=StyleBoxFlat.new(); body.bg_color=Color(0.12,0.12,0.2); body.set_corner_radius_all(15); body.set_border_width_all(3); body.border_color=Color(0.05,0.05,0.1)
 		phone_btn.draw_style_box(body,Rect2(26,4,68,112))
@@ -2979,7 +2995,7 @@ var ctl_sens:=1.0
 var ctl_invy:=false
 var set_tab:=0
 func gfx_load():
-	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy)
+	var cl_:=ALSettings.ctl_load(); ctl_sens=float(cl_.sens); ctl_invy=bool(cl_.invy); cam_fp=bool(cl_.fp)
 	var g:=ALSettings.gfx2_load()
 	var phc:=ALSettings.phone_load(); ph_wp=int(phc.wp); ph_dark=bool(phc.dark)
 	gfx_auto=g.auto; fps_on=g.fps
@@ -3070,6 +3086,12 @@ func set_note(t:String,y:int,vs:Vector2):
 	var l:=lbl(t,20,Vector2(20,y),Color(1,1,1,0.9)); l.custom_minimum_size=Vector2(vs.x-40.0,0); l.size=Vector2(vs.x-40.0,300); l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; l.text_direction=Control.TEXT_DIRECTION_RTL; l.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT; app_layer.add_child(l)
 var gx_state:Label=null
 var gx_scroll:ScrollContainer=null
+func set_view(fp:bool):
+	cam_fp=fp; fp_pitch=0.0
+	if player!=null: player.visible=not fp
+	if cam!=null: cam.fov=(72.0 if fp else 55.0)
+	if fp_btn!=null: fp_btn.text=("منظور: أول" if fp else "منظور: ثالث")
+	ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp)
 func gx_refresh():
 	if gx_state: gx_state.text="الإعداد الحالي: "+gfx_name()
 func gx_edit(k:String,v):
@@ -3160,9 +3182,10 @@ func show_settings():
 			set_slider(names_ar[k],vols[k],0.0,1.0,0.05,yy,vs,func(v): vols[kk]=v; apply_vol(kk); save_vols())
 			yy+=84
 	elif set_tab==4:
-		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy))
-		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy); show_settings())
-		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+160,vs)
+		set_slider("حساسية الكاميرا",ctl_sens,0.4,2.5,0.1,y0,vs,func(v): ctl_sens=v; ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp))
+		app_btn("قلب اتجاه الكاميرا: "+("شغال" if ctl_invy else "مقفول"),Vector2(20,y0+96),Vector2(w,56),Color(0.85,1,0.85),func(): ctl_invy=not ctl_invy; ALSettings.ctl_save(ctl_sens,ctl_invy,cam_fp); show_settings())
+		app_btn("منظور اللعب: "+("أول (من عيون الشخصية)" if cam_fp else "ثالث (من ورا الشخصية)"),Vector2(20,y0+166),Vector2(w,56),Color(1,0.95,0.7),func(): set_view(not cam_fp); show_settings())
+		set_note("المشي: اسحب الدائرة على اليسار.\nالكاميرا: اسحب في أي مكان على اليمين.",y0+240,vs)
 	else:
 		set_note("Anime Life - حياة في طوكيو\n\nشكر وتقدير (كله مجاني):\nالشخصيات: VRoid Project / pixiv (CC0)\nالسيارات والمباني والصوت: Kenney (CC0)\nواجهات الشوارع اليابانية: 3DAssets.dev Izakaya Alley (CC0)\nمباني الأفق: Assets by Kobo Assets\nموسيقى المطر: WAFU Sound Works Vol.31 (ذكاء اصطناعي + تعديل بشري)\nالسما: Poly Haven – Belfast Sunset (CC0)",y0-10,vs)
 # audio
