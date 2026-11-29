@@ -3004,9 +3004,9 @@ func enter_room(kind:String):
 		sun.shadow_enabled=false; env.glow_enabled=false
 	env.ambient_light_color=Color(1,0.86,0.68); env.ambient_light_energy=0.55; sun.light_energy=0.55
 	if newint_ok(kind):
-		env.ambient_light_color=Color(1,0.93,0.82); env.ambient_light_energy=0.95; sun.light_energy=0.7
+		env.ambient_light_color=Color(1,0.93,0.82); env.ambient_light_energy=0.8; sun.light_energy=0.5
 		if get_node_or_null('hl_'+kind)==null:
-			var NL:=OmniLight3D.new(); NL.name='hl_'+kind; NL.light_color=Color(1,0.92,0.8); NL.light_energy=0.9; NL.omni_range=float(NEWINT[kind].hx)*1.7; NL.shadow_enabled=false
+			var NL:=OmniLight3D.new(); NL.name='hl_'+kind; NL.light_color=Color(1,0.92,0.8); NL.light_energy=0.75; NL.omni_range=float(NEWINT[kind].hx)*1.7; NL.shadow_enabled=false
 			NL.position=room_org[kind]+Vector3(0,3.4,0); add_child(NL)
 	if kind=='home' or kind=='homeg':
 		env.ambient_light_color=Color(1,0.92,0.8); env.ambient_light_energy=0.9; sun.light_energy=0.8
