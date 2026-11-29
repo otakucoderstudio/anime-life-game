@@ -159,7 +159,7 @@ func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 	var len:=absf(t1-t0); var mid:=(t0+t1)*0.5
 	var P=func(off:float,t:float,y:float)->Vector3: return Vector3(c+off,y,t) if ns else Vector3(t,y,c+off)
 	var S=func(w:float,l:float,h:float)->Vector3: return Vector3(w,h,l) if ns else Vector3(l,h,w)
-	box(self,S.call(9.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
+	box(self,S.call(13.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
 	# segments between gaps
 	var lo:=minf(t0,t1); var hi:=maxf(t0,t1)
 	var cuts:=[[lo,hi]]
@@ -175,9 +175,9 @@ func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
 		var l2:float=sg[1]-sg[0]; var m2:float=(sg[0]+sg[1])*0.5
 		if l2<0.5: continue
 		for side in [-1,1]:
-			box(self,S.call(0.14,l2,0.01),Color(1,1,1),P.call(side*4.0,m2,0.02),false)
-			box(self,S.call(5.4,l2,0.35),Color(0.8,0.76,0.72),P.call(side*7.5,m2,0.0),false)
-			box(self,S.call(0.4,l2,0.5),Color(0.72,0.7,0.68),P.call(side*4.9,m2,0.05),false)
+			box(self,S.call(0.14,l2,0.01),Color(1,1,1),P.call(side*6.0,m2,0.02),false)
+			box(self,S.call(5.4,l2,0.35),Color(0.8,0.76,0.72),P.call(side*9.6,m2,0.0),false)
+			box(self,S.call(0.4,l2,0.5),Color(0.72,0.7,0.68),P.call(side*6.9,m2,0.05),false)
 		var n:=int(l2/4.0)
 		for k in range(n): box(self,S.call(0.12,2.2,0.01),Color(0.98,0.98,0.9),P.call(0.0,sg[0]+2.0+k*4.0,0.02),false)
 func overlaps(a0:float,a1:float,gaps:Array)->bool:
@@ -198,7 +198,7 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		if ResourceLoader.exists("res://models/kobo/"+bn+".glb"):
 			var bk:Node3D=(load("res://models/kobo/"+bn+".glb") as PackedScene).instantiate(); bk.position=pos+(Vector3(side*4.0,0,6.0) if ns else Vector3(6.0,0,side*4.0)); bk.rotation_degrees.y=ry; add_child(bk)
 		else:
-			var fpos:=Vector3(c+side*16.6,0,t) if ns else Vector3(t,0,c+side*16.6)
+			var fpos:=Vector3(c+side*15.3,0,t) if ns else Vector3(t,0,c+side*15.3)
 			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
 			code_facade(fpos,fry,7.8+float((idx*2+(1 if side>0 else 0))%3)*0.6,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
 	if sak:
@@ -300,7 +300,7 @@ func vending2(p:Vector3,ry:float,body:Color,kind:int=0):
 	solids.append([Vector2(p.x,p.z),0.5])
 
 func shop(side:int,z:float,kind:int):
-	var fx=side*(13.5-3.55)
+	var fx=side*11.7
 	var ry=90.0 if side<0 else -90.0
 	if kind%4==0:
 		for q in range(3):
@@ -466,7 +466,7 @@ func facade_detail(side:int,z:float,i:int):
 	var cols:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var w:String=words[(i*3+(1 if side>0 else 0))%words.size()]
 	var c:Color=cols[(i+(1 if side>0 else 0))%cols.size()]
-	var x:=side*9.3; var y:=5.8+float(i%3)*1.2; var zz:=z+2.0
+	var x:=side*11.7; var y:=5.8+float(i%3)*1.2; var zz:=z+2.0
 	var txt:=""
 	for k in range(w.length()): txt+=w[k]+("\n" if k<w.length()-1 else "")
 	var hgt:=0.95*w.length()+0.4
@@ -474,11 +474,11 @@ func facade_detail(side:int,z:float,i:int):
 	glow_box(Vector3(1.32,hgt+0.12,0.06),c,Vector3(x,y,zz-0.08),3.5)
 	var l:=Label3D.new(); l.text=txt; l.font=jp; l.font_size=96; l.pixel_size=0.0095; l.position=Vector3(x,y,zz+0.075); l.modulate=Color(1,1,1); l.outline_modulate=c.darkened(0.6); l.outline_size=10; l.shaded=false; add_child(l)
 	for r in range(3):
-		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*9.62,3.6+r*1.2,z-1.5),false)
+		box(self,Vector3(0.7,0.4,0.5),Color(0.78,0.8,0.82),Vector3(side*12.0,3.6+r*1.2,z-1.5),false)
 
 func street_props(side:int,z:float,i:int):
 	var ry:float=90.0 if side<0 else -90.0
-	var fx:float=side*8.7
+	var fx:float=side*11.9
 	var ln:=izk("round_paper_lantern" if i%2==0 else "cylindrical_paper_lantern",Vector3(fx-side*0.6,2.6,z-0.2),ry,1.3)
 	glow_node(ln,Color(1.0,0.55,0.25),2.2)
 	var ln2:=izk("round_paper_lantern",Vector3(fx-side*0.6,2.6,z+3.6),ry,1.3)
@@ -486,9 +486,9 @@ func street_props(side:int,z:float,i:int):
 	if i%2==1:
 		izk("noren_curtain",Vector3(fx-side*0.15,2.2,z+0.5),ry)
 	if i%3==0:
-		izk("a_frame_pavement_sign",Vector3(side*7.2,0,z+1.5),ry+20.0)
+		izk("a_frame_pavement_sign",Vector3(side*10.8,0,z+1.5),ry+20.0)
 	if i%4==2:
-		izk("utility_pole_with_transformer",Vector3(side*8.2,0,z-3.0),ry)
+		izk("utility_pole_with_transformer",Vector3(side*11.6,0,z-3.0),ry)
 func glow_node(n:Node,c:Color,e:float):
 	for mi in n.find_children('*','MeshInstance3D',true,false):
 		var m:=StandardMaterial3D.new(); m.albedo_color=c; m.emission_enabled=true; m.emission=c; m.emission_energy_multiplier=e
@@ -509,12 +509,12 @@ func building(side:int,z:float,h:float,c:Color,i:int):
 		kn.rotation_degrees.y=90.0 if side<0 else -90.0
 		add_child(kn)  # natural Kobo palette colours, no tint
 	else:
-		code_facade(Vector3(side*12.9,0,z),90.0 if side<0 else -90.0,7.8+float((i*2+(1 if side>0 else 0))%3)*0.6,h,c,i)
+		code_facade(Vector3(side*15.3,0,z),90.0 if side<0 else -90.0,7.8+float((i*2+(1 if side>0 else 0))%3)*0.6,h,c,i)
 	var jpf:Font=load("res://fonts/jp.ttf")
 	var jw:=["ラーメン","居酒屋","カラオケ","薬局","書店","喫茶","ゲーム","寿司"]
 	var jc:=[Color(1.0,0.3,0.4),Color(0.2,0.8,1.0),Color(1.0,0.8,0.2),Color(0.5,1.0,0.5),Color(1.0,0.5,0.9)]
 	var jcol:Color=jc[(i+(1 if side>0 else 0))%jc.size()]
-	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*9.55,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
+	tag(jw[(i*3+(1 if side>0 else 0))%jw.size()],Vector3(side*11.95,3.1,z),90.0*side if side>0 else 90.0,0.014,jcol.lightened(0.3),jpf,jcol.darkened(0.5))
 	street_props(side,z,i)
 	if i%2==0: facade_detail(side,z,i)
 
@@ -559,12 +559,12 @@ func build_street():
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
-	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(9.0,118.0); wet.mesh=wp
+	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(13.0,118.0); wet.mesh=wp
 	var wm:=StandardMaterial3D.new(); wm.albedo_color=Color(0.25,0.28,0.45,0.42); wm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; wm.metallic=0.9; wm.metallic_specular=1.0; wm.roughness=0.1
 	wet.material_override=wm; wet.position=Vector3(0,0.035,-53); add_child(wet)
 	for c in range(4):
 		var zc=-c*36.0-6
-		for k in range(8): box(self,Vector3(8.0,0.01,0.55),Color(1,1,1),Vector3(0,0.025,zc-k*1.0),false)
+		for k in range(12): box(self,Vector3(12.0,0.01,0.55),Color(1,1,1),Vector3(0,0.025,zc-k*1.0),false)
 	var cols=[Color(0.9,0.84,0.72),Color(0.7,0.78,0.85),Color(0.86,0.7,0.62),Color(0.78,0.82,0.7),Color(0.92,0.9,0.86),Color(0.68,0.66,0.74)]
 	for i in range(10):
 		for side in ([] if i==4 or i==5 else ([-1] if i==1 or i==2 else [-1,1])):
@@ -572,10 +572,10 @@ func build_street():
 			var z=-float(i)*9.5+4
 			building(side,z,h,cols[(i+(1 if side>0 else 0))%cols.size()],i)
 			shop(side,z,i+(1 if side>0 else 0))
-			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*(13.5-3.55)-side*0.7,2.7,z),false)
+			var aw:=box(self,Vector3(1.3,0.08,5.2),[Color(0.9,0.3,0.35),Color(0.3,0.6,0.9),Color(0.35,0.75,0.5),Color(0.97,0.75,0.25)][(i+side+4)%4],Vector3(side*11.0,2.7,z),false)
 			aw.rotation_degrees.z=side*14.0
-			planter(Vector3(side*9.1,0,z+3.2+float((i*3)%3)*0.4),i)
-			planter(Vector3(side*9.1,0,z-3.0),i+2)
+			planter(Vector3(side*11.5,0,z+3.2+float((i*3)%3)*0.4),i)
+			planter(Vector3(side*11.5,0,z-3.0),i+2)
 		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i) if i%2==0 else null
 		if i%2==0: pglb("lamp",Vector3(5.7,0.1,-float(i)*9.5-8.6),0.0)
 		else: pglb("lamp",Vector3(-5.7,0.1,-float(i)*9.5-3.0),180.0)
@@ -1101,9 +1101,9 @@ func build_moto()->Node3D:
 	return n
 func add_bumps():
 	for z in [-26.0,-52.0,-78.0]:
-		for i in range(8):
+		for i in range(12):
 			var c:=Color(0.95,0.8,0.1) if i%2==0 else Color(0.12,0.12,0.12)
-			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-3.15+i*0.9,0.045,z),false)
+			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-4.95+i*0.9,0.045,z),false)
 func update_cars(dt:float):
 	for c in cars:
 		var st:Array=ped_streets[c.si]; var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
@@ -1122,7 +1122,7 @@ func update_cars(dt:float):
 		c.t+=c.dir*sp*dt
 		if c.t>hi: c.t=lo
 		if c.t<lo: c.t=hi
-		var off:float=2.3*c.dir*(1.0 if st[0] else -1.0)
+		var off:float=3.3*c.dir*(1.0 if st[0] else -1.0)
 		var n:Node3D=c.n
 		n.position=Vector3(st[1]+off,0.0,c.t) if st[0] else Vector3(c.t,0.0,st[1]+off)
 		n.rotation.y=atan2(0.0,c.dir) if st[0] else atan2(c.dir,0.0)
@@ -1137,7 +1137,7 @@ func spawn_peds():
 		if i%2==0: g=make_girl(skins[i%3],hairs[(i*2)%5],outf[i%5],outf[(i+2)%5],outf[(i+3)%5],i%4==0)
 		else: g=make_boy(skins[(i+1)%3],hairs[(i*3)%5],i%3==0,outf[(i+1)%5])
 		add_child(g.root)
-		peds.append({"d":g,"si":i%5,"t":rng.randf_range(-100,-5),"off":(7.5 if i%2==0 else -7.5),"dir":(1.0 if i%3==0 else -1.0),"ph":rng.randf()*6.0})
+		peds.append({"d":g,"si":i%5,"t":rng.randf_range(-100,-5),"off":(9.6 if i%2==0 else -9.6),"dir":(1.0 if i%3==0 else -1.0),"ph":rng.randf()*6.0})
 		place_ped(peds[-1])
 func ped_pos(p:Dictionary)->Vector3:
 	var st:Array=ped_streets[p.si]
@@ -1166,7 +1166,7 @@ func update_peds(dt:float):
 			if best>=0:
 				p.si=best; var s3:Array=ped_streets[best]
 				var pt:float=(player.position.z if s3[0] else player.position.x)+randf_range(25,45)*(1.0 if randf()<0.5 else -1.0)
-				p.t=clampf(pt,minf(s3[2],s3[3]),maxf(s3[2],s3[3])); p.off=7.5*(1.0 if randf()<0.5 else -1.0)
+				p.t=clampf(pt,minf(s3[2],s3[3]),maxf(s3[2],s3[3])); p.off=9.6*(1.0 if randf()<0.5 else -1.0)
 				if d>1e8: pass
 		place_ped(p)
 		var deep:bool=fmod(hud_min/60.0,24.0)<4.5
@@ -1551,7 +1551,7 @@ func _physics_process(_d):
 		if frames>=20 and frames<60 and 'carc' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-5); get_tree().root.set_meta('x',true); cars[0].t=-30.0; var cp:Vector3=cars[0].n.position; cam.fov=45; cam.position=cp+Vector3(-3.6,1.5,-6.0); cam.look_at(cp+Vector3(0,0.8,0))
 		if frames==20 and 'veh' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-14); cars[8].t=-27.0; cars[9].t=-33.0
 		if frames==20 and 'cars' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-22); cars[0].t=-30.0; cars[1].t=-34.0
-		if frames==20 and 'greet' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; peds[0].si=0; peds[0].off=7.5; peds[0].t=-20.0; player.position=Vector3(7.5,0,-16.5)
+		if frames==20 and 'greet' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; peds[0].si=0; peds[0].off=9.6; peds[0].t=-20.0; player.position=Vector3(9.6,0,-16.5)
 		if frames==20 and 'talk' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(-68.5,0,-17.5)
 		if frames==30 and 'talk' in OS.get_cmdline_user_args(): start_scene('w1','',npcs[5].lines)
 		if frames==20 and 'momo' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6)
@@ -1589,7 +1589,7 @@ var sun:DirectionalLight3D
 var env_t:=0.0
 var season_i:=-1
 var env:Environment
-var bnd:=Rect2(-8.5,-120,17,126)
+var bnd:=Rect2(-10.6,-120,21.2,126)
 var in_room:=''
 var room_pts:=[]
 var room_org:={}
@@ -2124,7 +2124,7 @@ func enter_room(kind:String):
 		door_mats[kind]=true; glow_box(Vector3(1.6,0.04,0.5),Color(0.5,1.0,0.7),o+Vector3(0,0.03,3.8),1.8)
 	sfx('bong'); play_bg('cafe' if kind=='cafe' else 'street')
 func exit_room():
-	in_room=''; bnd=Rect2(-8.5,-120,17,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
+	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
 
 var app_layer:Control
