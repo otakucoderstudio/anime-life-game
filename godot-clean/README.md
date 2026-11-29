@@ -7,5 +7,5 @@ Fresh Godot 4.3 project, same game. Phase 0: foundation and performance budget.
 Phone performance is unmeasured until a device reports numbers from the overlay.
 
 Phase 2: home ground floor (one mesh, one draw call) + front-door walk-out to the street, and walk back in at the gate.
-Known gaps: interior has only floor + outer-wall collision (inner walls are visual only), no front door model in the doorway yet, house exterior has a box collider that is a guess.
+Phase 2b: interior wall + furniture collision built from the mesh itself (vertical faces 0.2-2.2 m). Known gaps: no front door model in the doorway, house exterior box collider is a guess.
 World plan: places (cafe, konbini, library, metro, shops...) are added one at a time as separate scenes after the street is proven on the phone.
