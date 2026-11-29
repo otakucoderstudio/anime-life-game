@@ -85,8 +85,8 @@ func _ready():
 	var s:=Sky.new(); var psm:=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
 	env.background_mode=Environment.BG_SKY; env.sky=s
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36
-	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=1.2; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
-	env.fog_enabled=true; env.fog_light_color=Color(0.86,0.92,1.0); env.fog_density=0.005
+	env.glow_enabled=true; env.glow_intensity=0.3; env.glow_bloom=0.06; env.glow_hdr_threshold=1.55; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.6; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
+	env.fog_enabled=true; env.fog_light_color=Color(0.86,0.92,1.0); env.fog_density=0.005; env.fog_sky_affect=0.45
 	var we:=WorldEnvironment.new(); we.environment=env; add_child(we)
 	sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-26,-48,0); sun.light_color=Color(1,0.84,0.6); sun.light_energy=0.7; sun.shadow_enabled=true; sun.directional_shadow_max_distance=38; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.shadow_blur=1.6; sun.light_energy=0.85; sun.shadow_opacity=0.75; add_child(sun)
 	if OS.has_feature('mobile'):
@@ -437,9 +437,35 @@ func skyline():
 			add_child(n); sky_nodes.append(n)
 			z-=36.0+float((k*5)%4)*4.0; k+=1
 
+func build_horizon():
+	# distant city silhouette ring: flat unlit boxes, no shadows, nearly free
+	var bm:=StandardMaterial3D.new(); bm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; bm.albedo_color=Color(0.45,0.38,0.6)
+	var rng:=RandomNumberGenerator.new(); rng.seed=7
+	var cen:=Vector3(0,0,-55)
+	for i in range(30):
+		var ang:=TAU*float(i)/30.0+rng.randf_range(-0.05,0.05)
+		var r:=rng.randf_range(135.0,158.0)
+		var w:=rng.randf_range(10.0,24.0); var h:=rng.randf_range(9.0,40.0)
+		var b:=BoxMesh.new(); b.size=Vector3(w,h,w*rng.randf_range(0.7,1.2))
+		var mi:=MeshInstance3D.new(); mi.mesh=b; mi.material_override=bm; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position=cen+Vector3(sin(ang)*r,h*0.5-0.5,cos(ang)*r); add_child(mi)
+	# one tall tower landmark on the skyline
+	var tw:=MeshInstance3D.new(); var twm:=BoxMesh.new(); twm.size=Vector3(5.0,78.0,5.0); tw.mesh=twm; tw.material_override=bm; tw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; tw.position=cen+Vector3(52,38.5,-148.0); add_child(tw)
+	var tw2:=MeshInstance3D.new(); var tm2:=BoxMesh.new(); tm2.size=Vector3(2.0,96.0,2.0); tw2.mesh=tm2; tw2.material_override=bm; tw2.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; tw2.position=cen+Vector3(52,48.0,-148.0); add_child(tw2)
+	# horizon haze: two open cylinder shells with a vertical alpha gradient, sky-tinted
+	for k in range(2):
+		var rad:float=128.0 if k==0 else 168.0
+		var strong:float=0.35 if k==0 else 0.8
+		var cyl:=CylinderMesh.new(); cyl.top_radius=rad; cyl.bottom_radius=rad; cyl.height=40.0; cyl.radial_segments=48; cyl.rings=1; cyl.cap_top=false; cyl.cap_bottom=false
+		var g:=Gradient.new(); g.offsets=PackedFloat32Array([0.0,0.5,1.0]); g.colors=PackedColorArray([Color(1,1,1,strong),Color(1,1,1,strong*0.5),Color(1,1,1,0.0)])
+		var gt:=GradientTexture2D.new(); gt.gradient=g; gt.fill_from=Vector2(0.5,1.0); gt.fill_to=Vector2(0.5,0.0); gt.width=4; gt.height=128
+		var hm:=StandardMaterial3D.new(); hm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; hm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; hm.cull_mode=BaseMaterial3D.CULL_FRONT; hm.albedo_color=Color(0.94,0.82,0.92); hm.albedo_texture=gt
+		var haze:=MeshInstance3D.new(); haze.mesh=cyl; haze.material_override=hm; haze.position=cen+Vector3(0,6.0,0); haze.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(haze)
+
 func build_street():
 	batching=true
 	skyline()
+	build_horizon()
 	make_doors()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
