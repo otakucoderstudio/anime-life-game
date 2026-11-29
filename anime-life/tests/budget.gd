@@ -1,0 +1,22 @@
+extends SceneTree
+# Budget test: loads the district, measures draw calls and triangles at fixed spots, fails (exit 1) when over budget.
+# Run: godot --path anime-life -s res://tests/budget.gd   (software renderer is fine, numbers are renderer independent)
+const MAX_DRAWS := 100
+const MAX_PRIMS := 250000
+func _initialize():
+	var m = load("res://world/main.tscn").instantiate()
+	root.add_child(m)
+	for i in 5: await process_frame
+	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60)}
+	var fail := false
+	for k in spots:
+		m.player.global_position = spots[k]
+		m.player.set_physics_process(true)
+		for i in 6: await process_frame
+		var rs := RenderingServer
+		var d: int = rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var p: int = rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		var ok := d <= MAX_DRAWS and p <= MAX_PRIMS
+		if not ok: fail = true
+		print("BUDGET %-8s draws=%d prims=%d %s" % [k, d, p, "OK" if ok else "OVER"])
+	quit(1 if fail else 0)

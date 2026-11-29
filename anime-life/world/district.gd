@@ -10,6 +10,7 @@ func build() -> void:
 	_ground()
 	_roads()
 	_lots()
+	_traffic_lights()
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -126,6 +127,22 @@ func _roads() -> void:
 				else:
 					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
 				p += 5.0
+	# plain zebra stripes (placeholder marking, not a Hotaru design) on N-S roads just outside each E-W road
+	for r in roads:
+		if r.axis != "z": continue
+		var sp2 := _span(r)
+		for o in roads:
+			if o.axis != "x": continue
+			var osp := _span(o)
+			if r.at < osp.x or r.at > osp.y: continue
+			if o.has("gap") and r.at > o.gap[0] and r.at < o.gap[1]: continue
+			if o.at < sp2.x + 4.0 or o.at > sp2.y - 4.0: continue
+			for side in [-1.0, 1.0]:
+				var zc: float = o.at + side * (rw / 2 + 2.0)
+				var k := -5.5
+				while k <= 5.5:
+					_quad(paint, r.at + k - 0.25, r.at + k + 0.25, zc - 1.5, zc + 1.5, 0.08)
+					k += 1.0
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
@@ -221,3 +238,17 @@ func _aabb(n: Node) -> AABB:
 		out = a if first else out.merge(a)
 		first = false
 	return out
+
+func _traffic_lights() -> void:
+	var ps = load("res://assets/models/layout/traffic_light.glb")
+	if ps == null: return
+	var tl: Dictionary = data.traffic_lights
+	for zc in tl.z_centres:
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var inst: Node3D = ps.instantiate()
+				inst.name = "TL_%d_%d_%d" % [int(zc), int(sx), int(sz)]
+				add_child(inst)
+				inst.position = Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)
+				# placeholder facing: look at the junction centre (Hotaru has not given the facing rule)
+				inst.look_at(Vector3(0, 0.35, zc), Vector3.UP)
