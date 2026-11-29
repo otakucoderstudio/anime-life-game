@@ -154,7 +154,7 @@ func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
 
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
 	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]

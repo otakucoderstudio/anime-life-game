@@ -11,6 +11,7 @@ func _initialize():
 		for i in 4: await process_frame
 		if m.inside_kind != dr.kind: print("REACH ", dr.kind, " could not enter"); continue
 		var sp: Dictionary = m.interior_specs[dr.kind]
+		print("SPEC ", dr.kind, " ", sp)
 		var org: Vector3 = m.interior.global_position
 		var space: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
 		var q := PhysicsShapeQueryParameters3D.new()

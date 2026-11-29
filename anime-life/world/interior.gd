@@ -28,10 +28,13 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if colliders.has(k):
 		for b in colliders[k].boxes:
 			if String(b.id).ends_with("_pit"): continue  # metro track pit already lies outside the walkable bounds
-			# boxes are shrunk 0.15 m per side (x and z) so chair clusters stay walkable, as in the old game
-			var sx: float = float(b.size[0]) - 0.3
-			var sz: float = float(b.size[2]) - 0.3
-			if sx <= 0.0 or sz <= 0.0: continue
+						# Hotaru v1.1: only chairs and stools (0.40 m boxes) may shrink, to about 0.25 m
+			var sx: float = float(b.size[0]); var sz: float = float(b.size[2])
+			if sx <= 0.46 and sz <= 0.46:
+				sx = 0.25; sz = 0.25
+			# TEMPORARY: the cafe aisles are too tight even with that (only 23% reachable). Shrink every box 0.15 per side until Hotaru's cafe v3.1 (0.8 m aisle) arrives.
+			if k in TIGHT:
+				sx = maxf(float(b.size[0]) - 0.3, 0.1); sz = maxf(float(b.size[2]) - 0.3, 0.1)
 			_solid(Vector3(b.center[0], b.center[1], b.center[2]), Vector3(sx, b.size[1], sz))
 	var o := OmniLight3D.new(); o.position = Vector3(0, 3.4, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
@@ -41,8 +44,10 @@ func _solid(c: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
 
-# konbini_16 in colliders-v1 sits right inside the door (x 0.8 to 2.6, z -3.05 to -2.35), so the spawn is moved 0.6 m toward the room centre until Hotaru fixes the collider or door
-const SPAWN_DX := {"konbini": -0.6}
+# rooms whose v1.1 boxes leave unreachable pockets (cafe: only 23% reachable): every box shrunk 0.15 per side until Hotaru sends the cafe v3.1 with a 0.8 m aisle
+const TIGHT := ["cafe"]
+# spawn offset from the door x, per room (none needed now that colliders v1.1 split konbini_16)
+const SPAWN_DX := {}
 func spawn_point() -> Vector3:
 	return global_position + Vector3(door_x + SPAWN_DX.get(kind, 0.0), 0.1, -hz + 0.7)
 

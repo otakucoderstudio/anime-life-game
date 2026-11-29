@@ -40,9 +40,9 @@ func _ready():
 	district = d
 	add_child(d)
 	d.build()
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
-	doors = district.data.doors.duplicate()
+	doors = []
 	var have := {}
 	for dd in doors: have[dd.kind] = true
 	for dd in doors:
@@ -62,7 +62,7 @@ func _ready():
 		if l.get("door_x") != null and l.get("door_z") != null: dp = Vector3(l.door_x, 0, l.door_z)
 		var rp := dp + fdir * 1.9
 		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
-		interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
+		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
 	colliders = JSON.parse_string(FileAccess.get_file_as_string("res://docs/hotaru/colliders-v1/colliders.json"))
 	player = PlayerScript.new()
 	player.name = "Player"
