@@ -283,8 +283,29 @@ func build_park():
 		sakura(Vector3(16.0+k*7.0+(k%2)*2.0,0.1,-2.2-(k%3)*0.6),k+3)
 		sakura(Vector3(18.0+k*7.0,0.1,-18.5+(k%2)*0.4),k+1)
 	for k in range(4): sakura(Vector3(27.0+k*10.0,0.1,-10.5+(1 if k%2==0 else -1)*5.0),k+9)
+func build_lanes():
+	# Hotaru side lanes, added inside the empty blocks of the old street ring (no old road is moved)
+	var gAv:=[Vector2(-47.25,-30.25)]
+	strip(true,-40.0,-1.5,-91.5,gAv)                       # West Lane
+	strip(true,40.0,-20.0,-91.5,[Vector2(-47.25,-30.25)])  # Sakura Lane (south of the park)
+	strip(false,-2.0,-48.5,-8.5,[])                         # North Connector, west half
+	# lane-side lamps and sakura
+	for k in range(4):
+		var zz:=-6.0-float(k)*17.0
+		pglb("lamp",Vector3(-33.4,0.1,zz-30.0 if zz<-20.0 else zz),0.0)
+	for k in range(4):
+		sakura(Vector3(-47.5,0.1,-8.0-float(k)*20.0),k+20)
+		sakura(Vector3(47.5,0.1,-26.0-float(k)*17.0),k+30)
+	var rows:=["house_villa","house_cottage","house_bungalow","house_minka","house_duplex"]
+	for k in range(4):
+		var hn:String=rows[k%rows.size()]
+		if not HOUSE_DEPTH.has(hn) or not ResourceLoader.exists("res://models/kbld/"+hn+".glb"): continue
+		var hd:float=HOUSE_DEPTH[hn]; var hz:=-58.0-float(k)*11.0; var hx:=29.5-hd*0.5
+		kglb("res://models/kbld/"+hn+".glb",Vector3(hx,0,hz),90.0)
+		occ_put(hx-hd*0.5,hx+hd*0.5,hz-4.8,hz+4.8)
 func build_world():
 	build_park()
+	build_lanes()
 	var gA:=Vector2(-28.8,-48.7); var gB:=Vector2(-90,-110)
 	# N-S side streets
 	for x0 in [-70.0,70.0]:
@@ -294,7 +315,7 @@ func build_world():
 			world_row(true,x0,-float(i)*9.5+4,i+int(x0)%7,i%2==0)
 	# E-W avenues
 	for z0 in [-38.75,-100.0]:
-		var gx:=[Vector2(-10.2,10.2),Vector2(59.8,80.2),Vector2(-80.2,-59.8)]
+		var gx:=[Vector2(-10.2,10.2),Vector2(59.8,80.2),Vector2(-80.2,-59.8),Vector2(-46.5,-33.5),Vector2(33.5,46.5)]
 		strip(false,z0,-112.0,112.0,gx)
 		var m:=-12
 		while m<=11:
@@ -607,6 +628,8 @@ func kbuild(pos:Vector3,ry:float,k:int):
 	add_child(n)
 
 func skyline():
+	# The old backdrop towers sat at x +-33..39, exactly where the Hotaru side lanes run now. The lanes' houses and the outer street rows replace them.
+	return
 	var names:=["tb_mansion_10f_01","tb_office_building_8f_01","tb_tower_mansion_24f_01","tb_tenant_building_7f_01","tb_mansion_10f_01_b","tb_pencil_building_6f_01","tb_office_building_8f_01_c","tb_mansion_5f_01","tb_mansion_10f_01_c","tb_office_building_8f_01_b"]
 	var pal:=[Color(0.98,0.78,0.62),Color(0.66,0.8,0.96),Color(0.96,0.68,0.76),Color(0.7,0.88,0.74),Color(0.97,0.86,0.55),Color(0.76,0.72,0.96)]
 	var k:=0
@@ -626,7 +649,7 @@ func skyline():
 
 # Hotaru street layout v1 (Main Street part): shops, home and apartment placed from Hotaru's table.
 # Front of every model faces -Z, yaw +90 faces -X. Door z positions match the old game's door triggers.
-const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["home_exterior",14.1,-64.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
+const LAYOUT:=[["shop_cafe",14.0,-14.0,90.0],["shop_konbini",-13.4,-18.0,-90.0],["shop_ramen",12.2,-26.0,90.0],["shop_bakery",-12.6,-31.0,-90.0],["shop_supermarket",14.9,-40.0,90.0],["shop_library",-14.9,-46.0,-90.0],["shop_pharmacy",12.6,-53.0,90.0],["shop_boutique",-12.7,-70.0,-90.0],["station_exterior",14.0,-103.0,90.0],["home_exterior",14.1,-64.0,90.0],["apartment_b",-25.0,-56.0,90.0],["house_a",-25.0,-68.0,90.0],["house_b",-25.0,-80.0,90.0],["apartment_a",-12.4,-58.0,-90.0]]
 func layout_main():
 	for zc in [-38.75,-100.0]:
 		for sx in [-1,1]:
@@ -1060,7 +1083,8 @@ func build_title():
 	title_layer=CanvasLayer.new(); title_layer.layer=95; add_child(title_layer)
 	var bg:=ColorRect.new(); bg.color=Color(0.05,0.04,0.13,0.45); bg.size=vs; title_layer.add_child(bg)
 	var hit:=Button.new(); hit.flat=true; hit.size=vs; hit.position=Vector2.ZERO
-	hit.pressed.connect(func(): title_start(false)); title_layer.add_child(hit)
+	if not has_save(): hit.pressed.connect(func(): title_start(false))
+	title_layer.add_child(hit)
 	var lt:=Label.new(); lt.text="Anime Life"; lt.add_theme_font_size_override("font_size",104)
 	lt.add_theme_color_override("font_color",Color(1,1,1)); lt.add_theme_color_override("font_outline_color",Color(0.62,0.24,0.5)); lt.add_theme_constant_override("outline_size",16)
 	lt.position=Vector2(vs.x/2-320,vs.y*0.24); lt.size=Vector2(640,130); lt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(lt)
@@ -1081,12 +1105,18 @@ func build_title():
 	title_on=true; title_t=0.0
 	if ui!=null: ui.visible=false
 func title_start(new_game:bool):
+	if not title_on: return
 	if new_game: ALSave.erase()
 	title_on=false
 	if title_layer!=null: title_layer.visible=false
 	if ui!=null: ui.visible=true
-	if mode=='select' and select_layer!=null: select_layer.visible=true
 	sfx('bong')
+	# a saved game remembers its character: skip the character screen on Continue
+	var sd:=ALSave.read() if not new_game else {}
+	var sw:String=str(sd.get('who',''))
+	if mode=='select' and (sw=='girl' or sw=='boy') and str(sd.get('name',''))!="":
+		pick(sw)
+	elif mode=='select' and select_layer!=null: select_layer.visible=true
 
 # ---- intro: wake up at home, then name the character, then the opening scene
 var intro_layer:CanvasLayer=null
@@ -1520,7 +1550,7 @@ func load_game():
 	for k in d.get('inv',{}): inv[k]=int(d.inv[k])
 	for k in d.get('aff',{}): aff[k]=int(d.aff[k])
 	aff_day=d.get('aff_day',{}); rel_seen=d.get('rel_seen',{})
-	hud_min=float(d.get('min',hud_min)); if d.has('px') and in_room=='': player.position=Vector3(clampf(float(d.px),-8.0,60.0),0,clampf(float(d.pz),-118.0,4.0))
+	hud_min=float(d.get('min',hud_min)); if d.has('px') and in_room=='': player.position=Vector3(clampf(float(d.px),-76.0,76.0),0,clampf(float(d.pz),-118.0,4.0))
 	pname=str(d.get('name',pname))
 	energy=int(d.get('energy',energy))
 	for k in d.get('read',[]): read_ids[k]=true
@@ -1706,7 +1736,7 @@ func _process(dt):
 
 var frames:=0
 
-var walk_rects:=[Rect2(-8.5,-120,17,126),Rect2(8,-19.5,53,18),Rect2(-78.5,-114,17,120),Rect2(61.5,-114,17,120),Rect2(-112,-47.25,224,17),Rect2(-112,-108.5,224,17)]
+var walk_rects:=[Rect2(-48.5,-91.5,17,90),Rect2(31.5,-91.5,17,71.5),Rect2(-48.5,-10.5,40,17),Rect2(-8.5,-120,17,126),Rect2(8,-19.5,53,18),Rect2(-78.5,-114,17,120),Rect2(61.5,-114,17,120),Rect2(-112,-47.25,224,17),Rect2(-112,-108.5,224,17)]
 
 # ---- light physics: solid props + kickable props (custom sim, cheap on weak phones)
 var solids:=[]   # [Vector2 pos, radius]
