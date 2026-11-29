@@ -1048,8 +1048,6 @@ func intro_fly_end():
 	if not fly_on: return
 	fly_on=false
 	if skip_btn!=null: skip_btn.visible=false
-	for d in doors:
-		if d.kind=='home': player.position=Vector3(d.side*6.2,0,d.p.z); break
 	enter_room('home'); save_game()
 	start_scene('room','',[[ 'أنا','يوم جديد في طوكيو... أول يوم في المدرسة الجديدة.',who_pick,[]],['أنا','أفطر الأول ولا أنزل بدري؟',who_pick,[['أفطر وأروق','الصحة',8],['أنزل بدري','الدراسة',8]]]])
 func build_intro():
