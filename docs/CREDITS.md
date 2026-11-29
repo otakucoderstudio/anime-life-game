@@ -42,3 +42,8 @@ Houses and office tower: assets built by Instinct for the Anime Life game. Free 
 Houses and office tower (house_bungalow, cottage, duplex, machiya, minka, villa, aframe, mediterranean, pencil, terrace, office_tower): assets built by Instinct for the Anime Life game. Free to use within this game project only.
 ## Hotaru school
 School building, gate, classroom, corridor and gym: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+
+## Cairo font
+Cairo by The Cairo Project Authors, SIL Open Font License 1.1 (fonts/Cairo-OFL.txt). Used as the game font.
+## Hotaru UI, vehicles and props (m5)
+Phone UI kit, PC icons and window kit, phone nav icons, cars, trucks and emergency vehicles, food and street props: assets built by Instinct for the Anime Life game. Free to use within this game project only.
