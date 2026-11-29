@@ -106,6 +106,15 @@ func _physics_process(_dt: float) -> void:
 		player.touch.hint.text = inside_kind + "  (exit: the door wall)"
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
+		if sp.has("links") and nested_parent == "":
+			for lk in sp.links:
+				var dx: float = absf(lp.x - float(lk.x)); var dz: float = absf(lp.z - float(lk.z))
+				if link_block == String(lk.kind):
+					if dx > 1.4 or dz > 1.2: link_block = ""
+					continue
+				if dx < 0.45 and dz < 0.7:
+					enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
+					return
 		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
 			exit_interior()
 
@@ -126,7 +135,27 @@ func enter(kind: String, ret: Vector3) -> void:
 	player.global_position = it.spawn_point()
 	player.yaw = PI
 
+var nested_parent := ""
+var nested_back := Vector3.ZERO
+var link_block := ""
+
+# Rooms linked from another interior (school corridor -> classroom, gym). Wiring choice by me, Hotaru left the stitching open.
+func enter_nested(kind: String, back_local: Vector3) -> void:
+	var parent := inside_kind; var ret := return_pos
+	interior.queue_free(); interior = null; inside_kind = ""
+	enter(kind, ret)
+	nested_parent = parent; nested_back = back_local
+
 func exit_interior() -> void:
+	if nested_parent != "":
+		var parent := nested_parent; var back := nested_back; var ret := return_pos; var parent_link_kind := inside_kind
+		nested_parent = ""
+		interior.queue_free(); interior = null; inside_kind = ""
+		enter(parent, ret)
+		player.global_position = interior.global_position + back + Vector3(0, 0.1, 0)
+		player.yaw = PI
+		link_block = parent_link_kind
+		return
 	player.global_position = return_pos
 	player.yaw = 0.0
 	player.indoor = false
