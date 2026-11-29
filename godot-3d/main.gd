@@ -89,10 +89,10 @@ func _ready():
 	env=Environment.new()
 	var sky:=ProceduralSkyMaterial.new()
 	sky.sky_top_color=Color(0.2,0.5,0.95); sky.sky_horizon_color=Color(0.8,0.9,1.0); sky.ground_horizon_color=Color(0.85,0.9,0.95); sky.ground_bottom_color=Color(0.6,0.65,0.7)
-	var s:=Sky.new(); var psm:=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
+	var s:=Sky.new(); psm=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
 	env.background_mode=Environment.BG_SKY; env.sky=s
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36
-	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=1.2; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
+	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=0.9; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
 	env.fog_enabled=true; env.fog_light_color=Color(0.86,0.92,1.0); env.fog_density=0.005
 	var we:=WorldEnvironment.new(); we.environment=env; add_child(we)
 	sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-26,-48,0); sun.light_color=Color(1,0.84,0.6); sun.light_energy=0.7; sun.shadow_enabled=true; sun.directional_shadow_max_distance=38; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.shadow_blur=1.6; sun.light_energy=0.85; sun.shadow_opacity=0.75; add_child(sun)
@@ -208,7 +208,8 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		var bp:=Vector3(c+6.3,0.2,t-3) if ns else Vector3(t-3,0.2,c+6.3)
 		bike(bp,90.0 if ns else 0.0,Color(0.3,0.5,0.8)); 
 		var vp:=Vector3(c-6.2,0.2,t+1) if ns else Vector3(t+1,0.2,c-6.2)
-		vending2(vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(0.9,0.2,0.25),0)
+		var vn:=["vending_can","vending_bottle","vending_snack","vending_hot","vending_ice","gachapon"]
+		pglb(vn[idx%vn.size()],vp-Vector3(0,0.2,0),(90.0 if ns else 0.0),Color(1,1,1),Color(1,1,1))
 	if idx%2==0:
 		pole(Vector3(c+5.1,0,t) if ns else Vector3(t,0,c+5.1))
 
@@ -1586,6 +1587,18 @@ var bench_cd:=0.0
 var bench_t:=0.0
 var bench_lb:Label3D=null
 var sun:DirectionalLight3D
+var psm:PanoramaSkyMaterial
+var sky_kind:=""
+var sky_tex:={}
+func set_sky(kind:String):
+	# 2K painted panoramas from the Blender sky batch, swapped by time of day
+	if kind==sky_kind: return
+	if not sky_tex.has(kind):
+		var p:String="res://art/sky/sky_2k_"+kind+".jpg"
+		if not ResourceLoader.exists(p): return
+		sky_tex[kind]=load(p)
+	if psm==null: return
+	psm.panorama=sky_tex[kind]; sky_kind=kind
 var env_t:=0.0
 var season_i:=-1
 var env:Environment
@@ -2458,6 +2471,10 @@ func apply_tod(dt:float):
 	elif h>=11 and h<16: sc=Color(1,0.9,0.7); se=0.78; am=Color(0.7,0.8,1.0); ae=0.38; fog=Color(0.86,0.93,1)
 	elif h>=16 and h<19.5: sc=Color(1,0.62,0.38); se=0.75; am=Color(1,0.78,0.72); ae=0.5; fog=Color(1,0.82,0.7)
 	else: sc=Color(0.5,0.55,0.95); se=0.35; am=Color(0.5,0.55,0.85); ae=0.42; fog=Color(0.35,0.4,0.6)
+	if h>=6 and h<11: set_sky("morning")
+	elif h>=11 and h<16: set_sky("noon")
+	elif h>=16 and h<19.5: set_sky("dusk")
+	else: set_sky("night")
 	var dday:=int(hud_min/1440.0)
 	if dday!=last_dday:
 		if last_dday>=0 and mode=='play' and in_room=='': player_say("يوم جديد: يوم %d"%(dday+1))
