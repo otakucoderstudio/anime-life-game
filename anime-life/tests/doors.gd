@@ -14,6 +14,8 @@ func _initialize():
 			m.player.set_physics_process(true)
 			for i in 20: await process_frame
 			m.player.set_physics_process(false)
+			var rs := RenderingServer
+			print("INTERIOR ", dr.kind, " draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 			var sp: Dictionary = m.interior_specs[dr.kind]
 			cam.global_position = m.interior.global_position + Vector3(0, 7.5, sp.hz + 2.0)
 			cam.look_at(m.interior.global_position + Vector3(0, 0.5, -0.5), Vector3.UP)
