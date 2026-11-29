@@ -10,6 +10,8 @@ var interior: Node3D
 var inside_kind := ""
 var return_pos := Vector3.ZERO
 var interior_specs := {}
+var doors: Array = []
+var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
 const InteriorScript := preload("res://world/interior.gd")
@@ -40,6 +42,27 @@ func _ready():
 	d.build()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
+	doors = district.data.doors.duplicate()
+	var have := {}
+	for dd in doors: have[dd.kind] = true
+	for dd in doors:
+		if not interior_specs.has(dd.kind): interior_specs[dd.kind] = {"kind": dd.kind, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
+	for l in map.lots:
+		if l.kind != "numbered" and l.kind != "school": continue
+		var kd: String = String(l.name).replace("shop_", "").replace("_exterior", "").replace("station", "metro")
+		if l.kind == "school": kd = "school"
+		if have.has(kd): continue
+		have[kd] = true
+		# front of the lot follows the yaw rule (yaw 90 faces -X, -90 faces +X, 180 faces +Z)
+		var fdir := Vector3(-1, 0, 0) if int(l.yaw) == 90 else (Vector3(1, 0, 0) if int(l.yaw) == -90 else Vector3(0, 0, 1))
+		var dp := Vector3(l.cx, 0, l.cz)
+		if fdir.x < 0: dp.x = l.x0 - 0.3
+		elif fdir.x > 0: dp.x = l.x1 + 0.3
+		else: dp.z = l.z1 + 0.3
+		if l.get("door_x") != null and l.get("door_z") != null: dp = Vector3(l.door_x, 0, l.door_z)
+		var rp := dp + fdir * 1.9
+		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
+		interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
 	colliders = JSON.parse_string(FileAccess.get_file_as_string("res://docs/hotaru/colliders-v1/colliders.json"))
 	player = PlayerScript.new()
 	player.name = "Player"
@@ -55,9 +78,9 @@ func _stats():
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	if inside_kind == "":
-		for dr in district.data.doors:
+		for dr in doors:
 			var p := Vector3(dr.p[0], 0, dr.p[2])
-			if dr.kind in InteriorScript.FILES and player.global_position.distance_to(p) < 1.0:
+			if player.global_position.distance_to(p) < 1.0:
 				var ret := Vector3(dr.side * 6.2, 0.1, dr.p[2])
 				if dr.has("ret"): ret = Vector3(dr.ret[0], 0.1, dr.ret[2])
 				enter(dr.kind, ret)
@@ -65,11 +88,12 @@ func _physics_process(_dt: float) -> void:
 	else:
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
-		if lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
+		if lp.z < -float(sp.hz) + 0.25 and absf(lp.x - float(sp.door_x)) < 1.2:
 			exit_interior()
 
 func enter(kind: String, ret: Vector3) -> void:
-	var idx: int = InteriorScript.FILES.keys().find(kind)
+	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
+	var idx: int = kind_idx[kind]
 	var it: Node3D = InteriorScript.new()
 	it.position = Vector3(300.0 + idx * 40.0, 0, 0)
 	add_child(it)

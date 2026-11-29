@@ -5,8 +5,7 @@ func _initialize():
 	root.add_child(m)
 	for i in 5: await process_frame
 	m.player.set_physics_process(false)
-	for dr in m.district.data.doors:
-		if not (dr.kind in m.InteriorScript.FILES): continue
+	for dr in m.doors:
 		m.player.global_position = Vector3(dr.p[0], 0.1, dr.p[2])
 		for i in 4: await process_frame
 		var ok_in: bool = (m.inside_kind == dr.kind)
@@ -22,7 +21,7 @@ func _initialize():
 			for i in 3: await process_frame
 			root.get_viewport().get_texture().get_image().save_png("/tmp/al_in_%s.png" % dr.kind)
 			# walk to the exit: teleport next to the door wall inside
-			m.player.global_position = m.interior.global_position + Vector3(sp.door_x, 0.1, -float(sp.hz) + 0.3)
+			m.player.global_position = m.interior.global_position + Vector3(sp.door_x, 0.1, -float(sp.hz) + 0.2)
 			for i in 4: await process_frame
 		print("DOOR ", dr.kind, " entered=", ok_in, " exited=", m.inside_kind == "", " pos=", m.player.global_position)
 	quit()

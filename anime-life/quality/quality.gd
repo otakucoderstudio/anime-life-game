@@ -9,7 +9,8 @@ const TIERS := [
 var tier := 0
 signal changed
 func _ready():
-	set_tier(0 if OS.has_feature("mobile") else 1)
+	var t := OS.get_environment("AL_TIER")
+	set_tier(int(t) if t != "" else (0 if OS.has_feature("mobile") else 1))
 func set_tier(t:int):
 	tier = clampi(t, 0, TIERS.size() - 1)
 	get_viewport().scaling_3d_scale = float(TIERS[tier].scale)
