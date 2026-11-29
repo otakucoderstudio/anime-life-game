@@ -2975,9 +2975,10 @@ func gfx_load():
 	var g:=ALSettings.gfx2_load()
 	var phc:=ALSettings.phone_load(); ph_wp=int(phc.wp); ph_dark=bool(phc.dark)
 	gfx_auto=g.auto; fps_on=g.fps
-	gfx_set_preset(1)
+	# phones start on Low (30 fps cap, 60% scale); the desktop stays on Medium
+	gfx_set_preset(0 if OS.has_feature('mobile') else 1)
 	if g.has:
-		var base:Dictionary=GFX_PRESETS[clampi(int(g.preset),0,3) if int(g.preset)>=0 else 1].duplicate()
+		var base:Dictionary=GFX_PRESETS[clampi(int(g.preset),0,3) if int(g.preset)>=0 else (0 if OS.has_feature('mobile') else 1)].duplicate()
 		for k in g.s.keys():
 			if base.has(k): base[k]=g.s[k]
 		gs=base; gfx_preset=int(g.preset); gfx_level=clampi(int(gs.tex),0,2) if gfx_preset<0 else gfx_preset

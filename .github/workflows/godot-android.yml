@@ -82,15 +82,15 @@ jobs:
           if-no-files-found: error
 
       # Direct download link on a phone: the asset of the rolling "apk-latest" release.
-      - name: Publish APK to the apk-m6 release
+      - name: Publish APK to the apk-m7 release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-m6
+          tag_name: apk-m7
           name: Anime Life debug APK (m5b)
           body: |
             Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
             ${{ inputs.note }}
             Debug-signed for testing only, not a release build.
-            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-m6/animelife.apk
+            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/apk-m7/animelife.apk
           files: godot-3d/build/animelife.apk
           fail_on_unmatched_files: true
