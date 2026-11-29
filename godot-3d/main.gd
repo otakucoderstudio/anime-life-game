@@ -180,11 +180,22 @@ func pglb(name:String,pos:Vector3,ry:float,tint:=Color(1,1,1),acc:=Color(1,1,1),
 	else:
 		var n:=MeshInstance3D.new(); n.mesh=pmeshes[name]; n.material_override=mt; n.transform=xf; add_child(n)
 
-func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array):
+func strip(ns:bool,c:float,t0:float,t1:float,gaps:Array,ag:Array=[]):
 	var len:=absf(t1-t0); var mid:=(t0+t1)*0.5
 	var P=func(off:float,t:float,y:float)->Vector3: return Vector3(c+off,y,t) if ns else Vector3(t,y,c+off)
 	var S=func(w:float,l:float,h:float)->Vector3: return Vector3(w,h,l) if ns else Vector3(l,h,w)
-	box(self,S.call(13.0,len,0.2),Color(0.36,0.35,0.4),P.call(0.0,mid,-0.1),false)
+	# asphalt: one slab, or segments when asphalt gaps (ag) are given
+	var acuts:=[[minf(t0,t1),maxf(t0,t1)]]
+	for g in ag:
+		var gl2:=minf(g.x,g.y); var gh2:=maxf(g.x,g.y); var na:=[]
+		for sg in acuts:
+			if gh2<=sg[0] or gl2>=sg[1]: na.append(sg)
+			else:
+				if gl2>sg[0]: na.append([sg[0],gl2])
+				if gh2<sg[1]: na.append([gh2,sg[1]])
+		acuts=na
+	for sg in acuts:
+		box(self,S.call(13.0,sg[1]-sg[0],0.2),Color(0.36,0.35,0.4),P.call(0.0,(sg[0]+sg[1])*0.5,-0.1),false)
 	# segments between gaps
 	var lo:=minf(t0,t1); var hi:=maxf(t0,t1)
 	var cuts:=[[lo,hi]]
@@ -248,7 +259,7 @@ func world_row(ns:bool,c:float,t:float,idx:int,sak:bool):
 		else:
 			var fpos:=Vector3(c+side*15.3,0,t) if ns else Vector3(t,0,c+side*15.3)
 			var fry:float=(90.0 if side<0 else -90.0) if ns else (0.0 if side<0 else 180.0)
-			code_facade(fpos,fry,7.8+float((idx*2+(1 if side>0 else 0))%3)*0.6,h,cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
+			code_facade(fpos,fry,7.8+float((idx*2+(1 if side>0 else 0))%3)*0.6,minf(h,15.0),cols[(idx+(1 if side>0 else 0))%cols.size()],idx)
 	if sak:
 		var pp:=Vector3(c-5.9,0,t) if ns else Vector3(t,0,c-5.9)
 		sakura(pp,idx)
@@ -287,9 +298,9 @@ func build_park():
 func build_lanes():
 	# Hotaru side lanes, added inside the empty blocks of the old street ring (no old road is moved)
 	var gAv:=[Vector2(-47.25,-30.25)]
-	strip(true,-40.0,-1.5,-91.5,gAv)                       # West Lane
-	strip(true,40.0,-20.0,-91.5,[Vector2(-47.25,-30.25)])  # Sakura Lane (south of the park)
-	strip(false,-2.0,-48.5,-8.5,[])                         # North Connector, west half
+	strip(true,-40.0,-1.5,-93.5,[Vector2(-47.25,-30.25),Vector2(-8.9,-1.5)])   # West Lane: runs into the connector at the north and into Avenue 2 at the south
+	strip(true,40.0,-20.0,-93.5,[Vector2(-47.25,-30.25)])  # Sakura Lane (south of the park), joins Avenue 2
+	strip(false,-2.0,-48.5,-8.5,[Vector2(-47.0,-33.0)])     # North Connector, west half; its sidewalks stop at the West Lane
 	# lane-side lamps and sakura
 	for k in range(4):
 		var zz:=-6.0-float(k)*17.0
@@ -327,7 +338,9 @@ func build_world():
 	for z0 in [-38.75,-100.0]:
 		var gx:=[Vector2(-10.2,10.2),Vector2(59.8,80.2),Vector2(-80.2,-59.8),Vector2(-46.5,-33.5),Vector2(33.5,46.5)]
 		if z0==-38.75: gx.append(Vector2(-22.0,22.0))   # the shop block (bakery, supermarket, library) stands where this avenue used to cross Main Street
-		strip(false,z0,-112.0,112.0,gx)
+		strip(false,z0,-112.0,112.0,gx,([Vector2(-22.0,22.0)] if z0==-38.75 else []))
+		if z0==-38.75:
+			for ex in [-22.25,22.25]: box(self,Vector3(0.5,0.3,13.0),Color(0.72,0.7,0.68),Vector3(ex,0.05,z0),false)   # curb cap where the avenue stops at the shop block
 		var m:=-12
 		while m<=11:
 			var x:=9.5*float(m)+4.0
@@ -1770,7 +1783,7 @@ func _process(dt):
 
 var frames:=0
 
-var walk_rects:=[Rect2(-48.5,-91.5,17,90),Rect2(31.5,-91.5,17,71.5),Rect2(-48.5,-10.5,40,17),Rect2(-8.5,-120,17,126),Rect2(8,-19.5,53,18),Rect2(-78.5,-114,17,120),Rect2(61.5,-114,17,120),Rect2(-112,-47.25,224,17),Rect2(-112,-108.5,224,17)]
+var walk_rects:=[Rect2(-48.5,-93.5,17,92),Rect2(31.5,-93.5,17,73.5),Rect2(-48.5,-10.5,40,17),Rect2(-8.5,-120,17,126),Rect2(8,-19.5,53,18),Rect2(-78.5,-114,17,120),Rect2(61.5,-114,17,120),Rect2(-112,-47.25,224,17),Rect2(-112,-108.5,224,17)]
 
 # ---- light physics: solid props + kickable props (custom sim, cheap on weak phones)
 var solids:=[]   # [Vector2 pos, radius]
