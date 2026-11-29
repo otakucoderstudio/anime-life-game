@@ -441,6 +441,7 @@ func build_street():
 	batching=true
 	skyline()
 	make_doors()
+	build_traffic_lights()
 	box(self,Vector3(320,0.2,320),Color(0.42,0.62,0.36),Vector3(0,-0.25,-50),false)
 	strip(true,0.0,6.0,-112.0,[Vector2(-28.8,-48.7),Vector2(-90,-110)])
 	var wet:=MeshInstance3D.new(); var wp:=PlaneMesh.new(); wp.size=Vector2(9.0,118.0); wet.mesh=wp
@@ -460,12 +461,12 @@ func build_street():
 			aw.rotation_degrees.z=side*14.0
 			planter(Vector3(side*9.1,0,z+3.2+float((i*3)%3)*0.4),i)
 			planter(Vector3(side*9.1,0,z-3.0),i+2)
-		sakura(Vector3(-5.9,0,-float(i)*9.5-1),i) if i%2==0 else null
+		if i%2==0 and not near_tl(-float(i)*9.5-1): sakura(Vector3(-5.9,0,-float(i)*9.5-1),i)
 		if i%2==0: pglb("lamp",Vector3(5.7,0.1,-float(i)*9.5-8.6),0.0)
 		else: pglb("lamp",Vector3(-5.7,0.1,-float(i)*9.5-3.0),180.0)
 		if i%2==0: solids.append([Vector2(-5.9,-float(i)*9.5-1),0.35]); solids.append([Vector2(5.7,-float(i)*9.5-8.6),0.22])
 		else: solids.append([Vector2(-5.7,-float(i)*9.5-3.0),0.22])
-		sakura(Vector3(5.9,0,-float(i)*9.5-6),i+3) if i%2==1 else null
+		if i%2==1 and not near_tl(-float(i)*9.5-6): sakura(Vector3(5.9,0,-float(i)*9.5-6),i+3)
 		if i%3==0:
 			bike(Vector3(-6.3,0.2,-float(i)*9.5-4),90,Color(0.3,0.5,0.8)); bike(Vector3(-6.3,0.2,-float(i)*9.5-5.0),90,Color(0.85,0.4,0.4))
 			vending2(Vector3(6.2,0.0,-float(i)*9.5+1),-90,Color(0.9,0.2,0.25),0)
@@ -951,7 +952,7 @@ func spawn_cars():
 		var n:=Node3D.new(); add_child(n)
 		var kn:Node3D=(load('res://models/kcar/'+['taxi','sedan','suv','police','delivery','hatchback-sports','sedan','hatchback-sports'][i%8]+'.glb') as PackedScene).instantiate(); n.add_child(kn); kn.rotation_degrees.y=KCAR_YAW; kn.scale=Vector3(1.15,1.15,1.15); toonify(kn,Color(1,1,1),0.008)
 		cars.append({"n":n,"si":defs[i][0],"t":defs[i][1],"dir":defs[i][2]})
-	for d2 in [[0,build_truck(),-45.0,1.0],[0,build_moto(),-10.0,-1.0],[0,build_moto(),-70.0,1.0],[0,build_truck(),30.0,-1.0]]:
+	for d2 in [[0,build_truck(),-45.0,1.0],[0,build_moto(),-10.0,-1.0],[0,build_moto(),-70.0,1.0],[0,build_truck(),30.0,-1.0],[0,build_trailer(),-90.0,1.0],[0,build_trailer(),12.0,-1.0]]:
 		var n2:=Node3D.new(); add_child(n2); n2.add_child(d2[1]); toonify(d2[1],Color(1,1,1),0.008)
 		cars.append({"n":n2,"si":d2[0],"t":d2[2],"dir":d2[3]})
 	add_bumps()
@@ -968,6 +969,15 @@ func build_truck()->Node3D:
 	for z in [1.8,-1.4,-2.1]:
 		for x in [-0.95,0.95]: wheel(n,x,0.38,z,0.38)
 	return n
+func build_trailer()->Node3D:
+	var n:=Node3D.new()
+	box(n,Vector3(2.0,2.0,2.3),Color(0.92,0.93,0.95),Vector3(0,1.35,3.1))
+	box(n,Vector3(1.7,0.5,0.05),Color(0.45,0.7,0.95),Vector3(0,1.75,4.28))
+	box(n,Vector3(2.15,2.5,8.4),Color(0.86,0.88,0.92),Vector3(0,1.85,-2.1))
+	box(n,Vector3(2.2,0.5,8.5),Color(0.72,0.75,0.8),Vector3(0,3.15,-2.1))
+	for z in [3.2,-5.2,-6.1]:
+		for x in [-1.0,1.0]: wheel(n,x,0.42,z,0.42)
+	return n
 func build_moto()->Node3D:
 	var n:=Node3D.new()
 	box(n,Vector3(0.35,0.35,1.2),Color(0.85,0.15,0.2),Vector3(0,0.75,0))
@@ -980,6 +990,46 @@ func add_bumps():
 		for i in range(8):
 			var c:=Color(0.95,0.8,0.1) if i%2==0 else Color(0.12,0.12,0.12)
 			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-3.15+i*0.9,0.045,z),false)
+var tlights:=[]           # [{z, lamps:[StandardMaterial3D x3], ph, state}]
+const TL_POST_Z:=[-36.15,-41.35,-97.4,-102.6]   # kerbside post positions; keep street trees clear of them
+func near_tl(z:float)->bool:
+	for t in TL_POST_Z:
+		if absf(float(t)-z)<4.2: return true
+	return false
+var tl_t:=0.0
+const TL_GREEN:=9.0; const TL_AMBER:=2.0; const TL_RED:=9.0
+func build_traffic_lights():
+	var was:=batching; batching=false
+	for zi in range(2):
+		var z:float=[-38.75,-100.0][zi]
+		var mats:=[]
+		for side in [-1,1]:
+			var g:=Node3D.new(); g.position=Vector3(side*6.3,0,z+2.6*float(side)); add_child(g)
+			box(g,Vector3(0.16,4.4,0.16),Color(0.33,0.32,0.4),Vector3(0,2.2,0))
+			box(g,Vector3(1.0,2.4,0.18),Color(0.16,0.16,0.2),Vector3(-side*0.52,3.45,0))
+			for k in range(3):
+				var c:Color=[Color(1,0.22,0.24),Color(1,0.78,0.2),Color(0.28,1,0.45)][k]
+				var lm:=StandardMaterial3D.new(); lm.albedo_color=c.darkened(0.6); lm.emission_enabled=true; lm.emission=c; lm.emission_energy_multiplier=0.0
+				var mi:=MeshInstance3D.new(); mi.mesh=sph(0.24); mi.material_override=lm
+				mi.position=Vector3(-side*0.52,4.25-float(k)*0.5,0.0); g.add_child(mi)
+				mats.append(lm)
+		tlights.append({"z":z,"lamps":mats,"ph":float(zi)*0.5,"state":0})
+	batching=was
+func update_tlights(dt:float):
+	tl_t+=dt
+	var total:=TL_GREEN+TL_AMBER+TL_RED
+	for t in tlights:
+		var ph:float=fmod(tl_t+float(t.ph)*total,total)
+		var st8:int=0 if ph<TL_GREEN else (1 if ph<TL_GREEN+TL_AMBER else 2)
+		t["state"]=st8
+		var mats:Array=t.lamps
+		for i in range(mats.size()):
+			var lm:StandardMaterial3D=mats[i]
+			var k:int=i%3
+			lm.emission_energy_multiplier=(2.8 if k==st8 else 0.0)
+			var c:Color=[Color(1,0.22,0.24),Color(1,0.78,0.2),Color(0.28,1,0.45)][k]
+			lm.albedo_color=(c if k==st8 else c.darkened(0.62))
+
 func update_cars(dt:float):
 	for c in cars:
 		var st:Array=ped_streets[c.si]; var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
@@ -987,6 +1037,10 @@ func update_cars(dt:float):
 		if st[0] and st[1]==0.0:
 			for bz in [-26.0,-52.0,-78.0]:
 				if absf(c.t-bz)<2.5: sp=3.0
+			for t in tlights:
+				if int(t.get("state",0))>=1:
+					var dz:float=(float(t.z)-c.t)*c.dir
+					if dz>0.0 and dz<7.5: sp=0.0
 		var pp:float=player.position.z if st[0] else player.position.x
 		var lat:float=absf((player.position.x-st[1]) if st[0] else (player.position.z-st[1]))
 		var ahead:float=(pp-c.t)*c.dir
@@ -1146,6 +1200,7 @@ func _process(dt):
 			if ar2: ar2.rotation.z=-0.06-0.05*sin(tt+0.8)
 	if peds.size()>0: update_peds(dt)
 	if cars.size()>0: update_cars(dt)
+	update_tlights(dt)
 	if city_map and city_map.visible and map_layer.visible: city_dot.queue_redraw()
 	if mode!='play':
 		if mode=='scene': return
@@ -1440,6 +1495,8 @@ func _physics_process(_d):
 		if frames==20 and 'newday' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; player.position=Vector3(0,0,-6); env_t=0.0
 		if frames==40 and 'newday' in OS.get_cmdline_user_args(): hud_min=1440.0*2+480.0; env_t=0.0
 		if frames==20 and 'street' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-20)
+		if frames==20 and 'tl' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(3.2,0,-35.0)
+		if frames==20 and 'tlv' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; get_tree().root.set_meta('x',true); cam.fov=52; cam.position=Vector3(0.6,3.1,-26.0); cam.look_at(Vector3(6.3,3.5,-38.75))
 		if frames==20 and 'park' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(34.5,0,-4.5)
 		if frames==20 and 'world' in OS.get_cmdline_user_args(): scene_layer.visible=false; mode='play'; phone_btn.visible=true; player.position=Vector3(0,0,-30)
 		if frames==5 and 'dusk' in OS.get_cmdline_user_args(): hud_min=17.5*60+(14*1440.0 if not "winter" in OS.get_cmdline_user_args() else 22*1440.0); env_t=0.0
