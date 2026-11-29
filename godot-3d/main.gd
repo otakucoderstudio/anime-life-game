@@ -95,7 +95,7 @@ func _ready():
 	var s:=Sky.new(); psm=PanoramaSkyMaterial.new(); psm.panorama=load('res://models/sky.hdr'); s.sky_material=psm
 	env.background_mode=Environment.BG_SKY; env.sky=s
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36
-	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=0.9; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.6; env.adjustment_contrast=1.35; env.adjustment_brightness=1.03
+	env.glow_enabled=true; env.glow_intensity=0.35; env.glow_bloom=0.08; env.glow_hdr_threshold=0.9; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT; env.tonemap_mode=Environment.TONE_MAPPER_FILMIC; env.tonemap_exposure=0.7; env.adjustment_enabled=true; env.adjustment_saturation=1.1; env.adjustment_contrast=1.15; env.adjustment_brightness=1.03
 	env.fog_enabled=true; env.fog_light_color=Color(0.86,0.92,1.0); env.fog_density=0.005
 	var we:=WorldEnvironment.new(); we.environment=env; add_child(we)
 	sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-26,-48,0); sun.light_color=Color(1,0.84,0.6); sun.light_energy=0.7; sun.shadow_enabled=true; sun.directional_shadow_max_distance=38; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.shadow_blur=1.6; sun.light_energy=0.85; sun.shadow_opacity=0.75; add_child(sun)
@@ -1774,11 +1774,17 @@ func _process(dt):
 	# third-person orbit: the look finger turns this yaw/pitch around the player
 	var cdist:=(5.6 if indoors else 6.0)
 	var hv2:bool=(in_room=='home' and home_v2)
-	if hv2: cdist=4.4
+	if hv2: cdist=3.0
 	var hroom:bool=(in_room=='home' or in_room=='homeg')
-	if hroom: cam.fov=64.0   # wider view in the small home rooms
+	if hv2: cam.fov=50.0        # large bedroom 5.2 x 4.6 m: close, steep camera (Hotaru's numbers: fov 50, height 6.2, distance 3.0)
+	elif hroom: cam.fov=64.0
+	elif indoors: cam.fov=50.0
+	elif in_room=='': cam.fov=50.0   # street: narrower lens, spaces feel bigger
 	var lift:=sin(cam_pitch)*cdist
-	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(8.6 if hv2 else (7.6 if hroom else (5.6 if indoors else 3.6)))+lift,0)
+	var target=player.position+Vector3(0,0,cdist).rotated(Vector3.UP,cam_yaw)+Vector3(0,(6.2 if hv2 else (7.6 if hroom else (5.6 if indoors else 3.6)))+lift,0)
+	if indoors and bnd.size.x>0.0 and not cam_fp:
+		# keep the camera over the room: never drift out over the empty space around it
+		target.x=clampf(target.x,bnd.position.x-1.0,bnd.end.x+1.0)
 	if get_tree().root.has_meta("x"): return
 	if cam_fp:
 		cam.position=player.position+Vector3(0,1.55,0); cam.rotation=Vector3(fp_pitch,cam_yaw,0)
@@ -2974,7 +2980,7 @@ func enter_room(kind:String):
 	# no street grass or sky behind a room: a dark warm backdrop so the camera never shows the outside
 	if gq!=null: gq.visible=false
 	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
-		env.background_mode=Environment.BG_COLOR; env.background_color=Color(0.2,0.15,0.15); env.background_energy_multiplier=1.0
+		env.background_mode=Environment.BG_COLOR; env.background_color=Color(0.36,0.28,0.32); env.background_energy_multiplier=1.0
 	# small interiors do not need sun shadows or bloom; this is the biggest cost on a phone GPU
 	if kind in ['home','homeg','cafe','konbini','store','library','boutique','class','metro']:
 		sun.shadow_enabled=false; env.glow_enabled=false
@@ -2986,15 +2992,22 @@ func enter_room(kind:String):
 			NL.position=room_org[kind]+Vector3(0,3.4,0); add_child(NL)
 	if kind=='home' or kind=='homeg':
 		env.ambient_light_color=Color(1,0.92,0.8); env.ambient_light_energy=0.9; sun.light_energy=0.8
-		home_lights(kind); env.adjustment_saturation=1.3
-	if kind=='nagasaki': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.25; loc_lbl.text='ناغاساكي (نسخة أولى)'
-	if kind=='okinawa': env.ambient_light_color=Color(1,0.96,0.9); env.ambient_light_energy=0.36; sun.light_energy=0.6; sun.light_color=Color(1,0.92,0.78); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='أوكيناوا (نسخة أولى)'
-	if kind=='hiroshima': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.42; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.2; loc_lbl.text='هيروشيما (نسخة أولى)'
-	if kind=='sendai': env.ambient_light_color=Color(0.9,0.92,1.0); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.9,0.75); petals.visible=false; env.adjustment_saturation=1.2; loc_lbl.text='سينداي (نسخة أولى)'
-	if kind=='osaka': env.ambient_light_color=Color(0.85,0.7,0.8); env.ambient_light_energy=0.34; sun.light_energy=0.36; sun.light_color=Color(1,0.7,0.6); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='أوساكا (نسخة أولى)'
-	if kind=='shinjuku': env.ambient_light_color=Color(0.78,0.76,0.95); env.ambient_light_energy=0.32; sun.light_energy=0.42; sun.light_color=Color(1,0.88,0.75); petals.visible=false; env.adjustment_saturation=1.3; loc_lbl.text='شينجوكو (اختبار مباني)'
-	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.15; loc_lbl.text='كيوتو (نسخة أولى)'
+		home_lights(kind); env.adjustment_saturation=1.12
+	if kind=='nagasaki': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.1; loc_lbl.text='ناغاساكي (نسخة أولى)'
+	if kind=='okinawa': env.ambient_light_color=Color(1,0.96,0.9); env.ambient_light_energy=0.36; sun.light_energy=0.6; sun.light_color=Color(1,0.92,0.78); petals.visible=false; env.adjustment_saturation=1.12; loc_lbl.text='أوكيناوا (نسخة أولى)'
+	if kind=='hiroshima': env.ambient_light_color=Color(0.95,0.9,0.95); env.ambient_light_energy=0.42; sun.light_energy=0.7; sun.light_color=Color(1,0.85,0.7); petals.visible=false; env.adjustment_saturation=1.08; loc_lbl.text='هيروشيما (نسخة أولى)'
+	if kind=='sendai': env.ambient_light_color=Color(0.9,0.92,1.0); env.ambient_light_energy=0.4; sun.light_energy=0.7; sun.light_color=Color(1,0.9,0.75); petals.visible=false; env.adjustment_saturation=1.08; loc_lbl.text='سينداي (نسخة أولى)'
+	if kind=='osaka': env.ambient_light_color=Color(0.85,0.7,0.8); env.ambient_light_energy=0.34; sun.light_energy=0.36; sun.light_color=Color(1,0.7,0.6); petals.visible=false; env.adjustment_saturation=1.12; loc_lbl.text='أوساكا (نسخة أولى)'
+	if kind=='shinjuku': env.ambient_light_color=Color(0.78,0.76,0.95); env.ambient_light_energy=0.32; sun.light_energy=0.42; sun.light_color=Color(1,0.88,0.75); petals.visible=false; env.adjustment_saturation=1.12; loc_lbl.text='شينجوكو (اختبار مباني)'
+	if kind=='kyoto': env.ambient_light_color=Color(1,0.88,0.75); env.ambient_light_energy=0.42; sun.light_energy=0.62; sun.light_color=Color(1,0.78,0.55); petals.visible=true; env.adjustment_saturation=1.05; loc_lbl.text='كيوتو (نسخة أولى)'
 	if kind in ZONE_KINDS: zone_base[kind]={'am':env.ambient_light_color,'ae':env.ambient_light_energy,'sc':sun.light_color,'se':sun.light_energy}; env_t=0.0
+	if not zone_base.has(kind):
+		# the street time-of-day tween is still running when we walk in: re-apply the room light once it has finished so rooms never open night-blue and black
+		var rk:=kind; var ra:Color=env.ambient_light_color; var re:float=env.ambient_light_energy; var rs:float=sun.light_energy
+		get_tree().create_timer(1.3).timeout.connect(func():
+			if in_room==rk:
+				env.ambient_light_color=ra; env.ambient_light_energy=re; sun.light_energy=rs; sun.light_color=Color(1,0.9,0.78)
+				env.background_energy_multiplier=1.0)
 	for p in room_pts: scene_done.erase(p.key)
 	exit_btn.visible=not (kind=='home' and home_v2)
 	if pc_btn!=null: pc_btn.visible=(in_room=='home' and ResourceLoader.exists('res://icons/pc/pc_start.png'))
@@ -3014,7 +3027,7 @@ func exit_room():
 	env.background_mode=Environment.BG_SKY
 	if yaw_flip: cam_yaw=0.0; yaw_flip=false
 	in_room=''; bnd=Rect2(-10.6,-120,21.2,126); player.position=street_ret; exit_btn.visible=false; if pc_btn!=null: pc_btn.visible=false
-	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.2; loc_lbl.text='شيبويا، طوكيو'
+	petals.visible=true; env_t=0.0; env.ambient_light_color=Color(0.86,0.9,1.0); env.ambient_light_energy=0.36; sun.light_energy=0.85; sun.light_color=Color(1,0.84,0.6); env.adjustment_saturation=1.08; loc_lbl.text='شيبويا، طوكيو'
 	cam.position=player.position+Vector3(0,3.6,6.0); sfx('bong'); play_bg('street')
 	cam.fov=(72.0 if cam_fp else 55.0)
 	apply_gfx()   # brings sun shadows and bloom back after an interior
