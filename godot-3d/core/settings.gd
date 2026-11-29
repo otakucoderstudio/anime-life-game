@@ -7,6 +7,7 @@ extends RefCounted
 const GFX_PATH := "user://gfx.cfg"
 const GFX_VERSION := 2
 const AUDIO_PATH := "user://audio.cfg"
+const CTL_PATH := "user://controls.cfg"
 
 static func gfx_save(auto:bool, fps:bool, level:int) -> void:
 	var c := ConfigFile.new()
@@ -43,3 +44,18 @@ static func vol_save(vols:Dictionary) -> void:
 	for k in vols.keys():
 		cf.set_value("vol", k, vols[k])
 	cf.save(AUDIO_PATH)
+
+static func ctl_load() -> Dictionary:
+	var out := {"sens": 1.0, "invy": false}
+	var cf := ConfigFile.new()
+	if cf.load(CTL_PATH) != OK:
+		return out
+	out["sens"] = clampf(float(cf.get_value("c", "sens", 1.0)), 0.4, 2.5)
+	out["invy"] = bool(cf.get_value("c", "invy", false))
+	return out
+
+static func ctl_save(sens:float, invy:bool) -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("c", "sens", clampf(sens, 0.4, 2.5))
+	cf.set_value("c", "invy", invy)
+	cf.save(CTL_PATH)

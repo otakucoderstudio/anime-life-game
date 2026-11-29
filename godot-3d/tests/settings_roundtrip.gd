@@ -21,7 +21,14 @@ func _initialize() -> void:
 	ALSettings.vol_save({"Music": 0.3, "Ambience": 0.5, "SFX": 1.0})
 	var v1 := ALSettings.vol_load({"Music": 0.8, "Ambience": 0.8, "SFX": 0.8})
 	print("SETTEST vols roundtrip music=", v1.Music, " sfx=", v1.SFX)
-	for p in [ALSettings.GFX_PATH, ALSettings.AUDIO_PATH]:
+	var c0 := ALSettings.ctl_load()
+	print("SETTEST ctl default sens=", c0.sens, " invy=", c0.invy)
+	ALSettings.ctl_save(1.7, true)
+	var c1 := ALSettings.ctl_load()
+	print("SETTEST ctl roundtrip sens=", c1.sens, " invy=", c1.invy)
+	ALSettings.ctl_save(9.0, false)
+	print("SETTEST ctl clamp sens=", ALSettings.ctl_load().sens)
+	for p in [ALSettings.GFX_PATH, ALSettings.AUDIO_PATH, ALSettings.CTL_PATH]:
 		var dir := DirAccess.open("user://")
 		if dir and dir.file_exists(p.get_file()): dir.remove(p.get_file())
 	quit()
