@@ -1,0 +1,67 @@
+extends CanvasLayer
+# Virtual joystick (left half), drag-to-look (right half), view toggle button. Sizes follow the real viewport, so wide phones work.
+signal view_toggled
+var move := Vector2.ZERO
+var _look := Vector2.ZERO
+var _stick_id := -1
+var _look_id := -1
+var _knob := Vector2.ZERO
+const RADIUS := 80.0
+var base: Control
+var knob: Control
+var btn: Button
+
+func _origin() -> Vector2:
+	var s := get_viewport().get_visible_rect().size
+	return Vector2(190, s.y - 170)
+
+func _ready() -> void:
+	layer = 50
+	base = _disc(RADIUS, Color(1, 1, 1, 0.18))
+	knob = _disc(36.0, Color(1, 1, 1, 0.45))
+	add_child(base); add_child(knob)
+	btn = Button.new(); btn.text = "View"; btn.custom_minimum_size = Vector2(130, 70)
+	btn.add_theme_font_size_override("font_size", 24); btn.pressed.connect(func(): view_toggled.emit()); add_child(btn)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	var s := get_viewport().get_visible_rect().size
+	base.position = _origin() - Vector2(RADIUS, RADIUS)
+	knob.position = _origin() - Vector2(36, 36)
+	btn.position = Vector2(s.x - 160, 24)
+
+func _disc(r: float, col: Color) -> Control:
+	var p := Panel.new(); p.custom_minimum_size = Vector2(r * 2, r * 2); p.size = Vector2(r * 2, r * 2)
+	var sb := StyleBoxFlat.new(); sb.bg_color = col; sb.set_corner_radius_all(int(r)); p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+func take_look() -> Vector2:
+	var l := _look; _look = Vector2.ZERO; return l
+
+func _stick_to(pos: Vector2) -> void:
+	var d := (pos - _origin()).limit_length(RADIUS)
+	knob.position = _origin() + d - Vector2(36, 36)
+	move = d / RADIUS
+
+func _input(e: InputEvent) -> void:
+	var half := get_viewport().get_visible_rect().size.x * 0.5
+	var s := get_viewport().get_visible_rect().size
+	if e is InputEventScreenTouch:
+		var pos: Vector2 = e.position
+		if e.pressed:
+			if pos.x < half and _stick_id == -1:
+				_stick_id = e.index; _stick_to(pos)
+			elif pos.x >= half and _look_id == -1 and not Rect2(s.x - 170, 14, 150, 90).has_point(pos):
+				_look_id = e.index
+		else:
+			if e.index == _stick_id:
+				_stick_id = -1; move = Vector2.ZERO; knob.position = _origin() - Vector2(36, 36)
+			elif e.index == _look_id:
+				_look_id = -1
+	elif e is InputEventScreenDrag:
+		if e.index == _stick_id: _stick_to(e.position)
+		elif e.index == _look_id: _look += e.relative
+	elif e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
+		_look += e.relative
