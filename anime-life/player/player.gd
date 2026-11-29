@@ -5,6 +5,7 @@ const SPEED := 5.0
 var cam: Camera3D
 var yaw := 0.0
 var cam_fp := false
+var indoor := false
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_V: cam_fp = not cam_fp
 func _ready():
@@ -28,6 +29,6 @@ func _physics_process(dt: float) -> void:
 		cam.global_position = global_position + Vector3(0, 1.6, 0)
 		cam.global_rotation = Vector3(0, yaw, 0)
 	else:
-		var back := Vector3(0, 3.2, 6.0).rotated(Vector3.UP, yaw)
+		var back := (Vector3(0, 4.6, 3.6) if indoor else Vector3(0, 3.2, 6.0)).rotated(Vector3.UP, yaw)
 		cam.global_position = global_position + back
 		cam.look_at(global_position + Vector3(0, 1.2, 0))

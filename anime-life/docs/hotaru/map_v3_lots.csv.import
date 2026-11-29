@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c1pfa6acv1by2"
+
+[deps]
+
+files=["res://docs/hotaru/map_v3_lots.kind.translation", "res://docs/hotaru/map_v3_lots.name.translation", "res://docs/hotaru/map_v3_lots.x0.translation", "res://docs/hotaru/map_v3_lots.x1.translation", "res://docs/hotaru/map_v3_lots.z0.translation", "res://docs/hotaru/map_v3_lots.z1.translation", "res://docs/hotaru/map_v3_lots.size.translation", "res://docs/hotaru/map_v3_lots.size.translation", "res://docs/hotaru/map_v3_lots.cx.translation", "res://docs/hotaru/map_v3_lots.cz.translation", "res://docs/hotaru/map_v3_lots.origin.translation", "res://docs/hotaru/map_v3_lots.origin.translation", "res://docs/hotaru/map_v3_lots.yaw.translation", "res://docs/hotaru/map_v3_lots.height.translation", "res://docs/hotaru/map_v3_lots.door.translation", "res://docs/hotaru/map_v3_lots.door.translation", "res://docs/hotaru/map_v3_lots.door.translation"]
+
+source_file="res://docs/hotaru/map_v3_lots.csv"
+dest_files=["res://docs/hotaru/map_v3_lots.kind.translation", "res://docs/hotaru/map_v3_lots.name.translation", "res://docs/hotaru/map_v3_lots.x0.translation", "res://docs/hotaru/map_v3_lots.x1.translation", "res://docs/hotaru/map_v3_lots.z0.translation", "res://docs/hotaru/map_v3_lots.z1.translation", "res://docs/hotaru/map_v3_lots.size.translation", "res://docs/hotaru/map_v3_lots.size.translation", "res://docs/hotaru/map_v3_lots.cx.translation", "res://docs/hotaru/map_v3_lots.cz.translation", "res://docs/hotaru/map_v3_lots.origin.translation", "res://docs/hotaru/map_v3_lots.origin.translation", "res://docs/hotaru/map_v3_lots.yaw.translation", "res://docs/hotaru/map_v3_lots.height.translation", "res://docs/hotaru/map_v3_lots.door.translation", "res://docs/hotaru/map_v3_lots.door.translation", "res://docs/hotaru/map_v3_lots.door.translation"]
+
+[params]
+
+compress=true
+delimiter=0
