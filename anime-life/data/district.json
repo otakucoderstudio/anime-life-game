@@ -1,43 +1,157 @@
 {
-  "version": "map-v3",
-  "units": "1 unit = 1 m, Y up, north is -Z, east is +X",
-  "road_width": 13.0,
-  "sidewalk_width": 4.0,
-  "roads": [
-    {"name":"Main Street","axis":"z","at":0.0,"from":6.0,"to":-112.0},
-    {"name":"Side street W","axis":"z","at":-70.0,"from":6.0,"to":-112.0},
-    {"name":"Side street E","axis":"z","at":70.0,"from":6.0,"to":-112.0},
-    {"name":"Avenue 1","axis":"x","at":-38.75,"from":-112.0,"to":112.0,"gap":[-22.0,22.0]},
-    {"name":"Avenue 2","axis":"x","at":-100.0,"from":-112.0,"to":112.0},
-    {"name":"West Lane","axis":"z","at":-40.0,"from":-1.5,"to":-93.5},
-    {"name":"Sakura Lane","axis":"z","at":40.0,"from":-20.0,"to":-93.5},
-    {"name":"North Connector","axis":"x","at":-2.0,"from":-48.5,"to":-8.5}
+ "version": "map-v3",
+ "units": "1 unit = 1 m, Y up, north is -Z, east is +X",
+ "road_width": 13.0,
+ "sidewalk_width": 4.0,
+ "roads": [
+  {
+   "name": "Main Street",
+   "axis": "z",
+   "at": 0.0,
+   "from": 6.0,
+   "to": -112.0
+  },
+  {
+   "name": "Side street W",
+   "axis": "z",
+   "at": -70.0,
+   "from": 6.0,
+   "to": -112.0
+  },
+  {
+   "name": "Side street E",
+   "axis": "z",
+   "at": 70.0,
+   "from": 6.0,
+   "to": -112.0
+  },
+  {
+   "name": "Avenue 1",
+   "axis": "x",
+   "at": -38.75,
+   "from": -112.0,
+   "to": 112.0,
+   "gap": [
+    -22.0,
+    22.0
+   ]
+  },
+  {
+   "name": "Avenue 2",
+   "axis": "x",
+   "at": -100.0,
+   "from": -112.0,
+   "to": 112.0
+  },
+  {
+   "name": "West Lane",
+   "axis": "z",
+   "at": -40.0,
+   "from": -1.5,
+   "to": -93.5
+  },
+  {
+   "name": "Sakura Lane",
+   "axis": "z",
+   "at": 40.0,
+   "from": -20.0,
+   "to": -93.5
+  },
+  {
+   "name": "North Connector",
+   "axis": "x",
+   "at": -2.0,
+   "from": -48.5,
+   "to": -8.5
+  }
+ ],
+ "park": {
+  "x0": 9.0,
+  "x1": 60.0,
+  "z0": -19.0,
+  "z1": -2.0,
+  "fountain": [
+   34.5,
+   -10.5
+  ]
+ },
+ "doors": [
+  {
+   "kind": "cafe",
+   "p": [
+    8.3,
+    0,
+    -14
+   ],
+   "side": 1
+  },
+  {
+   "kind": "konbini",
+   "p": [
+    -8.3,
+    0,
+    -18
+   ],
+   "side": -1
+  },
+  {
+   "kind": "supermarket",
+   "p": [
+    8.3,
+    0,
+    -40
+   ],
+   "side": 1
+  },
+  {
+   "kind": "library",
+   "p": [
+    -8.3,
+    0,
+    -46
+   ],
+   "side": -1
+  },
+  {
+   "kind": "boutique",
+   "p": [
+    -8.3,
+    0,
+    -70
+   ],
+   "side": -1
+  },
+  {
+   "kind": "home",
+   "p": [
+    8.3,
+    0,
+    -64
+   ],
+   "side": 1
+  },
+  {
+   "kind": "metro",
+   "p": [
+    7.4,
+    0,
+    -80
+   ],
+   "side": 1,
+   "ret": [
+    5.6,
+    0,
+    -80
+   ]
+  }
+ ],
+ "traffic_lights": {
+  "x": 6.6,
+  "z_centres": [
+   -38.75,
+   -100.0
   ],
-  "park": {"x0":9.0,"x1":60.0,"z0":-19.0,"z1":-2.0,"fountain":[34.5,-10.5]},
-  "lots": [
-    {"n":1,"model":"shop_cafe","x":14.0,"z":-14.0,"yaw":90},
-    {"n":2,"model":"shop_konbini","x":-13.4,"z":-18.0,"yaw":-90},
-    {"n":3,"model":"shop_ramen","x":12.2,"z":-26.0,"yaw":90},
-    {"n":4,"model":"shop_bakery","x":-12.6,"z":-31.0,"yaw":-90},
-    {"n":5,"model":"shop_supermarket","x":14.9,"z":-40.0,"yaw":90},
-    {"n":6,"model":"shop_library","x":-14.9,"z":-46.0,"yaw":-90},
-    {"n":7,"model":"shop_pharmacy","x":12.6,"z":-53.0,"yaw":90},
-    {"n":8,"model":"shop_boutique","x":-12.7,"z":-70.0,"yaw":-90},
-    {"n":9,"model":"station_exterior","x":16.0,"z":-83.0,"yaw":90},
-    {"n":10,"model":"home_exterior","x":15.3,"z":-64.0,"yaw":90},
-    {"n":11,"model":"apartment_b","x":-25.0,"z":-56.0,"yaw":90},
-    {"n":12,"model":"house_a","x":-25.0,"z":-68.0,"yaw":90},
-    {"n":13,"model":"house_b","x":-25.0,"z":-80.0,"yaw":90},
-    {"n":14,"model":"apartment_a","x":-12.4,"z":-58.0,"yaw":-90}
-  ],
-  "doors": [
-    {"kind":"cafe","p":[8.3,0,-14],"side":1},
-    {"kind":"konbini","p":[-8.3,0,-18],"side":-1},
-    {"kind":"supermarket","p":[8.3,0,-40],"side":1},
-    {"kind":"library","p":[-8.3,0,-46],"side":-1},
-    {"kind":"boutique","p":[-8.3,0,-70],"side":-1},
-    {"kind":"home","p":[8.3,0,-64],"side":1},
-    {"kind":"metro","p":[7.4,0,-80],"side":1,"ret":[5.6,0,-80]}
-  ],
-  "traffic_lights": {"x":6.6,"z_centres":[-38.75,-100.0],"dz":6.9}
+  "dz": 6.9
+ },
+ "lots_source": "data/map_v3.json (Hotaru, 58 lots, keyed by id and x/z rect)"
 }

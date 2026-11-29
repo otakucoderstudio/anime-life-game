@@ -9,7 +9,7 @@ func _ready():
 	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
 	var vis := MeshInstance3D.new(); var cm := CapsuleMesh.new(); cm.radius = 0.35; cm.height = 1.7
 	vis.mesh = cm; vis.position.y = 0.85; add_child(vis)
-	cam = Camera3D.new(); cam.fov = 55; cam.top_level = true; add_child(cam)
+	cam = Camera3D.new(); cam.fov = 55; cam.near = 0.3; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func _physics_process(dt: float) -> void:
 	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))

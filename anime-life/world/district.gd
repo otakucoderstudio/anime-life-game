@@ -71,9 +71,9 @@ func _roads() -> void:
 			segs = _cut(sp.x, sp.y, [Vector2(r.gap[0], r.gap[1])])
 		for s in segs:
 			if r.axis == "z":
-				_quad(asphalt, r.at - rw / 2, r.at + rw / 2, s.x, s.y, 0.02)
+				_quad(asphalt, r.at - rw / 2, r.at + rw / 2, s.x, s.y, 0.05)
 			else:
-				_quad(asphalt, s.x, s.y, r.at - rw / 2, r.at + rw / 2, 0.02)
+				_quad(asphalt, s.x, s.y, r.at - rw / 2, r.at + rw / 2, 0.05)
 	# sidewalks: both sides of every road, with holes where another road crosses
 	for r in roads:
 		var sp := _span(r)
@@ -99,9 +99,9 @@ func _roads() -> void:
 			var p: float = s.x + 1.0
 			while p + 2.0 < s.y:
 				if r.axis == "z":
-					_quad(paint, r.at - 0.1, r.at + 0.1, p, p + 2.0, 0.035)
+					_quad(paint, r.at - 0.1, r.at + 0.1, p, p + 2.0, 0.08)
 				else:
-					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.035)
+					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
 				p += 5.0
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color(0.66, 0.64, 0.68), "Sidewalks")
@@ -109,25 +109,61 @@ func _roads() -> void:
 
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
-	for l in data.lots:
-		var path := "res://assets/models/layout/%s.glb" % l.model
-		var ps = load(path)
-		if ps == null:
-			push_warning("missing model " + path); continue
-		var inst: Node3D = ps.instantiate()
-		inst.name = "L%d_%s" % [l.n, l.model]
-		inst.position = Vector3(l.x, 0, l.z)
-		inst.rotation_degrees.y = l.yaw
-		holder.add_child(inst)
-		var box := _aabb(inst)
-		if box.size != Vector3.ZERO:
-			var body := StaticBody3D.new()
-			var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
-			bs.size = box.size * Vector3(0.96, 1, 0.96)
-			cs.shape = bs; body.add_child(cs)
-			holder.add_child(body)
-			body.global_position = inst.to_global(box.get_center())
-			body.global_rotation = inst.global_rotation
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v3.json"))
+	var blocks := SurfaceTool.new(); blocks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nblocks := 0
+	for l in map.lots:
+		if not l.has("height"):
+			# map v3 stores no height for these: lane houses 6 m, school 10 m, generated blocks 11 to 23 m (STREET-SYSTEM)
+			l["height"] = 6.0 if l.kind == "lane_house" else (10.0 if l.kind == "school" else 11.0 + float(hash(str(l.id)) % 1000) / 1000.0 * 12.0)
+		if l.kind == "numbered":
+			_place_model(holder, l)
+		else:
+			_block(blocks, l)
+			nblocks += 1
+			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
+			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	var mi := MeshInstance3D.new(); mi.name = "Blocks"; mi.mesh = blocks.commit()
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	mi.material_override = m; holder.add_child(mi)
+
+func _block(st: SurfaceTool, l: Dictionary) -> void:
+	# placeholder massing box for generated blocks and lane houses: one vertex-coloured mesh for all of them
+	var h := float(hash(str(l.id)) % 1000) / 1000.0
+	var c := Color.from_hsv(0.08 + h * 0.12, 0.10 + h * 0.12, 0.72 + h * 0.15)
+	var x0: float = l.x0; var x1: float = l.x1; var z0: float = l.z0; var z1: float = l.z1; var y: float = l.height
+	var v := [Vector3(x0,0,z0), Vector3(x1,0,z0), Vector3(x1,0,z1), Vector3(x0,0,z1), Vector3(x0,y,z0), Vector3(x1,y,z0), Vector3(x1,y,z1), Vector3(x0,y,z1)]
+	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
+	for f in faces:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		var n := (b - a).cross(d - b).normalized()
+		var shade := 1.0 if f == faces[4] else 0.82
+		st.set_color(c * shade)
+		st.set_normal(n)
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(v[f[k]])
+
+func _place_model(holder: Node3D, l: Dictionary) -> void:
+	var path := "res://assets/models/layout/%s.glb" % l.name
+	var ps = load(path)
+	if ps == null:
+		push_warning("missing model " + path); return
+	var inst: Node3D = ps.instantiate()
+	inst.name = "L%s_%s" % [l.id, l.name]
+	inst.position = Vector3(l.origin_x, 0, l.origin_z)
+	inst.rotation_degrees.y = l.yaw
+	holder.add_child(inst)
+	var box := _aabb(inst)
+	if box.size != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+		bs.size = box.size * Vector3(0.96, 1, 0.96)
+		cs.shape = bs; body.add_child(cs)
+		holder.add_child(body)
+		body.global_position = inst.to_global(box.get_center())
+		body.global_rotation = inst.global_rotation
 
 func _aabb(n: Node) -> AABB:
 	var out := AABB(); var first := true
