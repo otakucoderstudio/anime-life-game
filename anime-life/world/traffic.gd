@@ -7,7 +7,7 @@ const MODELS := ["car_taxi", "bus_city", "car_hatch", "car_suv", "car_kei_van", 
 # Hotaru says civ-b2 models face +Z, but renders show their headlights toward +Z only after a 180 turn, so they already face -Z like the rest.
 # Leave this list empty unless a model is seen driving backwards.
 const FRONT_PLUS_Z := []
-const LANE_OFF := 4.6
+const LANE_OFF := 2.15  # Hotaru lanes_v1.json: lane centre 2.15 m from the road centre (was 4.6, which sat in the parking lane)
 const SPEED := 7.0
 const BRAKE_DIST := 9.0
 # axis z: the car moves along Z at x = at + LANE_OFF*dir, from z0 to z1 (dir = sign of travel). axis x mirrors it.
