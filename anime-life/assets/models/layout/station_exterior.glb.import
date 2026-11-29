@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://lbfp6cy33qaf"
-path="res://.godot/imported/station_exterior.glb-3337dbadb6875bcded49e5c5d6dfae62.scn"
+path="res://.godot/imported/station_exterior.glb-e5839bac25a8af5052e870a387e3d437.scn"
 
 [deps]
 
-source_file="res://models/layout/station_exterior.glb"
-dest_files=["res://.godot/imported/station_exterior.glb-3337dbadb6875bcded49e5c5d6dfae62.scn"]
+source_file="res://assets/models/layout/station_exterior.glb"
+dest_files=["res://.godot/imported/station_exterior.glb-e5839bac25a8af5052e870a387e3d437.scn"]
 
 [params]
 

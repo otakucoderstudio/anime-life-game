@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://buhr5dx5mb0j5"
-path="res://.godot/imported/shop_bakery.glb-f6a9f74e36922e97eb73c28ba0e519d5.scn"
+path="res://.godot/imported/shop_bakery.glb-6aee859ef0d5e5bc20e06bd67a44023f.scn"
 
 [deps]
 
-source_file="res://models/layout/shop_bakery.glb"
-dest_files=["res://.godot/imported/shop_bakery.glb-f6a9f74e36922e97eb73c28ba0e519d5.scn"]
+source_file="res://assets/models/layout/shop_bakery.glb"
+dest_files=["res://.godot/imported/shop_bakery.glb-6aee859ef0d5e5bc20e06bd67a44023f.scn"]
 
 [params]
 

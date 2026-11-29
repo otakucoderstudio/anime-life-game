@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cj44lgbetk6as"
-path="res://.godot/imported/shop_ramen.glb-8384827e3d488b134fe8732268d7ebce.scn"
+path="res://.godot/imported/shop_ramen.glb-4d85337e484037bdd4fa2d0352054157.scn"
 
 [deps]
 
-source_file="res://models/layout/shop_ramen.glb"
-dest_files=["res://.godot/imported/shop_ramen.glb-8384827e3d488b134fe8732268d7ebce.scn"]
+source_file="res://assets/models/layout/shop_ramen.glb"
+dest_files=["res://.godot/imported/shop_ramen.glb-4d85337e484037bdd4fa2d0352054157.scn"]
 
 [params]
 

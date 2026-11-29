@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ijt4tbbnm2p8"
-path="res://.godot/imported/home_stairs_detail.glb-8ae88dd017cc2f601f8fba27f36eff62.scn"
+path="res://.godot/imported/home_stairs_detail.glb-1953e7b649861b2b1f01c7ccb7c5ece0.scn"
 
 [deps]
 
-source_file="res://models/interiors/home_stairs_detail.glb"
-dest_files=["res://.godot/imported/home_stairs_detail.glb-8ae88dd017cc2f601f8fba27f36eff62.scn"]
+source_file="res://assets/models/interiors/home_stairs_detail.glb"
+dest_files=["res://.godot/imported/home_stairs_detail.glb-1953e7b649861b2b1f01c7ccb7c5ece0.scn"]
 
 [params]
 

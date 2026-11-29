@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://chmsxyxxatn62"
-path="res://.godot/imported/home_ground_floor.glb-6d5ee36c084957744a602caadbbe7d5f.scn"
+path="res://.godot/imported/home_ground_floor.glb-ddb6fca4574149237c8fc3abcd4555ab.scn"
 
 [deps]
 
-source_file="res://models/interiors/home_ground_floor.glb"
-dest_files=["res://.godot/imported/home_ground_floor.glb-6d5ee36c084957744a602caadbbe7d5f.scn"]
+source_file="res://assets/models/interiors/home_ground_floor.glb"
+dest_files=["res://.godot/imported/home_ground_floor.glb-ddb6fca4574149237c8fc3abcd4555ab.scn"]
 
 [params]
 

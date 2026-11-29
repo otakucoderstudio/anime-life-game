@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bw7pf2rsw0nta"
-path="res://.godot/imported/traffic_light.glb-24c4521fadf0ee82770ea1e26133f5ae.scn"
+path="res://.godot/imported/traffic_light.glb-ceb368089ec8b9bf6eca657b86205f27.scn"
 
 [deps]
 
-source_file="res://models/layout/traffic_light.glb"
-dest_files=["res://.godot/imported/traffic_light.glb-24c4521fadf0ee82770ea1e26133f5ae.scn"]
+source_file="res://assets/models/layout/traffic_light.glb"
+dest_files=["res://.godot/imported/traffic_light.glb-ceb368089ec8b9bf6eca657b86205f27.scn"]
 
 [params]
 

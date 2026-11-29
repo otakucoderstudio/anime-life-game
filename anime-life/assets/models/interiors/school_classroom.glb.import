@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c5jix4vuxnt5w"
-path="res://.godot/imported/school_classroom.glb-5643ca29859c01e17f36c4e2b7ee56bc.scn"
+path="res://.godot/imported/school_classroom.glb-1f9fe25fe60f8727daf880a2e2955f6f.scn"
 
 [deps]
 
-source_file="res://models/interiors/school_classroom.glb"
-dest_files=["res://.godot/imported/school_classroom.glb-5643ca29859c01e17f36c4e2b7ee56bc.scn"]
+source_file="res://assets/models/interiors/school_classroom.glb"
+dest_files=["res://.godot/imported/school_classroom.glb-1f9fe25fe60f8727daf880a2e2955f6f.scn"]
 
 [params]
 

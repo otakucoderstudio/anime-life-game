@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://crteslu14flps"
-path="res://.godot/imported/interior_metro_station.glb-75c7ebd80daf24c65272d3fd853c0701.scn"
+path="res://.godot/imported/interior_metro_station.glb-6960380b2ccafde8f6ed09496c6295e4.scn"
 
 [deps]
 
-source_file="res://models/interiors/interior_metro_station.glb"
-dest_files=["res://.godot/imported/interior_metro_station.glb-75c7ebd80daf24c65272d3fd853c0701.scn"]
+source_file="res://assets/models/interiors/interior_metro_station.glb"
+dest_files=["res://.godot/imported/interior_metro_station.glb-6960380b2ccafde8f6ed09496c6295e4.scn"]
 
 [params]
 

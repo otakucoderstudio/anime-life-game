@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dvy3pal7hx5ju"
-path="res://.godot/imported/shop_konbini.glb-d91c3a4f4965cc7b9d0ed4526245ee8f.scn"
+path="res://.godot/imported/shop_konbini.glb-c652ecf5e5cec707c5e4686154fec7e5.scn"
 
 [deps]
 
-source_file="res://models/layout/shop_konbini.glb"
-dest_files=["res://.godot/imported/shop_konbini.glb-d91c3a4f4965cc7b9d0ed4526245ee8f.scn"]
+source_file="res://assets/models/layout/shop_konbini.glb"
+dest_files=["res://.godot/imported/shop_konbini.glb-c652ecf5e5cec707c5e4686154fec7e5.scn"]
 
 [params]
 

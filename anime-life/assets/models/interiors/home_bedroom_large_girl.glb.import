@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dlo77rkj84hk7"
-path="res://.godot/imported/home_bedroom_large_girl.glb-58f731173c0b91bcfdc0c4157b2c9e87.scn"
+path="res://.godot/imported/home_bedroom_large_girl.glb-498c478d39d2fd3a50a6c8f50091c072.scn"
 
 [deps]
 
-source_file="res://models/interiors/home_bedroom_large_girl.glb"
-dest_files=["res://.godot/imported/home_bedroom_large_girl.glb-58f731173c0b91bcfdc0c4157b2c9e87.scn"]
+source_file="res://assets/models/interiors/home_bedroom_large_girl.glb"
+dest_files=["res://.godot/imported/home_bedroom_large_girl.glb-498c478d39d2fd3a50a6c8f50091c072.scn"]
 
 [params]
 

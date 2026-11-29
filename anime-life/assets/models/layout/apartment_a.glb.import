@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bi6nfgnlyfs7d"
-path="res://.godot/imported/apartment_a.glb-95002036a6c974e8ee1aec1ee5e1d792.scn"
+path="res://.godot/imported/apartment_a.glb-c364a8fc2a6b3ec5fe02b43a088fe86d.scn"
 
 [deps]
 
-source_file="res://models/layout/apartment_a.glb"
-dest_files=["res://.godot/imported/apartment_a.glb-95002036a6c974e8ee1aec1ee5e1d792.scn"]
+source_file="res://assets/models/layout/apartment_a.glb"
+dest_files=["res://.godot/imported/apartment_a.glb-c364a8fc2a6b3ec5fe02b43a088fe86d.scn"]
 
 [params]
 

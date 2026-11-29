@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://g4wke0vqcjrl"
-path="res://.godot/imported/shop_library.glb-53d27da2c62cb7d3d581ab28adba9021.scn"
+path="res://.godot/imported/shop_library.glb-bf3e9e65898629953e6ed4634401976f.scn"
 
 [deps]
 
-source_file="res://models/layout/shop_library.glb"
-dest_files=["res://.godot/imported/shop_library.glb-53d27da2c62cb7d3d581ab28adba9021.scn"]
+source_file="res://assets/models/layout/shop_library.glb"
+dest_files=["res://.godot/imported/shop_library.glb-bf3e9e65898629953e6ed4634401976f.scn"]
 
 [params]
 
