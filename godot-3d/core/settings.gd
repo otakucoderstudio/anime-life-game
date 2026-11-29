@@ -5,7 +5,7 @@ extends RefCounted
 ## File I/O only; the game decides what the values mean.
 
 const GFX_PATH := "user://gfx.cfg"
-const GFX_VERSION := 3
+const GFX_VERSION := 4
 const AUDIO_PATH := "user://audio.cfg"
 const CTL_PATH := "user://controls.cfg"
 const PHONE_PATH := "user://phone.cfg"
