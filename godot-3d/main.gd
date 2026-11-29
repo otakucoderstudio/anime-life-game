@@ -693,18 +693,10 @@ func build_street():
 		if i%2==0: solids.append([Vector2(-5.9,-float(i)*9.5-1),0.35]); solids.append([Vector2(5.7,-float(i)*9.5-8.6),0.22])
 		else: solids.append([Vector2(-5.7,-float(i)*9.5-3.0),0.22])
 		sakura(Vector3(5.9,0,-float(i)*9.5-6),i+3) if i%2==1 else null
-		if i%3==0:
-			bike(Vector3(-6.3,0.2,-float(i)*9.5-4),90,Color(0.3,0.5,0.8)); bike(Vector3(-6.3,0.2,-float(i)*9.5-5.0),90,Color(0.85,0.4,0.4))
-			vending2(Vector3(6.2,0.0,-float(i)*9.5+1),-90,Color(0.9,0.2,0.25),0)
-		if i%3==1:
-			vending2(Vector3(-6.2,0.0,-float(i)*9.5-1),90,Color(0.2,0.5,0.9),1); bike(Vector3(6.3,0.2,-float(i)*9.5-2),90,Color(0.3,0.7,0.5))
 		if i%2==0:
 			pole(Vector3(-5.1,0,-float(i)*9.5)); pole(Vector3(5.1,0,-float(i)*9.5))
 	layout_main()
-	street_details()
-	street_pets()
-	street_props2()
-	street_dressing()
+	street_details()   # road paint only; cats, cones, bins, pots and crates are left out so the street stays tidy
 	build_world()
 	occ_audit()
 	build_collisions()
@@ -1442,8 +1434,14 @@ func add_bumps():
 		for i in range(12):
 			var c:=Color(0.95,0.8,0.1) if i%2==0 else Color(0.12,0.12,0.12)
 			box(self,Vector3(0.9,0.09,0.55),c,Vector3(-4.95+i*0.9,0.045,z),false)
+const PARK_SLOTS:=[[-22.0,1.0],[-28.0,-1.0],[-58.0,-1.0],[-66.0,1.0],[-74.0,-1.0]]
 func update_cars(dt:float):
+	# parked, not driving: five cars stand at the curb of Main Street, the rest are hidden
+	var ci:=0
 	for c in cars:
+		if ci<PARK_SLOTS.size(): c.si=0; c.t=PARK_SLOTS[ci][0]; c.dir=PARK_SLOTS[ci][1]
+		else: c.n.visible=false; ci+=1; continue
+		ci+=1
 		var st:Array=ped_streets[c.si]; var lo:float=minf(st[2],st[3]); var hi:float=maxf(st[2],st[3])
 		var sp:=7.0
 		if st[0] and st[1]==0.0:
@@ -1452,15 +1450,16 @@ func update_cars(dt:float):
 		var pp:float=player.position.z if st[0] else player.position.x
 		var lat:float=absf((player.position.x-st[1]) if st[0] else (player.position.z-st[1]))
 		var ahead:float=(pp-c.t)*c.dir
-		if in_room=='' and lat<4.0 and ahead>0.0 and ahead<9.0:
+		if false and in_room=='' and lat<4.0 and ahead>0.0 and ahead<9.0:
 			sp=0.0
 			c['hk']=c.get('hk',0.0)+dt
 			if c['hk']>1.6 and c['hk']-dt<=1.6 and player.position.distance_to(c.n.position)<14.0: sfx('horn',0.95+randf()*0.2)
 		else: c['hk']=0.0
+		sp=0.0
 		c.t+=c.dir*sp*dt
 		if c.t>hi: c.t=lo
 		if c.t<lo: c.t=hi
-		var off:float=3.3*c.dir*(1.0 if st[0] else -1.0)
+		var off:float=4.6*c.dir*(1.0 if st[0] else -1.0)
 		var n:Node3D=c.n
 		n.position=Vector3(st[1]+off,0.0,c.t) if st[0] else Vector3(c.t,0.0,st[1]+off)
 		n.rotation.y=atan2(0.0,c.dir) if st[0] else atan2(c.dir,0.0)
@@ -1484,7 +1483,7 @@ func spawn_peds():
 	var skins=[Color(1,0.88,0.8),Color(0.9,0.7,0.55),Color(0.8,0.58,0.42)]
 	var hairs=[Color(0.15,0.1,0.1),Color(0.4,0.22,0.12),Color(0.75,0.55,0.25),Color(0.55,0.25,0.55),Color(0.2,0.3,0.6)]
 	var outf=[Color(0.9,0.4,0.5),Color(0.3,0.6,0.8),Color(0.95,0.8,0.3),Color(0.45,0.75,0.5),Color(0.8,0.5,0.8)]
-	for i in range(6):
+	for i in range(0):   # no street crowd for now (Marwan: street looked untidy)
 		var g:Dictionary
 		if i%2==0: g=make_girl(skins[i%3],hairs[(i*2)%5],outf[i%5],outf[(i+2)%5],outf[(i+3)%5],i%4==0)
 		else: g=make_boy(skins[(i+1)%3],hairs[(i*3)%5],i%3==0,outf[(i+1)%5])
