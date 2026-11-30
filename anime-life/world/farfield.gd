@@ -434,10 +434,30 @@ func _props() -> void:
 		pm.free()
 	add_child(body)
 
+# Hotaru boardwalk v1: one MultiMesh per piece kind, no collision (0.11 m deck), clear of the pier, beach sets and lighthouse (data/boardwalk.json).
+func _boardwalk() -> void:
+	var f := FileAccess.open("res://data/boardwalk.json", FileAccess.READ)
+	if f == null: return
+	var by := {}
+	for r in JSON.parse_string(f.get_as_text())["pieces"]:
+		if not by.has(r[0]): by[r[0]] = []
+		by[r[0]].append(r)
+	for a in by:
+		var pm := _glb_mesh("res://assets/models/boardwalk/%s.glb" % a)
+		if pm == null: continue
+		var l: Array = by[a]
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
+		for i in l.size():
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(l[i][3])), Vector3(l[i][1], 0.0, l[i][2])))
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "Boardwalk_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi); far_nodes.append([mmi, 1.0]); stats.models += 1
+		pm.free()
+
 func _models() -> void:
 	_onsen()
 	_roadfx()
 	_props()
+	_boardwalk()
 	_pier_access()
 	_walls()
 	_house_multimeshes()
