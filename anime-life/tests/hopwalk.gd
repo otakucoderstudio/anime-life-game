@@ -43,7 +43,9 @@ func _initialize():
 				else: stuck = 0
 				last = p.global_position
 		Input.action_release("ui_up")
-		var ok := hops == 0 and maxair <= 12 and maxdy < 0.12
+		var dx: Vector3 = tgt - p.global_position; dx.y = 0
+		var ok := hops == 0 and maxair <= 12 and maxdy < 0.12 and dx.length() < 3.0
+		if dx.length() >= 3.0: print("HOPWALK FAIL stuck leg ", leg[0], " ends ", dx.length(), " m short")
 		if not ok: bad += 1
 		total_hops += hops
 		print("HOPWALK ", leg[0], " end=", p.global_position, " tgt=", tgt, " frames=", frames, " up_vel_frames=", hops, " max_air_frames=", maxair, " max_cam_dy=", snapped(maxdy, 0.001), " at ", worst, " ", "OK" if ok else "BAD")
