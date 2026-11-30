@@ -1,8 +1,8 @@
 extends Node3D
-# Map v6 far field (data/map_v6.json). Everything here is a PLACEHOLDER: flat road/sidewalk quads, plain massing boxes per lot,
+# Map v6 far field (data/map_v7.json). Everything here is a PLACEHOLDER: flat road/sidewalk quads, plain massing boxes per lot,
 # a sea strip, and Hotaru's hotel/seafront models. The v4 core rect is never touched. One mesh + one collider body per 80 m chunk,
 # hidden by visibility range so only nearby chunks cost draw calls.
-const DATA := "res://data/map_v6.json"
+const DATA := "res://data/map_v7.json"
 const CHUNK := 80.0
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]

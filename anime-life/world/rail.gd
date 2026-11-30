@@ -3,7 +3,7 @@ extends Node3D
 # Pieces are Hotaru's metro kit v1.1 and station set v2 (see assets/models/rail/CREDITS.txt). Track at x = data.x, running along Z.
 const DIR := "res://assets/models/rail/"
 var xt := 18.0
-var rail_y := -5.0
+var rail_y := -5.55
 var stats := {"nodes": 0, "tris": 0}
 var track_pts: Array = []
 
@@ -29,10 +29,15 @@ func build() -> void:
 	var body := StaticBody3D.new(); body.name = "RailBody"; add_child(body)
 	var pz: float = j.portal_face_z; var rt: float = j.ramp_top_z; var rb: float = j.ramp_bottom_z
 	_piece("metro_tunnel_portal_ramp", Vector3(xt, 0, pz), 0.0, 70.0)
-	_piece("metro_ramp_25", Vector3(xt, 0, rt), 0.0, 40.0)
+	# ramp piece squashed along z to the shorter run (rt..rb) and lowered 0.55 so its roof is under the street at rb
+	_piece("metro_ramp_25", Vector3(xt, rail_y + 5.0, rt), 0.0, 40.0, Vector3(1, 1, (rb - rt) / 25.0))
 	track_pts.append([pz, rt, "portal"]); track_pts.append([rt, rb, "ramp"])
 	_ramp_colliders(body, rt, rb)
 	var zc: float = j.tunnel_modules_z[0]
+	# Hotaru's 5.75 m filler tunnel (mfiller v1) stretched 1.174x along z to close the 6.75 m between the ramp bottom and the 20 m module
+	var fz1: float = zc - 10.0
+	_level_colliders(body, rb, fz1); track_pts.append([rb, fz1, "filler"])
+	_piece("metro_tunnel_5_75", Vector3(xt, rail_y, (rb + fz1) / 2.0), 0.0, 24.0, Vector3(1, 1, (fz1 - rb) / 5.75))
 	for z in j.tunnel_modules_z:
 		_piece("metro_tunnel_20", Vector3(xt, rail_y, z), 0.0, 24.0)
 		_level_colliders(body, z - 10.0, z + 10.0)
@@ -46,10 +51,10 @@ func build() -> void:
 	# plug the open south end of the hall until the next rail PR continues the tunnel
 	_box(body, Vector3(xt, rail_y + 2.5, s1 + hh + 0.25), Vector3(8, 6, 0.5))
 
-func _piece(nm: String, pos: Vector3, yaw: float, vis: float) -> void:
+func _piece(nm: String, pos: Vector3, yaw: float, vis: float, scl := Vector3.ONE) -> void:
 	var ps = load(DIR + nm + ".glb")
 	if ps == null: push_error("rail: missing " + nm); return
-	var n: Node3D = ps.instantiate(); n.position = pos; n.rotation_degrees.y = yaw; n.name = nm
+	var n: Node3D = ps.instantiate(); n.position = pos; n.rotation_degrees.y = yaw; n.scale = scl; n.name = nm
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
 		var gi := g as GeometryInstance3D
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -102,10 +107,11 @@ func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 # Flight A (z 0.1..1.1) climbs +x to the mid landing, flight B (z -1.1..-0.1) climbs back to the top at x 0.62 = street level. Stair-local coords.
 func _stair(body: StaticBody3D, st: Dictionary) -> void:
 	var o := Vector3(st.origin[0], st.origin[1], st.origin[2])
-	_piece("rail_station_ug_stair", o, 0.0, 22.0)
-	_ramp(body, o, Vector3(0.0, 0.0, 0.6), Vector3(2.8, 1.73, 0.6), 1.0)
-	_ramp(body, o, Vector3(3.38, 1.9, -0.6), Vector3(0.62, 3.45, -0.6), 1.0)
-	_box(body, o + Vector3(3.4, 1.63, 0.0), Vector3(1.2, 0.2, 2.4))   # mid landing, top at y 1.73
+	var k: float = -o.y / 3.45   # stair piece stretched in height so the flights reach the street from the lowered platform
+	_piece("rail_station_ug_stair", o, 0.0, 22.0, Vector3(1, k, 1))
+	_ramp(body, o, Vector3(0.0, 0.0, 0.6), Vector3(2.8, 1.73 * k, 0.6), 1.0)
+	_ramp(body, o, Vector3(3.38, 1.9 * k, -0.6), Vector3(0.62, 3.45 * k, -0.6), 1.0)
+	_box(body, o + Vector3(3.4, 1.63 * k, 0.0), Vector3(1.2, 0.2, 2.4))   # mid landing, top at y 1.73
 	var h: Array = st.hole
 	for sz in [-1, 1]:   # low rails along the cut so the walkway on the street never drops into it
 		_box(body, Vector3((h[0] + h[1]) / 2.0, 0.6, (h[2] + h[3]) / 2.0 + sz * 1.3), Vector3(h[1] - h[0], 1.2, 0.1))

@@ -79,8 +79,10 @@ func _physics_process(dt: float) -> void:
 	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
 	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
 		var lift := 0.0
-		for hh in [0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4]:
-			if not test_move(global_transform.translated(Vector3(0, hh * K + 0.03, 0)), hmove): lift = hh * K + 0.03; break  # +3 cm so the body clears the edge, not skims it
+		# probe a capsule radius ahead, not one frame of travel: the rounded bottom slips past a ledge edge over 7 cm and then slides back off it (stuck at 0.4 m curbs)
+		var hprobe := hmove.normalized() * maxf(hmove.length(), 0.3 * K)
+		for hh in [0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]:
+			if not test_move(global_transform.translated(Vector3(0, hh * K + 0.03, 0)), hprobe): lift = hh * K + 0.03; break  # +3 cm so the body clears the edge, not skims it
 		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)):
 			global_position.y += lift
 	move_and_slide()
