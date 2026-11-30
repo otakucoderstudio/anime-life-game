@@ -1,0 +1,5 @@
+v2: identical geometry and colours to v1. Fixed the glTF export so
+COLOR_0 is VEC4 (RGBA) instead of VEC3 (RGB). v1 dropped the vertex-colour
+alpha channel, so faces meant to glow at night (lit windows, signs,
+beacons, alpha=0.5 per prop.gdshader) imported with alpha=1.0, outside the
+shader's documented ranges. Replace the v1 files entirely.
