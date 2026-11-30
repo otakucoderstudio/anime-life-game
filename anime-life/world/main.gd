@@ -60,6 +60,7 @@ func _ready():
 		elif fdir.x > 0: dp.x = l.x1 + 0.3
 		else: dp.z = l.z1 + 0.3
 		if l.get("door_x") != null and l.get("door_z") != null: dp = Vector3(l.door_x, 0, l.door_z)
+		if kd == "school" and l.get("door_x") == null: dp.x = l.cx + 3.0  # opening centre: model local x -3.0, mirrored by yaw 180
 		var rp := dp + fdir * 1.9
 		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
 		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
@@ -139,7 +140,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	interior = it; inside_kind = kind; return_pos = ret
 	district.visible = false; far_field.visible = false
 	sun.light_energy = 0.5
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = float(Quality.cfg().int_ambient)
 	env.fog_enabled = false
 	player.indoor = true
 	player.teleport(it.spawn_point())
