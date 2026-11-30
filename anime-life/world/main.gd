@@ -139,7 +139,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	interior = it; inside_kind = kind; return_pos = ret
 	district.visible = false; far_field.visible = false
 	sun.light_energy = 0.5
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = float(Quality.cfg().int_ambient)
 	env.fog_enabled = false
 	player.indoor = true
 	player.teleport(it.spawn_point())

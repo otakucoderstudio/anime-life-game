@@ -55,6 +55,15 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			_solid(Vector3(b.center[0], b.center[1], b.center[2]), Vector3(sx, b.size[1], sz))
 	var o := OmniLight3D.new(); o.position = Vector3(0, 3.4, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
+	# interiors follow the Quality button: room-light shadows and ambient level per tier
+	var apply := func():
+		o.shadow_enabled = Quality.cfg().int_shadows
+		var m := get_parent()
+		if m != null and m.get("env") != null and m.get("inside_kind") != "":
+			m.env.ambient_light_energy = float(Quality.cfg().int_ambient)
+	Quality.changed.connect(apply)
+	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
+	apply.call()
 	return true
 
 # Hotaru interiors come without a ceiling or roof (the sky showed through). One flat plane at the top of the model, one draw call, lit by the room light, seen from below only.
