@@ -48,7 +48,7 @@ func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 
 func _ground() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_quad(st, -140, 140, -140, 40, 0.0)
+	_quad(st, -140, 140, -140, 40, -0.02)
 	_mesh_from(st, Color(0.45, 0.60, 0.40), "Ground")
 	var body := StaticBody3D.new(); body.name = "GroundBody"
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(280, 1, 180)
