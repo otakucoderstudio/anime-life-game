@@ -29,10 +29,16 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
 	if FILES.has(k):
-		add_child(load(FILES[k]).instantiate())
-		if k == "home": _home_upstairs()
+		var inst: Node3D = load(FILES[k]).instantiate(); add_child(inst)
+		var bb := _bounds(inst, inst)
+		if k == "home":
+			_home_upstairs()
+			_ceiling(bb.position.x, bb.end.x, bb.position.z, bb.end.z, 2.55, [[-4.3, -3.3, -1.34, 1.3]], "CeilingGround")
+		else:
+			_ceiling(bb.position.x, bb.end.x, bb.position.z, bb.end.z, bb.end.y - 0.02, [], "Ceiling")
 	else:
 		_placeholder(k)
+		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
 	_solid(Vector3(0, -0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
 	# four walls, 3 m high, placed just outside the inner half size
 	_solid(Vector3(0, 1.5, -hz - 0.5), Vector3(hx * 2 + 2, 3, 1))
@@ -50,6 +56,34 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	var o := OmniLight3D.new(); o.position = Vector3(0, 3.4, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
 	return true
+
+# Hotaru interiors come without a ceiling or roof (the sky showed through). One flat plane at the top of the model, one draw call, lit by the room light, seen from below only.
+func _bounds(n: Node, root: Node3D) -> AABB:
+	var out := AABB(); var first := true
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var t := Transform3D.IDENTITY; var p: Node = m
+		while p != null and p != root.get_parent():
+			if p is Node3D: t = (p as Node3D).transform * t
+			p = p.get_parent()
+		if p == null: t = m.transform
+		var ab: AABB = t * m.get_aabb()
+		out = ab if first else out.merge(ab); first = false
+	return out
+
+func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array, nm: String) -> Node3D:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.DOWN)
+	var rects: Array = [[x0, x1, z0, z1]]
+	for h in holes:
+		rects = [[x0, h[0], z0, z1], [h[1], x1, z0, z1], [h[0], h[1], z0, h[2]], [h[0], h[1], h[3], z1]]
+	for r in rects:
+		if r[1] - r[0] < 0.01 or r[3] - r[2] < 0.01: continue
+		var a := Vector3(r[0], y, r[2]); var b := Vector3(r[1], y, r[2]); var c := Vector3(r[1], y, r[3]); var d := Vector3(r[0], y, r[3])
+		for v in [a, b, c, a, c, d]: st.add_vertex(v)
+	var mi := MeshInstance3D.new(); mi.name = nm; mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.30, 0.28, 0.26); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+	return mi
 
 func _solid(c: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -85,6 +119,7 @@ const HOME_BEDROOM := "res://assets/models/interiors_v3/home_bedroom_large_girl_
 const HOME_COLL := "res://docs/hotaru/home-interior/colliders_home_v3.json"
 var upper_nodes: Array = []
 var upper_bodies: Array = []
+var upper_ceiling: Node3D = null
 var upstairs := false
 var climbing := false
 var armed := true
@@ -108,10 +143,15 @@ func _home_upstairs() -> void:
 		var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 		bs.size = Vector3(b.size[0], b.size[1], b.size[2]); cs.shape = bs; body.add_child(cs); add_child(body)
 		body.position = Vector3(b.center[0], b.center[1], b.center[2]); upper_bodies.append(body)
+	var ub := _bounds(up, up)
+	upper_ceiling = _ceiling(ub.position.x, ub.end.x, ub.position.z, ub.end.z, ub.end.y - 0.02, [], "CeilingUpper")
 	_set_upstairs(false)
 
 func _set_upstairs(on: bool) -> void:
 	upstairs = on
+	if upper_ceiling != null: upper_ceiling.visible = on
+	var cg := get_node_or_null("CeilingGround")
+	if cg != null: cg.visible = not on
 	for n in upper_nodes: n.visible = on
 	for b in upper_bodies: b.collision_layer = 1 if on else 0
 
