@@ -1,5 +1,5 @@
 extends SceneTree
-# Walks sidewalks and road edges without ever pressing jump. Fails when the player leaves the ground by himself or the view pops vertically.
+# Walks sidewalks and road edges without ever pressing jump. Fails on any upward velocity without a jump press, more than 12 airborne frames (a curb drop is about 7), or a camera pop over 0.12 m per frame.
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i in 8: await physics_frame
@@ -43,7 +43,7 @@ func _initialize():
 				else: stuck = 0
 				last = p.global_position
 		Input.action_release("ui_up")
-		var ok := hops == 0 and maxair <= 6 and maxdy < 0.12
+		var ok := hops == 0 and maxair <= 12 and maxdy < 0.12
 		if not ok: bad += 1
 		total_hops += hops
 		print("HOPWALK ", leg[0], " end=", p.global_position, " tgt=", tgt, " frames=", frames, " up_vel_frames=", hops, " max_air_frames=", maxair, " max_cam_dy=", snapped(maxdy, 0.001), " at ", worst, " ", "OK" if ok else "BAD")
