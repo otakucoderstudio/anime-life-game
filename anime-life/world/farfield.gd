@@ -39,6 +39,7 @@ const MODELS := [
 	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 var core: Array
+const CORE_CUT := [-112.0, 112.0, -112.0, 6.0]
 var all_roads: Array = []
 
 func build() -> void:
@@ -119,9 +120,10 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 	var segs := [Vector2(minf(r.a, r.b), maxf(r.a, r.b))]
 	var along_x: bool = r.axis == "x"
 	# cut the part that lies inside the v4 core so the core roads stay untouched
-	var lo: float = core[2] if along_x else core[0]; var hi: float = core[3] if along_x else core[1]
+	var cut: Array = CORE_CUT  # the core's real drawn footprint (its roads end at x +-112, z -112 and 6), not the whole core rect
+	var lo: float = cut[2] if along_x else cut[0]; var hi: float = cut[3] if along_x else cut[1]
 	if r.c + h > lo and r.c - h < hi:
-		var cl: float = core[0] if along_x else core[2]; var ch: float = core[1] if along_x else core[3]
+		var cl: float = cut[0] if along_x else cut[2]; var ch: float = cut[1] if along_x else cut[3]
 		var out := []
 		for s in segs:
 			if s.x < cl: out.append(Vector2(s.x, minf(s.y, cl)))

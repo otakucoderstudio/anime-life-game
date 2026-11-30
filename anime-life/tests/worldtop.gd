@@ -1,5 +1,5 @@
 extends SceneTree
-# desktop software render, top-down whole world: /downloads/al_world_top_fix.png
+# desktop software render, top-down whole world: /downloads/al_world_top_conn.png
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
 	root.add_child(m)
@@ -17,5 +17,5 @@ func _initialize():
 		if n is WorldEnvironment: n.environment.ambient_light_energy = 1.0; n.environment.fog_enabled = false
 	m.player.set_physics_process(false)
 	for i in 6: await process_frame
-	root.get_viewport().get_texture().get_image().save_png("/downloads/al_world_top_fix.png")
+	root.get_viewport().get_texture().get_image().save_png("/downloads/al_world_top_conn.png")
 	quit()
