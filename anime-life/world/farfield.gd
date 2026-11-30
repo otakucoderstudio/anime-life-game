@@ -139,12 +139,56 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 			var c: Dictionary = _chunk(chunks, mid if along_x else r.c, r.c if along_x else mid)
 			if along_x:
 				_quad(c, p, q, r.c - h - sw, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
+				_curbs(c, true, r.c, p, q, h, sw)
 				_quad(c, p, q, r.c - h, r.c + h, 0.03, Color(0.46, 0.45, 0.48))
 			else:
 				_quad(c, r.c - h - sw, r.c + h + sw, p, q, 0.015, Color(0.84, 0.81, 0.75))
+				_curbs(c, false, r.c, p, q, h, sw)
 				_quad(c, r.c - h, r.c + h, p, q, 0.03, Color(0.46, 0.45, 0.48))
 			_dashes(c, r, p, q, h)
 			p = q
+
+# raised sidewalks on far-field roads (Hotaru v3 numbers, same as the core): 5.4 m wide, 0.35 m high, 0.4 m curb strip 0.5 m high at the road edge.
+# Cut where another road crosses so cross streets stay open. Mesh in the chunk mesh, one box collider per piece (player steps up 0.35 m).
+const WALK_COL := Color(0.80, 0.76, 0.72)
+const CURB_COL := Color(0.72, 0.70, 0.68)
+func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: float, sw: float) -> void:
+	var holes := []
+	for o in all_roads:
+		if (o.axis == "x") == along_x: continue
+		var lo: float = minf(o.a, o.b) - h; var hi: float = maxf(o.a, o.b) + h
+		if rc < lo or rc > hi: continue
+		holes.append(Vector2(o.c - h, o.c + h))
+	holes.sort_custom(func(a, b): return a.x < b.x)
+	var segs := []; var cur := p
+	for hl in holes:
+		if hl.y <= cur or hl.x >= q: continue
+		if hl.x > cur: segs.append(Vector2(cur, minf(hl.x, q)))
+		cur = maxf(cur, hl.y)
+	if cur < q: segs.append(Vector2(cur, q))
+	for sg in segs:
+		if sg.y - sg.x < 0.5: continue
+		for side in [-1.0, 1.0]:
+			var a0: float = rc + side * (h + 0.4); var a1: float = rc + side * (h + sw)
+			var c0: float = rc + side * h; var c1: float = rc + side * (h + 0.4)
+			if side < 0.0: a0 = rc - (h + sw); a1 = rc - (h + 0.4); c0 = rc - (h + 0.4); c1 = rc - h
+			if along_x:
+				_boxc(c, sg.x, sg.y, a0, a1, 0.35, WALK_COL, true); _boxc(c, sg.x, sg.y, c0, c1, 0.5, CURB_COL, false)
+			else:
+				_boxc(c, a0, a1, sg.x, sg.y, 0.35, WALK_COL, true); _boxc(c, c0, c1, sg.x, sg.y, 0.5, CURB_COL, false)
+
+func _boxc(c: Dictionary, x0: float, x1: float, z0: float, z1: float, hgt: float, col: Color, collide: bool) -> void:
+	var st: SurfaceTool = c.st; var o: Vector3 = c.origin
+	var v := []
+	for y in [0.0, hgt]:
+		for pt in [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]: v.append(Vector3(pt.x, y, pt.y) - o)
+	for f in [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		st.set_color(col * (1.0 if f[0] == 4 else 0.85)); st.set_normal((b - a).cross(d - b).normalized())
+		for k in [0, 1, 2, 0, 2, 3]: st.add_vertex(v[f[k]])
+	if collide:
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(x1 - x0, hgt, z1 - z0); cs.shape = bs
+		cs.position = Vector3((x0 + x1) / 2.0, hgt / 2.0, (z0 + z1) / 2.0) - o; (c.body as StaticBody3D).add_child(cs)
 
 func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
