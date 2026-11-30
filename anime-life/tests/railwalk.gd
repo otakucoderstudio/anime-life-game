@@ -19,8 +19,8 @@ func _initialize():
 		["back up ramp", Vector3(18, -5.4, -84), Vector3(18, 0, -131), 0.0]]
 	var okc := 0
 	# S1 stair: start on the platform at the stair foot (the platform is a solid block 1.55 m above the track, reached by this stair)
-	var stair := [["stair flight A to the landing", Vector3(11.7, -3.9, -71.8), Vector3(14.6, 0, -71.8), -2.2], ["stair landing to flight B", Vector3(14.6, -1.9, -71.8), Vector3(14.6, 0, -73.0), -2.2],
-		["stair flight B to the street", Vector3(14.6, -1.9, -73.0), Vector3(9.0, 0, -73.0), -0.5]]
+	var stair := [["stair flight A to the landing", Vector3(12.2, -3.95, -71.35), Vector3(14.8, -2.1, -71.35), -2.2], ["stair landing to flight B", Vector3(15.4, -2.0, -71.35), Vector3(15.4, -2.0, -73.45), -2.2],
+		["stair flight B to the street", Vector3(15.4, -2.0, -73.45), Vector3(9.0, 0, -73.45), -0.5]]
 	p.teleport(legs[0][1])
 	for _i in 6: await physics_frame
 	legs = legs + stair
