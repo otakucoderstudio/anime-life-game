@@ -47,12 +47,15 @@ func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	add_child(mi)
 
 func _ground() -> void:
+	# core ground: one slab, split into rectangles around the rail corridor hole (data/rail_b2.json)
+	var rects: Array = preload("res://world/rail.gd").slab_rects([-140.0, 140.0, -140.0, 40.0])
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_quad(st, -140, 140, -140, 40, -0.02)
+	var body := StaticBody3D.new(); body.name = "GroundBody"; add_child(body)
+	for r in rects:
+		_quad(st, r[0], r[1], r[2], r[3], -0.02)
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(r[1] - r[0], 1, r[3] - r[2])
+		cs.shape = bs; cs.position = Vector3((r[0] + r[1]) / 2.0, -0.5, (r[2] + r[3]) / 2.0); body.add_child(cs)
 	_mesh_from(st, Color(0.45, 0.60, 0.40), "Ground")
-	var body := StaticBody3D.new(); body.name = "GroundBody"
-	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(280, 1, 180)
-	cs.shape = bs; body.position = Vector3(0, -0.5, -50); body.add_child(cs); add_child(body)
 
 # interval helpers: a road covers [at-w/2, at+w/2] across and [from,to] along
 func _span(r: Dictionary) -> Vector2:
