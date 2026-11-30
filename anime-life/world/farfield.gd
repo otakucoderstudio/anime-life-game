@@ -355,6 +355,7 @@ func _glb_mesh(path: String) -> MeshInstance3D:
 
 func _roadfx() -> void:
 	var rm := StandardMaterial3D.new(); rm.vertex_color_use_as_albedo = true; rm.albedo_color = Color(1.55, 1.55, 1.55); rm.roughness = 1.0  # lift Hotaru's dark asphalt to the far-field road grey
+	var rm2 := rm.duplicate() as StandardMaterial3D; rm2.albedo_color = Color(2.1, 2.1, 2.1)  # loop and lane meshes are darker than the fillet
 	var fm := _glb_mesh("res://assets/models/roadkit/junction_fillet_r6.glb")
 	if fm != null:
 		var cs: Array = RoadFx.corners()
@@ -370,14 +371,14 @@ func _roadfx() -> void:
 	for z in RoadFx.LOOPS:
 		var lm := _glb_mesh("res://assets/models/roadkit/road_turn_loop_r9.glb")
 		if lm == null: break
-		lm.material_override = rm; lm.position = Vector3(416.5, 0.0, z); lm.rotation_degrees.y = 270.0; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
+		lm.material_override = rm2; lm.position = Vector3(416.5, 0.0, z); lm.rotation_degrees.y = 270.0; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
 	for ln in RoadFx.LANES:
 		var z: float = ln[1]
 		while z < ln[2] - 0.01:
 			var len := minf(20.0, ln[2] - z)
-			var lm := _glb_mesh("res://assets/models/roadkit/road_lane_9_20.glb")
+			var lm := _glb_mesh("res://assets/models/roadkit/road_lane_9_20_worn.glb")
 			if lm == null: break
-			lm.material_override = rm; lm.position = Vector3(ln[0], 0.0, z + len / 2.0); lm.scale = Vector3(1, 1, len / 20.0); lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
+			lm.material_override = rm2; lm.position = Vector3(ln[0], 0.0, z + len / 2.0); lm.scale = Vector3(1, 1, len / 20.0); lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
 			z += len
 	var tm := _glb_mesh("res://assets/models/roadkit/landmark_tower.glb")
 	if tm != null:
