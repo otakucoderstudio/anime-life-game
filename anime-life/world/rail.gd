@@ -83,7 +83,7 @@ func _hall_colliders(body: StaticBody3D, zc: float, half: float) -> void:
 	_box(body, Vector3((px0 + px1) / 2.0, rail_y + 0.775, zc), Vector3(px1 - px0, 1.55, len - 0.5))
 	_box(body, Vector3(x0 + 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
 	_box(body, Vector3(x1 - 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
-	var hole := [12.02, 15.4, -73.6, -71.2]   # stair opening through the roof
+	var hole: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # stair opening through the roof
 	var rr := [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
 	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
 		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 4.75, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))
@@ -103,22 +103,29 @@ func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 	_box(body, mid + up * 2.6 + Vector3(3.375, 0, 0), Vector3(0.75, 5.2, length), ang)
 	_box(body, mid + up * 4.95, Vector3(7.5, 0.5, length), ang)
 
-# S1 stair (Hotaru station set v2, U-stair 4.0 x 2.4 x 3.45 rise): placed on the platform under the alley gap between station_exterior and home_exterior.
-# Flight A (z 0.1..1.1) climbs +x to the mid landing, flight B (z -1.1..-0.1) climbs back to the top at x 0.62 = street level. Stair-local coords.
+# S1 stair (Hotaru S1 access v1.2): U-stair 4.9 (x) x 4.2 (z), 4.0 m rise, two 2.0 m flights at 33.7 deg, origin at the platform floor, front = -X.
+# Flight A (z +1.05) climbs +x from x -2.2 to the mid landing, flight B (z -1.05) climbs back to the street at x -2.2. Colliders from Hotaru's s1_colliders.json.
 func _stair(body: StaticBody3D, st: Dictionary) -> void:
 	var o := Vector3(st.origin[0], st.origin[1], st.origin[2])
-	var k: float = -o.y / 3.45   # stair piece stretched in height so the flights reach the street from the lowered platform
-	_piece("rail_station_ug_stair", o, 0.0, 22.0, Vector3(1, k, 1))
-	_ramp(body, o, Vector3(0.0, 0.0, 0.6), Vector3(2.8, 1.73 * k, 0.6), 1.0)
-	_ramp(body, o, Vector3(3.38, 1.9 * k, -0.6), Vector3(0.62, 3.45 * k, -0.6), 1.0)
-	_box(body, o + Vector3(3.4, 1.63 * k, 0.0), Vector3(1.2, 0.2, 2.4))   # mid landing, top at y 1.73
-	var h: Array = st.hole
-	for sz in [-1, 1]:   # low rails along the cut so the walkway on the street never drops into it
-		_box(body, Vector3((h[0] + h[1]) / 2.0, 0.6, (h[2] + h[3]) / 2.0 + sz * 1.3), Vector3(h[1] - h[0], 1.2, 0.1))
-	_box(body, Vector3(h[1] + 0.05, 0.6, (h[2] + h[3]) / 2.0), Vector3(0.1, 1.2, 2.6))
+	_piece("rail_station_ug_stair", o, 0.0, 22.0)
+	_ramp(body, o, Vector3(-2.2, 0.0, 1.05), Vector3(0.8, 2.0, 1.05), 1.7)
+	_ramp(body, o, Vector3(0.8, 2.0, -1.05), Vector3(-2.2, 4.0, -1.05), 1.7)
+	_box(body, o + Vector3(1.5, 1.95, 0.0), Vector3(1.4, 0.1, 3.8))   # mid landing, top at y 2.0
+	_box(body, o + Vector3(0, 2.0, 2.0), Vector3(4.9, 4.0, 0.2))
+	_box(body, o + Vector3(0, 2.0, -2.0), Vector3(4.9, 4.0, 0.2))
+	_box(body, o + Vector3(2.35, 2.0, 0.0), Vector3(0.2, 4.0, 3.8))
+	# street pavilion over the stair opening (open front at -X), with Hotaru's guard rails and columns
+	_piece("s1_entrance_pavilion", Vector3(o.x, 0.0, o.z), 0.0, 60.0)
+	_box(body, Vector3(o.x, 0.55, o.z + 2.0), Vector3(4.9, 1.1, 0.2))
+	_box(body, Vector3(o.x, 0.55, o.z - 2.0), Vector3(4.9, 1.1, 0.2))
+	_box(body, Vector3(o.x + 2.35, 0.55, o.z), Vector3(0.2, 1.1, 3.8))
+	for c in [[2.31, 1.96], [-2.31, 1.96], [2.31, -1.96], [-2.31, -1.96]]:
+		_box(body, Vector3(o.x + c[0], 1.7, o.z + c[1]), Vector3(0.26, 3.4, 0.26))
 
 # a sloped walkway box from stair-local point a to b (x along the run), width across z
 func _ramp(body: StaticBody3D, o: Vector3, a: Vector3, b: Vector3, width: float) -> void:
+	if b.x < a.x:   # the angle math needs a on the low-x side
+		var tmp := a; a = b; b = tmp
 	var d := b - a; var run: float = absf(d.x); var length: float = sqrt(d.x * d.x + d.y * d.y)
 	var ang: float = atan2(d.y, d.x)   # rotation about Z lifts +x for positive angle
 	var mid := o + (a + b) / 2.0

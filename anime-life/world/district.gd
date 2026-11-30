@@ -150,6 +150,20 @@ func _roads() -> void:
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
 
 func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
+	# the rail stair opening (data/rail_b2.json) cuts the walking collider of the sidewalk it overlaps
+	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole
+	if h[1] > x0 and h[0] < x1 and h[3] > z0 and h[2] < z1:
+		var pieces := []
+		if h[2] > z0: pieces.append([x0, x1, z0, h[2]])
+		if h[3] < z1: pieces.append([x0, x1, h[3], z1])
+		var zz0: float = maxf(z0, h[2]); var zz1: float = minf(z1, h[3])
+		if h[0] > x0: pieces.append([x0, h[0], zz0, zz1])
+		if h[1] < x1: pieces.append([h[1], x1, zz0, zz1])
+		for pc in pieces: _walk_body_box(pc[0], pc[1], pc[2], pc[3])
+		return
+	_walk_body_box(x0, x1, z0, z1)
+
+func _walk_body_box(x0: float, x1: float, z0: float, z1: float) -> void:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(x1 - x0, 0.35, z1 - z0); cs.shape = bs; body.add_child(cs)
 	add_child(body); body.position = Vector3((x0 + x1) / 2.0, 0.175, (z0 + z1) / 2.0)
