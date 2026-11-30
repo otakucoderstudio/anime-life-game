@@ -4,7 +4,7 @@ func _initialize():
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i in 8: await physics_frame
 	var p = m.player
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v6.json"))
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v7.json"))
 	var roads: Array = map["roads"]
 	var legs := []
 	var picks := ["main_south", "av4", "e_z118", "e_x290", "av5_airport", "av2_ext", "x_70_s"]
