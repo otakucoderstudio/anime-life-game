@@ -12,6 +12,7 @@ func _initialize():
 	# open flat ground on the far field (airport apron side road, away from props)
 	p.teleport(Vector3(60, 0.1, -20)); for i in 8: await physics_frame
 	chk("grounded", p.is_on_floor(), "y=%.3f" % p.global_position.y)
+	for i in 30: await physics_frame  # the camera eases to the floor height after the teleport
 	# first person only: camera at eye height, no body, no third-person toggle
 	chk("fp_camera", absf(p.cam.global_position.y - (p.global_position.y + p.EYE)) < 0.02 and p.cam.global_position.distance_to(p.global_position + Vector3(0, p.EYE, 0)) < 0.02, "cam=" + str(p.cam.global_position))
 	chk("no_body", p.body == null and p.find_children("*", "MeshInstance3D", true, false).is_empty(), "meshes=%d" % p.find_children("*", "MeshInstance3D", true, false).size())
