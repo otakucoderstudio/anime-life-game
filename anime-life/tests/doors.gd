@@ -2,7 +2,7 @@ extends SceneTree
 # Enters every interior through its street door, shoots it, then walks out the exit. Prints DOOR lines.
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
-	root.add_child(m)
+	root.add_child(m); Input.action_press("ui_accept")  # doors open on tap/accept now; held so the walk tests keep entering
 	for i in 5: await process_frame
 	m.player.set_physics_process(false)
 	for dr in m.doors:
