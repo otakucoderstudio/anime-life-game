@@ -148,7 +148,7 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
 	if (dist.begins_with("Old town") or dist.begins_with("East town") or dist == "Informal village") and l.size() > 7:
 		_house(chunks, l); return
-	if dist == "Hotel district" or dist == "Corporate / business" or dist == "Military facility" or dist == "Prison" or dist == "Airport": return  # Hotaru models stand on these plots
+	if dist == "Hotel district" or dist == "Corporate / business" or dist == "Military facility" or dist == "Prison" or dist == "Airport" or dist == "Hills / onsen": return  # Hotaru models stand on these plots
 	var hgt: float = DHEIGHT.get(dist, 5.0)
 	var jit := float(hash(str(l[0])) % 1000) / 1000.0
 	if dist == "Informal village": hgt = 3.0 + jit * 2.5
@@ -283,12 +283,33 @@ func _pier_access() -> void:
 	var kind := "pier_steps_8m" if OS.get_environment("AL_PIERSTEPS") == "1" else "pier_ramp_8m"
 	var ps = load("res://assets/models/pier/%s.glb" % kind)
 	if ps == null: return
-	var n: Node3D = ps.instantiate(); n.position = Vector3(-80.0, 0, -185.0); n.rotation_degrees.y = 180.0; n.scale = Vector3(1, 0.696, 1); add_child(n); stats.models += 1   # deck measured 0.905 m above sand, not 1.3
+	var n: Node3D = ps.instantiate(); n.position = Vector3(-80.0, 0, -185.0); n.rotation_degrees.y = 180.0; add_child(n); stats.models += 1
 	_trimesh(n)
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
 
+# onsen lot ONS1 + pond + backdrop hills (Hotaru onsen kit v1). Hills are half buried and use the mesh as collider (gentle domes).
+const ONSEN := [["ons_bathhouse", -273.5, 194.0, 180.0, "box", 2.0], ["ons_pond", -270.0, 205.0, 0.0, "tri", 2.0],
+	["hill_r40", -292.0, 142.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
+func _onsen() -> void:
+	for o in ONSEN:
+		var ps = load("res://assets/models/onsen/%s.glb" % o[0])
+		if ps == null: continue
+		var n: Node3D = ps.instantiate(); n.position = Vector3(o[1], 0, o[2]); n.rotation_degrees.y = o[3]; add_child(n); stats.models += 1
+		for g in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, o[5]])
+		if o[4] == "tri": _trimesh(n)
+		else:
+			var aabb := AABB(); var first := true
+			for g in n.find_children("*", "MeshInstance3D", true, false):
+				var ab: AABB = (g as MeshInstance3D).get_aabb()
+				aabb = ab if first else aabb.merge(ab); first = false
+			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+			var sz := aabb.size; if int(o[3]) % 180 == 90: sz = Vector3(sz.z, sz.y, sz.x)
+			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]); body.add_child(cs); add_child(body)
+
 func _models() -> void:
+	_onsen()
 	_pier_access()
 	_walls()
 	_house_multimeshes()
@@ -330,7 +351,7 @@ func _labels(d: Dictionary) -> void:
 		e[0] += (l[2] + l[3]) / 2.0; e[1] += (l[4] + l[5]) / 2.0; e[2] += 1; cen[l[1]] = e
 	for k in cen:
 		var e: Array = cen[k]
-		var t := Label3D.new(); t.text = ("PLACEHOLDER: %s" % k) if not (k.begins_with("Old town") or k.begins_with("East") or k.begins_with("Hotel") or k.begins_with("Corporate") or k.begins_with("Military") or k.begins_with("Prison") or k.begins_with("Airport")) else ""; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		var t := Label3D.new(); t.text = ("PLACEHOLDER: %s" % k) if not (k.begins_with("Old town") or k.begins_with("East") or k.begins_with("Hotel") or k.begins_with("Corporate") or k.begins_with("Military") or k.begins_with("Prison") or k.begins_with("Airport") or k.begins_with("Hills")) else ""; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		t.font_size = 96; t.pixel_size = 0.03; t.modulate = Color(1, 0.3, 0.2); t.no_depth_test = true
 		t.position = Vector3(e[0] / e[2], 30, e[1] / e[2]); add_child(t)
 		t.visibility_range_end = 160.0
