@@ -238,7 +238,7 @@ const EXT := {
 	"house_a": ["house_a", 2.3, "h", [-0.5]],
 	"house_b": ["house_b", 2.5, "h", [-0.5]],
 	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
-	"school": ["school", 4.5, "hd", [-4.5, -1.5]],
+	"school": ["school", 6.5, "hd", [-4.5, -1.5]],
 }
 const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
 const LOD_DIST := 60.0
