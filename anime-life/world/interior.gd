@@ -81,7 +81,7 @@ func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array
 		var a := Vector3(r[0], y, r[2]); var b := Vector3(r[1], y, r[2]); var c := Vector3(r[1], y, r[3]); var d := Vector3(r[0], y, r[3])
 		for v in [a, b, c, a, c, d]: st.add_vertex(v)
 	var mi := MeshInstance3D.new(); mi.name = nm; mi.mesh = st.commit()
-	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.78, 0.76, 0.72); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.30, 0.28, 0.26); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 	return mi
 
