@@ -368,6 +368,7 @@ func _roadfx() -> void:
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(rot)), Vector3(k[0] + k[2] * 6.5, 0.0, k[1] + k[3] * 6.5)))
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "JunctionFillets"; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi); far_nodes.append([mmi, 1.5]); stats.models += 1
+		fm.free()
 	for z in RoadFx.LOOPS:
 		var lm := _glb_mesh("res://assets/models/roadkit/road_turn_loop_r9.glb")
 		if lm == null: break
