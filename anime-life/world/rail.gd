@@ -28,18 +28,18 @@ func build() -> void:
 	xt = j.x; rail_y = j.rail_y
 	var body := StaticBody3D.new(); body.name = "RailBody"; add_child(body)
 	var pz: float = j.portal_face_z; var rt: float = j.ramp_top_z; var rb: float = j.ramp_bottom_z
-	_piece("metro_tunnel_portal_ramp", Vector3(xt, 0, pz), 0.0, 120.0)
-	_piece("metro_ramp_25", Vector3(xt, 0, rt), 0.0, 100.0)
+	_piece("metro_tunnel_portal_ramp", Vector3(xt, 0, pz), 0.0, 70.0)
+	_piece("metro_ramp_25", Vector3(xt, 0, rt), 0.0, 40.0)
 	track_pts.append([pz, rt, "portal"]); track_pts.append([rt, rb, "ramp"])
 	_ramp_colliders(body, rt, rb)
 	var zc: float = j.tunnel_modules_z[0]
 	for z in j.tunnel_modules_z:
-		_piece("metro_tunnel_20", Vector3(xt, rail_y, z), 0.0, 100.0)
+		_piece("metro_tunnel_20", Vector3(xt, rail_y, z), 0.0, 24.0)
 		_level_colliders(body, z - 10.0, z + 10.0)
 		track_pts.append([z - 10.0, z + 10.0, "tunnel"])
 	var s1: float = j.s1_center_z; var hh: float = j.s1_half
 	# platform hall: file X is the long axis; yaw -90 turns it along +Z; its track sits at file z=-1.8 so shift x by +1.8
-	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 140.0)
+	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	_stair(body, j.stair)
@@ -102,7 +102,7 @@ func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 # Flight A (z 0.1..1.1) climbs +x to the mid landing, flight B (z -1.1..-0.1) climbs back to the top at x 0.62 = street level. Stair-local coords.
 func _stair(body: StaticBody3D, st: Dictionary) -> void:
 	var o := Vector3(st.origin[0], st.origin[1], st.origin[2])
-	_piece("rail_station_ug_stair", o, 0.0, 90.0)
+	_piece("rail_station_ug_stair", o, 0.0, 22.0)
 	_ramp(body, o, Vector3(0.0, 0.0, 0.6), Vector3(2.8, 1.73, 0.6), 1.0)
 	_ramp(body, o, Vector3(3.38, 1.9, -0.6), Vector3(0.62, 3.45, -0.6), 1.0)
 	_box(body, o + Vector3(3.4, 1.63, 0.0), Vector3(1.2, 0.2, 2.4))   # mid landing, top at y 1.73
