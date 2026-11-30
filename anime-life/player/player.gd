@@ -72,11 +72,21 @@ func _physics_process(dt: float) -> void:
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * dt, -FALL_MAX)
 	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45 * K
-	# step-up so the player can climb the 0.35 m sidewalk without stopping
+	# step-up so the player can climb curbs and seams without stopping. Lift by the smallest height that clears the obstacle (not a fixed 0.4 m),
+	# so a 5 cm seam moves the player 5 cm and the camera eases the same amount; a fixed lift made him pop up and drop back (a hop / shake).
 	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
-	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45 * K, 0)), hmove):
-		global_position.y += 0.4 * K; _step_off = -0.4 * K
+	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
+		var lift := 0.0
+		for hh in [0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4]:
+			if not test_move(global_transform.translated(Vector3(0, hh * K, 0)), hmove): lift = hh * K; break
+		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)):
+			global_position.y += lift; _step_off -= lift
+	var y_before := global_position.y
 	move_and_slide()
+	# walking down a curb: the floor snap drops the body in one step; keep the camera where it was and let it ease down
+	if on_floor and not jumped and is_on_floor():
+		var drop := y_before - global_position.y
+		if drop > 0.02 * K and drop < 0.5: _step_off += drop
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
 	# remember a safe standing spot, and recover from falling out of the world
 	if is_on_floor():
