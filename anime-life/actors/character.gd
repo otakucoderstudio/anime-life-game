@@ -4,13 +4,15 @@ extends Node3D
 const FEMALE := "res://assets/models/chars/player_female_v2.glb"
 const MALE := "res://assets/models/chars/player_male_v3.glb"
 const MALE_V5 := "res://assets/models/chars/player_male_v5.glb"
+const HERO := "res://assets/models/chars/player_hero_v3.glb"   # Hotaru hero v3, textured face (albedo x COLOR_0 works in Godot import)
 const USE_MALE := true
 var ap: AnimationPlayer
 var current := ""
 var wave_left := 0.0
 
 func setup(_scale_factor: float = 1.0) -> bool:
-	var ps = load(MALE_V5 if OS.get_environment("AL_PLAYER") != "v3" else (MALE if USE_MALE else FEMALE))
+	var which := OS.get_environment("AL_PLAYER")   # default hero v3; v5 and v3 stay selectable for tests
+	var ps = load(MALE_V5 if which == "v5" else (MALE if which == "v3" else HERO))
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
 	hold.rotation_degrees.y = 180.0
