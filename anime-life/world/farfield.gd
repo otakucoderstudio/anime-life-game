@@ -37,7 +37,7 @@ const MODELS := [
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
 	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.0, 134.0, 0.0, true, "airport"],
 	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
-	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -246.0, 0.0, false]]
+	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 var core: Array
 var all_roads: Array = []
 
@@ -100,9 +100,11 @@ func _ground(d: Dictionary) -> void:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(ex.x[1] - ex.x[0], 1, ex.z[1] + 190.0); cs.shape = bs
 	body.position = Vector3((ex.x[0] + ex.x[1]) / 2.0, -0.55, (ex.z[1] - 190.0) / 2.0); body.add_child(cs); add_child(body)
-	var wall := StaticBody3D.new(); wall.name = "SeaWall"
-	var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(ex.x[1] - ex.x[0], 6, 2); wc.shape = wb
-	wall.position = Vector3((ex.x[0] + ex.x[1]) / 2.0, 3, -197.0); wall.add_child(wc); add_child(wall)
+	# invisible sea wall, open where the pier (x -84..-76, z -267..-185) crosses it, plus a stop at the pier's far end
+	var wall := StaticBody3D.new(); wall.name = "SeaWall"; add_child(wall)
+	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
+		var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(seg[1] - seg[0], 6, seg[3]); wc.shape = wb
+		wc.position = Vector3((seg[0] + seg[1]) / 2.0, 3, seg[2]); wall.add_child(wc)
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
 	var mi := MeshInstance3D.new(); mi.name = nm
@@ -272,7 +274,22 @@ func _walls() -> void:
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
 		sn.queue_free()
 
+# exact collision from the model's own mesh (pier deck and rails, access ramp/steps)
+func _trimesh(n: Node3D) -> void:
+	for g in n.find_children("*", "MeshInstance3D", true, false):
+		(g as MeshInstance3D).create_trimesh_collision()
+
+func _pier_access() -> void:
+	var kind := "pier_steps_8m" if OS.get_environment("AL_PIERSTEPS") == "1" else "pier_ramp_8m"
+	var ps = load("res://assets/models/pier/%s.glb" % kind)
+	if ps == null: return
+	var n: Node3D = ps.instantiate(); n.position = Vector3(-80.0, 0, -185.0); n.rotation_degrees.y = 180.0; n.scale = Vector3(1, 0.696, 1); add_child(n); stats.models += 1   # deck measured 0.905 m above sand, not 1.3
+	_trimesh(n)
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
+
 func _models() -> void:
+	_pier_access()
 	_walls()
 	_house_multimeshes()
 	for m in MODELS:
@@ -286,6 +303,8 @@ func _models() -> void:
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			far_nodes.append([g, 2.0 if dir != "corporate" else 4.0])
+		if String(m[0]).begins_with("sea_pier"):
+			_trimesh(n)
 		if m[0] == "hotel_a_tower":
 			for e in far_nodes.filter(func(x): return n.is_ancestor_of(x[0])):
 				(e[0] as GeometryInstance3D).visibility_range_end = 150.0; far_nodes.erase(e)
