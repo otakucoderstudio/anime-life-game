@@ -72,7 +72,6 @@ func _ready():
 	var tc = TouchScript.new()
 	tc.name = "Touch"
 	add_child(tc)
-	tc.view_toggled.connect(func(): player.cam_fp = not player.cam_fp)
 	player.touch = tc
 	traffic = load("res://world/traffic.gd").new()
 	traffic.name = "Traffic"

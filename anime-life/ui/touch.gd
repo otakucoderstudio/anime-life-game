@@ -1,6 +1,6 @@
 extends CanvasLayer
-# Virtual joystick (left half), drag-to-look (right half), view toggle button. Sizes follow the real viewport, so wide phones work.
-signal view_toggled
+# Virtual joystick (left half), drag-to-look (right half), jump button. Sizes follow the real viewport, so wide phones work.
+var _jump := false
 signal quality_pressed
 var move := Vector2.ZERO
 var _look := Vector2.ZERO
@@ -23,8 +23,8 @@ func _ready() -> void:
 	base = _disc(RADIUS, Color(1, 1, 1, 0.18))
 	knob = _disc(36.0, Color(1, 1, 1, 0.45))
 	add_child(base); add_child(knob)
-	btn = Button.new(); btn.text = "View"; btn.custom_minimum_size = Vector2(130, 70)
-	btn.add_theme_font_size_override("font_size", 24); btn.pressed.connect(func(): view_toggled.emit()); add_child(btn)
+	btn = Button.new(); btn.text = "Jump"; btn.custom_minimum_size = Vector2(130, 70)
+	btn.add_theme_font_size_override("font_size", 24); btn.button_down.connect(func(): _jump = true); add_child(btn)
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -45,6 +45,9 @@ func _disc(r: float, col: Color) -> Control:
 	var sb := StyleBoxFlat.new(); sb.bg_color = col; sb.set_corner_radius_all(int(r)); p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
+
+func take_jump() -> bool:
+	var j := _jump; _jump = false; return j
 
 func take_look() -> Vector2:
 	var l := _look; _look = Vector2.ZERO; return l
