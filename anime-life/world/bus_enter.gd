@@ -1,0 +1,219 @@
+extends Node3D
+# One parked city bus at the Main-Street-side stop that the player can board, walk in and sit in. Hotaru bus interior v1 (bus_enter.glb + data/bus_enter.json).
+# Doors open only when the player taps Board / Get off, then shut again. Boarding and getting off are short scripted walks (the floor is 0.9 m above the road,
+# more than the 0.5 m step-up), sitting is a short move to the seat's eye point. While scripted or seated the player's own physics is off (player.ctl).
+# The traffic bus (bus_city + LODs) is untouched.
+const GLB := "res://assets/models/vehicles/bus_enter.glb"
+const FLOOR_Y := 0.9
+const REACH_SEAT := 1.15
+const REACH_DOOR := 1.0
+const OUT_REACH := 1.8
+const BOARD_T := 1.6
+const ALIGHT_T := 1.4
+const SIT_T := 0.8
+var d: Dictionary
+var ap: AnimationPlayer
+var hull: Array = []
+var inside_shapes: Array = []
+var state := "out"      # out, boarding, in, seated, alight
+var st := 0.0
+var path: Array = []    # global points for a scripted walk
+var yaw_from := 0.0
+var yaw_to := 0.0
+var seat_i := -2        # -1 = driver, >= 0 index in d.seats
+var cool := 0.0
+var close_in := -1.0
+var sit_from := Vector3.ZERO
+var sit_to := Vector3.ZERO
+
+func build(pos: Vector3, yaw_deg: float) -> void:
+	position = pos; rotation_degrees.y = yaw_deg
+	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/bus_enter.json"))
+	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst)
+	var far: float = float(Quality.cfg().draw_dist)
+	for g in inst.find_children("*", "GeometryInstance3D", true, false):
+		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var aps := inst.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty(): ap = aps[0]
+	var hb := StaticBody3D.new(); hb.name = "HullBody"; add_child(hb)
+	for b in d.city_bus_hull.boxes: hull.append(_box(hb, b.center, b.size))
+	var ib := StaticBody3D.new(); ib.name = "InteriorBody"; add_child(ib)
+	for b in d.city_bus_interior.boxes: inside_shapes.append(_box(ib, b.center, b.size))
+	# a closed door leaf in each door gap (same height as the wall, width from door_zones), so nobody walks out sideways; Get off is the only way out
+	for z in d.door_zones: inside_shapes.append(_box(ib, [z.center[0], 1.9, z.center[2]], [0.1, 2.0, z.width]))
+	_set_inside(false)
+
+func _box(body: StaticBody3D, c: Array, s: Array) -> CollisionShape3D:
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(s[0], s[1], s[2]); cs.shape = bs
+	cs.position = Vector3(c[0], c[1], c[2]); body.add_child(cs); return cs
+
+func _set_inside(on: bool) -> void:
+	for c in hull: c.set_deferred("disabled", on)
+	for c in inside_shapes: c.set_deferred("disabled", not on)
+
+func _doors(open: bool) -> void:
+	if ap == null or not ap.has_animation("doors_open"): return
+	if open: ap.play("doors_open", -1, 1.0, false)
+	else: ap.play("doors_open", -1, -1.0, true)
+
+func _yaw() -> float:
+	return deg_to_rad(rotation_degrees.y)
+
+func door_world(i: int) -> Vector3:
+	var c: Array = d.door_zones[i].center
+	return to_global(Vector3(c[0], 0.0, c[2]))
+
+func _nearest_door(p: Vector3) -> int:
+	var best := -1; var bd := 1e9
+	for i in d.door_zones.size():
+		var dw := door_world(i); var dd := Vector2(p.x - dw.x, p.z - dw.z).length()
+		if dd < bd: bd = dd; best = i
+	return best
+
+func _seat_pos(i: int) -> Array:
+	if i < 0: return [d.driver.position, d.driver.eye]
+	return [d.seats[i].position, d.seats[i].eye]
+
+# main.gd calls this every physics frame. true = the bus owns the button this frame.
+func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
+	visible = pl.get_parent().district.visible
+	cool = maxf(0.0, cool - dt)
+	if close_in > 0.0:
+		close_in -= dt
+		if close_in <= 0.0: _doors(false); close_in = -1.0
+	if state != "in": t.obtn2.visible = false
+	match state:
+		"out":
+			if not visible: return false
+			var p := pl.global_position
+			if absf(p.y - 0.35) > 1.2: return false
+			var i := _nearest_door(p); var dw := door_world(i)
+			if Vector2(p.x - dw.x, p.z - dw.z).length() < OUT_REACH:
+				t.show_open("Board bus")
+				if t.take_open() and cool <= 0.0: _start_board(pl, i)
+				return true
+			return false
+		"boarding", "alight":
+			t.hide_open(); t._open = false
+			_advance(pl, dt); return true
+		"in":
+			var lp := to_local(pl.global_position)
+			var di := _nearest_door(pl.global_position)
+			var dc: Array = d.door_zones[di].center
+			var near_door: bool = Vector2(lp.x - dc[0], lp.z - dc[2]).length() < REACH_DOOR
+			var ns := _near_seat(lp)   # [seat, other seat of the same pair or -2]
+			var si: int = ns[0]
+			if near_door:
+				t.show_open("Get off"); t.obtn2.visible = false
+				if t.take_open() and cool <= 0.0: _start_alight(pl, di)
+			elif si != -2:
+				var oth: int = ns[1]
+				if si == -1:
+					t.show_open("Sit (driver)"); t.obtn2.visible = false
+				elif oth != -2:
+					# a seat pair: the near one is the aisle seat, the far one the window seat
+					var a_i := si if absf(float(d.seats[si].position[0])) < absf(float(d.seats[oth].position[0])) else oth
+					var w_i := oth if a_i == si else si
+					t.show_open("Sit (aisle)"); t.show_open2("Sit (window)")
+					if t.take_open() and cool <= 0.0: _start_sit(pl, a_i)
+					elif t.take_open2() and cool <= 0.0: _start_sit(pl, w_i)
+					return true
+				else:
+					t.show_open("Sit"); t.obtn2.visible = false
+				if t.take_open() and cool <= 0.0: _start_sit(pl, si)
+			else:
+				t.hide_open(); t._open = false; t._open2 = false
+			return true
+		"seated":
+			if st < SIT_T:
+				st += dt; _sit_move(pl)
+				t.hide_open(); t._open = false
+				return true
+			_sit_move(pl)
+			t.show_open("Stand up")
+			if t.take_open() and cool <= 0.0: _stand(pl)
+			return true
+	return false
+
+func _near_seat(lp: Vector3) -> Array:
+	if lp.y < FLOOR_Y - 0.4 or lp.y > FLOOR_Y + 0.6: return [-2, -2]
+	var dp: Array = d.driver.position
+	# the driver's seat sits behind the cab screen; from the aisle in front of the first row it is the target
+	if lp.z < -2.45 and Vector2(lp.x - dp[0], lp.z - dp[2]).length() <= 1.4: return [-1, -2]
+	var best := -2; var bd := REACH_SEAT
+	for i in d.seats.size():
+		var sp: Array = d.seats[i].position
+		var e := Vector2(lp.x - sp[0], lp.z - sp[2]).length()
+		if e < bd: bd = e; best = i
+	if best == -2: return [-2, -2]
+	var oth := -2
+	for i in d.seats.size():
+		if i != best and d.seats[i].side == d.seats[best].side and absf(float(d.seats[i].position[2]) - float(d.seats[best].position[2])) < 0.05:
+			var sp2: Array = d.seats[i].position
+			if Vector2(lp.x - sp2[0], lp.z - sp2[2]).length() < REACH_SEAT + 0.2: oth = i
+	return [best, oth]
+
+func _lock(pl: CharacterBody3D, on: bool) -> void:
+	pl.ctl = on
+	pl.velocity = Vector3.ZERO; pl._h = Vector2.ZERO
+
+func _start_board(pl: CharacterBody3D, di: int) -> void:
+	var c: Array = d.door_zones[di].center
+	var p0 := pl.global_position
+	# out on the kerb, onto the first step, then into the aisle just inside the door
+	path = [p0, to_global(Vector3(c[0] + 1.1, 0.35, c[2])), to_global(Vector3(c[0], FLOOR_Y, c[2])), to_global(Vector3(0.45, FLOOR_Y, c[2]))]
+	_start_walk(pl, "boarding", BOARD_T, _yaw())
+	_doors(true); close_in = BOARD_T + 0.6
+	_set_inside(true)
+
+func _start_alight(pl: CharacterBody3D, di: int) -> void:
+	var c: Array = d.door_zones[di].center
+	var p0 := pl.global_position
+	path = [p0, to_global(Vector3(c[0], FLOOR_Y, c[2])), to_global(Vector3(c[0] + 1.1, 0.35, c[2])), to_global(Vector3(c[0] + 1.6, 0.35, c[2]))]
+	_start_walk(pl, "alight", ALIGHT_T, _yaw() - PI / 2.0)   # turn to face the road side the door opens to
+	_doors(true); close_in = ALIGHT_T + 0.6
+
+func _start_walk(pl: CharacterBody3D, s: String, dur: float, yaw: float) -> void:
+	_lock(pl, true); state = s; st = 0.0; yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(yaw - yaw_from, -PI, PI); cool = 0.5
+
+func _advance(pl: CharacterBody3D, dt: float) -> void:
+	st += dt
+	var dur := BOARD_T if state == "boarding" else ALIGHT_T
+	var k := clampf(st / dur, 0.0, 1.0)
+	var ks := k * k * (3.0 - 2.0 * k)
+	var seg := ks * float(path.size() - 1)
+	var i := mini(int(seg), path.size() - 2)
+	var p: Vector3 = (path[i] as Vector3).lerp(path[i + 1], seg - float(i))
+	pl.global_position = p
+	pl.yaw = lerp_angle(yaw_from, yaw_to, ks)
+	pl.cam.global_position = p + Vector3(0, pl.EYE, 0)
+	if k >= 1.0:
+		if state == "boarding":
+			state = "in"; _lock(pl, false)
+			pl.teleport(path[path.size() - 1] + Vector3(0, 0.05, 0))
+		else:
+			state = "out"; _lock(pl, false); _set_inside(false)
+			pl.teleport(path[path.size() - 1] + Vector3(0, 0.1, 0))
+		cool = 0.5
+
+func _start_sit(pl: CharacterBody3D, si: int) -> void:
+	seat_i = si; st = 0.0; cool = 0.5
+	var sp: Array = _seat_pos(si)
+	sit_from = pl.cam.global_position
+	sit_to = to_global(Vector3(sp[1][0], sp[1][1], sp[1][2]))
+	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
+	_lock(pl, true); state = "seated"
+	close_in = -1.0
+
+func _sit_move(pl: CharacterBody3D) -> void:
+	var k := clampf(st / SIT_T, 0.0, 1.0); var ks := k * k * (3.0 - 2.0 * k)
+	var eye := sit_from.lerp(sit_to, ks)
+	pl.cam.global_position = eye
+	pl.global_position = eye - Vector3(0, pl.EYE, 0)
+	if st < SIT_T: pl.yaw = lerp_angle(yaw_from, yaw_to, ks)
+
+func _stand(pl: CharacterBody3D) -> void:
+	var sp: Array = _seat_pos(seat_i)
+	# back into the aisle level with the seat (the driver stands just behind the cab screen)
+	var spot := Vector3(0.0, FLOOR_Y + 0.05, sp[0][2]) if seat_i >= 0 else Vector3(0.0, FLOOR_Y + 0.05, -2.55)
+	state = "in"; _lock(pl, false); pl.teleport(to_global(spot)); cool = 0.5

@@ -16,6 +16,7 @@ var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
 var traffic: Node3D
+var bus: Node3D
 const InteriorScript := preload("res://world/interior.gd")
 func _ready():
 	var wenv := WorldEnvironment.new()
@@ -79,6 +80,8 @@ func _ready():
 	traffic.name = "Traffic"
 	add_child(traffic)
 	traffic.build(int(Quality.cfg().cars), player)
+	bus = preload("res://world/bus_enter.gd").new(); bus.name = "BusEnter"; add_child(bus)
+	bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.TIERS.size()))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
@@ -96,6 +99,7 @@ func _physics_process(_dt: float) -> void:
 	if player == null: return
 	var t = player.touch
 	var want := false
+	if bus != null and inside_kind == "" and bus.tick(player, t, _dt): return
 	if inside_kind == "":
 		var near: Dictionary = {}
 		for dr in doors:
