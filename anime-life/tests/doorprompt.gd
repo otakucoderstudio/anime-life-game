@@ -16,7 +16,7 @@ func _initialize():
 		var entered: bool = m.inside_kind == dr.kind
 		# inside: stand at the door wall, nothing happens until tapped
 		var sp: Dictionary = m.interior_specs[dr.kind]
-		p.teleport(m.interior.global_position + Vector3(float(sp.door_x), 0.1, -float(sp.hz) + 0.6))
+		p.teleport(m.interior.global_position + Vector3(float(sp.door_x), 0.1, -float(sp.hz) + 0.3))
 		for i in 40: await physics_frame
 		var still_in: bool = m.inside_kind == dr.kind
 		var shown_in: bool = p.touch.obtn.visible

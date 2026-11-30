@@ -7,7 +7,7 @@ func _initialize():
 	m.player.set_physics_process(false)
 	for dr in m.doors:
 		m.player.global_position = Vector3(dr.p[0], 0.1, dr.p[2])
-		for i in 4: await process_frame
+		for i in 12: await physics_frame
 		var ok_in: bool = (m.inside_kind == dr.kind)
 		var cam: Camera3D = m.player.cam
 		if ok_in:

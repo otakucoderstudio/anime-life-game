@@ -121,7 +121,7 @@ func _physics_process(_dt: float) -> void:
 					if t.take_open():
 						enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
 					return
-		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.9 and absf(lp.x - float(sp.door_x)) < 1.4:
+		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
 			want = true; t.show_open("Open door (go out)")
 			if t.take_open(): exit_interior()
 	if not want:
