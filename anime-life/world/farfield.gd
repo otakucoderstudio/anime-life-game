@@ -38,6 +38,7 @@ const MODELS := [
 	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.0, 134.0, 0.0, true, "airport"],
 	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
+const RoadFx = preload("res://world/roadfx.gd")
 var core: Array
 const CORE_CUT := [-112.0, 112.0, -112.0, 6.0]
 var all_roads: Array = []
@@ -153,29 +154,36 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 const WALK_COL := Color(0.80, 0.76, 0.72)
 const CURB_COL := Color(0.72, 0.70, 0.68)
 func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: float, sw: float) -> void:
-	var holes := []
+	var base := []
 	for o in all_roads:
 		if (o.axis == "x") == along_x: continue
 		var lo: float = minf(o.a, o.b) - h; var hi: float = maxf(o.a, o.b) + h
 		if rc < lo or rc > hi: continue
-		holes.append(Vector2(o.c - h, o.c + h))
-	holes.sort_custom(func(a, b): return a.x < b.x)
-	var segs := []; var cur := p
-	for hl in holes:
-		if hl.y <= cur or hl.x >= q: continue
-		if hl.x > cur: segs.append(Vector2(cur, minf(hl.x, q)))
-		cur = maxf(cur, hl.y)
-	if cur < q: segs.append(Vector2(cur, q))
-	for sg in segs:
-		if sg.y - sg.x < 0.5: continue
-		for side in [-1.0, 1.0]:
-			var a0: float = rc + side * (h + 0.4); var a1: float = rc + side * (h + sw)
-			var c0: float = rc + side * h; var c1: float = rc + side * (h + 0.4)
-			if side < 0.0: a0 = rc - (h + sw); a1 = rc - (h + 0.4); c0 = rc - (h + 0.4); c1 = rc - h
+		base.append(Vector2(o.c - h, o.c + h))
+	for side in [-1.0, 1.0]:
+		var holes: Array = base.duplicate()
+		holes.append_array(RoadFx.fillet_holes(along_x, rc, side))
+		for ln in RoadFx.LANES:  # 9 m lane mouths cut the sidewalk they meet
+			var band0: float = rc + side * (h + 0.4); var band1: float = rc + side * (h + sw)
+			var l0: float = ln[1] if along_x else ln[0] - 4.5
+			var l1: float = ln[2] if along_x else ln[0] + 4.5
+			var z0: float = minf(band0, band1); var z1: float = maxf(band0, band1)
+			if along_x and ln[1] < z1 and ln[2] > z0: holes.append(Vector2(ln[0] - 4.5, ln[0] + 4.5))
+		holes.sort_custom(func(a, b): return a.x < b.x)
+		var segs := []; var cur := p
+		for hl in holes:
+			if hl.y <= cur or hl.x >= q: continue
+			if hl.x > cur: segs.append(Vector2(cur, minf(hl.x, q)))
+			cur = maxf(cur, hl.y)
+		if cur < q: segs.append(Vector2(cur, q))
+		var a0: float = rc + side * (h + 0.4); var a1: float = rc + side * (h + sw)
+		var c0: float = rc + side * h; var c1: float = rc + side * (h + 0.4)
+		for sg in segs:
+			if sg.y - sg.x < 0.5: continue
 			if along_x:
-				_boxc(c, sg.x, sg.y, a0, a1, 0.35, WALK_COL, true); _boxc(c, sg.x, sg.y, c0, c1, 0.5, CURB_COL, false)
+				_boxc(c, sg.x, sg.y, minf(a0, a1), maxf(a0, a1), 0.35, WALK_COL, true); _boxc(c, sg.x, sg.y, minf(c0, c1), maxf(c0, c1), 0.5, CURB_COL, false)
 			else:
-				_boxc(c, a0, a1, sg.x, sg.y, 0.35, WALK_COL, true); _boxc(c, c0, c1, sg.x, sg.y, 0.5, CURB_COL, false)
+				_boxc(c, minf(a0, a1), maxf(a0, a1), sg.x, sg.y, 0.35, WALK_COL, true); _boxc(c, minf(c0, c1), maxf(c0, c1), sg.x, sg.y, 0.5, CURB_COL, false)
 
 func _boxc(c: Dictionary, x0: float, x1: float, z0: float, z1: float, hgt: float, col: Color, collide: bool) -> void:
 	var st: SurfaceTool = c.st; var o: Vector3 = c.origin
@@ -336,6 +344,49 @@ func _pier_access() -> void:
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
 
+# roadkit v2 pieces: junction fillets (one MultiMesh, 1 draw call), turn loops, the 9 m lane at x=-120, landmark tower with a box collider
+func _glb_mesh(path: String) -> MeshInstance3D:
+	var ps = load(path)
+	if ps == null: return null
+	var n: Node = ps.instantiate()
+	var ms := n.find_children("*", "MeshInstance3D", true, false)
+	if ms.is_empty(): return null
+	var mi: MeshInstance3D = ms[0]; mi.get_parent().remove_child(mi); n.free(); return mi
+
+func _roadfx() -> void:
+	var rm := StandardMaterial3D.new(); rm.vertex_color_use_as_albedo = true; rm.albedo_color = Color(1.55, 1.55, 1.55); rm.roughness = 1.0  # lift Hotaru's dark asphalt to the far-field road grey
+	var rm2 := rm.duplicate() as StandardMaterial3D; rm2.albedo_color = Color(2.1, 2.1, 2.1)  # loop and lane meshes are darker than the fillet
+	var fm := _glb_mesh("res://assets/models/roadkit/junction_fillet_r6.glb")
+	if fm != null:
+		var cs: Array = RoadFx.corners()
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = fm.mesh; fm.mesh.surface_set_material(0, rm); mm.instance_count = cs.size()
+		for i in cs.size():
+			var k: Array = cs[i]; var rot := 0.0
+			if k[2] < 0 and k[3] < 0: rot = 90.0
+			elif k[2] < 0 and k[3] > 0: rot = 180.0
+			elif k[2] > 0 and k[3] > 0: rot = 270.0
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(rot)), Vector3(k[0] + k[2] * 6.5, 0.0, k[1] + k[3] * 6.5)))
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "JunctionFillets"; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi); far_nodes.append([mmi, 1.5]); stats.models += 1
+		fm.free()
+	for z in RoadFx.LOOPS:
+		var lm := _glb_mesh("res://assets/models/roadkit/road_turn_loop_r9.glb")
+		if lm == null: break
+		lm.material_override = rm2; lm.position = Vector3(416.5, 0.0, z); lm.rotation_degrees.y = 270.0; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
+	for ln in RoadFx.LANES:
+		var z: float = ln[1]
+		while z < ln[2] - 0.01:
+			var len := minf(20.0, ln[2] - z)
+			var lm := _glb_mesh("res://assets/models/roadkit/road_lane_9_20_worn.glb")
+			if lm == null: break
+			lm.material_override = rm2; lm.position = Vector3(ln[0], 0.0, z + len / 2.0); lm.scale = Vector3(1, 1, len / 20.0); lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
+			z += len
+	var tm := _glb_mesh("res://assets/models/roadkit/landmark_tower.glb")
+	if tm != null:
+		tm.name = "LandmarkTower"; tm.position = RoadFx.TOWER; add_child(tm); stats.models += 1
+		var body := StaticBody3D.new(); var cs2 := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(24.6, 81.0, 24.6); cs2.shape = bs
+		body.position = RoadFx.TOWER + Vector3(0, 40.5, 0); body.add_child(cs2); add_child(body)
+
 # onsen lot ONS1 + pond + backdrop hills (Hotaru onsen kit v1). Hills are half buried and use the mesh as collider (gentle domes).
 const ONSEN := [["ons_bathhouse", -273.5, 194.0, 180.0, "box", 2.0], ["ons_pond", -270.0, 205.0, 0.0, "tri", 2.0],
 	["hill_r40", -292.0, 142.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
@@ -358,6 +409,7 @@ func _onsen() -> void:
 
 func _models() -> void:
 	_onsen()
+	_roadfx()
 	_pier_access()
 	_walls()
 	_house_multimeshes()
