@@ -1,15 +1,18 @@
 extends CharacterBody3D
 # Walking player, first person only. Camera at eye height, no own body. Keyboard (arrows, Space to jump) on desktop, touch joystick + jump button on phones.
-const SPEED := 5.0
-const ACCEL := 48.0        # ground acceleration, m/s2 (full speed in about 0.1 s)
-const DECEL := 60.0        # ground braking, m/s2
-const AIR_ACCEL := 14.0    # limited steering in the air
-const GRAVITY := 24.0
-const JUMP_V := 7.2        # apex about 1.08 m, about 0.6 s in the air
-const FALL_MAX := 35.0     # terminal fall speed
+# World is 1.12x bigger than the player's original size: every length, speed and acceleration of the player is divided by 1.12, so the map data (metres) stays unchanged and all test coordinates remain valid.
+const WORLD_SCALE := 1.12
+const K := 1.0 / WORLD_SCALE
+const SPEED := 5.0 * K
+const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
+const DECEL := 60.0 * K        # ground braking, m/s2
+const AIR_ACCEL := 14.0 * K    # limited steering in the air
+const GRAVITY := 24.0 * K
+const JUMP_V := 7.2 * K        # apex about 1.08 m, about 0.6 s in the air
+const FALL_MAX := 35.0 * K     # terminal fall speed
 const COYOTE := 0.12       # still allowed to jump this long after walking off an edge
 const JUMP_BUFFER := 0.12  # a jump pressed this early before landing still fires
-const EYE := 1.6
+const EYE := 1.6 * K
 const FALL_LIMIT := -30.0  # below this the player is put back at the last safe spot
 var cam: Camera3D
 var yaw := 0.0
@@ -28,11 +31,11 @@ var _safe_t := 0.0
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE: jump_queued = true
 func _ready():
-	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3; cap.height = 1.7
-	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
+	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3 * K; cap.height = 1.7 * K
+	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs)
 	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
-	floor_snap_length = 0.45; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
-	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08; cam.far = 600.0; cam.top_level = true; add_child(cam)
+	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
+	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
 	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _safe = p; _safe_t = 0.0
@@ -68,11 +71,11 @@ func _physics_process(dt: float) -> void:
 		velocity.y = -2.0
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * dt, -FALL_MAX)
-	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45
+	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45 * K
 	# step-up so the player can climb the 0.35 m sidewalk without stopping
 	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
-	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45, 0)), hmove):
-		global_position.y += 0.4; _step_off = -0.4
+	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove) and not test_move(global_transform.translated(Vector3(0, 0.45 * K, 0)), hmove):
+		global_position.y += 0.4 * K; _step_off = -0.4 * K
 	move_and_slide()
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
 	# remember a safe standing spot, and recover from falling out of the world
@@ -80,6 +83,6 @@ func _physics_process(dt: float) -> void:
 		_safe_t += dt
 		if _safe_t > 0.5: _safe = global_position; _safe_t = 0.0
 	if global_position.y < FALL_LIMIT: teleport(_safe)
-	_step_off = move_toward(_step_off, 0.0, 2.5 * dt)
+	_step_off = move_toward(_step_off, 0.0, 2.5 * K * dt)
 	cam.global_position = global_position + Vector3(0, EYE + _step_off, 0)
 	cam.global_rotation = Vector3(pitch, yaw, 0)

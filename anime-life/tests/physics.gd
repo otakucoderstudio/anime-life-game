@@ -13,14 +13,14 @@ func _initialize():
 	p.teleport(Vector3(60, 0.1, -20)); for i in 8: await physics_frame
 	chk("grounded", p.is_on_floor(), "y=%.3f" % p.global_position.y)
 	# first person only: camera at eye height, no body, no third-person toggle
-	chk("fp_camera", absf(p.cam.global_position.y - (p.global_position.y + 1.6)) < 0.02 and p.cam.global_position.distance_to(p.global_position + Vector3(0, 1.6, 0)) < 0.02, "cam=" + str(p.cam.global_position))
+	chk("fp_camera", absf(p.cam.global_position.y - (p.global_position.y + p.EYE)) < 0.02 and p.cam.global_position.distance_to(p.global_position + Vector3(0, p.EYE, 0)) < 0.02, "cam=" + str(p.cam.global_position))
 	chk("no_body", p.body == null and p.find_children("*", "MeshInstance3D", true, false).is_empty(), "meshes=%d" % p.find_children("*", "MeshInstance3D", true, false).size())
 	chk("no_view_button", not m.get_node("Touch").btn.text.contains("View"), m.get_node("Touch").btn.text)
 	# acceleration and braking
 	p.yaw = 0.0
 	Input.action_press("ui_up")
 	var t := 0
-	while Vector2(p.velocity.x, p.velocity.z).length() < 4.95 and t < 60:
+	while Vector2(p.velocity.x, p.velocity.z).length() < 4.95 * p.K and t < 60:
 		await physics_frame; t += 1
 	chk("accel", t >= 3 and t <= 12, "frames_to_full=%d" % t)
 	Input.action_release("ui_up")
@@ -36,7 +36,7 @@ func _initialize():
 		await physics_frame
 		apex = maxf(apex, p.global_position.y)
 		if not p.is_on_floor(): air += 1
-	chk("jump_apex", apex - y0 > 0.9 and apex - y0 < 1.3, "apex=%.2f m" % (apex - y0))
+	chk("jump_apex", apex - y0 > 0.8 and apex - y0 < 1.2, "apex=%.2f m" % (apex - y0))
 	chk("jump_air_time", air >= 25 and air <= 50, "airborne_frames=%d" % air)
 	chk("landed", p.is_on_floor() and absf(p.global_position.y - y0) < 0.05, "y=%.3f" % p.global_position.y)
 	# no double jump in the air

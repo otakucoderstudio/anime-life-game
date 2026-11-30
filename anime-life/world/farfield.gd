@@ -409,6 +409,8 @@ func _onsen() -> void:
 
 # Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
 const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
+const TREE_MIN := 1.2
+const TREE_MAX := 1.7
 func _props() -> void:
 	var f := FileAccess.open("res://data/props.json", FileAccess.READ)
 	if f == null: return
@@ -425,9 +427,11 @@ func _props() -> void:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
 		for i in l.size():
 			var r: Array = l[i]
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])), Vector3(r[1], r[2], r[3])))
+			var ts := 1.0
+			if a.begins_with("tree_"): ts = TREE_MIN + (TREE_MAX - TREE_MIN) * float(hash("%.1f,%.1f" % [r[1], r[3]]) % 1000) / 1000.0  # street trees 8 to 12 m in the 1.12x world
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])).scaled(Vector3.ONE * ts), Vector3(r[1], r[2], r[3])))
 			if PROP_R.has(a):
-				var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = PROP_R[a]; sh.height = 3.0; cs.shape = sh
+				var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = PROP_R[a] * minf(ts, 1.3); sh.height = 3.0; cs.shape = sh
 				cs.position = Vector3(r[1], r[2] + 1.5, r[3]); body.add_child(cs)
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "Props_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
