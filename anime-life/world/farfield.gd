@@ -193,7 +193,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	else:
 		# model is 9.3 m deep on an 8 m lot: front garden sticks 1.3 m into the 3 m alley, so shift back by 0.65 m
 		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + (0.65 if front0 else -0.65)))
-		key = "ot:%d" % int(hash(str(l[0]) + "v") % 6)
+		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
 	if not house_xf.has(k): house_xf[k] = {}
 	if not house_xf[k].has(key): house_xf[k][key] = []
 	var t := 0.14 if informal else 0.14
@@ -203,6 +203,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
 func _first_mesh(path: String) -> Mesh:
@@ -215,6 +216,7 @@ func _first_mesh(path: String) -> Mesh:
 func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
+	for i in ET_HOUSES.size(): meshes["et:%d" % i] = _first_mesh("res://assets/models/easttown/%s.glb" % ET_HOUSES[i])
 	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
 		for key in house_xf[k]:
