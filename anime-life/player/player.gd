@@ -31,7 +31,7 @@ func _ready():
 	cs.shape = cap; cs.position.y = 0.85; add_child(cs)
 	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
 	floor_snap_length = 0.45; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
-	cam = Camera3D.new(); cam.fov = 72; cam.near = 0.08; cam.far = 600.0; cam.top_level = true; add_child(cam)
+	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
 	global_position = p; velocity = Vector3.ZERO; skip_frames = 2; _step_off = 0.0; _safe = p; _safe_t = 0.0
