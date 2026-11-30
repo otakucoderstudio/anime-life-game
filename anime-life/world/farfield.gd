@@ -26,15 +26,17 @@ const MODELS := [
 	["mil_hq", -194.0, 161.0, 0.0, true, "military"], ["mil_depot", -152.0, 167.0, 0.0, true, "military"],
 	["mil_watchtower", -220.0, 112.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 112.0, 0.0, true, "military"],
 	["mil_watchtower", -220.0, 200.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 200.0, 0.0, true, "military"],
-	["mil_gate", -173.0, 112.0, 0.0, false, "military"],
+	
 	["pri_cellblock_a", -72.5, 198.0, 0.0, true, "prison"], ["pri_cellblock_b", -39.0, 198.0, 0.0, true, "prison"], ["pri_wing", -14.0, 205.0, 0.0, true, "prison"],
-	["pri_workshop", -72.5, 217.5, 0.0, true, "prison"], ["pri_gate", -50.0, 177.0, 0.0, false, "prison"],
+	["pri_workshop", -72.5, 217.5, 0.0, true, "prison"],
 	["pri_watchtower", -95.0, 182.0, 0.0, true, "prison"], ["pri_watchtower", -5.0, 182.0, 0.0, true, "prison"],
 	["pri_watchtower", -95.0, 226.0, 0.0, true, "prison"], ["pri_watchtower", -5.0, 226.0, 0.0, true, "prison"],
 	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -155.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
+	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.0, 134.0, 0.0, true, "airport"],
+	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -246.0, 0.0, false]]
 var core: Array
 var all_roads: Array = []
@@ -144,7 +146,7 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
 	if (dist.begins_with("Old town") or dist.begins_with("East town") or dist == "Informal village") and l.size() > 7:
 		_house(chunks, l); return
-	if dist == "Hotel district" or dist == "Corporate / business" or dist == "Military facility" or dist == "Prison": return  # Hotaru models stand on these plots
+	if dist == "Hotel district" or dist == "Corporate / business" or dist == "Military facility" or dist == "Prison" or dist == "Airport": return  # Hotaru models stand on these plots
 	var hgt: float = DHEIGHT.get(dist, 5.0)
 	var jit := float(hash(str(l[0])) % 1000) / 1000.0
 	if dist == "Informal village": hgt = 3.0 + jit * 2.5
@@ -226,7 +228,52 @@ func _house_multimeshes() -> void:
 			mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
 			add_child(mmi); far_nodes.append([mmi, 0.75 if key.begins_with("inf") else 1.0]); stats.models += 1
 
+# perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
+const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0], ["pri", -95.0, -5.0, 182.0, 226.0, -50.0, 182.0]]
+func _walls() -> void:
+	for z in ZONES:
+		var kit: String = z[0]
+		var sp = load("res://assets/models/walls/wall_%s_straight.glb" % kit); var gp = load("res://assets/models/walls/wall_%s_gate.glb" % kit)
+		if sp == null or gp == null: continue
+		var mesh: Mesh = null
+		var sn: Node3D = sp.instantiate()
+		for g in sn.find_children("*", "MeshInstance3D", true, false): mesh = (g as MeshInstance3D).mesh
+		if mesh == null: continue
+		var x0: float = z[1]; var x1: float = z[2]; var z0: float = z[3]; var z1: float = z[4]; var gx: float = z[5]; var gz: float = z[6]
+		var xf: Array = []   # transforms
+		var body := StaticBody3D.new(); add_child(body)
+		var edges := [[x0, z0, x1, z0, 0.0], [x0, z1, x1, z1, 180.0], [x0, z0, x0, z1, 90.0], [x1, z0, x1, z1, -90.0]]
+		for e in edges:
+			var horiz: bool = e[1] == e[3]
+			var a: float = e[0] if horiz else e[1]; var b: float = e[2] if horiz else e[3]
+			var has_gate: bool = horiz and absf(e[1] - gz) < 0.1
+			var n := int(ceil((b - a) / 4.3)); var step := (b - a) / n
+			var segs: Array = []   # [from,to] collider spans along the edge
+			if has_gate: segs = [[a, gx - 4.2], [gx + 9.6, b]]
+			else: segs = [[a, b]]
+			for i in n:
+				var c := a + (i + 0.5) * step
+				if has_gate and c > gx - 4.5 and c < gx + 9.8: continue
+				var pos := Vector3(c, 0, e[1]) if horiz else Vector3(e[0], 0, c)
+				xf.append(Transform3D(Basis(Vector3.UP, deg_to_rad(e[4])), pos))
+			for sg in segs:
+				if sg[1] - sg[0] < 0.5: continue
+				var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+				var len: float = sg[1] - sg[0]; var mid: float = (sg[0] + sg[1]) / 2.0
+				bs.size = Vector3(len, 4.0, 1.0) if horiz else Vector3(1.0, 4.0, len); cs.shape = bs
+				cs.position = Vector3(mid, 2.0, e[1]) if horiz else Vector3(e[0], 2.0, mid); body.add_child(cs)
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = xf.size()
+		for i in xf.size(): mm.set_instance_transform(i, xf[i])
+		var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.custom_aabb = AABB(Vector3(x0 - 10, -2, z0 - 10), Vector3(x1 - x0 + 20, 14, z1 - z0 + 20))
+		add_child(mmi); far_nodes.append([mmi, 2.0]); stats.models += 1
+		var gn: Node3D = gp.instantiate(); gn.position = Vector3(gx, 0, gz); add_child(gn)
+		for g in gn.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
+		sn.queue_free()
+
 func _models() -> void:
+	_walls()
 	_house_multimeshes()
 	for m in MODELS:
 		var dir: String = m[5] if m.size() > 5 else "seafront"
@@ -264,7 +311,7 @@ func _labels(d: Dictionary) -> void:
 		e[0] += (l[2] + l[3]) / 2.0; e[1] += (l[4] + l[5]) / 2.0; e[2] += 1; cen[l[1]] = e
 	for k in cen:
 		var e: Array = cen[k]
-		var t := Label3D.new(); t.text = ("PLACEHOLDER: %s" % k) if not (k.begins_with("Old town") or k.begins_with("East") or k.begins_with("Hotel") or k.begins_with("Corporate") or k.begins_with("Military") or k.begins_with("Prison")) else ""; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		var t := Label3D.new(); t.text = ("PLACEHOLDER: %s" % k) if not (k.begins_with("Old town") or k.begins_with("East") or k.begins_with("Hotel") or k.begins_with("Corporate") or k.begins_with("Military") or k.begins_with("Prison") or k.begins_with("Airport")) else ""; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		t.font_size = 96; t.pixel_size = 0.03; t.modulate = Color(1, 0.3, 0.2); t.no_depth_test = true
 		t.position = Vector3(e[0] / e[2], 30, e[1] / e[2]); add_child(t)
 		t.visibility_range_end = 160.0
