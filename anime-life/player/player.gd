@@ -21,6 +21,7 @@ var skip_frames := 0       # after a teleport the physics server still holds the
 var jump_queued := false
 var _coyote := 0.0
 var _buffer := 0.0
+var _h := Vector2.ZERO     # intended horizontal velocity; move_and_slide zeroes `velocity` against walls, this keeps the push so curbs and steps get climbed
 var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so curbs do not pop the view
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
@@ -34,7 +35,7 @@ func _ready():
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
-	global_position = p; velocity = Vector3.ZERO; skip_frames = 2; _step_off = 0.0; _safe = p; _safe_t = 0.0
+	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _safe = p; _safe_t = 0.0
 func request_jump() -> void:
 	jump_queued = true
 func _physics_process(dt: float) -> void:
@@ -50,10 +51,11 @@ func _physics_process(dt: float) -> void:
 	v = v.limit_length(1.0)
 	var dir := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw)
 	var on_floor := is_on_floor()
-	var h := Vector2(velocity.x, velocity.z)
+	var h := _h
 	var want := Vector2(dir.x, dir.z) * SPEED
 	var rate := (ACCEL if want.length() > 0.01 else DECEL) if on_floor else AIR_ACCEL
 	h = h.move_toward(want, rate * dt)
+	_h = h
 	velocity.x = h.x; velocity.z = h.y
 	# jump: coyote time after leaving the ground, small buffer before landing
 	_coyote = COYOTE if on_floor else maxf(0.0, _coyote - dt)
