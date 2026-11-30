@@ -1,0 +1,157 @@
+asset	x	z	note	reason
+prop_streetlight	7.3	-82.0	z-road	inside core (design untouched)
+prop_streetlight	-7.3	-58.0	z-road	inside core (design untouched)
+prop_streetlight	-7.3	-10.0	z-road	inside core (design untouched)
+prop_streetlight	77.3	-82.0	z-road	inside core (design untouched)
+prop_streetlight	62.7	-58.0	z-road	inside core (design untouched)
+prop_streetlight	62.7	-10.0	z-road	inside core (design untouched)
+prop_streetlight	-62.7	-82.0	z-road	inside core (design untouched)
+prop_streetlight	-77.3	-58.0	z-road	inside core (design untouched)
+prop_streetlight	-77.3	-10.0	z-road	inside core (design untouched)
+prop_streetlight	215.7	-40.0	z-road	on asphalt
+prop_streetlight	230.3	-16.0	z-road	overlaps lot/zone ET061
+prop_streetlight	-42.7	172.0	z-road	on asphalt
+prop_streetlight	-224.0	-31.4	x-road	on asphalt
+prop_streetlight	-104.0	-46.0	x-road	inside core (design untouched)
+prop_streetlight	-80.0	-31.4	x-road	inside core (design untouched)
+prop_streetlight	-56.0	-46.0	x-road	inside core (design untouched)
+prop_streetlight	-32.0	-31.4	x-road	inside core (design untouched)
+prop_streetlight	16.0	-31.4	x-road	inside core (design untouched)
+prop_streetlight	40.0	-46.0	x-road	inside core (design untouched)
+prop_streetlight	88.0	-46.0	x-road	inside core (design untouched)
+prop_streetlight	112.0	-31.4	x-road	inside core (design untouched)
+prop_streetlight	-224.0	-92.7	x-road	on asphalt
+prop_streetlight	-104.0	-107.3	x-road	inside core (design untouched)
+prop_streetlight	-80.0	-92.7	x-road	inside core (design untouched)
+prop_streetlight	-56.0	-107.3	x-road	inside core (design untouched)
+prop_streetlight	-32.0	-92.7	x-road	inside core (design untouched)
+prop_streetlight	16.0	-92.7	x-road	inside core (design untouched)
+prop_streetlight	40.0	-107.3	x-road	inside core (design untouched)
+prop_streetlight	88.0	-107.3	x-road	inside core (design untouched)
+prop_streetlight	112.0	-92.7	x-road	inside core (design untouched)
+prop_streetlight	128.0	-142.7	x-road	overlaps lot/zone C1
+prop_streetlight	-224.0	41.3	x-road	on asphalt
+prop_streetlight	64.0	41.3	x-road	on asphalt
+prop_streetlight	136.0	26.7	x-road	on asphalt
+prop_streetlight	-224.0	107.3	x-road	on asphalt
+prop_streetlight	64.0	107.3	x-road	on asphalt
+prop_streetlight	136.0	92.7	x-road	on asphalt
+prop_streetlight	248.0	-125.3	x-road	overlaps lot/zone SEA3
+prop_traffic_light	7.6	-46.4	major junction	inside core (design untouched)
+prop_traffic_light	-7.6	-31.1	major junction	inside core (design untouched)
+road_crosswalk_zebra	0.0	-48.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	0.0	-28.8	crossing	inside core (design untouched)
+road_stopline	0.0	-46.8		inside core (design untouched)
+road_stopline	0.0	-30.8		inside core (design untouched)
+road_crosswalk_zebra	-10.0	-38.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	10.0	-38.8	crossing	inside core (design untouched)
+prop_traffic_light	77.6	-46.4	major junction	inside core (design untouched)
+prop_traffic_light	62.4	-31.1	major junction	inside core (design untouched)
+road_crosswalk_zebra	70.0	-48.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	70.0	-28.8	crossing	inside core (design untouched)
+road_stopline	70.0	-46.8		inside core (design untouched)
+road_stopline	70.0	-30.8		inside core (design untouched)
+road_crosswalk_zebra	60.0	-38.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	80.0	-38.8	crossing	inside core (design untouched)
+prop_traffic_light	-62.4	-46.4	major junction	inside core (design untouched)
+prop_traffic_light	-77.6	-31.1	major junction	inside core (design untouched)
+road_crosswalk_zebra	-70.0	-48.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	-70.0	-28.8	crossing	inside core (design untouched)
+road_stopline	-70.0	-46.8		inside core (design untouched)
+road_stopline	-70.0	-30.8		inside core (design untouched)
+road_crosswalk_zebra	-80.0	-38.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	-60.0	-38.8	crossing	inside core (design untouched)
+road_crosswalk_zebra	223.0	20.0	crossing	not on asphalt
+road_stopline	223.0	18.0		not on asphalt
+road_crosswalk_zebra	213.0	10.0	crossing	not on asphalt
+road_crosswalk_zebra	290.0	110.0	crossing	not on asphalt
+road_stopline	290.0	108.0		not on asphalt
+prop_bench	-14.0	-100.0	plaza, faces roundabout	inside core (design untouched)
+prop_bench	14.0	-100.0	plaza, faces roundabout	inside core (design untouched)
+prop_bench	0.0	-84.5	plaza, faces roundabout	inside core (design untouched)
+prop_bench	0.0	-115.5	plaza, faces roundabout	on asphalt
+prop_planter	-10.0	-88.0	plaza	inside core (design untouched)
+prop_planter	10.0	-88.0	plaza	inside core (design untouched)
+prop_planter	-10.0	-112.0	plaza	inside core (design untouched)
+prop_planter	10.0	-112.0	plaza	inside core (design untouched)
+prop_trash_bin	-12.5	-97.0	plaza	inside core (design untouched)
+prop_trash_bin	12.5	-103.0	plaza	inside core (design untouched)
+prop_bench	15.0	-3.5	park edge	inside core (design untouched)
+prop_planter	20.0	-3.5	park edge	inside core (design untouched)
+prop_bench	30.0	-3.5	park edge	inside core (design untouched)
+prop_planter	35.0	-3.5	park edge	inside core (design untouched)
+prop_bench	45.0	-3.5	park edge	inside core (design untouched)
+prop_planter	50.0	-3.5	park edge	inside core (design untouched)
+prop_trash_bin	32.0	-4.5	park	inside core (design untouched)
+prop_bench	-150.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	-102.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	-54.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	-6.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	42.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	90.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	138.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	186.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	234.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	282.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	330.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	378.0	-186.5	seafront promenade (proposal 7)	outside land
+prop_bench	426.0	-186.5	seafront promenade (proposal 7)	outside land
+tree_zelkova	-100.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	-87.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	-48.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	-35.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	-22.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	-9.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	30.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	43.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	56.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	69.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	82.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	95.0	-30.9	av1 south side	inside core (design untouched)
+tree_zelkova	108.0	-46.6	av1 north side	inside core (design untouched)
+tree_zelkova	173.0	-30.9	av1 south side	on asphalt
+tree_zelkova	-96.0	-107.9	av2 north side	inside core (design untouched)
+tree_zelkova	-83.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	-44.0	-107.9	av2 north side	inside core (design untouched)
+tree_zelkova	-31.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	21.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	34.0	-107.9	av2 north side	inside core (design untouched)
+tree_zelkova	47.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	60.0	-107.9	av2 north side	inside core (design untouched)
+tree_zelkova	73.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	86.0	-107.9	av2 north side	inside core (design untouched)
+tree_zelkova	99.0	-92.1	av2 south side	inside core (design untouched)
+tree_zelkova	112.0	-107.9	av2 north side	inside core (design untouched)
+tree_sakura	34.6	-88.0	sakura lane west side	inside core (design untouched)
+tree_sakura	34.6	-66.0	sakura lane west side	inside core (design untouched)
+tree_sakura	34.6	-44.0	sakura lane west side	inside core (design untouched)
+tree_sakura	-72.0	26.1	av4 north side (old town edge)	on asphalt
+tree_sakura	68.0	26.1	av4 north side (old town edge)	on asphalt
+tree_pine	-225.0	92.1	av5 north side, near hills	on asphalt
+tree_pine	-201.0	92.1	av5 north side, near hills	overlaps lot/zone V5_505
+tree_pine	-177.0	92.1	av5 north side, near hills	overlaps lot/zone V5_509
+tree_pine	-153.0	92.1	av5 north side, near hills	overlaps lot/zone V5_512
+prop_bus_stop	24.0	-31.2	av1 south side, east of Main St	inside core (design untouched)
+prop_bus_stop	88.0	-92.5	av2 south side, near side_street_e	inside core (design untouched)
+prop_trash_bin	26.0	-30.2	at bus stop	inside core (design untouched)
+prop_trash_bin	90.0	-91.5	at bus stop	inside core (design untouched)
+prop_trash_bin	285.0	93.5	at bus stop	on asphalt
+prop_utility_pole	418.0	-110.0	east town, 24 m spacing matches wire pair	overlaps lot/zone loop
+prop_utility_pole	418.0	-62.0	east town, 24 m spacing matches wire pair	overlaps lot/zone loop
+prop_utility_pole	-220.0	42.0	av4 south side	overlaps lot/zone V5_438
+prop_utility_pole	-196.0	42.0	av4 south side	overlaps lot/zone V5_441
+prop_utility_pole	-172.0	42.0	av4 south side	overlaps lot/zone V5_444
+prop_utility_pole	-148.0	42.0	av4 south side	overlaps lot/zone V5_448
+prop_utility_pole	-124.0	42.0	av4 south side	on asphalt
+prop_utility_pole	-76.0	42.0	av4 south side	on asphalt
+prop_utility_pole	-4.0	42.0	av4 south side	on asphalt
+prop_utility_pole	68.0	42.0	av4 south side	on asphalt
+prop_utility_pole	140.0	42.0	av4 south side	on asphalt
+prop_utility_pole	-34.6	-90.0	west lane	inside core (design untouched)
+prop_utility_pole	-34.6	-66.0	west lane	inside core (design untouched)
+prop_utility_pole	-34.6	-42.0	west lane	inside core (design untouched)
+prop_utility_pole	-34.6	-18.0	west lane	inside core (design untouched)
+prop_bollard	-6.5	-85.5	plaza north approach	inside core (design untouched)
+prop_bollard	0.0	-85.5	plaza north approach	inside core (design untouched)
+prop_bollard	0.0	-114.5	plaza south approach	on asphalt
+prop_bollard	6.5	-85.5	plaza north approach	inside core (design untouched)

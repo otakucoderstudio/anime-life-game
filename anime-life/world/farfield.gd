@@ -407,9 +407,37 @@ func _onsen() -> void:
 			var sz := aabb.size; if int(o[3]) % 180 == 90: sz = Vector3(sz.z, sz.y, sz.x)
 			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]); body.add_child(cs); add_child(body)
 
+# Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
+const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
+func _props() -> void:
+	var f := FileAccess.open("res://data/props.json", FileAccess.READ)
+	if f == null: return
+	var rows: Array = JSON.parse_string(f.get_as_text())["props"]
+	var by := {}
+	for r in rows:
+		if not by.has(r[0]): by[r[0]] = []
+		by[r[0]].append(r)
+	var body := StaticBody3D.new(); body.name = "PropColliders"
+	for a in by:
+		var pm := _glb_mesh("res://assets/models/props/%s.glb" % a)
+		if pm == null: continue
+		var l: Array = by[a]
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
+		for i in l.size():
+			var r: Array = l[i]
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])), Vector3(r[1], r[2], r[3])))
+			if PROP_R.has(a):
+				var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = PROP_R[a]; sh.height = 3.0; cs.shape = sh
+				cs.position = Vector3(r[1], r[2] + 1.5, r[3]); body.add_child(cs)
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "Props_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
+		pm.free()
+	add_child(body)
+
 func _models() -> void:
 	_onsen()
 	_roadfx()
+	_props()
 	_pier_access()
 	_walls()
 	_house_multimeshes()
