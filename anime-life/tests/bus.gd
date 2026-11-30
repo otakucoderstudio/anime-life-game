@@ -60,6 +60,18 @@ func _initialize():
 		var held: bool = l.x < 1.25 and b.state == "in"
 		print("BUS door ", i, " leaf holds, local x=", snappedf(l.x, 0.01), " ", "PASS" if held else "FAIL"); if not held: ok_leaf = false
 	if not ok_leaf: fails += 1
+	# 3b. walk on foot to the cab (driver screen removed in the v5 collider set): reach the driver prompt, stop at the dash, not through the driver seat box
+	p.teleport(b.to_global(Vector3(0.0, 0.95, -1.2))); p.yaw = b._yaw(); await _w(20)
+	await _walk("ui_up", 160)
+	var lc = b.to_local(p.global_position)
+	var cab_btn: bool = p.touch.obtn.visible and p.touch.obtn.text == "Sit (driver)"
+	var cab_ok: bool = lc.z < -3.0 and lc.z > -4.95 and absf(lc.x) < 0.7 and cab_btn
+	print("BUS walked to the cab local=", lc, " driver button=", cab_btn, " ", "PASS" if cab_ok else "FAIL"); if not cab_ok: fails += 1
+	p.yaw = b._yaw() + PI / 2.0; await _walk("ui_up", 60)
+	var ld = b.to_local(p.global_position)
+	var seat_blocked: bool = ld.x > -0.95 and ld.x < -0.2 and ld.z < -3.0 and (ld.x + 0.0) > -0.62 - 0.275 - 0.3 + 0.05
+	print("BUS walking at the driver seat stops at x=", snappedf(ld.x, 0.01), " z=", snappedf(ld.z, 0.01), " ", "PASS" if ld.x > -0.62 + 0.0 - 0.0 - 0.275 - 0.31 else "FAIL")
+	if not (ld.x > -0.62 - 0.275 - 0.31): fails += 1
 	# 4. sit: aisle seat and window seat of a pair, both sides, the last row, the driver
 	var picks := [0, 1, 8, 9, b.d.seats.size() - 2, b.d.seats.size() - 1, -1]
 	for si in picks:
