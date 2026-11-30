@@ -1,6 +1,6 @@
 extends SceneTree
 func _initialize():
-	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	var m = load("res://world/main.tscn").instantiate(); root.add_child(m); Input.action_press("ui_accept")  # doors open on tap/accept now; held so the walk tests keep entering
 	for i in 5: await process_frame
 	for kind in ["library", "cafe", "library", "home"]:
 		m.enter(kind, Vector3(0, 0.1, 0))

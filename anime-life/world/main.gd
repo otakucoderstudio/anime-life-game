@@ -89,35 +89,43 @@ func _stats():
 	print("STATS draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	get_tree().quit()
 
+const OPEN_R := 1.6   # an Open button appears this close to a door; nothing opens until it is tapped
 func _physics_process(_dt: float) -> void:
 	if player == null: return
+	var t = player.touch
+	var want := false
 	if inside_kind == "":
-		var near := ""
+		var near: Dictionary = {}
 		for dr in doors:
-			if player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2])) < 6.0: near = String(dr.kind)
-		player.touch.hint.text = ("Walk to the door: " + near) if near != "" else ""
-		for dr in doors:
-			var p := Vector3(dr.p[0], 0, dr.p[2])
-			if player.global_position.distance_to(p) < 1.0:
-				var ret := Vector3(dr.side * 6.2, 0.1, dr.p[2])
-				if dr.has("ret"): ret = Vector3(dr.ret[0], 0.1, dr.ret[2])
-				enter(dr.kind, ret)
-				break
+			if player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2])) < OPEN_R: near = dr; break
+		t.hint.text = ""
+		if not near.is_empty():
+			want = true; t.show_open("Open " + String(near.kind))
+			if t.take_open():
+				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
+				if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
+				enter(near.kind, ret)
 	else:
-		player.touch.hint.text = inside_kind + "  (exit: the door wall)"
+		t.hint.text = inside_kind
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
+		var target := ""
 		if sp.has("links") and nested_parent == "":
 			for lk in sp.links:
 				var dx: float = absf(lp.x - float(lk.x)); var dz: float = absf(lp.z - float(lk.z))
 				if link_block == String(lk.kind):
 					if dx > 1.4 or dz > 1.2: link_block = ""
 					continue
-				if dx < 0.45 and dz < 0.7:
-					enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
+				if dx < 0.9 and dz < 1.1:
+					want = true; t.show_open("Open " + String(lk.kind))
+					if t.take_open():
+						enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
 					return
 		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
-			exit_interior()
+			want = true; t.show_open("Open door (go out)")
+			if t.take_open(): exit_interior()
+	if not want:
+		t.hide_open(); t._open = false
 
 func enter(kind: String, ret: Vector3) -> void:
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
