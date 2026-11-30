@@ -43,6 +43,7 @@ func _ready():
 	add_child(d)
 	d.build()
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
+	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}

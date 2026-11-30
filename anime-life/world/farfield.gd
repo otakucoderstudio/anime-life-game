@@ -95,13 +95,16 @@ func _ground(d: Dictionary) -> void:
 	var sm := StandardMaterial3D.new(); sm.albedo_color = Color(0.91, 0.85, 0.67); sm.roughness = 1.0
 	var wm := StandardMaterial3D.new(); wm.albedo_color = Color(0.43, 0.63, 0.77); wm.roughness = 0.6
 	var ex: Dictionary = d.extent
-	_flat("FarGround", ex.x[0], ex.x[1], -190.0, ex.z[1], -0.04, gm)
+	var frects: Array = preload("res://world/rail.gd").slab_rects([ex.x[0], ex.x[1], -190.0, ex.z[1]])
+	for fr in frects: _flat("FarGround", fr[0], fr[1], fr[2], fr[3], -0.04, gm)
 	_flat("Beach", ex.x[0], ex.x[1], -190.0, -184.0, -0.03, sm)
 	_flat("Sea", ex.x[0], ex.x[1], ex.z[0], -190.0, -0.35, wm)
 	var body := StaticBody3D.new(); body.name = "FarGroundBody"
-	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
-	bs.size = Vector3(ex.x[1] - ex.x[0], 1, ex.z[1] + 190.0); cs.shape = bs
-	body.position = Vector3((ex.x[0] + ex.x[1]) / 2.0, -0.55, (ex.z[1] - 190.0) / 2.0); body.add_child(cs); add_child(body)
+	body.position = Vector3(0, -0.55, 0); add_child(body)
+	for fr in frects:
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+		bs.size = Vector3(fr[1] - fr[0], 1, fr[3] - fr[2]); cs.shape = bs
+		cs.position = Vector3((fr[0] + fr[1]) / 2.0, 0, (fr[2] + fr[3]) / 2.0); body.add_child(cs)
 	# invisible sea wall, open where the pier (x -84..-76, z -267..-185) crosses it, plus a stop at the pier's far end
 	var wall := StaticBody3D.new(); wall.name = "SeaWall"; add_child(wall)
 	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
