@@ -42,6 +42,7 @@ func build() -> void:
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 140.0)
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
+	_stair(body, j.stair)
 	# plug the open south end of the hall until the next rail PR continues the tunnel
 	_box(body, Vector3(xt, rail_y + 2.5, s1 + hh + 0.25), Vector3(8, 6, 0.5))
 
@@ -75,13 +76,16 @@ func _hall_colliders(body: StaticBody3D, zc: float, half: float) -> void:
 	_box(body, Vector3((x0 + x1) / 2.0, rail_y - 0.3, zc), Vector3(x1 - x0, 0.6, len))
 	var px0 := xt - 1.8 - 5.0; var px1 := xt - 1.8 + 0.065
 	_box(body, Vector3((px0 + px1) / 2.0, rail_y + 0.775, zc), Vector3(px1 - px0, 1.55, len - 0.5))
-	_box(body, Vector3(x0 + 0.25, rail_y + 2.75, zc), Vector3(0.5, 5.5, len))
-	_box(body, Vector3(x1 - 0.25, rail_y + 2.75, zc), Vector3(0.5, 5.5, len))
-	_box(body, Vector3((x0 + x1) / 2.0, rail_y + 5.25, zc), Vector3(x1 - x0, 0.5, len))
+	_box(body, Vector3(x0 + 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
+	_box(body, Vector3(x1 - 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
+	var hole := [12.02, 15.4, -73.6, -71.2]   # stair opening through the roof
+	var rr := [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
+	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
+		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 4.75, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))
 	var zn: float = zc - half + 0.125
-	_box(body, Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.75, zn), Vector3(xt - 3.0 - x0, 5.5, 0.25))
-	_box(body, Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.75, zn), Vector3(x1 - xt - 3.0, 5.5, 0.25))
-	_box(body, Vector3(xt, rail_y + 5.05, zn), Vector3(6.0, 0.9, 0.25))
+	_box(body, Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.5, zn), Vector3(xt - 3.0 - x0, 5.0, 0.25))
+	_box(body, Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.5, zn), Vector3(x1 - xt - 3.0, 5.0, 0.25))
+	_box(body, Vector3(xt, rail_y + 4.8, zn), Vector3(6.0, 0.4, 0.25))
 
 func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 	var dz: float = zb - zt; var dy: float = -rail_y   # drop, positive
@@ -93,3 +97,24 @@ func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 	_box(body, mid + up * 2.6 + Vector3(-3.375, 0, 0), Vector3(0.75, 5.2, length), ang)
 	_box(body, mid + up * 2.6 + Vector3(3.375, 0, 0), Vector3(0.75, 5.2, length), ang)
 	_box(body, mid + up * 4.95, Vector3(7.5, 0.5, length), ang)
+
+# S1 stair (Hotaru station set v2, U-stair 4.0 x 2.4 x 3.45 rise): placed on the platform under the alley gap between station_exterior and home_exterior.
+# Flight A (z 0.1..1.1) climbs +x to the mid landing, flight B (z -1.1..-0.1) climbs back to the top at x 0.62 = street level. Stair-local coords.
+func _stair(body: StaticBody3D, st: Dictionary) -> void:
+	var o := Vector3(st.origin[0], st.origin[1], st.origin[2])
+	_piece("rail_station_ug_stair", o, 0.0, 90.0)
+	_ramp(body, o, Vector3(0.0, 0.0, 0.6), Vector3(2.8, 1.73, 0.6), 1.0)
+	_ramp(body, o, Vector3(3.38, 1.9, -0.6), Vector3(0.62, 3.45, -0.6), 1.0)
+	_box(body, o + Vector3(3.4, 1.63, 0.0), Vector3(1.2, 0.2, 2.4))   # mid landing, top at y 1.73
+	var h: Array = st.hole
+	for sz in [-1, 1]:   # low rails along the cut so the walkway on the street never drops into it
+		_box(body, Vector3((h[0] + h[1]) / 2.0, 0.6, (h[2] + h[3]) / 2.0 + sz * 1.3), Vector3(h[1] - h[0], 1.2, 0.1))
+	_box(body, Vector3(h[1] + 0.05, 0.6, (h[2] + h[3]) / 2.0), Vector3(0.1, 1.2, 2.6))
+
+# a sloped walkway box from stair-local point a to b (x along the run), width across z
+func _ramp(body: StaticBody3D, o: Vector3, a: Vector3, b: Vector3, width: float) -> void:
+	var d := b - a; var run: float = absf(d.x); var length: float = sqrt(d.x * d.x + d.y * d.y)
+	var ang: float = atan2(d.y, d.x)   # rotation about Z lifts +x for positive angle
+	var mid := o + (a + b) / 2.0
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(length, 0.3, width); cs.shape = bx
+	cs.position = mid - Vector3(0, 0.15 * cos(ang), 0); cs.rotation.z = ang; body.add_child(cs)
