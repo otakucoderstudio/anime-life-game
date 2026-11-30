@@ -3,7 +3,7 @@ extends SceneTree
 # (curb step-up, sidewalk, no building collider in the way). Prints WALK lines.
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
-	root.add_child(m)
+	root.add_child(m); Input.action_press("ui_accept")  # doors open on tap/accept now; held so the walk tests keep entering
 	for i in 5: await process_frame
 	var fails := 0
 	for dr in m.doors:

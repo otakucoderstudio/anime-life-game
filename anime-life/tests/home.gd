@@ -2,7 +2,7 @@ extends SceneTree
 # Home v3: walk (real physics) from the spawn to the stairs trigger, climb, flood fill upstairs, walk back down, print draws/prims.
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
-	root.add_child(m)
+	root.add_child(m); Input.action_press("ui_accept")  # doors open on tap/accept now; held so the walk tests keep entering
 	for i in 5: await process_frame
 	var dr = null
 	for d in m.doors:

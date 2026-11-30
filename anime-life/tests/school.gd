@@ -25,7 +25,7 @@ func fill(m, kind) -> void:
 	print("SCHOOLFILL ", kind, " start_free=", free.has(start), " free=", free.size(), " reached=", seen.size(), " (", 100 * seen.size() / max(free.size(), 1), "%)")
 func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
-	root.add_child(m)
+	root.add_child(m); Input.action_press("ui_accept")  # doors open on tap/accept now; held so the walk tests keep entering
 	for i in 5: await process_frame
 	var dr = null
 	for d in m.doors:

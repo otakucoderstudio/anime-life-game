@@ -13,6 +13,8 @@ var knob: Control
 var btn: Button
 var qbtn: Button
 var hint: Label
+var obtn: Button   # "Open" prompt, shown only next to a door
+var _open := false
 
 func _origin() -> Vector2:
 	var s := get_viewport().get_visible_rect().size
@@ -29,6 +31,8 @@ func _ready() -> void:
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
+	obtn = Button.new(); obtn.custom_minimum_size = Vector2(260, 96); obtn.visible = false
+	obtn.add_theme_font_size_override("font_size", 30); obtn.button_down.connect(func(): _open = true); add_child(obtn)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -39,12 +43,24 @@ func _layout() -> void:
 	btn.position = Vector2(s.x - 160, 24)
 	qbtn.position = Vector2(s.x - 260, 104)
 	hint.position = Vector2(24, 24)
+	obtn.position = Vector2(s.x - 300, s.y - 150)
 
 func _disc(r: float, col: Color) -> Control:
 	var p := Panel.new(); p.custom_minimum_size = Vector2(r * 2, r * 2); p.size = Vector2(r * 2, r * 2)
 	var sb := StyleBoxFlat.new(); sb.bg_color = col; sb.set_corner_radius_all(int(r)); p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
+
+func show_open(text: String) -> void:
+	obtn.text = text; obtn.visible = true
+
+func hide_open() -> void:
+	obtn.visible = false
+
+# true once per tap on the Open button, or while the accept key is held (desktop)
+func take_open() -> bool:
+	var o := _open; _open = false
+	return o or Input.is_action_pressed("ui_accept")
 
 func take_jump() -> bool:
 	var j := _jump; _jump = false; return j
