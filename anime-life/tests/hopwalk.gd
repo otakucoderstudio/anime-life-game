@@ -15,6 +15,8 @@ func _initialize():
 		for off in [9.2, -9.2]:
 			if r["axis"] == "z": legs.append([r["name"], Vector3(c + off, 0.1, mid - h), Vector3(c + off, 0, mid + h)])
 			else: legs.append([r["name"], Vector3(mid - h, 0.1, c + off), Vector3(mid + h, 0, c + off)])
+	var only := OS.get_environment("HOP_ONLY")
+	if only != "": legs = legs.filter(func(l): return l[0] == only)
 	var bad := 0; var total_hops := 0
 	for leg in legs:
 		var tgt: Vector3 = leg[2]
@@ -29,6 +31,7 @@ func _initialize():
 			await physics_frame; frames += 1
 			var up: float = p.cam.global_position.y - prev_cam
 			if absf(up) > maxdy: maxdy = absf(up); worst = p.global_position
+			if absf(up) > 0.12: print("HOPDBG f=", frames, " pos=", p.global_position, " up=", snapped(up, 0.001), " floor=", p.is_on_floor(), " vy=", snapped(p.velocity.y, 0.01), " off=", snapped(p._step_off, 0.001), " prev_y=", snapped(prev_y, 0.001))
 			if p.velocity.y > 1.0: hops += 1
 			if not p.is_on_floor(): air += 1; maxair = maxi(maxair, air)
 			else: air = 0
@@ -43,6 +46,6 @@ func _initialize():
 		var ok := hops == 0 and maxair <= 6 and maxdy < 0.12
 		if not ok: bad += 1
 		total_hops += hops
-		print("HOPWALK ", leg[0], " frames=", frames, " up_vel_frames=", hops, " max_air_frames=", maxair, " max_cam_dy=", snapped(maxdy, 0.001), " at ", worst, " ", "OK" if ok else "BAD")
+		print("HOPWALK ", leg[0], " end=", p.global_position, " tgt=", tgt, " frames=", frames, " up_vel_frames=", hops, " max_air_frames=", maxair, " max_cam_dy=", snapped(maxdy, 0.001), " at ", worst, " ", "OK" if ok else "BAD")
 	print("HOPWALK legs=", legs.size(), " bad=", bad, " hop_frames=", total_hops)
 	quit()
