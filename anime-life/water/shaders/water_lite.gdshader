@@ -1,5 +1,5 @@
 shader_type spatial;
-// Anime Life water, LITE fallback. No vertex animation, 1 texture fetch, no normals, no reflection maths.
+// Anime Life water, LITE fallback (r4: varied shore foam). No vertex animation, 1 texture fetch, no normals, no reflection maths.
 // Vertex COLOR.r = depth (0 shore, 1 deep).
 render_mode unshaded, cull_back, blend_mix, depth_draw_always;
 
@@ -33,8 +33,9 @@ void fragment() {
 	col = mix(col, highlight_color, smoothstep(0.84, 0.9, t.r) * 0.4);
 	col = mix(col, col * 1.18 + vec3(0.03, 0.05, 0.05), smoothstep(0.55, 0.9, t.r) * 0.35);   // soft ripple shading
 	col = mix(col, sky_tint, clamp((1.0 - abs(dot(normalize(VIEW), normalize(NORMAL)))) * sky_amount * 1.6, 0.0, 0.25));
-	float band = 1.0 - smoothstep(foam_width * 0.4, foam_width, vdepth);
-	float foam = max(smoothstep(0.45, 0.58, t.g) * band, 1.0 - smoothstep(0.0, foam_width * 0.3, vdepth));
+	float fw = foam_width * (0.7 + 0.8 * clamp(t.b + 0.5 * sin(wpos.x * 0.07 + wpos.z * 0.05), 0.0, 1.0));   // r4: width varies along the shore, no extra fetch
+	float band = 1.0 - smoothstep(fw * 0.4, fw, vdepth);
+	float foam = max(smoothstep(0.45 + 0.1 * (t.b - 0.5), 0.58 + 0.1 * (t.b - 0.5), t.g) * band, 1.0 - smoothstep(0.0, fw * 0.3, vdepth));
 	col = mix(col, foam_color, clamp(foam, 0.0, 1.0));
 	col = mix(col, col * night_tint * 1.3, night * 0.65);
 	ALBEDO = col;
