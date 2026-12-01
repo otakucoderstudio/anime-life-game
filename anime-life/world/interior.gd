@@ -14,10 +14,10 @@ const FILES := {
 	"ramen": "res://assets/models/interiors_v3/interior_ramen_v1.glb",
 	"home": "res://assets/models/interiors_v3/interior_home_ground_v3.glb",
 	"boutique": "res://assets/models/interiors_v3/interior_boutique_v1.glb",
-	"cafe": "res://assets/models/interiors_v3/interior_cafe_v31.glb",
+	"cafe": "res://assets/models/interiors_v3/interior_cafe_v32.glb",
 	"library": "res://assets/models/interiors_v3/interior_library_v3.glb",
 	"metro": "res://assets/models/interiors_v3/interior_metro_station_v3.glb",
-	"konbini": "res://assets/models/interiors/interior_konbini.glb",
+	"konbini": "res://assets/models/interiors_v3/interior_konbini_v3.glb",
 	"supermarket": "res://assets/models/interiors_v3/interior_supermarket_v1.glb",
 }
 var kind: String
