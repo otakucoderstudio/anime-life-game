@@ -254,10 +254,8 @@ func _process(dt: float) -> void:
 	var kx := Input.get_axis("ui_left", "ui_right")
 	var kg := Input.is_action_pressed("ui_up"); var kb := Input.is_action_pressed("ui_down")
 	if engine_on:
-		var g := gas; var b := brake
-		if kg: g = 1.0
-		if kb: b = 1.0
-		gas = g; brake = b
+		gas = 1.0 if (kg or _held.has("btn_gas")) else 0.0
+		brake = 1.0 if (kb or _held.has("btn_brake")) else 0.0
 		_steer(dt, kx)
 	else:
 		gas = 0.0; brake = 0.0; steer = 0.0

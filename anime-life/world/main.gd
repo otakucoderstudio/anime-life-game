@@ -19,6 +19,7 @@ var colliders := {}
 var street_lights_on := true
 var traffic: Node3D
 var bus: Node3D
+var car: Node3D
 const InteriorScript := preload("res://world/interior.gd")
 func _ready():
 	var wenv := WorldEnvironment.new()
@@ -86,6 +87,8 @@ func _ready():
 	traffic.build(int(Quality.cfg().cars), player)
 	bus = preload("res://world/bus_enter.gd").new(); bus.name = "BusEnter"; add_child(bus)
 	bus.hud = driving; bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
+	car = preload("res://world/car_drive.gd").new(); car.name = "CarDrive"; add_child(car)
+	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), -90.0)   # parked on the road a few metres behind the bus, nose to +X
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.TIERS.size()))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
@@ -104,6 +107,8 @@ func _physics_process(_dt: float) -> void:
 	var t = player.touch
 	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
 	var want := false
+	if car != null and inside_kind == "" and bus.state == "out" and car.tick(player, t, _dt): return
+	if car != null and car.state != "out": return
 	if bus != null and inside_kind == "" and bus.tick(player, t, _dt): return
 	if inside_kind == "":
 		var near: Dictionary = {}
