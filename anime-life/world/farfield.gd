@@ -35,8 +35,8 @@ const MODELS := [
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
-	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.0, 134.0, 0.0, true, "airport"],
-	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
+	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
+	["air_hangar2", 418.54, 130.06, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 const RoadFx = preload("res://world/roadfx.gd")
 var core: Array
@@ -511,6 +511,8 @@ func _models() -> void:
 		var zc: float = m[2] - (m[3] if String(m[0]).begins_with("hotel_") else 0.0)
 		m = m.duplicate(); m[2] = zc
 		n.position = Vector3(m[1], 0, zc); add_child(n); stats.models += 1
+		var myaw: float = m[6] if m.size() > 6 else 0.0
+		n.rotation_degrees.y = myaw
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			far_nodes.append([g, 2.0 if dir != "corporate" else 4.0])
@@ -531,7 +533,7 @@ func _models() -> void:
 				var ab: AABB = (g as MeshInstance3D).get_aabb()
 				aabb = ab if first else aabb.merge(ab); first = false
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
-			bs.size = aabb.size; cs.shape = bs; body.position = Vector3(m[1], aabb.size.y / 2.0, m[2]) + Vector3(aabb.get_center().x, 0, aabb.get_center().z)
+			bs.size = aabb.size; cs.shape = bs; body.position = Vector3(m[1], aabb.size.y / 2.0, m[2]) + Basis(Vector3.UP, deg_to_rad(myaw)) * Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 			body.add_child(cs); add_child(body)
 
 func _labels(d: Dictionary) -> void:
