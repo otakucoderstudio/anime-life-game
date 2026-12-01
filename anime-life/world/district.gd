@@ -226,7 +226,7 @@ func apply_quality() -> void:
 func _block(st: SurfaceTool, l: Dictionary) -> void:
 	# placeholder massing box for generated blocks and lane houses: one vertex-coloured mesh for all of them
 	var h := float(hash(str(l.id)) % 1000) / 1000.0
-	var c := Color.from_hsv(0.08 + h * 0.12, 0.10 + h * 0.12, 0.72 + h * 0.15)
+	var c := Color.from_hsv(0.08 + h * 0.04, 0.05 + h * 0.05, 0.74 + h * 0.08)   # flat warm grey-beige (was a cream to green spread)
 	var x0: float = l.x0; var x1: float = l.x1; var z0: float = l.z0; var z1: float = l.z1; var y: float = l.height
 	var v := [Vector3(x0,0,z0), Vector3(x1,0,z0), Vector3(x1,0,z1), Vector3(x0,0,z1), Vector3(x0,y,z0), Vector3(x1,y,z0), Vector3(x1,y,z1), Vector3(x0,y,z1)]
 	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
@@ -238,6 +238,25 @@ func _block(st: SurfaceTool, l: Dictionary) -> void:
 		st.set_normal(n)
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.add_vertex(v[f[k]])
+	# window grid on the four sides: small dark quads 0.15 m proud of the wall, 3 m bays and 3.2 m floors, ground floor left blank. Same mesh and material, no extra draws.
+	var wcol := Color(0.30, 0.37, 0.47)
+	for f in [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7]]:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]
+		var run := a.distance_to(b); var along := (b - a) / run
+		var nrm := (b - a).cross(v[f[2]] - b).normalized()
+		var bays := int(floor(run / 3.0))
+		if bays < 1: continue
+		var bw := run / float(bays)
+		var floors := int(floor((y - 3.2) / 3.2))
+		for fl in range(floors):
+			var wy := 3.2 + float(fl) * 3.2 + 0.7
+			for bi in range(bays):
+				var u0 := float(bi) * bw + bw * 0.22; var u1 := float(bi) * bw + bw * 0.78
+				var p0 := a + along * u0 + Vector3(0, wy, 0) - nrm * 0.15
+				var p1 := a + along * u1 + Vector3(0, wy, 0) - nrm * 0.15
+				var p2 := p1 + Vector3(0, 1.5, 0); var p3 := p0 + Vector3(0, 1.5, 0)
+				st.set_color(wcol); st.set_normal(-nrm)
+				for q in [p0, p1, p2, p0, p2, p3]: st.add_vertex(q)
 
 # Hotaru exteriors v3: name -> [file, half_depth, door kind, door xs]
 const EXT := {
