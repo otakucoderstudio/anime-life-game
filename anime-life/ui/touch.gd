@@ -8,8 +8,14 @@ var _stick_id := -1
 var _look_id := -1
 var _knob := Vector2.ZERO
 const RADIUS := 80.0
-var base: Control
-var knob: Control
+var base: TextureRect
+var knob: TextureRect
+var _olabel: Label   # text of the interact prompt (the art is an icon only)
+const UI := "res://assets/ui/touch/"
+const BASE_D := 240.0   # joystick ring size on screen (art is 512 px)
+const KNOB_D := 80.0    # knob size on screen (art is 256 px); travel stays RADIUS so the knob stays inside the ring
+const BTN_D := 120.0    # round action buttons (art is 256 px)
+var _tex := {}
 var btn: Button
 var qbtn: Button
 var hint: Label
@@ -24,46 +30,64 @@ func _origin() -> Vector2:
 
 func _ready() -> void:
 	layer = 50
-	base = _disc(RADIUS, Color(1, 1, 1, 0.18))
-	knob = _disc(36.0, Color(1, 1, 1, 0.45))
+	base = _img("joystick_base_normal", BASE_D); knob = _img("joystick_knob_normal", KNOB_D)
 	add_child(base); add_child(knob)
-	btn = Button.new(); btn.text = "Jump"; btn.custom_minimum_size = Vector2(130, 70)
-	btn.add_theme_font_size_override("font_size", 24); btn.button_down.connect(func(): _jump = true); add_child(btn)
+	btn = _art_button("btn_jump", BTN_D); btn.button_down.connect(func(): _jump = true); add_child(btn)
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
-	obtn = Button.new(); obtn.custom_minimum_size = Vector2(260, 96); obtn.visible = false
-	obtn.add_theme_font_size_override("font_size", 30); obtn.button_down.connect(func(): _open = true); add_child(obtn)
-	obtn2 = Button.new(); obtn2.custom_minimum_size = Vector2(260, 96); obtn2.visible = false
-	obtn2.add_theme_font_size_override("font_size", 30); obtn2.button_down.connect(func(): _open2 = true); add_child(obtn2)
+	obtn = _art_button("btn_interact", BTN_D); obtn.visible = false; obtn.button_down.connect(func(): _open = true); add_child(obtn)
+	obtn2 = _art_button("btn_interact", BTN_D); obtn2.visible = false; obtn2.button_down.connect(func(): _open2 = true); add_child(obtn2)
+	for ob in [obtn, obtn2]:   # the text stays in .text for the game logic and tests; it is drawn by a label beside the icon
+		ob.add_theme_color_override("font_color", Color(0, 0, 0, 0)); ob.add_theme_color_override("font_pressed_color", Color(0, 0, 0, 0))
+		ob.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0)); ob.add_theme_color_override("font_focus_color", Color(0, 0, 0, 0))
+		var lb := Label.new(); lb.name = "Text"; lb.add_theme_font_size_override("font_size", 30); lb.add_theme_color_override("font_outline_color", Color.BLACK)
+		lb.add_theme_constant_override("outline_size", 8); lb.mouse_filter = Control.MOUSE_FILTER_IGNORE; lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		lb.size = Vector2(300, 50); lb.position = Vector2(-310, BTN_D / 2.0 - 25.0); ob.add_child(lb)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
 func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
-	base.position = _origin() - Vector2(RADIUS, RADIUS)
-	knob.position = _origin() - Vector2(36, 36)
-	btn.position = Vector2(s.x - 160, 24)
-	qbtn.position = Vector2(s.x - 260, 104)
+	base.position = _origin() - Vector2(BASE_D, BASE_D) * 0.5
+	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
+	btn.position = Vector2(s.x - BTN_D - 30, 24)
+	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
 	hint.position = Vector2(24, 24)
-	obtn.position = Vector2(s.x - 300, s.y - 150)
-	obtn2.position = Vector2(s.x - 300, s.y - 260)
+	obtn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)
+	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
 
-func _disc(r: float, col: Color) -> Control:
-	var p := Panel.new(); p.custom_minimum_size = Vector2(r * 2, r * 2); p.size = Vector2(r * 2, r * 2)
-	var sb := StyleBoxFlat.new(); sb.bg_color = col; sb.set_corner_radius_all(int(r)); p.add_theme_stylebox_override("panel", sb)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return p
+func _t(nm: String) -> Texture2D:
+	if not _tex.has(nm): _tex[nm] = load(UI + nm + ".png")
+	return _tex[nm]
+
+func _img(nm: String, d: float) -> TextureRect:
+	var r := TextureRect.new(); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.texture = _t(nm); r.custom_minimum_size = Vector2(d, d); r.size = Vector2(d, d); r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+# round art button: the pressed art shows while the finger is really down on it (Button pressed state), not on hover
+func _art_button(nm: String, d: float) -> Button:
+	var b := Button.new(); b.custom_minimum_size = Vector2(d, d); b.size = Vector2(d, d); b.focus_mode = Control.FOCUS_NONE
+	var n := StyleBoxTexture.new(); n.texture = _t(nm + "_normal")
+	var p := StyleBoxTexture.new(); p.texture = _t(nm + "_pressed")
+	for k in ["normal", "hover", "focus", "disabled"]: b.add_theme_stylebox_override(k, n)
+	b.add_theme_stylebox_override("pressed", p)
+	return b
+
+func _stick_look(on: bool) -> void:
+	base.texture = _t("joystick_base_active" if on else "joystick_base_normal")
+	knob.texture = _t("joystick_knob_pressed" if on else "joystick_knob_normal")
 
 func show_open(text: String) -> void:
-	obtn.text = text; obtn.visible = true
+	obtn.text = text; obtn.visible = true; obtn.get_node("Text").text = text
 
 func hide_open() -> void:
 	obtn.visible = false; obtn2.visible = false
 
 func show_open2(text: String) -> void:
-	obtn2.text = text; obtn2.visible = true
+	obtn2.text = text; obtn2.visible = true; obtn2.get_node("Text").text = text
 
 func take_open2() -> bool:
 	var o := _open2; _open2 = false
@@ -82,7 +106,7 @@ func take_look() -> Vector2:
 
 func _stick_to(pos: Vector2) -> void:
 	var d := (pos - _origin()).limit_length(RADIUS)
-	knob.position = _origin() + d - Vector2(36, 36)
+	knob.position = _origin() + d - Vector2(KNOB_D, KNOB_D) * 0.5
 	move = d / RADIUS
 
 func _input(e: InputEvent) -> void:
@@ -92,12 +116,12 @@ func _input(e: InputEvent) -> void:
 		var pos: Vector2 = e.position
 		if e.pressed:
 			if pos.x < half and _stick_id == -1:
-				_stick_id = e.index; _stick_to(pos)
-			elif pos.x >= half and _look_id == -1 and not (Rect2(s.x - 170, 14, 150, 90).has_point(pos) or Rect2(s.x - 270, 94, 250, 90).has_point(pos)):
+				_stick_id = e.index; _stick_look(true); _stick_to(pos)
+			elif pos.x >= half and _look_id == -1 and not (btn.get_global_rect().grow(10).has_point(pos) or qbtn.get_global_rect().grow(10).has_point(pos) or (obtn.visible and obtn.get_global_rect().grow(10).has_point(pos)) or (obtn2.visible and obtn2.get_global_rect().grow(10).has_point(pos))):
 				_look_id = e.index
 		else:
 			if e.index == _stick_id:
-				_stick_id = -1; move = Vector2.ZERO; knob.position = _origin() - Vector2(36, 36)
+				_stick_id = -1; move = Vector2.ZERO; _stick_look(false); knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
 			elif e.index == _look_id:
 				_look_id = -1
 	elif e is InputEventScreenDrag:
