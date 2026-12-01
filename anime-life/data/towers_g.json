@@ -1,0 +1,166 @@
+{
+"G1": {
+"asset": "tower_g_11m",
+"rot": 0
+},
+"G2": {
+"asset": "tower_g_20m_v1_3",
+"rot": 0
+},
+"G3": {
+"asset": "tower_g_14m",
+"rot": 0
+},
+"G4": {
+"asset": "tower_g_23m_v1_3_s0975",
+"rot": 0
+},
+"G5": {
+"asset": "tower_g_17m_v1_3",
+"rot": 0
+},
+"G6": {
+"asset": "tower_g_11m",
+"rot": 0
+},
+"G7": {
+"asset": "tower_g_20m_v1_3",
+"rot": 0
+},
+"G8": {
+"asset": "tower_g_14m",
+"rot": 0
+},
+"G9": {
+"asset": "tower_g_23m_v1_3",
+"rot": 0
+},
+"G10": {
+"asset": "tower_g_17m_v1_3",
+"rot": 0
+},
+"G11": {
+"asset": "tower_g_11m",
+"rot": 0
+},
+"G12": {
+"asset": "tower_g_20m_v1_3",
+"rot": 0
+},
+"G13": {
+"asset": "tower_g_14m",
+"rot": 0
+},
+"G14": {
+"asset": "tower_g_23m_v1_3",
+"rot": 0
+},
+"G15": {
+"asset": "tower_g_17m_v1_3",
+"rot": 0
+},
+"G16": {
+"asset": "tower_g_11m",
+"rot": 0
+},
+"G17": {
+"asset": "tower_g_20m_v1_3",
+"rot": 0
+},
+"G18": {
+"asset": "tower_g_14m",
+"rot": 0
+},
+"G19": {
+"asset": "tower_g_23m_v1_3",
+"rot": 0
+},
+"G20": {
+"asset": "tower_g_17m_v1_3",
+"rot": 0
+},
+"G21": {
+"asset": "tower_g_11m",
+"rot": 0
+},
+"G22": {
+"asset": "tower_g_20m_v1_3",
+"rot": 0
+},
+"G23": {
+"asset": "tower_g_14m",
+"rot": 90
+},
+"G24": {
+"asset": "tower_g_11m",
+"rot": 90
+},
+"G25": {
+"asset": "tower_g_17m_v1_3_s0975",
+"rot": 90
+},
+"G26": {
+"asset": "tower_g_17m_v1_3",
+"rot": 90
+},
+"G27": {
+"asset": "tower_g_23m_v1_3_s0975",
+"rot": 90
+},
+"G28": {
+"asset": "tower_g_14m",
+"rot": 90
+},
+"G29": {
+"asset": "tower_g_23m_v1_3_s0975",
+"rot": 90
+},
+"G30": {
+"asset": "tower_g_17m_v1_3",
+"rot": 90
+},
+"G31": {
+"asset": "tower_g_14m",
+"rot": 90
+},
+"G32": {
+"asset": "tower_g_20m_v1_3_s0975",
+"rot": 90
+},
+"G33": {
+"asset": "tower_g_17m_v1_3",
+"rot": 90
+},
+"G34": {
+"asset": "tower_g_23m_v1_3",
+"rot": 90
+},
+"G35": {
+"asset": "tower_g_17m_v1_3",
+"rot": 90
+},
+"G36": {
+"asset": "tower_g_11m",
+"rot": 90
+},
+"G37": {
+"asset": "tower_g_20m_v1_3",
+"rot": 90
+},
+"G38": {
+"asset": "tower_g_14m",
+"rot": 90
+},
+"G39": {
+"asset": "tower_g_23m_v1_3_s0975",
+"rot": 90
+},
+"G40": {
+"asset": "tower_g_23m_v1_3",
+"rot": 90
+},
+"G41": {
+"asset": "tower_g_11m",
+"rot": 90
+}
+}
