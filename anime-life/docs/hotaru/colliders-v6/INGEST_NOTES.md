@@ -10,4 +10,6 @@ Kept but unused: road_checkpoint_20 (no checkpoint model in the game either), mc
 
 v5 files superseded by v6 (from the v6 README): et_house_* (v1 to v2 rebuilds), air_hangar_*, air_tower*, pri_* wall pieces (now wallfence naming). The prison v3 pack ships its own colliders and is already wired (data/prison_v3.json).
 
-Checked by Instinct (file level only, not tested in Godot): 83 entries, 0 to 30 boxes each, none over 30, no zero or negative sizes. Shop exteriors fit their GLB bounds within 0.05 m except ramen, whose side boxes reach 0.23 m past the mesh (x +/-3.68 vs +/-3.45).
+Checked by Instinct (file level only, not tested in Godot): 83 entries, 0 to 30 boxes each, none over 30, no zero or negative sizes. Shop exteriors fit their GLB bounds within 0.05 m.
+
+v6.1 (Hotaru): ramen exterior side boxes now stop at the mesh bounds x +/-3.45. README.txt in this folder is the v6.1 README.
