@@ -304,7 +304,7 @@ const EXT := {
 # Hotaru shops v1.4 (round 5): the five core shops resized to their lots. One GLB each: body + two door leaves with a "doors_open" animation, no LOD file.
 # name -> [file, half_depth (door plane is 0.14 m in front of the body), door centre local x]
 const V14 := {
-	"shop_cafe": ["cafe", 3.3, 1.02], "shop_konbini": ["convenience", 3.25, 1.17], "shop_ramen": ["ramen", 2.2, 0.795],
+	"shop_cafe": ["cafe", 3.3, 1.02], "shop_konbini": ["convenience", 3.25, 1.17], "shop_ramen": ["ramen", 2.2, 0.295],
 	"shop_bakery": ["bakery", 2.45, 0.87], "shop_pharmacy": ["pharmacy", 2.65, 1.02],
 }
 var anim_doors: Array = []  # {ap, center(world), st}: 0 closed, 1 opening, 2 open, 3 closing
