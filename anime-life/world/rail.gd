@@ -48,6 +48,7 @@ func build() -> void:
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	_stair(body, j.stair)
+	_enclosure(s1)
 	if j.has("climb"): _climb(body, j.climb)
 	# plug the open south end of the hall until the next rail PR continues the tunnel
 	_box(body, Vector3(xt, rail_y + 2.5, s1 + hh + 0.25), Vector3(8, 6, 0.5))
@@ -87,7 +88,7 @@ func _hall_colliders(body: StaticBody3D, zc: float, half: float) -> void:
 	var hole: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # stair opening through the roof
 	var rr := [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
 	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
-		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 4.75, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))
+		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 5.3, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))   # top y 0.0 = street level (was -0.55)
 	var zn: float = zc - half + 0.125
 	_box(body, Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.5, zn), Vector3(xt - 3.0 - x0, 5.0, 0.25))
 	_box(body, Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.5, zn), Vector3(x1 - xt - 3.0, 5.0, 0.25))
@@ -149,3 +150,12 @@ func _climb(body: StaticBody3D, c: Dictionary) -> void:
 	# end guard rail across the far end of the landing (Hotaru v2.1 collider: center [0, 2.04, -1.65], size [0.9, 0.99, 0.07])
 	var gs := CollisionShape3D.new(); var gb := BoxShape3D.new(); gb.size = Vector3(0.9, 0.99, 0.07); gs.shape = gb
 	gs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 2.04, -1.65)); body.add_child(gs)
+
+# Hotaru S1 enclosure v1 (visual only, hall-local frame: same transform as the hall mesh). The existing hall floor box and the
+# south end plug box already cover both pieces for collision. The south cap is its own node so it can be removed when a tunnel connects south.
+func _enclosure(s1: float) -> void:
+	var o := Vector3(xt - 1.8, rail_y, s1)
+	_piece("s1_hall_floor_strip", o, -90.0, 40.0)
+	_piece("s1_hall_south_cap", o, -90.0, 45.0)
+	_piece("s1_hall_roof_A_prep", o, -90.0, 28.0)   # Hotaru roof v1.1: top -0.05 / underside -0.45 matches the existing hall roof slabs
+	_piece("s1_hall_roof_B_prep", o, -90.0, 28.0)
