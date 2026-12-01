@@ -27,18 +27,21 @@ func _initialize():
 	p.teleport(Vector3(272.0, 0.5, -197.0)); p.yaw = -PI / 2.0
 	for i in 20: await physics_frame
 	t.move = Vector2(0, -1)
-	for i in 200: await physics_frame
+	var xdeck := 0.0
+	for i in 200:
+		await physics_frame
+		if absf(p.global_position.y - 0.4) < 0.2: xdeck = maxf(xdeck, p.global_position.x)
 	t.move = Vector2.ZERO
-	print("MARINA finger pos=", p.global_position)
-	if p.global_position.x < 276.0 or absf(p.global_position.y - 0.4) > 0.2: fails += 1
+	print("MARINA finger pos=", p.global_position, " furthest x on the deck=", xdeck)
+	if xdeck < 276.0: fails += 1   # walked out along the finger on the deck (then off its end into the shallows)
 	# no wall across the pontoon: the invisible sea wall must not stop the walk at z -197 (checked above by reaching z -213)
-	# step off the pontoon end and respawn back on a deck (not in the water)
+	# step off the pontoon end: land on the sea floor (wading), no fall
 	p.teleport(Vector3(272.0, 0.5, -213.0)); p.yaw = 0.0
 	for i in 20: await physics_frame
 	t.move = Vector2(0, -1); for i in 200: await physics_frame
 	t.move = Vector2.ZERO
 	for i in 300: await physics_frame
 	print("MARINA after fall pos=", p.global_position)
-	if p.global_position.y < -1.0 and p.global_position.y > -29.0: fails += 1
+	if p.global_position.y < -1.5 or p.global_position.y > -0.8: fails += 1   # the sea floor holds the player at wading depth (top -1.2), no 30 m fall
 	print("MARINA DONE fails=", fails)
 	quit()

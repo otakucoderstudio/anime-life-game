@@ -537,6 +537,10 @@ func _alleys(chunks: Dictionary) -> void:
 	var f := FileAccess.open("res://data/alleys_v121.json", FileAccess.READ)
 	if f == null: return
 	var rows: Array = JSON.parse_string(f.get_as_text()).rows
+	# boats collide with Hotaru's box set (deck slabs, wheelhouse walls with the door gap, roof, helm console), not their mesh: rails, fenders and mast stay walk-through so a player can step from the pontoon onto the deck
+	var bc: Dictionary = {}
+	var bf := FileAccess.open("res://data/marina_boat_colliders.json", FileAccess.READ)
+	if bf != null: bc = JSON.parse_string(bf.get_as_text())
 	var cache := {}
 	var faces := {}
 	for r in rows:
@@ -569,6 +573,10 @@ func _marina(chunks: Dictionary) -> void:
 	var f := FileAccess.open("res://data/marina_sea3.json", FileAccess.READ)
 	if f == null: return
 	var rows: Array = JSON.parse_string(f.get_as_text()).rows
+	# boats collide with Hotaru's box set (deck slabs, wheelhouse walls with the door gap, roof, helm console), not their mesh: rails, fenders and mast stay walk-through so a player can step from the pontoon onto the deck
+	var bc: Dictionary = {}
+	var bf := FileAccess.open("res://data/marina_boat_colliders.json", FileAccess.READ)
+	if bf != null: bc = JSON.parse_string(bf.get_as_text())
 	var cache := {}
 	var faces := {}
 	for r in rows:
@@ -589,11 +597,22 @@ func _marina(chunks: Dictionary) -> void:
 		var key := Vector2i(int(floor(float(r[1]) / CHUNK)), int(floor(float(r[3]) / CHUNK)))
 		if not faces.has(key): faces[key] = PackedVector3Array()
 		var fc: PackedVector3Array = faces[key]
+		var boxes: bool = bc.has(nm)
 		for i in ix:
 			var v: Vector3 = bs * vs[i] + shift
 			st.set_color(cs[i] if cs.size() > i else Color.WHITE); st.set_normal(bs * ns[i]); st.add_vertex(v)
-			fc.append(v)
+			if not boxes: fc.append(v)
 		faces[key] = fc
+		if boxes:
+			for bx in bc[nm].boxes:
+				if float(bx.size[0]) <= 0.0 or float(bx.size[1]) <= 0.0 or float(bx.size[2]) <= 0.0: continue   # Hotaru's yacht_sail lintel has a negative height: skipped
+				var cso2 := CollisionShape3D.new(); var bsh := BoxShape3D.new(); bsh.size = Vector3(bx.size[0], bx.size[1], bx.size[2]); cso2.shape = bsh
+				cso2.transform = Transform3D(bs, shift + bs * Vector3(bx.center[0], bx.center[1], bx.center[2]))
+				chunks[key].body.add_child(cso2)
 	for key in faces:
 		var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(faces[key])
 		var cso := CollisionShape3D.new(); cso.shape = sh; chunks[key].body.add_child(cso)
+	# a shallow sea floor under the marina water (invisible, top at -1.2, water at -0.35): stepping off a pontoon or a boat means wading, not falling 30 m to a respawn
+	var sf := StaticBody3D.new(); sf.name = "MarinaSeaFloor"; add_child(sf)
+	var sfs := CollisionShape3D.new(); var sfb := BoxShape3D.new(); sfb.size = Vector3(130.0, 2.0, 90.0); sfs.shape = sfb
+	sfs.position = Vector3(300.0, -2.2, -235.0); sf.add_child(sfs)
