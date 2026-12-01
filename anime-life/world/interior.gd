@@ -31,6 +31,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if FILES.has(k):
 		var inst: Node3D = load(FILES[k]).instantiate(); add_child(inst)
 		var bb := _bounds(inst, inst)
+		if k == "school": _patch_school_wall()
 		if k == "home":
 			_home_upstairs()
 			_ceiling(bb.position.x, bb.end.x, bb.position.z, bb.end.z, 2.55, [[-4.3, -3.3, -1.34, 1.3]], "CeilingGround")
@@ -55,6 +56,10 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			_solid(Vector3(b.center[0], b.center[1], b.center[2]), Vector3(sx, b.size[1], sz))
 	var o := OmniLight3D.new(); o.position = Vector3(0, 3.4, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
+	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
+	o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
+	var vp := get_viewport()
+	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	# interiors follow the Quality button: room-light shadows and ambient level per tier
 	var apply := func():
 		o.shadow_enabled = Quality.cfg().int_shadows
@@ -65,6 +70,17 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
 	return true
+
+# Hotaru's school corridor model has an open slot in the north wall between the two windows (x -0.6..0.6, y 0..2.45 at z -8.0): the sky showed through it. A plain wall-coloured
+# quad closes it (colour = the average of the neighbouring wall vertex colours). The model itself should be fixed by Hotaru.
+func _patch_school_wall() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.BACK)
+	var z := -7.995
+	var a := Vector3(-0.62, 0.0, z); var b := Vector3(0.62, 0.0, z); var c := Vector3(0.62, 2.45, z); var d := Vector3(-0.62, 2.45, z)
+	for v in [a, c, b, a, d, c]: st.add_vertex(v)
+	var mi := MeshInstance3D.new(); mi.name = "WallPatch"; mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.72, 0.65, 0.56); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 # Hotaru interiors come without a ceiling or roof (the sky showed through). One flat plane at the top of the model, one draw call, lit by the room light, seen from below only.
 func _bounds(n: Node, root: Node3D) -> AABB:
