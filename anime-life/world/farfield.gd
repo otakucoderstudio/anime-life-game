@@ -135,6 +135,7 @@ func apply_water() -> void:
 	if sea_mi == null: return
 	var full: bool = String(Quality.cfg().get("water", "lite")) == "full"
 	sea_mi.material_override = load("res://water/materials/water_full.tres" if full else "res://water/materials/water_lite.tres")
+	if full: (sea_mi.material_override as ShaderMaterial).set_shader_parameter("foam2_on", 1.0 if bool(Quality.cfg().get("water_foam2", false)) else 0.0)
 
 # beach strip plus a sand seabed 3 m down under the sea (the water is transparent near the shore), one mesh = one draw
 func _beach(x0: float, x1: float, zmin: float, mat: Material) -> void:
