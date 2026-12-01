@@ -1,0 +1,129 @@
+{
+ "shop_bakery_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 14->9 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "shop_bakery_exterior_b0",
+    "center": [
+     -3.0,
+     1.85,
+     0.075
+    ],
+    "size": [
+     0.305,
+     2.95,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b1",
+    "center": [
+     -3.0,
+     4.2,
+     0.075
+    ],
+    "size": [
+     0.305,
+     0.55,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b2",
+    "center": [
+     -3.0,
+     5.0,
+     0.075
+    ],
+    "size": [
+     0.305,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b3",
+    "center": [
+     0.925,
+     2.425,
+     -2.5
+    ],
+    "size": [
+     1.95,
+     4.1,
+     0.5
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b4",
+    "center": [
+     0.925,
+     5.225,
+     -2.5
+    ],
+    "size": [
+     1.95,
+     1.2,
+     0.5
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b5",
+    "center": [
+     3.0,
+     2.425,
+     0.1
+    ],
+    "size": [
+     0.205,
+     4.1,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b6",
+    "center": [
+     3.0,
+     5.0,
+     0.1
+    ],
+    "size": [
+     0.205,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b7",
+    "center": [
+     0.05,
+     3.5,
+     2.5
+    ],
+    "size": [
+     0.15,
+     1.9,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_bakery_exterior_b8",
+    "center": [
+     0.05,
+     5.025,
+     2.5
+    ],
+    "size": [
+     0.15,
+     0.75,
+     0.12
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "et_house_3_shop_int": {
+  "room": null,
+  "note": "v6 mesh-derived (int). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). ",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     2.02,
+     0.23,
+     -2.95
+    ],
+    "top": [
+     2.6,
+     3.26,
+     -6.91
+    ],
+    "width": 0.6,
+    "slope_deg": 37.3,
+    "steps": 34
+   }
+  ],
+  "boxes": [
+   {
+    "id": "et_house_3_shop_int_b0",
+    "center": [
+     1.629,
+     4.85,
+     2.125
+    ],
+    "size": [
+     0.459,
+     0.9,
+     0.65
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b1",
+    "center": [
+     2.81,
+     3.85,
+     2.115
+    ],
+    "size": [
+     0.28,
+     0.9,
+     0.65
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b2",
+    "center": [
+     2.81,
+     4.8,
+     2.115
+    ],
+    "size": [
+     0.28,
+     1.0,
+     0.65
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b3",
+    "center": [
+     -1.775,
+     3.73,
+     -1.925
+    ],
+    "size": [
+     1.75,
+     0.7,
+     0.35
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b4",
+    "center": [
+     -0.575,
+     0.735,
+     -1.387
+    ],
+    "size": [
+     2.85,
+     0.95,
+     0.426
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b5",
+    "center": [
+     -0.59,
+     0.735,
+     -0.68
+    ],
+    "size": [
+     2.9,
+     0.95,
+     0.12
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b6",
+    "center": [
+     2.275,
+     4.355,
+     1.8
+    ],
+    "size": [
+     1.35,
+     1.95,
+     0.12
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b7",
+    "center": [
+     2.275,
+     4.35,
+     2.425
+    ],
+    "size": [
+     1.35,
+     1.9,
+     0.12
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b8",
+    "center": [
+     -1.8,
+     3.93,
+     -0.9
+    ],
+    "size": [
+     1.7,
+     1.1,
+     2.1
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b9",
+    "center": [
+     -1.175,
+     1.385,
+     2.275
+    ],
+    "size": [
+     3.55,
+     1.25,
+     0.35
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b10",
+    "center": [
+     -0.6,
+     1.36,
+     -1.0
+    ],
+    "size": [
+     2.88,
+     0.3,
+     0.68
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b11",
+    "center": [
+     2.45,
+     4.197,
+     -7.095
+    ],
+    "size": [
+     1.0,
+     0.207,
+     0.23
+    ]
+   },
+   {
+    "id": "et_house_3_shop_int_b12",
+    "center": [
+     2.0,
+     4.105,
+     -1.8
+    ],
+    "size": [
+     1.2,
+     0.05,
+     0.6
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "wall_mil_gate": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 14->5 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "wall_mil_gate_b0",
+    "center": [
+     4.0,
+     2.725,
+     -0.0
+    ],
+    "size": [
+     0.15,
+     2.25,
+     0.2
+    ]
+   },
+   {
+    "id": "wall_mil_gate_b1",
+    "center": [
+     -3.275,
+     2.675,
+     -0.5
+    ],
+    "size": [
+     0.55,
+     2.15,
+     0.3
+    ]
+   },
+   {
+    "id": "wall_mil_gate_b2",
+    "center": [
+     3.525,
+     2.675,
+     -0.5
+    ],
+    "size": [
+     1.05,
+     2.15,
+     0.3
+    ]
+   },
+   {
+    "id": "wall_mil_gate_b3",
+    "center": [
+     -3.275,
+     2.84,
+     0.5
+    ],
+    "size": [
+     0.55,
+     1.8,
+     0.25
+    ]
+   },
+   {
+    "id": "wall_mil_gate_b4",
+    "center": [
+     3.3,
+     2.84,
+     0.5
+    ],
+    "size": [
+     0.6,
+     1.8,
+     0.25
+    ]
+   }
+  ]
+ }
+}

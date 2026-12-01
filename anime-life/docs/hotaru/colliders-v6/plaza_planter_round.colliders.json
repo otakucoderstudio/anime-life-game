@@ -1,0 +1,23 @@
+{
+ "plaza_planter_round": {
+  "note": "v6 cylinder from bounds. Godot coords, GLB-local.",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [],
+  "cylinders": [
+   {
+    "id": "plaza_planter_round_cyl0",
+    "center": [
+     0.0,
+     0.656,
+     0.0
+    ],
+    "radius": 0.75,
+    "height": 1.31,
+    "level": 0
+   }
+  ]
+ }
+}

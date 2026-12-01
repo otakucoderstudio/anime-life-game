@@ -1,0 +1,181 @@
+{
+ "ped_ug_tunnel": {
+  "room": null,
+  "note": "v6 mesh-derived (tube). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). tube walls + roof slab",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "ped_ug_tunnel_b0",
+    "center": [
+     -3.9,
+     1.15,
+     -1.225
+    ],
+    "size": [
+     0.2,
+     2.3,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b1",
+    "center": [
+     -3.9,
+     1.15,
+     1.225
+    ],
+    "size": [
+     0.2,
+     2.3,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b2",
+    "center": [
+     3.633,
+     0.4,
+     -1.225
+    ],
+    "size": [
+     0.333,
+     0.9,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b3",
+    "center": [
+     3.633,
+     0.4,
+     1.225
+    ],
+    "size": [
+     0.333,
+     0.9,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b4",
+    "center": [
+     3.633,
+     1.45,
+     -1.225
+    ],
+    "size": [
+     0.333,
+     1.0,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b5",
+    "center": [
+     3.633,
+     1.45,
+     1.225
+    ],
+    "size": [
+     0.333,
+     1.0,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b6",
+    "center": [
+     3.95,
+     1.15,
+     -1.225
+    ],
+    "size": [
+     0.12,
+     2.3,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b7",
+    "center": [
+     3.95,
+     1.15,
+     1.225
+    ],
+    "size": [
+     0.12,
+     2.3,
+     0.35
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b8",
+    "center": [
+     0.0,
+     1.275,
+     -1.375
+    ],
+    "size": [
+     8.1,
+     2.85,
+     0.12
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b9",
+    "center": [
+     0.0,
+     1.2,
+     -1.047
+    ],
+    "size": [
+     8.1,
+     2.4,
+     0.12
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b10",
+    "center": [
+     0.0,
+     1.2,
+     1.047
+    ],
+    "size": [
+     8.1,
+     2.4,
+     0.12
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b11",
+    "center": [
+     0.0,
+     1.275,
+     1.375
+    ],
+    "size": [
+     8.1,
+     2.85,
+     0.12
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_b12",
+    "center": [
+     0.0,
+     2.413,
+     0.0
+    ],
+    "size": [
+     8.0,
+     0.575,
+     2.8
+    ]
+   }
+  ]
+ }
+}

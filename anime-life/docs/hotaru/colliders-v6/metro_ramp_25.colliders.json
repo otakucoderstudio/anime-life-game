@@ -1,0 +1,172 @@
+{
+ "metro_ramp_25": {
+  "room": null,
+  "note": "v6 mesh-derived (ramp). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). sloped run fitted from mesh",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     -2.99,
+     4.29,
+     0.24
+    ],
+    "top": [
+     0.43,
+     -0.51,
+     24.71
+    ],
+    "width": 6.66,
+    "slope_deg": -11.0,
+    "steps": 0
+   }
+  ],
+  "boxes": [
+   {
+    "id": "metro_ramp_25_b0",
+    "center": [
+     -2.45,
+     -2.398,
+     24.2
+    ],
+    "size": [
+     0.18,
+     0.5,
+     0.3
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b1",
+    "center": [
+     -3.225,
+     0.8,
+     0.008
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b2",
+    "center": [
+     3.225,
+     0.8,
+     0.008
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b3",
+    "center": [
+     -3.225,
+     1.95,
+     0.008
+    ],
+    "size": [
+     0.55,
+     0.7,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b4",
+    "center": [
+     3.225,
+     1.95,
+     0.008
+    ],
+    "size": [
+     0.55,
+     0.7,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b5",
+    "center": [
+     2.875,
+     -3.359,
+     24.115
+    ],
+    "size": [
+     0.15,
+     0.45,
+     0.42
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b6",
+    "center": [
+     -2.45,
+     -2.384,
+     24.115
+    ],
+    "size": [
+     0.2,
+     0.6,
+     0.42
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b7",
+    "center": [
+     -3.225,
+     -4.2,
+     24.993
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b8",
+    "center": [
+     3.225,
+     -4.2,
+     24.993
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b9",
+    "center": [
+     -3.225,
+     -3.05,
+     24.993
+    ],
+    "size": [
+     0.55,
+     0.7,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_ramp_25_b10",
+    "center": [
+     3.225,
+     -3.05,
+     24.993
+    ],
+    "size": [
+     0.55,
+     0.7,
+     0.12
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "boardwalk_10": {
+  "room": null,
+  "note": "v6 mesh-derived (deck). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). deck slab + rails",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "boardwalk_10_b0",
+    "center": [
+     0.0,
+     -0.035,
+     0.0
+    ],
+    "size": [
+     10.0,
+     0.25,
+     4.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "rail_platform_20": {
+  "room": null,
+  "note": "v6 mesh-derived (deck). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). deck slab + rails",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "rail_platform_20_b0",
+    "center": [
+     0.0,
+     0.99,
+     0.0
+    ],
+    "size": [
+     20.0,
+     0.25,
+     5.0
+    ]
+   }
+  ]
+ }
+}

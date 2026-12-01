@@ -1,0 +1,116 @@
+{
+ "et_house_2_brick_dormer_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 15->8 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_2_brick_dormer_v2_b0",
+    "center": [
+     -3.0,
+     1.875,
+     -1.9
+    ],
+    "size": [
+     0.333,
+     1.25,
+     3.2
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b1",
+    "center": [
+     -3.0,
+     3.5,
+     -1.9
+    ],
+    "size": [
+     0.333,
+     1.8,
+     3.2
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b2",
+    "center": [
+     3.0,
+     2.1,
+     -0.37
+    ],
+    "size": [
+     0.25,
+     2.15,
+     0.15
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b3",
+    "center": [
+     3.0,
+     3.95,
+     -0.37
+    ],
+    "size": [
+     0.25,
+     1.45,
+     0.15
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b4",
+    "center": [
+     0.825,
+     0.71,
+     -3.5
+    ],
+    "size": [
+     3.75,
+     0.45,
+     0.35
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b5",
+    "center": [
+     0.075,
+     1.535,
+     -3.5
+    ],
+    "size": [
+     2.25,
+     1.2,
+     0.35
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b6",
+    "center": [
+     0.025,
+     2.4,
+     2.5
+    ],
+    "size": [
+     0.15,
+     1.55,
+     0.15
+    ]
+   },
+   {
+    "id": "et_house_2_brick_dormer_v2_b7",
+    "center": [
+     0.025,
+     3.95,
+     2.5
+    ],
+    "size": [
+     0.15,
+     1.45,
+     0.15
+    ]
+   }
+  ]
+ }
+}
