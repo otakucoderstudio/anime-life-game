@@ -18,6 +18,13 @@ window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
+[shader_globals]
+
+night={
+"type": "float",
+"value": 0.0
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
