@@ -1,6 +1,9 @@
 import math, random, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 K=2; W,H=540,1170
+def set_size(w,h):
+    # screens are not all 540x1170: layouts follow the real screen aspect (see gen_phones.screens)
+    global W,H; W,H=w,h
 def hx(c):
     c=c.lstrip('#'); return tuple(int(c[i:i+2],16) for i in (0,2,4))
 def lum(c): return 0.3*c[0]+0.59*c[1]+0.11*c[2]
@@ -148,7 +151,8 @@ def status(c,T,carrier):
 def dock(c,T,names):
     y0=H-132; c.shape((22,y0+8,W-22,y0+112),'rr',fill=(0,0,0,90),r=34,blur=8)
     c.shape((22,y0,W-22,y0+104),'rr',fill=T['bar']+(190,),outline=T['border']+(230,),w=1.4,r=34)
-    for i,n in enumerate(names): tile(c,51+i*122,y0+16,72,T['icon'],T,n,glow=False)
+    ox=(W-540)/2
+    for i,n in enumerate(names): tile(c,51+ox+i*122,y0+16,72,T['icon'],T,n,glow=False)
     c.shape((W/2-40,H-18,W/2+40,H-14),'rr',fill=T['text']+(180,),r=2)
 def softkeys(c,T,l,r):
     y0=H-90; c.shape((0,y0,W,H),'rr',fill=T['bar']+(255,),r=0); c.line([(0,y0),(W,y0)],T['border']+(255,),2)
@@ -163,15 +167,15 @@ def home(p,T,path):
     status(c,T,T['carrier'])
     kp=T.get('soft')
     clockblock(c,T,58,70 if L!='widgets' else 56)
-    top=250; bottom=H-150 if not kp else H-100
+    top=250; bottom=H-150 if not kp else H-100; ex=max(H-1170,-60)
     if L in('grid','dock'):
         for i in range(16):
-            x=45+(i%4)*124; y=top+24+(i//4)*150; tile(c,x,y,78,st,T,NAMES[i]); c.text((x+39,y+84),NAMES[i],14,tx+(235,),anchor='ma')
+            x=45+(i%4)*124; y=top+24+(i//4)*(150+ex/4.5); tile(c,x,y,78,st,T,NAMES[i]); c.text((x+39,y+84),NAMES[i],14,tx+(235,),anchor='ma')
         # search pill
         c.shape((30,H-198,W-30,H-160),'rr',fill=T['bar']+(190,),outline=T['border']+(200,),w=1.2,r=19); c.shape((46,H-188,62,H-172),'el',outline=tx+(230,),w=2); c.text((74,H-189),"Search",16,tx+(180,))
         for i in range(3): c.shape((W/2-18+i*14,H-216,W/2-12+i*14,H-210),'el',fill=tx+(255,) if i==0 else tx+(110,))
     elif L=='list':
-        n=7 if not kp else 8
+        n=max(3,int((H-top-(200 if not kp else 160))/86))
         for i in range(n):
             y=top+i*86
             c.shape((26,y,W-26,y+76),'rr',fill=T['bar']+(150,),outline=T['border']+(150,),w=1,r=14 if st not in('square','pixel') else 3)
@@ -179,7 +183,7 @@ def home(p,T,path):
             glyph(c,'Chevron',W-70,y+20,30,tx+(200,),lw=2.5) if False else c.line([(W-52,y+30),(W-44,y+38),(W-52,y+46)],tx+(210,),2.5)
     elif L=='cards':
         for i in range(3):
-            y=top+i*184
+            y=top+i*(184+ex/3)
             c.shape((30,y+8,W-30,y+170),'rr',fill=(0,0,0,70),r=30,blur=8)
             c.shape((30,y,W-30,y+162),'rr',fill=(255,255,255,235),outline=T['border']+(255,),w=1.6,r=30)
             tile(c,50,y+26,100,st,T,NAMES[i*2]); c.text((176,y+36),NAMES[i*2],26,T['bg1'] if False else (60,30,50,255))
@@ -187,13 +191,13 @@ def home(p,T,path):
             tile(c,W-130,y+110,40,st,T,NAMES[i*2+1],shadow=False,glow=False)
     elif L=='split':
         c.shape((0,top-10,150,H-150),'rr',fill=(0,0,0,140),r=0)
-        for i in range(7): tile(c,36,top+8+i*86,76,st,T,NAMES[i])
+        for i in range(7): tile(c,36,top+8+i*(86+ex/8),76,st,T,NAMES[i])
         for i in range(3):
             y=top+i*188; c.shape((172,y,W-28,y+170),'rr',fill=T['bar']+(200,),outline=T['border']+(220,),w=1.4,r=22)
             glyph(c,NAMES[i+3],190,y+22,70,ac+(255,),lw=4); c.text((280,y+36),NAMES[i+3]+" panel",22,tx+(255,)); c.shape((190,y+110,W-50,y+118),'rr',fill=ac+(150,),r=4); c.shape((190,y+132,W-140,y+138),'rr',fill=tx+(90,),r=3)
     elif L=='bigbuttons':
-        for i in range(6):
-            x=26+(i%2)*258; y=top+(i//2)*196; sty=st
+        for i in range(T.get('n',6)):
+            x=26+(i%2)*258; y=top+(i//2)*(196+ex/3.2); sty=st
             c.shape((x,y+8,x+232,y+184),'rr',fill=(0,0,0,100),r=18,blur=7)
             c.shape((x,y,x+232,y+176),'rr',fill=T['tile']+(255,),outline=T['border']+(255,),w=2.2,r=16 if st!='hex' else 40)
             if T.get('glow'): c.shape((x+6,y+6,x+226,y+170),'rr',outline=ac+(140,),w=2,r=14,blur=3)
@@ -208,8 +212,8 @@ def home(p,T,path):
             glyph(c,['Music','Clock'][i],x+20,yy+18,56,ac+(255,),lw=4); c.text((x+20,yy+96),["Now playing","Alarm 7:30"][i],17,tx+(255,)); c.shape((x+20,yy+140,x+212,yy+146),'rr',fill=tx+(80,),r=3); c.shape((x+20,yy+140,x+110 if i==0 else x+70,yy+146),'rr',fill=ac+(255,),r=3)
         for i in range(4): tile(c,34+i*118,y+462,78,st,T,NAMES[i+6])
     elif L=='tiles':
-        for i in range(6):
-            x=26+(i%2)*258; y=top+(i//2)*196; q=50
+        for i in range(T.get('n',6)):
+            x=26+(i%2)*258; y=top+(i//2)*(196+ex/3.2); q=50
             c.shape((x,y+8,x+232,y+186),'poly' if False else 'rr',fill=(0,0,0,0),r=1)
             poly=[(x,y),(x+232-q,y),(x+232,y+q),(x+232,y+176),(x,y+176)]
             c.shape([(a+0,b+8) for a,b in poly],'poly',fill=(0,0,0,100),blur=6)
@@ -226,7 +230,7 @@ def lock(p,T,path):
     c.text((W/2,258),"Tuesday, December 1",22,tx+(230,),anchor='ma')
     c.shape((W/2-60,300,W/2+60,306),'rr',fill=T['border']+(255,),r=3)
     items=[("Msgs","Akari","See you at the shop at 6!"),("Bank","Balance alert","Your account was credited"),("Train","Line 4","On time, platform 2")]
-    for i,(g,t,m) in enumerate(items):
+    for i,(g,t,m) in enumerate(items[:T.get('nn',3)]):
         y=350+i*100
         c.shape((28,y+6,W-28,y+88),'rr',fill=(0,0,0,80),r=22,blur=6)
         c.shape((28,y,W-28,y+84),'rr',fill=T['bar']+(215,),outline=T['border']+(200,),w=1.2,r=22 if T['icon'] not in('square','pixel') else 4)

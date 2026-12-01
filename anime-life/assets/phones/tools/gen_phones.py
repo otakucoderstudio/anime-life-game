@@ -64,9 +64,21 @@ class M:
             if face>0: s.tri((*ring[0],z),(*ring[i],z),(*ring[i+1],z),col)
             else: s.tri((*ring[0],z),(*ring[i+1],z),(*ring[i],z),col)
     def lens(s,x,y,zc,r,ringc,glass=(0.04,0.06,0.15),seg=8,depth=0.0013):
-        # back lens (faces -z): metal barrel, dark glass cap, small highlight
-        s.cyl(x,y,zc,r,depth,ringc,seg=seg,cap=glass)
-        s.disc(x-r*0.3,y+r*0.3,zc-depth/2-0.00008,r*0.3,(0.62,0.68,0.9),seg=4,face=-1)
+        # back lens (faces -z): metal barrel with light ring cap, recessed dark glass, small highlight
+        s.cyl(x,y,zc,r,depth,ringc,seg=seg,cap=shade(ringc,1.3))
+        s.disc(x,y,zc-depth/2-0.00006,r*0.72,glass,seg=seg,face=-1)
+        s.disc(x-r*0.25,y+r*0.25,zc-depth/2-0.00012,r*0.2,(0.62,0.68,0.9),seg=4,face=-1)
+    def bq(s,cx,cy,zb,w,h,col):
+        # flat quad on the back face (faces -z)
+        x0,x1,y0,y1=cx-w/2,cx+w/2,cy-h/2,cy+h/2
+        s.quad((x0,y0,zb),(x0,y1,zb),(x1,y1,zb),(x1,y0,zb),col)
+    def ring_rgb(s,cx,cy,zb,r,seg=8):
+        # back RGB ring: per-vertex hue gradient
+        def hue(k):
+            a=2*math.pi*k/seg; return tuple(0.55+0.45*math.cos(a+o) for o in (0,2.1,4.2))
+        for k in range(seg):
+            a0,a1=2*math.pi*k/seg,2*math.pi*(k+1)/seg
+            s.tri((cx,cy,zb),(cx+r*math.cos(a1),cy+r*math.sin(a1),zb),(cx+r*math.cos(a0),cy+r*math.sin(a0),zb),((1,1,1),hue(k+1),hue(k)))
     def screen(s,cx,cy,zf,w,h,r,col,bezel=0):
         z=zf+0.0003
         if bezel:
@@ -96,6 +108,25 @@ class M:
         n=M(); n.t=[(a,b,c,col,p) for (a,b,c),(_,_,_,col,p) in zip(s.mapped(lambda p,x:x),s.t)]
         for f in fns: n.t=[(f(p,a),f(p,b),f(p,c),col,p) for a,b,c,col,p in n.t]
         return n
+    def at(s,wd):
+        # mesh at morph weights wd (dict name->weight): linear blend exactly like glTF, including the *_arc correctives
+        n=M(); n.t=[]
+        idf=lambda p,q:q
+        for a,b,c,col,p in s.t:
+            vs=[]
+            for q in (a,b,c):
+                v=list(q)
+                for ent in s.morph:
+                    nm,f0,f1=ent[:3]; fm=ent[3] if len(ent)>3 else None
+                    P0=(f0 or idf)(p,q); P1=(f1 or idf)(p,q)
+                    w=wd.get(nm,0)
+                    for k in range(3): v[k]+=w*(P1[k]-P0[k])
+                    if fm:
+                        Pm=fm(p,q); wa=wd.get(nm+'_arc',0)
+                        for k in range(3): v[k]+=wa*(Pm[k]-(P0[k]+P1[k])/2)
+                vs.append(tuple(v))
+            n.t.append((vs[0],vs[1],vs[2],col,p))
+        return n
     def glb(s,path,name):
         pos=[];nor=[];colr=[];idx=[]
         for a,b,c,col,_p in s.t:
@@ -118,21 +149,25 @@ class M:
         add(pk(colr,'<4f'),N,"VEC4",5126,34962)
         bi=b''.join(struct.pack('<H',i) for i in idx); add(bi,len(idx),"SCALAR",5123,34963)
         targets=[]; names=[]
-        for nm,f0,f1 in s.morph:
+        for ent in s.morph:
+            nm,f0,f1=ent[:3]; fm=ent[3] if len(ent)>3 else None
             def tv(f):
                 P=[];Nn=[]
                 for a,b,c,col,p in s.t:
                     v=[(f(p,q) if f else q) for q in (a,b,c)]; n=norm(cross(sub(v[1],v[0]),sub(v[2],v[0])))
                     P+=v; Nn+=[n]*3
                 return P,Nn
+            def emit(name,dp,dn):
+                dmn=[min(p[i] for p in dp) for i in range(3)]; dmx=[max(p[i] for p in dp) for i in range(3)]
+                targets.append({"POSITION":add(pk(dp,'<3f'),N,"VEC3",5126,34962,(dmn,dmx)),"NORMAL":add(pk(dn,'<3f'),N,"VEC3",5126,34962)}); names.append(name)
             P0,N0=tv(f0); P1,N1=tv(f1)
-            dp=[tuple(P1[i][k]-P0[i][k] for k in range(3)) for i in range(N)]
-            dn=[tuple(N1[i][k]-N0[i][k] for k in range(3)) for i in range(N)]
-            dmn=[min(p[i] for p in dp) for i in range(3)]; dmx=[max(p[i] for p in dp) for i in range(3)]
-            targets.append({"POSITION":add(pk(dp,'<3f'),N,"VEC3",5126,34962,(dmn,dmx)),"NORMAL":add(pk(dn,'<3f'),N,"VEC3",5126,34962)}); names.append(nm)
+            emit(nm,[tuple(P1[i][k]-P0[i][k] for k in range(3)) for i in range(N)],[tuple(N1[i][k]-N0[i][k] for k in range(3)) for i in range(N)])
+            if fm:   # arc corrective: exact mid pose minus the linear mid blend. Drive with weight 4*t*(1-t) where t is this morph's weight
+                Pm,Nm=tv(fm)
+                emit(nm+"_arc",[tuple(Pm[i][k]-(P0[i][k]+P1[i][k])/2 for k in range(3)) for i in range(N)],[tuple(Nm[i][k]-(N0[i][k]+N1[i][k])/2 for k in range(3)) for i in range(N)])
         prim={"attributes":{"POSITION":0,"NORMAL":1,"COLOR_0":2},"indices":3,"material":0}
         mesh={"name":name,"primitives":[prim]}
-        if targets: prim["targets"]=targets; mesh["weights"]=[0.0]*len(targets); mesh["extras"]={"targetNames":names}
+        if targets: prim["targets"]=targets; mesh["weights"]=[0.0]*len(targets); mesh["extras"]={"targetNames":names,"arcNote":"X_arc corrects mid values of X: set it to 4*t*(1-t) where t is the weight of X (0 at both ends)"}
         j={"asset":{"version":"2.0","generator":"anime-life phones generator"},"scene":0,"scenes":[{"nodes":[0]}],
          "nodes":[{"mesh":0,"name":name}],"meshes":[mesh],
          "materials":[{"name":"phone_mat","pbrMetallicRoughness":{"baseColorFactor":[1,1,1,1],"metallicFactor":0.2,"roughnessFactor":0.55}}],
@@ -204,7 +239,8 @@ def phone(p):
         else: pos=[(-0.0062,0.0062),(-0.0062,-0.0062),(0.0062,0)]; pw,ph=0.0285,0.0285
         m.rslab(x,y,zb-0.0011,pw,ph,0.0022,0.005,pc,seg=3,bev=0.0004)
         for (ox,oy) in pos:
-            m.lens(x+ox,y+oy,zb-0.0029,0.0031,lensc)
+            if not p.get('bumper'): m.disc(x+ox,y+oy,zb-0.0023,0.0043,shade(pc,1.6),seg=8,face=-1)   # raised lens mount ring
+            m.lens(x+ox,y+oy,zb-0.0029,0.0031,lensc,seg=6 if p.get('bumper') else 8)
         m.cyl(x+0.0105 if n==3 else x+0.0,y-0.0105 if n==3 else y+ph/2+0.003,zb-0.0005,0.0014,0.001,(1,0.95,0.7),seg=6)
     if kind in('slab',):
         r=p.get('r',0.0095); m.rslab(0,0,0,w,h,dd,r,b,side=rim,grad=GR)
@@ -249,19 +285,27 @@ def phone(p):
         m.screen(0,0.002,dd/2,w-0.016,h-0.036,0.002,sc); front_details(h/2-0.012,w)
         m.box(w/2+0.0012,h*0.15,0,0.003,0.03,0.006,acc)  # SOS key
         m.box(-w/2-0.0012,h*0.15,0,0.003,0.02,0.006,dk)
-        cam(2,0,h/2-0.03,-dd/2); m.cyl(0,-h/2+0.03,-dd/2-0.001,0.011,0.0022,acc,seg=8);
+        cam(2,0,h/2-0.03,-dd/2); m.cyl(0,-h/2+0.03,-dd/2-0.001,0.011,0.0022,acc,seg=8)
+        for k in range(5): m.bq(0,-0.01-k*0.0075,-dd/2-0.0003,w-0.03,0.0036,shade(b,0.55))   # back tread bands
+        m.box(-w/2-0.0012,-h*0.1,0,0.003,0.018,0.006,acc)   # PTT key
     elif kind=='gaming':
         W,H=h,w   # landscape
-        m.rslab(0,0,0,W,H,dd,0.009,b,side=rim,grad=(1.12,0.9)); m.screen(0,0,dd/2,W-0.056,H-0.004,0.004,sc)
-        for sx in(-1,1):
-            m.cyl(sx*(W/2-0.0125),0.005,dd/2+0.0013,0.0065,0.0026,dk,seg=8)
-            m.cyl(sx*(W/2-0.0125),0.005,dd/2+0.0030,0.004,0.0012,acc,seg=8)
-            for k in range(4):
-                a=math.radians(90*k); m.cyl(sx*(W/2-0.0125)+0.0095*math.cos(a)*(1 if sx>0 else 0)-0.0095*math.cos(a)*(0 if sx>0 else 0),-0.0145+0.0095*math.sin(a)*(1 if sx>0 else 0),dd/2+0.001,0.0025,0.0016,acc if sx>0 else dk,seg=6)
-            m.box(sx*(W/2-0.02),H/2+0.0015,0,0.02,0.004,dd*0.6,acc)   # shoulder triggers
+        m.rslab(0,0,0,W,H,dd,0.009,b,side=rim,grad=(1.12,0.9)); m.screen(0,0,dd/2,W-0.056,H-0.004,0.004,sc,bezel=0.0016)
+        xl,xr=-(W/2-0.0125),(W/2-0.0125)
+        # left: stick on top, d-pad below. right: ABXY diamond on top (coloured), stick below
+        for (xc,yc) in((xl,0.014),(xr,-0.016)):
+            m.cyl(xc,yc,dd/2+0.0013,0.0065,0.0026,dk,seg=8)
+            m.disc(xc,yc,dd/2+0.0027,0.0042,acc,seg=8)
+        m.box(xl,-0.016,dd/2+0.0008,0.0095,0.0030,0.0016,dk); m.box(xl,-0.016,dd/2+0.0008,0.0030,0.0095,0.0016,dk)
+        for k,cc in enumerate(((0.2,0.8,0.35),(0.9,0.2,0.2),(0.2,0.45,0.95),(0.95,0.8,0.15))):
+            a=math.radians(90*k); m.cyl(xr+0.0085*math.cos(a),0.014+0.0085*math.sin(a),dd/2+0.0008,0.0026,0.0016,cc,seg=6)
+        for sx in(-1,1): m.box(sx*(W/2-0.02),H/2+0.0015,0,0.02,0.004,dd*0.6,acc)   # shoulder triggers
         m.box(0,-H/2+0.0035,dd/2+0.0006,0.02,0.0016,0.0006,dk)
-        m.cyl(0,0,-dd/2-0.002,0.012,0.004,acc,seg=8)                 # back fan/logo
-        for i in range(3): m.box(-0.012+i*0.012,0.02,-dd/2-0.0008,0.007,0.03,0.0016,dk)  # vents
+        zb=-dd/2-0.0002
+        m.ring_rgb(0,0,zb-0.0002,0.0125)                                  # RGB ring fan
+        for i in range(5): m.bq(-0.0135+i*0.00675,0.026,zb,0.0028,0.034,dk)  # vent louvres
+        for sx in(-1,1):
+            for k in range(3): m.bq(sx*(W/2-0.014),-0.012-k*0.009,zb,0.0045,0.0045,shade(b,0.7) if sum(b)>0.5 else shade(b,1.8))   # grip dots
         cam(2,W/2-0.025,H/2-0.02,-dd/2)
     elif kind=='book':
         gap=0.0024; hw=(w-gap)/2; r=0.006
@@ -279,7 +323,7 @@ def phone(p):
                 u=q[0]; v=q[2]-dd/2
                 return (u*ca-v*sa,q[1],dd/2+u*sa+v*ca+G*a/180)
             return f
-        m.morph=[('fold_half',None,F(90)),('fold_closed',F(90),F(180))]
+        m.morph=[('fold_half',None,F(90),F(45)),('fold_closed',F(90),F(180),F(135))]; m.F=F
     elif kind=='flip':
         hh=(h-0.006)/2; r=0.008
         m.part='top'; m.rslab(0,hh/2+0.003,0,w,hh,dd,r,b,seg=3,side=rim,grad=GR); m.part='body'; m.rslab(0,-hh/2-0.003,0,w,hh,dd,r,b,seg=3,side=rim,grad=GR)
@@ -291,6 +335,11 @@ def phone(p):
         # cover screen + cameras on back
         m.rslab(w/2-0.019,hh+0.003-0.0185,-dd/2-0.0007,0.029,0.027,0.0014,0.004,dk,seg=2,bev=0.0003)
         m.rslab(0,hh/2+0.003-0.004+0.0,-dd/2-0.0003,w*0.5,0.003,0.0006,0.001,acc,seg=1,bev=0)
+        cyc=hh+0.003-0.0185; cxc=w/2-0.019
+        for oy in(0.0068,-0.0068): m.lens(cxc-0.0215,cyc+oy,-dd/2-0.0017,0.0028,lensc)   # back cameras beside the cover screen
+        m.cyl(cxc-0.0215,cyc,-dd/2-0.0009,0.0012,0.0008,(1,0.95,0.7),seg=5)
+        zc=-dd/2-0.0016
+        m.bq(cxc-0.002,cyc+0.004,zc,0.016,0.0032,acc); m.bq(cxc-0.002,cyc-0.002,zc,0.01,0.002,shade(acc,0.6)); m.bq(cxc+0.008,cyc-0.008,zc,0.004,0.002,(0.5,0.6,0.9))   # cover-screen clock + widgets
         m.box(w/2+0.0005,hh*0.5,0,0.0016,0.014,0.0035,metal); m.part='body'
         G=0.0018
         def F(a):
@@ -301,7 +350,7 @@ def phone(p):
                 u=q[1]; v=q[2]-dd/2
                 return (q[0],u*ca-v*sa,dd/2+u*sa+v*ca+G*a/180)
             return f
-        m.morph=[('fold_half',None,F(90)),('fold_closed',F(90),F(180))]
+        m.morph=[('fold_half',None,F(90),F(45)),('fold_closed',F(90),F(180),F(135))]; m.F=F
     elif kind=='keypad':
         m.rslab(0,0,0,w,h,dd,0.009,b,seg=3,side=rim,grad=GR); m.screen(0,h/2-0.026,dd/2,w-0.012,0.034,0.003,sc)
         m.box(0,h/2-0.0055,dd/2+0.0008,0.012,0.0016,0.0006,dk)
@@ -313,6 +362,9 @@ def phone(p):
             for c_ in range(3): m.rslab((c_-1)*0.0145,-0.0235-r_*0.0095,dd/2+0.0008,0.0125,0.0078,0.0016,0.0025,kc,seg=2,bev=0.0003)
         m.lens(0,h/2-0.0155,-dd/2-0.0005,0.0033,lensc)
         m.cyl(0,h/2+0.0005,0,0.0017,0.001,acc,seg=3); m.box(-w/2-0.0004,0,0,0.001,0.02,0.004,metal)
+        zb=-dd/2-0.0002
+        for k in range(4): m.bq(0,-h/2+0.016-k*0.0 + k*0.0045,zb,0.014,0.0022,shade(b,0.55))   # speaker slots
+        m.bq(0,h*0.02,zb,w-0.012,0.0012,shade(b,0.7)); m.bq(0,-h*0.2,zb,w-0.012,0.0012,shade(b,0.7))  # battery cover seams
     elif kind=='qwerty':
         m.rslab(0,0,0,w,h,dd,0.007,b,seg=3,side=rim,grad=GR); m.screen(0,h/2-0.0245,dd/2,w-0.010,0.036,0.003,sc)
         m.cyl(0,h/2-0.0555,dd/2+0.001,0.0035,0.002,acc,seg=8)
@@ -321,6 +373,7 @@ def phone(p):
             for c_ in range(5): m.rslab((c_-2)*0.0107,-h/2+0.0345-r_*0.0095,dd/2+0.0008,0.0093,0.0078,0.0016,0.002,kc,seg=2,bev=0.0003)
         m.rslab(0,-h/2+0.0075,dd/2+0.0008,0.032,0.006,0.0016,0.002,kc,seg=2,bev=0.0003)
         cam(1,0,h/2-0.02,-dd/2); sidebtns(h*0.6)
+        zb=-dd/2-0.0002; m.bq(0,-h*0.1,zb,w-0.012,0.0012,shade(b,0.7)); m.bq(0,-h/2+0.02,zb,0.022,0.0016,shade(b,1.6))
     elif kind=='slider':
         s_=0.036; H1=h-s_; th=dd*0.5
         m.rslab(0,-s_/2,-dd/4,w,H1,th,0.007,shade(b,0.7),seg=3,side=rim,grad=GR)       # lower half, keys on its top face
@@ -331,44 +384,78 @@ def phone(p):
         m.rslab(0,s_/2,dd/4,w,H1,th,0.007,b,seg=3,side=rim,grad=GR); m.screen(0,s_/2,dd/2,w-0.006,H1-0.008,0.004,sc,bezel=0.0018)
         m.box(0,h/2-0.0045,dd/2+0.0009,0.012,0.0016,0.0006,dk); m.part='body'
         m.morph=[('slide_closed',None,lambda part,q:(q[0],q[1]-s_,q[2]) if part=='top' else q)]
+    # back logo + antenna band for slabs (vertex-colour variety)
+    lg=p.get('logo')
+    if lg and kind=='slab':
+        zb=-dd/2-0.0002; lc=shade(b,0.62) if sum(b)>1.3 else tuple(min(1,c*1.8+0.14) for c in b)
+        ly=-h*0.16 if p.get('fp') else -h*0.06
+        if lg=='ring': m.disc(0,ly,zb,0.0048,lc,seg=8,face=-1); m.disc(0,ly,zb-0.0001,0.0029,b,seg=8,face=-1)
+        elif lg=='petal':
+            for k in range(5):
+                a=2*math.pi*k/5; m.disc(0.0035*math.cos(a),ly+0.0035*math.sin(a),zb,0.0024,lc,seg=4,face=-1)
+        elif lg=='bar': m.bq(0,ly,zb,0.018,0.0012,lc); m.bq(0,ly-0.003,zb,0.01,0.0012,lc)
+        elif lg=='ink': m.disc(-0.002,ly,zb,0.0036,lc,seg=6,face=-1); m.disc(0.002,ly,zb-0.0001,0.0036,shade(b,0.8),seg=6,face=-1)
+        m.bq(0,-h/2+0.016,zb,w-0.003,0.0012,shade(b,0.78) if sum(b)>1.0 else shade(b,1.5))
     return m
 
+def screens(p):
+    """Active (lit) screen areas in metres, matching the geometry built in phone(): list of dict(id,part,w,h)."""
+    w,h,dd=[x/1000 for x in p['dim']]; kind=p['form']; bz=0 if p.get('nobezel') else 0.0022
+    if kind=='slab':
+        sw_=0.012 if p.get('sidebezel') else 0
+        return [dict(id='main',part='body',w=w-0.0034-sw_-2*bz,h=h-0.0034-2*bz)]
+    if kind=='rugged': return [dict(id='main',part='body',w=w-0.016,h=h-0.036)]
+    if kind=='gaming': return [dict(id='main',part='body',w=h-0.056-0.0032,h=w-0.004-0.0032)]
+    if kind=='book':
+        hw=(w-0.0024)/2; pw=hw-0.003-2*bz
+        return [dict(id='inner',part='body+right',w=2*pw+(0.0024+0.003+2*bz),h=h-0.003-2*bz)]
+    if kind=='flip':
+        hh=(h-0.006)/2; sc=dict(w=w-0.004-2*bz,h=hh-0.005-2*bz)
+        r=[dict(id='lower',part='body',**sc)]
+        if p.get('both'): r.append(dict(id='upper',part='top',**sc))
+        r.append(dict(id='cover',part='top (back)',w=0.029,h=0.027))
+        return r
+    if kind=='keypad': return [dict(id='main',part='body',w=w-0.012,h=0.034)]
+    if kind=='qwerty': return [dict(id='main',part='body',w=w-0.010,h=0.036)]
+    if kind=='slider': return [dict(id='main',part='top',w=w-0.006-2*0.0018,h=(h-0.036)-0.008-2*0.0018)]
+    return []
+
 P=[
- ("Kirin Works","Aurora X1","flagship",189800,"#0B1E3A","#C9CED8",(72,155,8.2),"slab",dict(cams=3),"glass_aurora"),
- ("Kirin Works","Aurora Mini","compact",98800,"#141B2D","#E8B4C8",(64,132,8.6),"slab",dict(cams=2,r=0.01),"pastel_pop"),
- ("Sakura Mobile","Hanami S5","midrange",64800,"#1A1030","#F4A6C0",(71,153,8.0),"slab",dict(cams=2,notch=1,fp=1),"sakura_cards"),
- ("Sakura Mobile","Hanami Lite","budget",24800,"#101820","#6C8EAD",(70,150,9.2),"slab",dict(cams=1,notch=1,fp=1),"simple_list"),
+ ("Kirin Works","Aurora X1","flagship",189800,"#0B1E3A","#C9CED8",(72,155,8.2),"slab",dict(logo="ring",cams=3),"glass_aurora"),
+ ("Kirin Works","Aurora Mini","compact",98800,"#141B2D","#E8B4C8",(64,132,8.6),"slab",dict(logo="ring",cams=2,r=0.01),"pastel_pop"),
+ ("Sakura Mobile","Hanami S5","midrange",64800,"#1A1030","#F4A6C0",(71,153,8.0),"slab",dict(logo="petal",cams=2,notch=1,fp=1),"sakura_cards"),
+ ("Sakura Mobile","Hanami Lite","budget",24800,"#101820","#6C8EAD",(70,150,9.2),"slab",dict(logo="petal",cams=1,notch=1,fp=1),"simple_list"),
  ("Tanuki Tel","Pon C2","budget",14800,"#0E2418","#3F7D5A",(69,148,9.6),"slab",dict(cams=1,notch=1,tears=1),"tanuki_leaf"),
  ("Yamabiko","Fold Z7","foldable",298000,"#0E1626","#2B2F3A",(134,160,6.4),"book",dict(),"split_pane"),
  ("Yamabiko","Flip Petal","flip",128000,"#1B1230","#B9A3E3",(72,82,7.2),"flip",dict(),"retro_pixel"),
  ("Kumo Rugged","Bedrock R9","rugged",79800,"#10190F","#E0A21A",(80,168,15.5),"rugged",dict(),"hazard_big"),
  ("Raiden Gear","Storm GX","gaming",138000,"#12061E","#1A1A22",(86,176,10.5),"gaming",dict(accent="#FF2D6F"),"neon_grid"),
- ("Noir Slim","Hairline 6","slim",119800,"#05070D","#222831",(70,158,5.1),"slab",dict(cams=2,r=0.011),"mono_minimal"),
+ ("Noir Slim","Hairline 6","slim",119800,"#05070D","#222831",(70,158,5.1),"slab",dict(logo="bar",cams=2,r=0.011),"mono_minimal"),
  ("Moshi Moshi","Gara-Kei Classic","keypad",5800,"#122B1E","#8A8F98",(50,108,17),"keypad",dict(accent="#2E7D32"),"lcd_green"),
  ("Moshi Moshi","Gara-Kei Pro","keypad",9800,"#0E2A44","#C23B3B",(54,118,15),"keypad",dict(accent="#FFD54F"),"retro_blue"),
  ("Lumen Optics","Shutter P1","camera",168000,"#1B1B1F","#2E2E34",(76,162,9.8),"slab",dict(cams=3,r=0.008,chin=1,cambody=1),"camera_dark"),
- ("Kirin Works","Aurora Max","phablet",159800,"#0D2748","#D8DCE6",(80,170,8.6),"slab",dict(cams=3,camstyle="bar"),"widgets_big"),
+ ("Kirin Works","Aurora Max","phablet",159800,"#0D2748","#D8DCE6",(80,170,8.6),"slab",dict(logo="ring",cams=3,camstyle="bar"),"widgets_big"),
  ("Hoshi Kids","Pochi Jr","kids",19800,"#FFF3C4","#FFB84D",(66,128,12.5),"slab",dict(cams=1,r=0.014,ears=1,bumper=1,nobezel=1,accent="#FF7043",rim="#FFB84D"),"kids_bubbles"),
  ("Tsukue Biz","Memo QW","business",58800,"#0F2233","#2C3440",(64,120,13),"qwerty",dict(accent="#00B0FF"),"corporate_blue"),
  ("Yamabiko","Slide Origami","slider",44800,"#1A2230","#B22222",(60,120,18),"slider",dict(accent="#FFFFFF"),"origami_tiles"),
- ("Ink&Co","Washi E1","eink",36800,"#E7E2D3","#F2EFE6",(75,160,7.6),"slab",dict(cams=1,r=0.006,chin=1,sidebezel=1),"eink_paper"),
+ ("Ink&Co","Washi E1","eink",36800,"#E7E2D3","#F2EFE6",(75,160,7.6),"slab",dict(logo="ink",cams=1,r=0.006,chin=1,sidebezel=1),"eink_paper"),
  ("Sakura Mobile","Hanami Flip Duo","flip",108000,"#2A0F2A","#F28DB2",(70,78,7.8),"flip",dict(both=1),"candy_pink"),
  ("Raiden Gear","Storm Lite","gaming",68000,"#101A2A","#1E2A3A",(82,170,9.4),"gaming",dict(accent="#00E5FF"),"cyber_teal"),
 ]
 import sys as _s; _s.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import ui2
+import ui2, ui_fit
 THEMES=ui2.THEMES
 if __name__=="__main__":
     os.makedirs(OUT+"/models",exist_ok=True); os.makedirs(OUT+"/ui",exist_ok=True); cat=[]
     only=set(sys.argv[2].split(',')) if len(sys.argv)>2 else None
     for i,(br,nm,ty,pr,scr,body,dim,form,ex,th) in enumerate(P,1):
         pid=f"phone_{i:02d}"; p=dict(name=nm,screen=scr,body=body,dim=dim,form=form,**ex)
-        m=phone(p); mn,mx=m.glb(f"{OUT}/models/{pid}.glb",pid); ui2.home(p,THEMES[th],f"{OUT}/ui/{pid}_ui.png"); ui2.lock(p,THEMES[th],f"{OUT}/ui/{pid}_lock.png")
+        m=phone(p); mn,mx=m.glb(f"{OUT}/models/{pid}.glb",pid); scrmeta=ui_fit.render(p,THEMES[th],f"{OUT}/ui",pid,screens(p))
         if only and pid in only: m.render(f"{OUT}/render_{pid}.png"); m.render(f"{OUT}/render_{pid}_back.png",yaw=155)
         T=THEMES[th]; hx2=lambda c:'#%02X%02X%02X'%c
         cat.append(dict(id=pid,brand=br,name=nm,type=ty,price=pr,screen_color=scr,body_color=body,model=f"res://assets/phones/models/{pid}.glb",
             ui_theme=th,ui_screen=f"res://assets/phones/ui/{pid}_ui.png",ui_lock_screen=f"res://assets/phones/ui/{pid}_lock.png",
             ui={"layout":T['layout'],"icon_style":T['icon'],"background":[hx2(T['bg1']),hx2(T['bg2'])],"accent":hx2(T['accent']),"text":hx2(T['text']),"tile":hx2(T['tile']),"border":hx2(T['border']),"decoration":T['deco'],"carrier":T['carrier'],"dock":not T['soft'],"softkeys":T['soft']},
-            size_mm=list(dim),triangles=m.tris(),morph_targets=[x[0] for x in m.morph]))
-    json.dump({"version":1,"currency":"JPY","note":"all brands/models fictional","phones":cat},open(OUT+"/phones_catalog.json","w"),indent=1)
+            size_mm=list(dim),triangles=m.tris(),morph_targets=[n for n in (m.morph and [e for x in m.morph for e in ((x[0],x[0]+'_arc') if len(x)>3 else (x[0],))])],screens=scrmeta))
+    json.dump({"version":1,"polish_round":4,"currency":"JPY","note":"all brands/models fictional","phones":cat},open(OUT+"/phones_catalog.json","w"),indent=1)
     print([(c['id'],c['triangles']) for c in cat])

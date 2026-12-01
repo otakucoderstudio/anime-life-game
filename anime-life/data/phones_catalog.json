@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "polish_round": 4,
  "currency": "JPY",
  "note": "all brands/models fictional",
  "phones": [
@@ -36,8 +37,25 @@
     155,
     8.2
    ],
-   "triangles": 296,
-   "morph_targets": []
+   "triangles": 346,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      64.2,
+      147.2
+     ],
+     "aspect": 0.436,
+     "ui_px": [
+      540,
+      1238
+     ],
+     "ui_home": "res://assets/phones/ui/phone_01_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_01_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_02",
@@ -72,8 +90,25 @@
     132,
     8.6
    ],
-   "triangles": 272,
-   "morph_targets": []
+   "triangles": 310,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      56.2,
+      124.2
+     ],
+     "aspect": 0.452,
+     "ui_px": [
+      540,
+      1193
+     ],
+     "ui_home": "res://assets/phones/ui/phone_02_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_02_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_03",
@@ -108,8 +143,25 @@
     153,
     8.0
    ],
-   "triangles": 296,
-   "morph_targets": []
+   "triangles": 332,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      63.2,
+      145.2
+     ],
+     "aspect": 0.435,
+     "ui_px": [
+      540,
+      1241
+     ],
+     "ui_home": "res://assets/phones/ui/phone_03_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_03_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_04",
@@ -144,8 +196,25 @@
     150,
     9.2
    ],
-   "triangles": 272,
-   "morph_targets": []
+   "triangles": 296,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.2,
+      142.2
+     ],
+     "aspect": 0.437,
+     "ui_px": [
+      540,
+      1235
+     ],
+     "ui_home": "res://assets/phones/ui/phone_04_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_04_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_05",
@@ -180,8 +249,25 @@
     148,
     9.6
    ],
-   "triangles": 360,
-   "morph_targets": []
+   "triangles": 372,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      61.2,
+      140.2
+     ],
+     "aspect": 0.437,
+     "ui_px": [
+      540,
+      1237
+     ],
+     "ui_home": "res://assets/phones/ui/phone_05_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_05_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_06",
@@ -216,10 +302,30 @@
     160,
     6.4
    ],
-   "triangles": 426,
+   "triangles": 462,
    "morph_targets": [
     "fold_half",
-    "fold_closed"
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "inner",
+     "part": "body+right",
+     "size_mm": [
+      126.6,
+      152.6
+     ],
+     "aspect": 0.83,
+     "ui_px": [
+      830,
+      1000
+     ],
+     "ui_home": "res://assets/phones/ui/phone_06_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_06_lock.png",
+     "note": "UI spans both panes of the unfolded screen (fold crease in the middle); split it at the centre for the two panes"
+    }
    ]
   },
   {
@@ -255,10 +361,44 @@
     82,
     7.2
    ],
-   "triangles": 324,
+   "triangles": 403,
    "morph_targets": [
     "fold_half",
-    "fold_closed"
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "lower",
+     "part": "body",
+     "size_mm": [
+      63.6,
+      28.6
+     ],
+     "aspect": 2.224,
+     "ui_px": [
+      560,
+      252
+     ],
+     "ui_home": "res://assets/phones/ui/phone_07_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_07_lock.png"
+    },
+    {
+     "id": "cover",
+     "part": "top (back)",
+     "size_mm": [
+      29.0,
+      27.0
+     ],
+     "aspect": 1.074,
+     "ui_px": [
+      290,
+      270
+     ],
+     "ui_home": "res://assets/phones/ui/phone_07_cover.png",
+     "note": "small back screen, shown when the phone is closed"
+    }
    ]
   },
   {
@@ -294,8 +434,25 @@
     168,
     15.5
    ],
-   "triangles": 414,
-   "morph_targets": []
+   "triangles": 460,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      64.0,
+      132.0
+     ],
+     "aspect": 0.485,
+     "ui_px": [
+      540,
+      1114
+     ],
+     "ui_home": "res://assets/phones/ui/phone_08_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_08_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_09",
@@ -330,8 +487,25 @@
     176,
     10.5
    ],
-   "triangles": 488,
-   "morph_targets": []
+   "triangles": 436,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      116.8,
+      78.8
+     ],
+     "aspect": 1.482,
+     "ui_px": [
+      889,
+      600
+     ],
+     "ui_home": "res://assets/phones/ui/phone_09_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_09_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_10",
@@ -366,8 +540,25 @@
     158,
     5.1
    ],
-   "triangles": 272,
-   "morph_targets": []
+   "triangles": 302,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.2,
+      150.2
+     ],
+     "aspect": 0.414,
+     "ui_px": [
+      540,
+      1304
+     ],
+     "ui_home": "res://assets/phones/ui/phone_10_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_10_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_11",
@@ -402,8 +593,25 @@
     108,
     17
    ],
-   "triangles": 349,
-   "morph_targets": []
+   "triangles": 367,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      38.0,
+      34.0
+     ],
+     "aspect": 1.118,
+     "ui_px": [
+      440,
+      394
+     ],
+     "ui_home": "res://assets/phones/ui/phone_11_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_11_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_12",
@@ -438,8 +646,25 @@
     118,
     15
    ],
-   "triangles": 349,
-   "morph_targets": []
+   "triangles": 367,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      42.0,
+      34.0
+     ],
+     "aspect": 1.235,
+     "ui_px": [
+      480,
+      389
+     ],
+     "ui_home": "res://assets/phones/ui/phone_12_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_12_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_13",
@@ -475,7 +700,24 @@
     9.8
    ],
    "triangles": 438,
-   "morph_targets": []
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      68.2,
+      154.2
+     ],
+     "aspect": 0.442,
+     "ui_px": [
+      540,
+      1221
+     ],
+     "ui_home": "res://assets/phones/ui/phone_13_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_13_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_14",
@@ -510,8 +752,25 @@
     170,
     8.6
    ],
-   "triangles": 280,
-   "morph_targets": []
+   "triangles": 312,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      72.2,
+      162.2
+     ],
+     "aspect": 0.445,
+     "ui_px": [
+      540,
+      1213
+     ],
+     "ui_home": "res://assets/phones/ui/phone_14_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_14_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_15",
@@ -546,8 +805,25 @@
     128,
     12.5
    ],
-   "triangles": 500,
-   "morph_targets": []
+   "triangles": 498,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.6,
+      124.6
+     ],
+     "aspect": 0.502,
+     "ui_px": [
+      540,
+      1075
+     ],
+     "ui_home": "res://assets/phones/ui/phone_15_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_15_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_16",
@@ -582,8 +858,25 @@
     120,
     13
    ],
-   "triangles": 372,
-   "morph_targets": []
+   "triangles": 388,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      54.0,
+      36.0
+     ],
+     "aspect": 1.5,
+     "ui_px": [
+      600,
+      400
+     ],
+     "ui_home": "res://assets/phones/ui/phone_16_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_16_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_17",
@@ -618,9 +911,26 @@
     120,
     18
    ],
-   "triangles": 346,
+   "triangles": 352,
    "morph_targets": [
     "slide_closed"
+   ],
+   "screens": [
+    {
+     "id": "main",
+     "part": "top",
+     "size_mm": [
+      50.4,
+      72.4
+     ],
+     "aspect": 0.696,
+     "ui_px": [
+      540,
+      776
+     ],
+     "ui_home": "res://assets/phones/ui/phone_17_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_17_lock.png"
+    }
    ]
   },
   {
@@ -656,8 +966,25 @@
     160,
     7.6
    ],
-   "triangles": 280,
-   "morph_targets": []
+   "triangles": 302,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      55.2,
+      152.2
+     ],
+     "aspect": 0.363,
+     "ui_px": [
+      540,
+      1489
+     ],
+     "ui_home": "res://assets/phones/ui/phone_18_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_18_lock.png"
+    }
+   ]
   },
   {
    "id": "phone_19",
@@ -692,10 +1019,59 @@
     78,
     7.8
    ],
-   "triangles": 324,
+   "triangles": 403,
    "morph_targets": [
     "fold_half",
-    "fold_closed"
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "lower",
+     "part": "body",
+     "size_mm": [
+      61.6,
+      26.6
+     ],
+     "aspect": 2.316,
+     "ui_px": [
+      560,
+      242
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_19_lock.png"
+    },
+    {
+     "id": "upper",
+     "part": "top",
+     "size_mm": [
+      61.6,
+      26.6
+     ],
+     "aspect": 2.316,
+     "ui_px": [
+      560,
+      242
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_upper.png",
+     "note": "upper (info) screen, only on models with two live screens"
+    },
+    {
+     "id": "cover",
+     "part": "top (back)",
+     "size_mm": [
+      29.0,
+      27.0
+     ],
+     "aspect": 1.074,
+     "ui_px": [
+      290,
+      270
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_cover.png",
+     "note": "small back screen, shown when the phone is closed"
+    }
    ]
   },
   {
@@ -731,8 +1107,25 @@
     170,
     9.4
    ],
-   "triangles": 488,
-   "morph_targets": []
+   "triangles": 436,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      110.8,
+      74.8
+     ],
+     "aspect": 1.481,
+     "ui_px": [
+      889,
+      600
+     ],
+     "ui_home": "res://assets/phones/ui/phone_20_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_20_lock.png"
+    }
+   ]
   }
  ]
 }
