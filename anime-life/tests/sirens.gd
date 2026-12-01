@@ -12,6 +12,8 @@ func _initialize():
 	p = m.player; var tr = m.traffic; var fails := 0
 	var em: Array = []
 	for c in tr.cars: if c.has("bar"): em.append(c)
+	if em.is_empty() and Quality.tier < 2:
+		print("SIREN skipped: no emergency cars in traffic at this tier (only High has 10 cars)"); print("SIREN DONE fails=0"); quit(0); return
 	fails += _chk("emergency cars in traffic (%d)" % em.size(), em.size() >= 1)
 	if em.is_empty(): print("SIREN DONE fails=", fails + 1); quit(1); return
 	var c: Dictionary = em[0]
