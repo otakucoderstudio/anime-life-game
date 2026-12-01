@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cutkpsu7ox4jo"
-path="res://.godot/imported/wall_pri_gate.glb-51acff76a6436aa59a766c2af48ed2f8.scn"
+uid="uid://x4ggm6j8jodd"
+path="res://.godot/imported/pri_admin.glb-855d8c910ca18d2c66ee62e525b349a7.scn"
 
 [deps]
 
-source_file="res://assets/models/walls/wall_pri_gate.glb"
-dest_files=["res://.godot/imported/wall_pri_gate.glb-51acff76a6436aa59a766c2af48ed2f8.scn"]
+source_file="res://assets/models/prison3/pri_admin.glb"
+dest_files=["res://.godot/imported/pri_admin.glb-855d8c910ca18d2c66ee62e525b349a7.scn"]
 
 [params]
 
