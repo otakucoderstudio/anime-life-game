@@ -605,7 +605,6 @@ func _marina(chunks: Dictionary) -> void:
 		faces[key] = fc
 		if boxes:
 			for bx in bc[nm].boxes:
-				if float(bx.size[0]) <= 0.0 or float(bx.size[1]) <= 0.0 or float(bx.size[2]) <= 0.0: continue   # Hotaru's yacht_sail lintel has a negative height: skipped
 				var cso2 := CollisionShape3D.new(); var bsh := BoxShape3D.new(); bsh.size = Vector3(bx.size[0], bx.size[1], bx.size[2]); cso2.shape = bsh
 				cso2.transform = Transform3D(bs, shift + bs * Vector3(bx.center[0], bx.center[1], bx.center[2]))
 				chunks[key].body.add_child(cso2)
