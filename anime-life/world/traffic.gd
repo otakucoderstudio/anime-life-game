@@ -38,8 +38,16 @@ var parked: Array = []
 var park_ref := Vector3(1e9, 0, 1e9)
 var player: Node3D
 
+# Re-apply draw distance after a quality switch (the first value of each range is remembered in meta vr0)
+func apply_draw_dist() -> void:
+	var far: float = float(Quality.cfg().draw_dist)
+	for g in find_children("*", "GeometryInstance3D", true, false):
+		if not g.has_meta("vr0"): continue
+		g.visibility_range_end = minf(float(g.get_meta("vr0")), far)
+
 func build(count: int, player_node: Node3D) -> void:
 	player = player_node
+	if not Quality.changed.is_connected(apply_draw_dist): Quality.changed.connect(apply_draw_dist)
 	var far: float = float(Quality.cfg().draw_dist)
 	var pd = JSON.parse_string(FileAccess.get_file_as_string("res://data/parking_v2.json"))
 	if pd != null: slots = pd.slots
@@ -51,7 +59,7 @@ func build(count: int, player_node: Node3D) -> void:
 			if ps == null: continue
 			var inst: Node3D = ps.instantiate(); pn.add_child(inst)
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
-				g.visibility_range_begin = lv[0]; g.visibility_range_end = minf(lv[1], far)
+				g.visibility_range_begin = lv[0]; g.set_meta("vr0", lv[1]); g.visibility_range_end = minf(lv[1], far)
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pn.visible = false; add_child(pn); parked.append(pn)
 	for i in count:
@@ -71,7 +79,7 @@ func build(count: int, player_node: Node3D) -> void:
 			if model in FRONT_PLUS_Z: inst.rotation_degrees.y = 180.0
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
 				g.visibility_range_begin = lv[0]
-				g.visibility_range_end = minf(lv[1], far)
+				g.set_meta("vr0", lv[1]); g.visibility_range_end = minf(lv[1], far)
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if not ok: n.queue_free(); continue
 		add_child(n)

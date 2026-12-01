@@ -100,10 +100,14 @@ func take_open2() -> bool:
 	var o := _open2; _open2 = false
 	return o
 
-# true once per tap on the Open button, or while the accept key is held (desktop)
+# true once per tap on the Open button, or once per press of Enter or E (desktop). Space is jump and no longer opens doors.
+var _key_was := false
 func take_open() -> bool:
 	var o := _open; _open = false
-	return o or Input.is_action_pressed("ui_accept")
+	var k := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_E)
+	var edge := k and not _key_was
+	_key_was = k
+	return o or edge
 
 func take_jump() -> bool:
 	var j := _jump; _jump = false; return j
