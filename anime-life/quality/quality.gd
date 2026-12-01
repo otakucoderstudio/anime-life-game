@@ -2,9 +2,9 @@ extends Node
 # Quality tiers. Every cost knob lives here so the budget is controlled from one place.
 # 0 Economy (target 30 fps phones), 1 Balanced, 2 High. No fps claims: use tests/budget.gd for draws and triangles.
 const TIERS := [
-	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4},
-	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8},
-	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14},
+	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4,"water":"lite"},
+	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8,"water":"lite"},
+	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true},
 ]
 var tier := 0
 signal changed

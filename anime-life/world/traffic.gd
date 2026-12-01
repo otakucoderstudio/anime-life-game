@@ -19,6 +19,15 @@ const ROUTES := [
 	{"axis": "z", "at": -70.0, "a": 4.0, "b": -110.0},
 	{"axis": "z", "at": 70.0, "a": -110.0, "b": 4.0},
 ]
+# Emergency vehicles (police, ambulance, firetruck) always run with the lightbar flashing (Hotaru driving pack v1.2b, a/b swap) and a French two-tone siren
+# (assets/audio/vehicles/CREDITS_sirens.md). The bar and the siren only exist near the player, so far away they cost nothing.
+const BAR := {"emerg_police": "police", "emerg_ambulance": "ambulance", "emerg_firetruck": "firetruck"}
+const SIREN := {"emerg_police": "siren_police", "emerg_ambulance": "siren_ambulance_a", "emerg_firetruck": "siren_firetruck"}
+const BAR_R := 32.0
+const SIREN_R := 40.0
+const FLASH := 0.25
+var flash_t := 0.0
+var lamp_mounts := {}
 const LOD := [[0.0, 24.0, ""], [24.0, 52.0, "_lod1"], [52.0, 1000.0, "_lod2"]]
 var cars: Array = []
 # Parked cars: a small pool that always sits in the nearest Hotaru parking slots (174 slots, never all drawn). LOD1 then LOD2, no hero mesh, no collider.
@@ -51,7 +60,12 @@ func build(count: int, player_node: Node3D) -> void:
 		var n := Node3D.new(); n.name = "Car%d_%s" % [i, model]
 		var ok := false
 		for lv in LOD:
-			var ps = load(DIR + model + lv[2] + ".glb")
+			var mp: String = DIR + model + lv[2] + ".glb"
+			if lv[2] == "":
+				# Hotaru vehicles round 4: hatchback v3 (3 colourways) on all tiers, bus v11 (9k tris, 5 surfaces) on High only; the old bus stays on Economy and Balanced
+				if model == "car_hatch": mp = DIR + "car_hatch_v41_%s.glb" % ["coral", "cream", "sky"][i % 3]
+				elif model == "bus_city" and bool(Quality.cfg().get("bus_v11", false)): mp = DIR + "bus_city_v11.glb"
+			var ps = load(mp)
 			if ps == null: continue
 			var inst: Node3D = ps.instantiate(); n.add_child(inst); ok = true
 			if model in FRONT_PLUS_Z: inst.rotation_degrees.y = 180.0
@@ -63,7 +77,22 @@ func build(count: int, player_node: Node3D) -> void:
 		add_child(n)
 		var dir := signf(float(r.b) - float(r.a))
 		var span := absf(float(r.b) - float(r.a))
-		cars.append({"n": n, "r": r, "dir": dir, "t": fmod(float(i) * 37.0 + 13.0, span), "v": SPEED})
+		var car := {"n": n, "r": r, "dir": dir, "t": fmod(float(i) * 37.0 + 13.0, span), "v": SPEED, "model": model}
+		if BAR.has(model): _emergency(n, model, car)
+		cars.append(car)
+
+func _emergency(n: Node3D, model: String, car: Dictionary) -> void:
+	if lamp_mounts.is_empty(): lamp_mounts = JSON.parse_string(FileAccess.get_file_as_string("res://data/vehicle_lamp_mounts.json"))
+	var lb: Dictionary = lamp_mounts[model].lightbar
+	var bar := Node3D.new(); bar.name = "Lightbar"; bar.position = Vector3(lb.x, lb.y, lb.z); bar.visible = false; n.add_child(bar)
+	for ab in ["a", "b"]:
+		var g: Node3D = (load("res://assets/models/driving/veh_lightbar_%s_%s.glb" % [BAR[model], ab]) as PackedScene).instantiate()
+		g.name = ab; bar.add_child(g)
+		for gi in g.find_children("*", "GeometryInstance3D", true, false): gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sp := AudioStreamPlayer3D.new(); sp.name = "Siren"
+	var st: AudioStreamOggVorbis = (load("res://assets/audio/vehicles/%s.ogg" % SIREN[model]) as AudioStreamOggVorbis).duplicate()
+	st.loop = true; sp.stream = st; sp.max_distance = SIREN_R; sp.unit_size = 8.0; sp.volume_db = -4.0; n.add_child(sp)
+	car["bar"] = bar; car["siren"] = sp
 
 func _refresh_parked(pp: Vector3) -> void:
 	if parked.is_empty() or slots.is_empty(): return
@@ -80,7 +109,19 @@ func _process(dt: float) -> void:
 	if player == null: return
 	var pp := player.global_position
 	_refresh_parked(pp)
+	flash_t += dt
+	var ab_a: bool = fposmod(flash_t, FLASH * 2.0) < FLASH
 	for c in cars:
+		if c.has("bar"):
+			var dist: float = (c.n as Node3D).global_position.distance_to(pp)
+			var near: bool = dist < BAR_R and (c.n as Node3D).visible
+			var bar: Node3D = c.bar
+			bar.visible = near
+			if near:
+				bar.get_node("a").visible = ab_a; bar.get_node("b").visible = not ab_a
+			var sp: AudioStreamPlayer3D = c.siren
+			if dist < SIREN_R and not sp.playing: sp.play()
+			elif dist >= SIREN_R + 5.0 and sp.playing: sp.stop()
 		var r: Dictionary = c.r
 		var along: float = float(r.a) + c.dir * c.t           # position on the driving axis
 		var lane: float = float(r.at) + (LANE_OFF if r.axis == "z" else -LANE_OFF) * c.dir

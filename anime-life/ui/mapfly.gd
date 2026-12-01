@@ -3,6 +3,8 @@ extends CanvasLayer
 # The map is one image painted once from data/map_v7.json (roads, lots, sea). Everything except the thumbnail is hidden until the map is open, so the phone draw budget is untouched.
 const PX := 1.5   # metres per map pixel
 var player: Node3D
+var targets: Array = []   # [{node, label}] vehicles to find: a marker on the map and a distance + direction under the thumbnail
+var finder: Label
 var tex: ImageTexture
 var ext_x := Vector2(-340, 450)
 var ext_z := Vector2(-270, 260)
@@ -26,6 +28,8 @@ func _ready() -> void:
 	mini.visible = false
 	thumb = TextureButton.new(); thumb.texture_normal = tex; thumb.ignore_texture_size = true; thumb.stretch_mode = TextureButton.STRETCH_SCALE
 	thumb.size = Vector2(120, 80); thumb.pressed.connect(_open_map); add_child(thumb)
+	finder = Label.new(); finder.add_theme_font_size_override("font_size", 22); finder.add_theme_color_override("font_outline_color", Color.BLACK)
+	finder.add_theme_constant_override("outline_size", 6); finder.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(finder)
 	flybtn = _btn("Fly", Vector2(100, 56)); flybtn.pressed.connect(_toggle_fly); flybtn.visible = false
 	upbtn = _btn("Up", Vector2(100, 90)); dnbtn = _btn("Down", Vector2(100, 90))
 	upbtn.button_down.connect(func(): up_held = true); upbtn.button_up.connect(func(): up_held = false)
@@ -40,7 +44,7 @@ func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
 	var k := minf((s.x - 40.0) / float(tex.get_width()), (s.y - 100.0) / float(tex.get_height()))
 	mini.size = Vector2(tex.get_width(), tex.get_height()) * k; mini.position = Vector2((s.x - mini.size.x) * 0.5, 20)
-	thumb.position = Vector2(24, 70)
+	thumb.position = Vector2(24, 70); finder.position = Vector2(24, 154)
 	flybtn.position = Vector2(s.x * 0.5 - 50, s.y - 70)
 	upbtn.position = Vector2(s.x - 130, s.y * 0.5 - 100); dnbtn.position = Vector2(s.x - 130, s.y * 0.5 + 10)
 	excl = [thumb, mini, flybtn, upbtn, dnbtn]
@@ -75,6 +79,12 @@ func _draw_map() -> void:
 	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
 	mini.draw_texture_rect(tex, Rect2(Vector2.ZERO, sz), false)
 	var k := sz.x / float(tex.get_width()); _arrow(pp * k, yaw, 9.0)
+	for t in targets:
+		var n: Node3D = t.node
+		var tp := _px(Vector2(n.global_position.x, n.global_position.z)) * k
+		mini.draw_rect(Rect2(tp - Vector2(9, 9), Vector2(18, 18)), Color(1.0, 0.85, 0.1), true)
+		mini.draw_rect(Rect2(tp - Vector2(9, 9), Vector2(18, 18)), Color.BLACK, false, 2.0)
+		mini.draw_string(ThemeDB.fallback_font, tp + Vector2(12, 6), String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0.3))
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.9), false, 3.0)
 
 func _arrow(c: Vector2, yaw: float, r: float) -> void:
@@ -99,7 +109,31 @@ func _toggle_fly() -> void:
 	upbtn.visible = on; dnbtn.visible = on
 	_close_map()
 
+func _finder_text() -> void:
+	# nearest target: "Bus 85 m  <arrow>" where the arrow is relative to where the player looks. Hidden when close (you are there) or while a menu map is open.
+	var best := ""; var bd := 1e9
+	if player == null: return
+	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
+	for t in targets:
+		var n: Node3D = t.node
+		var d := Vector2(n.global_position.x - player.global_position.x, n.global_position.z - player.global_position.z)
+		var dist := d.length()
+		if dist < bd and dist > 14.0:
+			bd = dist
+			# angle of the target relative to the view: 0 = ahead, positive = to the right
+			var fwd := Vector2(-sin(yaw), -cos(yaw))
+			var rt := Vector2(cos(yaw), -sin(yaw))
+			var a := atan2(d.dot(rt), d.dot(fwd))
+			var arrow := "^"
+			if absf(a) > 2.36: arrow = "v"
+			elif a > 0.79: arrow = ">"
+			elif a < -0.79: arrow = "<"
+			best = "%s  %d m  %s" % [t.label, int(dist), arrow]
+	finder.text = best
+	finder.visible = best != "" and not full
+
 func _process(dt: float) -> void:
+	_finder_text()
 	_t += dt
 	if player != null:
 		player.fly_vert = (1.0 if up_held else 0.0) - (1.0 if dn_held else 0.0)

@@ -174,10 +174,35 @@ func _lots() -> void:
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
 	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
+	# Hotaru towers G1-G41 v1.2 placement (data/towers_g.json): 17/20/23 m lots get the tower GLB, 11/14 m lots keep the massing box at that class height until those models land
+	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
 	var placed := []
 	var ci := 0
 	for l in map.lots:
-		if l.kind == "generated":
+		if l.kind == "generated" and tg.has(l.id):
+			var an: String = tg[l.id].asset
+			var hcls := float(an.get_slice("m", 0).get_slice("_", 2)) if an.contains("m") else 11.0
+			l["height"] = hcls
+			var tp := "res://assets/models/towers/%s.glb" % an
+			if ResourceLoader.exists(tp):
+				# bake the tower mesh (vertex colour, one material) into the 40 m cell mesh: same draw as the blocks, 0 extra draws
+				var ti: Node3D = load(tp).instantiate()
+				var ck2 := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
+				if not cells.has(ck2):
+					var nst2 := SurfaceTool.new(); nst2.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck2] = nst2
+				var tx := Transform3D(Basis(Vector3.UP, deg_to_rad(float(tg[l.id].rot))), Vector3(l.cx, 0, l.cz))
+				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
+					var arr: Array = (mi2 as MeshInstance3D).mesh.surface_get_arrays(0)
+					var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+					var cs2: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+					for i in ix:
+						cells[ck2].set_color(cs2[i] * 0.8); cells[ck2].set_normal(tx.basis * ns[i]); cells[ck2].add_vertex(tx * vs[i])
+				ti.free()
+				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
+				tbs.size = Vector3(l.size_x, hcls, l.size_z)
+				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+				continue
+		elif l.kind == "generated":
 			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
 			var tries := 0
 			while tries < 5:
@@ -226,7 +251,7 @@ func apply_quality() -> void:
 func _block(st: SurfaceTool, l: Dictionary) -> void:
 	# placeholder massing box for generated blocks and lane houses: one vertex-coloured mesh for all of them
 	var h := float(hash(str(l.id)) % 1000) / 1000.0
-	var c := Color.from_hsv(0.08 + h * 0.12, 0.10 + h * 0.12, 0.72 + h * 0.15)
+	var c := Color.from_hsv(0.08 + h * 0.04, 0.05 + h * 0.05, 0.74 + h * 0.08)   # flat warm grey-beige (was a cream to green spread)
 	var x0: float = l.x0; var x1: float = l.x1; var z0: float = l.z0; var z1: float = l.z1; var y: float = l.height
 	var v := [Vector3(x0,0,z0), Vector3(x1,0,z0), Vector3(x1,0,z1), Vector3(x0,0,z1), Vector3(x0,y,z0), Vector3(x1,y,z0), Vector3(x1,y,z1), Vector3(x0,y,z1)]
 	var faces := [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7], [4,5,6,7]]
@@ -238,6 +263,25 @@ func _block(st: SurfaceTool, l: Dictionary) -> void:
 		st.set_normal(n)
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.add_vertex(v[f[k]])
+	# window grid on the four sides: small dark quads 0.15 m proud of the wall, 3 m bays and 3.2 m floors, ground floor left blank. Same mesh and material, no extra draws.
+	var wcol := Color(0.30, 0.37, 0.47)
+	for f in [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7]]:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]
+		var run := a.distance_to(b); var along := (b - a) / run
+		var nrm := (b - a).cross(v[f[2]] - b).normalized()
+		var bays := int(floor(run / 3.0))
+		if bays < 1: continue
+		var bw := run / float(bays)
+		var floors := int(floor((y - 3.2) / 3.2))
+		for fl in range(floors):
+			var wy := 3.2 + float(fl) * 3.2 + 0.7
+			for bi in range(bays):
+				var u0 := float(bi) * bw + bw * 0.22; var u1 := float(bi) * bw + bw * 0.78
+				var p0 := a + along * u0 + Vector3(0, wy, 0) - nrm * 0.15
+				var p1 := a + along * u1 + Vector3(0, wy, 0) - nrm * 0.15
+				var p2 := p1 + Vector3(0, 1.5, 0); var p3 := p0 + Vector3(0, 1.5, 0)
+				st.set_color(wcol); st.set_normal(-nrm)
+				for q in [p0, p1, p2, p0, p2, p3]: st.add_vertex(q)
 
 # Hotaru exteriors v3: name -> [file, half_depth, door kind, door xs]
 const EXT := {
@@ -257,6 +301,13 @@ const EXT := {
 	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
 	"school": ["school", 6.5, "hd", [-4.5, -1.5]],
 }
+# Hotaru shops v1.4 (round 5): the five core shops resized to their lots. One GLB each: body + two door leaves with a "doors_open" animation, no LOD file.
+# name -> [file, half_depth (door plane is 0.14 m in front of the body), door centre local x]
+const V14 := {
+	"shop_cafe": ["cafe", 3.3, 1.02], "shop_konbini": ["convenience", 3.25, 1.17], "shop_ramen": ["ramen", 2.2, 0.295],
+	"shop_bakery": ["bakery", 2.45, 0.87], "shop_pharmacy": ["pharmacy", 2.65, 1.02],
+}
+var anim_doors: Array = []  # {ap, center(world), st}: 0 closed, 1 opening, 2 open, 3 closing
 const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
 const LOD_DIST := 60.0
 var door_leaves: Array = []  # {node, closed, open, center(world), }
@@ -267,8 +318,11 @@ func _glb(path: String) -> Node3D:
 
 func _place_model(holder: Node3D, l: Dictionary) -> void:
 	var ex = EXT.get(l.name)
+	var v14 = V14.get(l.name)
+	if v14 != null: ex = [v14[0], v14[1], "", []]
 	var inst: Node3D
-	if ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
+	if v14 != null: inst = _glb("res://assets/models/shops_v14/shop_%s_exterior.glb" % v14[0])
+	elif ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
 	else: inst = _glb("res://assets/models/layout/%s.glb" % l.name)
 	if inst == null:
 		push_warning("missing model " + str(l.name)); return
@@ -277,7 +331,15 @@ func _place_model(holder: Node3D, l: Dictionary) -> void:
 	inst.rotation_degrees.y = l.yaw
 	holder.add_child(inst)
 	var box := _aabb(inst)
-	if ex != null:
+	if v14 != null:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			if String(g.name).contains("_door_"):
+				g.visibility_range_end = 30.0; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # door leaves are small: no shadow pass, hidden beyond 30 m
+			else: far_nodes.append(g)
+		var ap := inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null:
+			anim_doors.append({"ap": ap, "center": inst.to_global(Vector3(v14[2], 0, -(float(v14[1]) + 0.14))), "st": 0})
+	elif ex != null:
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			g.visibility_range_end = LOD_DIST; g.visibility_range_end_margin = 4.0
 			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
@@ -340,8 +402,17 @@ func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
 
 var player_ref: Node3D
 func _process(delta: float) -> void:
-	if player_ref == null or door_leaves.is_empty(): return
+	if player_ref == null: return
 	var pp := player_ref.global_position
+	for ad in anim_doors:
+		var ap: AnimationPlayer = ad.ap
+		var near: bool = pp.distance_to(ad.center) < 3.5
+		if not ap.is_playing():
+			if ad.st == 1: ad.st = 2
+			elif ad.st == 3: ad.st = 0
+		if near and (ad.st == 0 or ad.st == 3): ap.play("doors_open"); ad.st = 1
+		elif not near and ad.st == 2: ap.play_backwards("doors_open"); ad.st = 3
+	if door_leaves.is_empty(): return
 	for dl in door_leaves:
 		var near: bool = pp.distance_to(dl.center) < 3.5
 		var t: float = move_toward(dl.t, 1.0 if near else 0.0, delta * 2.5)

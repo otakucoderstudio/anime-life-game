@@ -35,8 +35,8 @@ const MODELS := [
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
-	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.0, 134.0, 0.0, true, "airport"],
-	["air_hangar2", 412.5, 134.0, 0.0, true, "airport"], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
+	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
+	["air_hangar2", 418.54, 130.06, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 const RoadFx = preload("res://world/roadfx.gd")
 var core: Array
@@ -99,8 +99,8 @@ func _ground(d: Dictionary) -> void:
 	var ex: Dictionary = d.extent
 	var frects: Array = preload("res://world/rail.gd").slab_rects([ex.x[0], ex.x[1], -190.0, ex.z[1]])
 	for fr in frects: _flat("FarGround", fr[0], fr[1], fr[2], fr[3], -0.04, gm)
-	_flat("Beach", ex.x[0], ex.x[1], -190.0, -184.0, -0.03, sm)
-	_flat("Sea", ex.x[0], ex.x[1], ex.z[0], -190.0, -0.35, wm)
+	_beach(ex.x[0], ex.x[1], ex.z[0], sm)
+	_sea(ex.x[0] - 60.0, ex.x[1] + 60.0, ex.z[0] - 60.0, -190.0)   # 60 m past the map edge on the non-shore sides, so the foam only shows along the beach
 	var body := StaticBody3D.new(); body.name = "FarGroundBody"
 	body.position = Vector3(0, -0.55, 0); add_child(body)
 	for fr in frects:
@@ -113,6 +113,41 @@ func _ground(d: Dictionary) -> void:
 	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, 262.0, -197.0, 2.0], [338.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
 		var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(seg[1] - seg[0], 6, seg[3]); wc.shape = wb
 		wc.position = Vector3((seg[0] + seg[1]) / 2.0, 3, seg[2]); wall.add_child(wc)
+
+# Hotaru water v1: the sea strip as one mesh (one draw, as the old flat plane). Vertex colour R = depth: 0 at the beach (z = z1), 1 from 10 m out.
+# Rows are denser near the shore for the gradient and foam; columns every 8 m for the small swell. Full shader at High, lite shader below.
+var sea_mi: MeshInstance3D
+func _sea(x0: float, x1: float, z0: float, z1: float) -> void:
+	var rows := [0.0, 1.5, 3.0, 4.5, 6.0, 8.0, 10.0, 16.0, 30.0, 60.0, z1 - z0]
+	var nx := int(ceil((x1 - x0) / 8.0)); var dx := (x1 - x0) / nx
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.UP)
+	for r in rows.size() - 1:
+		if rows[r] >= z1 - z0: break
+		var da: float = minf(float(rows[r]) / 10.0, 1.0); var db: float = minf(float(rows[r + 1]) / 10.0, 1.0)
+		var za: float = z1 - float(rows[r]); var zb: float = z1 - minf(float(rows[r + 1]), z1 - z0)
+		for i in nx:
+			var xa: float = x0 + i * dx; var xb: float = xa + dx
+			for q in [[xa, zb, db], [xb, zb, db], [xb, za, da], [xa, zb, db], [xb, za, da], [xa, za, da]]:   # clockwise seen from above
+				st.set_color(Color(q[2], 0, 0, 0.5)); st.add_vertex(Vector3(q[0], -0.35, q[1]))
+	sea_mi = MeshInstance3D.new(); sea_mi.name = "Sea"; sea_mi.mesh = st.commit()
+	sea_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(sea_mi)
+	Quality.changed.connect(apply_water); apply_water()
+
+func apply_water() -> void:
+	if sea_mi == null: return
+	var full: bool = String(Quality.cfg().get("water", "lite")) == "full"
+	sea_mi.material_override = load("res://water/materials/water_full.tres" if full else "res://water/materials/water_lite.tres")
+	if full: (sea_mi.material_override as ShaderMaterial).set_shader_parameter("foam_layer2", bool(Quality.cfg().get("water_foam2", false)))
+
+# beach strip plus a sand seabed 3 m down under the sea (the water is transparent near the shore), one mesh = one draw
+func _beach(x0: float, x1: float, zmin: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new(); mi.name = "Beach"
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.UP)
+	for q in [[x0, x1, -190.0, -184.0, -0.03], [x0 - 60.0, x1 + 60.0, zmin - 60.0, -190.0, -3.0]]:
+		var a := Vector3(q[0], q[4], q[2]); var b := Vector3(q[1], q[4], q[2]); var c := Vector3(q[1], q[4], q[3]); var d := Vector3(q[0], q[4], q[3])
+		for v in [a, b, c, a, c, d]: st.add_vertex(v)
+	mi.mesh = st.commit(); mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
 	var mi := MeshInstance3D.new(); mi.name = nm
@@ -394,11 +429,12 @@ func _roadfx() -> void:
 		body.position = RoadFx.TOWER + Vector3(0, 40.5, 0); body.add_child(cs2); add_child(body)
 
 # onsen lot ONS1 + pond + backdrop hills (Hotaru onsen kit v1). Hills are half buried and use the mesh as collider (gentle domes).
-const ONSEN := [["ons_bathhouse", -273.5, 194.0, 180.0, "box", 2.0], ["ons_pond", -270.0, 205.0, 0.0, "tri", 2.0],
-	["hill_r40", -292.0, 142.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
+# Hotaru placement r1 + hills v1.5: onsen on ONS1_NEW (replaces the old bathhouse and pond), ryokan (trim: the full one is 30x23 m and does not fit RYO1) and cabin, fronts toward +X
+const ONSEN := [["hills_onsen_exterior", -273.47, 192.38, 270.0, "box", 2.0, "hills"], ["hills_ryokan_exterior", -275.53, 163.97, 270.0, "box", 2.0, "hills"], ["hills_cabin_exterior", -300.5, 194.11, 270.0, "box", 2.0, "hills"],
+	["hill_r40", -300.0, 108.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
 func _onsen() -> void:
 	for o in ONSEN:
-		var ps = load("res://assets/models/onsen/%s.glb" % o[0])
+		var ps = load("res://assets/models/%s/%s.glb" % [o[6] if o.size() > 6 else "onsen", o[0]])
 		if ps == null: continue
 		var n: Node3D = ps.instantiate(); n.position = Vector3(o[1], 0, o[2]); n.rotation_degrees.y = o[3]; add_child(n); stats.models += 1
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
@@ -411,7 +447,7 @@ func _onsen() -> void:
 				aabb = ab if first else aabb.merge(ab); first = false
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			var sz := aabb.size; if int(o[3]) % 180 == 90: sz = Vector3(sz.z, sz.y, sz.x)
-			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]); body.add_child(cs); add_child(body)
+			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]) + Basis(Vector3.UP, deg_to_rad(float(o[3]))) * Vector3(aabb.get_center().x, 0, aabb.get_center().z); body.add_child(cs); add_child(body)
 
 # Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
 const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
@@ -423,6 +459,7 @@ func _props() -> void:
 	var rows: Array = JSON.parse_string(f.get_as_text())["props"]
 	var by := {}
 	for r in rows:
+		if r[0] == "prop_streetlight" and not (r[1] > -140.0 and r[1] < 140.0 and r[3] > -140.0 and r[3] < 40.0): continue   # replaced by lights v2 outside the core
 		if not by.has(r[0]): by[r[0]] = []
 		by[r[0]].append(r)
 	var body := StaticBody3D.new(); body.name = "PropColliders"
@@ -442,7 +479,93 @@ func _props() -> void:
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "Props_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
 		pm.free()
+	_lights_v2(body)
+	_scatter(body)
 	add_child(body)
+
+# PROCEDURAL scatter (not a Hotaru placement): grass and rocks on the empty park lawn (map_v4 park zone x 9..61, z -20..-1, inset 3 m from roads).
+# Fixed seed, one MultiMesh per kind, large rocks get thin cylinder colliders. Economy builds only clump + small rock (2 draws).
+const SCATTER_RECT := Rect2(12.0, -17.0, 46.0, 14.0)
+const SCATTER := [["grass_clump", 70, 0.8, 1.3, true], ["rock_small", 16, 0.8, 1.4, true], ["grass_tuft", 160, 0.8, 1.4, false], ["rock_large", 7, 0.8, 1.2, false]]   # kind, count, scale min, scale max, on Economy
+func _scatter(body: StaticBody3D) -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 4242
+	var econ: bool = Quality.tier == 0
+	var rocks: Array = []
+	for sp in SCATTER:
+		if econ and not sp[4]: continue
+		var pm := _glb_mesh("res://assets/models/props/prop_%s.glb" % sp[0])
+		if pm == null: continue
+		var n: int = sp[1]; var is_rock: bool = String(sp[0]).begins_with("rock")
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = n
+		var big: bool = sp[0] == "rock_large"
+		for i in n:
+			var pos := Vector2.ZERO; var ok := false
+			for tries in 30:
+				pos = Vector2(rng.randf_range(SCATTER_RECT.position.x, SCATTER_RECT.end.x), rng.randf_range(SCATTER_RECT.position.y, SCATTER_RECT.end.y))
+				ok = true
+				if is_rock:
+					for q in rocks:
+						if pos.distance_to(q) < 4.0: ok = false; break
+				if ok: break
+			var sc: float = rng.randf_range(sp[2], sp[3])
+			if is_rock: rocks.append(pos)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sc), Vector3(pos.x, 0.0, pos.y)))
+			if big:
+				var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = 0.95 * sc; sh.height = 1.0; cs.shape = sh
+				cs.position = Vector3(pos.x, 0.5, pos.y); body.add_child(cs)
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "Scatter_" + String(sp[0]); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi); far_nodes.append([mmi, 0.9]); stats.models += 1
+		pm.free()
+
+# Lights v2: 253 poles in 4 designs, one day MultiMesh and one night MultiMesh per design (10 draws at most; only the lit state is visible).
+# Each lamp has a switch offset (-20..+20 min). Night MM is sorted ascending, day MM descending, so "lamps on" is always a prefix: stagger without per-instance work.
+var lamp_sets: Array = []   # [day_mmi, night_mmi, offs_asc]
+func _lights_v2(body: StaticBody3D) -> void:
+	var f := FileAccess.open("res://data/lights_v2.json", FileAccess.READ)
+	if f == null: return
+	var ds: Dictionary = JSON.parse_string(f.get_as_text())["designs"]
+	for a in ds:
+		var pms := []
+		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
+		var cells := {}
+		for r in ds[a]:
+			var k := Vector2i(int(floor(r[0] / 120.0)), int(floor(r[1] / 120.0)))
+			if not cells.has(k): cells[k] = []
+			cells[k].append(r)
+			var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = 0.25; sh.height = 3.0; cs.shape = sh
+			cs.position = Vector3(r[0], 1.5, r[1]); body.add_child(cs)
+		for k in cells:
+			var l: Array = cells[k]
+			l.sort_custom(func(p, q): return p[3] < q[3])
+			var n := l.size()
+			var mis := []
+			for si in 2:
+				if pms[si] == null: mis.append(null); continue
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = (pms[si] as MeshInstance3D).mesh; mm.instance_count = n
+				for i in n:
+					var r: Array = l[i] if si == 1 else l[n - 1 - i]
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(r[2])), Vector3(r[0], 0.0, r[1])))
+				var mmi := MultiMeshInstance3D.new(); mmi.name = "Lights_%s_%s_%d_%d" % [a, "on" if si == 1 else "off", k.x, k.y]; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(mmi); far_nodes.append([mmi, 0.45]); stats.models += 1
+				mis.append(mmi)
+			var offs := []
+			for r in l: offs.append(r[3])
+			lamp_sets.append([mis[0], mis[1], offs])
+		for pm in pms:
+			if pm != null: (pm as Node).free()
+	set_lamp_hour(12.0)
+
+# Game hour 0..24. Lamp is on from 18:00 + offset (evening) until 06:00 - offset (morning), offset in minutes/60.
+func set_lamp_hour(h: float) -> void:
+	for e in lamp_sets:
+		var offs: Array = e[2]; var n := offs.size(); var on := 0
+		for o in offs:
+			var t := float(o) / 60.0
+			if (h >= 12.0 and h >= 18.0 + t) or (h < 12.0 and h < 6.0 - t): on += 1
+		if e[1] != null:
+			(e[1] as MultiMeshInstance3D).multimesh.visible_instance_count = on; (e[1] as MultiMeshInstance3D).visible = on > 0
+		if e[0] != null:
+			(e[0] as MultiMeshInstance3D).multimesh.visible_instance_count = n - on; (e[0] as MultiMeshInstance3D).visible = n - on > 0
 
 # Hotaru boardwalk v1: one MultiMesh per piece kind, no collision (0.11 m deck), clear of the pier, beach sets and lighthouse (data/boardwalk.json).
 func _boardwalk() -> void:
@@ -479,6 +602,8 @@ func _models() -> void:
 		var zc: float = m[2] - (m[3] if String(m[0]).begins_with("hotel_") else 0.0)
 		m = m.duplicate(); m[2] = zc
 		n.position = Vector3(m[1], 0, zc); add_child(n); stats.models += 1
+		var myaw: float = m[6] if m.size() > 6 else 0.0
+		n.rotation_degrees.y = myaw
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			far_nodes.append([g, 2.0 if dir != "corporate" else 4.0])
@@ -499,7 +624,7 @@ func _models() -> void:
 				var ab: AABB = (g as MeshInstance3D).get_aabb()
 				aabb = ab if first else aabb.merge(ab); first = false
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
-			bs.size = aabb.size; cs.shape = bs; body.position = Vector3(m[1], aabb.size.y / 2.0, m[2]) + Vector3(aabb.get_center().x, 0, aabb.get_center().z)
+			bs.size = aabb.size; cs.shape = bs; body.position = Vector3(m[1], aabb.size.y / 2.0, m[2]) + Basis(Vector3.UP, deg_to_rad(myaw)) * Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 			body.add_child(cs); add_child(body)
 
 func _labels(d: Dictionary) -> void:
@@ -531,10 +656,10 @@ func _dashes(c: Dictionary, r: Dictionary, p: float, q: float, h: float) -> void
 		t += 6.0
 
 
-# Hotaru roads v1.2.1 alley pieces (data/alleys_v121.json). Baked into the 80 m far chunks (vertex colours, one draw per chunk as before) with a
+# Hotaru roads v1.2.2 narrow alley pieces (data/alleys_v122.json). Baked into the 80 m far chunks (vertex colours, one draw per chunk as before) with a
 # trimesh collider per chunk so the 0.18 m kerbs are step-ups. Pieces sit at y 0 (far ground visual is y -0.04, collider top -0.05).
 func _alleys(chunks: Dictionary) -> void:
-	var f := FileAccess.open("res://data/alleys_v121.json", FileAccess.READ)
+	var f := FileAccess.open("res://data/alleys_v122.json", FileAccess.READ)
 	if f == null: return
 	var rows: Array = JSON.parse_string(f.get_as_text()).rows
 	# boats collide with Hotaru's box set (deck slabs, wheelhouse walls with the door gap, roof, helm console), not their mesh: rails, fenders and mast stay walk-through so a player can step from the pontoon onto the deck
