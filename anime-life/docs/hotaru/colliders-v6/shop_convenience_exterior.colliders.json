@@ -1,0 +1,129 @@
+{
+ "shop_convenience_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 22->9 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "shop_convenience_exterior_b0",
+    "center": [
+     -4.0,
+     1.85,
+     0.05
+    ],
+    "size": [
+     0.305,
+     2.95,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b1",
+    "center": [
+     -4.0,
+     4.65,
+     0.05
+    ],
+    "size": [
+     0.305,
+     1.45,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b2",
+    "center": [
+     0.025,
+     0.625,
+     -3.5
+    ],
+    "size": [
+     6.05,
+     0.5,
+     0.44
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b3",
+    "center": [
+     1.175,
+     1.65,
+     -3.5
+    ],
+    "size": [
+     1.85,
+     1.15,
+     0.44
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b4",
+    "center": [
+     4.0,
+     2.425,
+     0.075
+    ],
+    "size": [
+     0.205,
+     4.1,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b5",
+    "center": [
+     4.0,
+     5.0,
+     0.075
+    ],
+    "size": [
+     0.205,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b6",
+    "center": [
+     0.045,
+     3.825,
+     -3.0
+    ],
+    "size": [
+     0.15,
+     3.15,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b7",
+    "center": [
+     0.05,
+     3.5,
+     3.0
+    ],
+    "size": [
+     0.15,
+     1.9,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_convenience_exterior_b8",
+    "center": [
+     0.05,
+     5.025,
+     3.0
+    ],
+    "size": [
+     0.15,
+     0.75,
+     0.12
+    ]
+   }
+  ]
+ }
+}

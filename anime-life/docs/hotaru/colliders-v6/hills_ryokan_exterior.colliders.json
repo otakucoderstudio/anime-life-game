@@ -1,0 +1,168 @@
+{
+ "hills_ryokan_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 225->50 (file budget 12) hard-clamped 50->12 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "hills_ryokan_exterior_b0",
+    "center": [
+     -6.0,
+     5.125,
+     0.725
+    ],
+    "size": [
+     0.682,
+     0.45,
+     3.75
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b1",
+    "center": [
+     6.0,
+     4.6,
+     0.725
+    ],
+    "size": [
+     0.41,
+     1.35,
+     3.75
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b2",
+    "center": [
+     12.5,
+     1.875,
+     -0.795
+    ],
+    "size": [
+     1.121,
+     1.8,
+     6.8
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b3",
+    "center": [
+     14.5,
+     2.25,
+     -7.54
+    ],
+    "size": [
+     0.4,
+     0.65,
+     0.55
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b4",
+    "center": [
+     3.025,
+     5.125,
+     -4.0
+    ],
+    "size": [
+     6.15,
+     0.7,
+     0.382
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b5",
+    "center": [
+     -10.0,
+     1.275,
+     5.741
+    ],
+    "size": [
+     0.15,
+     0.55,
+     0.55
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b6",
+    "center": [
+     -11.636,
+     1.4,
+     3.5
+    ],
+    "size": [
+     1.129,
+     1.7,
+     0.48
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b7",
+    "center": [
+     12.23,
+     1.875,
+     -5.195
+    ],
+    "size": [
+     1.66,
+     1.8,
+     0.6
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b8",
+    "center": [
+     -10.463,
+     1.725,
+     7.224
+    ],
+    "size": [
+     0.65,
+     2.35,
+     0.748
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b9",
+    "center": [
+     4.689,
+     0.675,
+     -12.188
+    ],
+    "size": [
+     6.0,
+     0.55,
+     0.775
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b10",
+    "center": [
+     -5.03,
+     1.45,
+     -12.188
+    ],
+    "size": [
+     6.561,
+     2.1,
+     0.775
+    ]
+   },
+   {
+    "id": "hills_ryokan_exterior_b11",
+    "center": [
+     0.763,
+     2.6,
+     -0.362
+    ],
+    "size": [
+     19.675,
+     4.3,
+     13.576
+    ]
+   }
+  ]
+ }
+}

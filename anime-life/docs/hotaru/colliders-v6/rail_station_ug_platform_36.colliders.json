@@ -1,0 +1,402 @@
+{
+ "rail_station_ug_platform_36": {
+  "room": null,
+  "note": "v6 mesh-derived (deck). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). deck slab + rails hard-clamped 88->30 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "rail_station_ug_platform_36_b0",
+    "center": [
+     0.0,
+     1.965,
+     0.0
+    ],
+    "size": [
+     36.5,
+     0.25,
+     11.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b1",
+    "center": [
+     -8.65,
+     3.425,
+     2.01
+    ],
+    "size": [
+     0.2,
+     1.55,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b2",
+    "center": [
+     -17.6,
+     3.375,
+     -4.438
+    ],
+    "size": [
+     0.2,
+     3.15,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b3",
+    "center": [
+     17.6,
+     3.375,
+     -4.438
+    ],
+    "size": [
+     0.2,
+     3.15,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b4",
+    "center": [
+     -18.0,
+     4.85,
+     0.315
+    ],
+    "size": [
+     0.5,
+     0.5,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b5",
+    "center": [
+     18.0,
+     4.85,
+     0.315
+    ],
+    "size": [
+     0.5,
+     0.5,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b6",
+    "center": [
+     -8.525,
+     2.3,
+     1.738
+    ],
+    "size": [
+     1.55,
+     0.5,
+     0.475
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b7",
+    "center": [
+     -13.975,
+     4.35,
+     2.5
+    ],
+    "size": [
+     1.95,
+     0.5,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b8",
+    "center": [
+     14.025,
+     4.35,
+     2.5
+    ],
+    "size": [
+     1.95,
+     0.5,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b9",
+    "center": [
+     -17.6,
+     4.075,
+     4.418
+    ],
+    "size": [
+     0.2,
+     1.75,
+     0.415
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b10",
+    "center": [
+     17.6,
+     4.075,
+     4.418
+    ],
+    "size": [
+     0.2,
+     1.75,
+     0.415
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b11",
+    "center": [
+     0.05,
+     2.45,
+     4.85
+    ],
+    "size": [
+     36.1,
+     0.5,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b12",
+    "center": [
+     8.025,
+     4.0,
+     1.18
+    ],
+    "size": [
+     1.75,
+     0.6,
+     0.21
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b13",
+    "center": [
+     -1.975,
+     4.0,
+     1.18
+    ],
+    "size": [
+     1.75,
+     0.6,
+     0.21
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b14",
+    "center": [
+     -18.025,
+     2.95,
+     -0.25
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b15",
+    "center": [
+     17.975,
+     2.95,
+     -0.25
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b16",
+    "center": [
+     -17.975,
+     2.95,
+     -3.55
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b17",
+    "center": [
+     18.025,
+     2.95,
+     -3.55
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b18",
+    "center": [
+     -18.0,
+     2.675,
+     1.175
+    ],
+    "size": [
+     0.5,
+     3.25,
+     0.2
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b19",
+    "center": [
+     18.0,
+     2.675,
+     1.175
+    ],
+    "size": [
+     0.5,
+     3.25,
+     0.2
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b20",
+    "center": [
+     -18.025,
+     2.95,
+     -5.225
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b21",
+    "center": [
+     17.975,
+     2.95,
+     -5.275
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b22",
+    "center": [
+     -17.975,
+     2.95,
+     5.275
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b23",
+    "center": [
+     -15.0,
+     3.075,
+     1.963
+    ],
+    "size": [
+     0.65,
+     3.15,
+     0.925
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b24",
+    "center": [
+     18.025,
+     2.95,
+     5.2
+    ],
+    "size": [
+     0.45,
+     3.6,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b25",
+    "center": [
+     15.0,
+     3.075,
+     1.963
+    ],
+    "size": [
+     0.9,
+     3.15,
+     0.925
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b26",
+    "center": [
+     9.0,
+     3.075,
+     1.963
+    ],
+    "size": [
+     0.9,
+     3.15,
+     0.925
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b27",
+    "center": [
+     -3.0,
+     3.075,
+     1.963
+    ],
+    "size": [
+     0.9,
+     3.15,
+     0.925
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b28",
+    "center": [
+     3.025,
+     3.075,
+     1.963
+    ],
+    "size": [
+     0.95,
+     3.15,
+     0.925
+    ]
+   },
+   {
+    "id": "rail_station_ug_platform_36_b29",
+    "center": [
+     -9.115,
+     2.85,
+     2.062
+    ],
+    "size": [
+     0.77,
+     2.7,
+     0.725
+    ]
+   }
+  ]
+ }
+}

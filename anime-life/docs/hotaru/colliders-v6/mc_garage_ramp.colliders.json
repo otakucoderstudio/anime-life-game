@@ -1,0 +1,224 @@
+{
+ "mc_garage_ramp": {
+  "room": null,
+  "note": "v6 mesh-derived (ramp). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). sloped run fitted from mesh",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     -1.4,
+     1.61,
+     4.17
+    ],
+    "top": [
+     -25.9,
+     5.09,
+     -4.17
+    ],
+    "width": 8.92,
+    "slope_deg": 7.6,
+    "steps": 0
+   }
+  ],
+  "boxes": [
+   {
+    "id": "mc_garage_ramp_b0",
+    "center": [
+     -28.0,
+     2.075,
+     0.025
+    ],
+    "size": [
+     0.12,
+     4.15,
+     8.45
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b1",
+    "center": [
+     -28.0,
+     4.775,
+     -4.4
+    ],
+    "size": [
+     0.12,
+     0.85,
+     0.4
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b2",
+    "center": [
+     -28.0,
+     4.775,
+     4.4
+    ],
+    "size": [
+     0.12,
+     0.85,
+     0.4
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b3",
+    "center": [
+     -24.475,
+     4.304,
+     -1.0
+    ],
+    "size": [
+     0.12,
+     1.35,
+     0.6
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b4",
+    "center": [
+     -24.475,
+     4.304,
+     1.0
+    ],
+    "size": [
+     0.12,
+     1.35,
+     0.6
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b5",
+    "center": [
+     -23.725,
+     4.304,
+     -1.0
+    ],
+    "size": [
+     0.12,
+     1.35,
+     0.6
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b6",
+    "center": [
+     -23.725,
+     4.304,
+     1.0
+    ],
+    "size": [
+     0.12,
+     1.35,
+     0.6
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b7",
+    "center": [
+     0.0,
+     0.775,
+     -4.4
+    ],
+    "size": [
+     0.12,
+     0.85,
+     0.4
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b8",
+    "center": [
+     0.0,
+     0.775,
+     4.4
+    ],
+    "size": [
+     0.12,
+     0.85,
+     0.4
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b9",
+    "center": [
+     -13.95,
+     0.75,
+     -4.15
+    ],
+    "size": [
+     28.1,
+     1.5,
+     0.12
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b10",
+    "center": [
+     -24.1,
+     4.279,
+     -1.3
+    ],
+    "size": [
+     0.8,
+     1.3,
+     0.12
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b11",
+    "center": [
+     -24.1,
+     4.304,
+     -0.7
+    ],
+    "size": [
+     0.8,
+     1.35,
+     0.12
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b12",
+    "center": [
+     -24.1,
+     4.279,
+     0.7
+    ],
+    "size": [
+     0.8,
+     1.3,
+     0.12
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b13",
+    "center": [
+     -24.1,
+     4.304,
+     1.3
+    ],
+    "size": [
+     0.8,
+     1.35,
+     0.12
+    ]
+   },
+   {
+    "id": "mc_garage_ramp_b14",
+    "center": [
+     -13.95,
+     0.75,
+     4.15
+    ],
+    "size": [
+     28.1,
+     1.5,
+     0.12
+    ]
+   }
+  ]
+ }
+}

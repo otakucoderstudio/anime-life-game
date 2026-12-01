@@ -1,0 +1,168 @@
+{
+ "district_wall_corner": {
+  "room": null,
+  "note": "v6 mesh-derived (prop). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  hard-clamped 32->12 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "district_wall_corner_b0",
+    "center": [
+     -3.935,
+     2.25,
+     0.01
+    ],
+    "size": [
+     0.13,
+     1.3,
+     0.3
+    ]
+   },
+   {
+    "id": "district_wall_corner_b1",
+    "center": [
+     -0.185,
+     0.8,
+     -2.25
+    ],
+    "size": [
+     0.12,
+     1.6,
+     3.6
+    ]
+   },
+   {
+    "id": "district_wall_corner_b2",
+    "center": [
+     0.185,
+     0.8,
+     -2.25
+    ],
+    "size": [
+     0.12,
+     1.6,
+     3.6
+    ]
+   },
+   {
+    "id": "district_wall_corner_b3",
+    "center": [
+     0.01,
+     0.75,
+     -3.875
+    ],
+    "size": [
+     0.4,
+     1.5,
+     0.25
+    ]
+   },
+   {
+    "id": "district_wall_corner_b4",
+    "center": [
+     0.01,
+     2.25,
+     -3.875
+    ],
+    "size": [
+     0.3,
+     1.3,
+     0.25
+    ]
+   },
+   {
+    "id": "district_wall_corner_b5",
+    "center": [
+     0.0,
+     2.175,
+     -1.253
+    ],
+    "size": [
+     0.3,
+     1.25,
+     0.354
+    ]
+   },
+   {
+    "id": "district_wall_corner_b6",
+    "center": [
+     -2.25,
+     0.8,
+     -0.185
+    ],
+    "size": [
+     3.6,
+     1.6,
+     0.12
+    ]
+   },
+   {
+    "id": "district_wall_corner_b7",
+    "center": [
+     -2.25,
+     0.8,
+     0.185
+    ],
+    "size": [
+     3.6,
+     1.6,
+     0.12
+    ]
+   },
+   {
+    "id": "district_wall_corner_b8",
+    "center": [
+     -0.55,
+     1.8,
+     0.0
+    ],
+    "size": [
+     0.12,
+     3.0,
+     1.0
+    ]
+   },
+   {
+    "id": "district_wall_corner_b9",
+    "center": [
+     0.55,
+     1.8,
+     0.0
+    ],
+    "size": [
+     0.12,
+     3.0,
+     1.0
+    ]
+   },
+   {
+    "id": "district_wall_corner_b10",
+    "center": [
+     0.0,
+     1.8,
+     0.55
+    ],
+    "size": [
+     1.0,
+     3.0,
+     0.12
+    ]
+   },
+   {
+    "id": "district_wall_corner_b11",
+    "center": [
+     0.0,
+     2.325,
+     -0.549
+    ],
+    "size": [
+     1.0,
+     1.95,
+     0.201
+    ]
+   }
+  ]
+ }
+}

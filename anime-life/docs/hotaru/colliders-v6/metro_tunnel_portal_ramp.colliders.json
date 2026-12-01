@@ -1,0 +1,402 @@
+{
+ "metro_tunnel_portal_ramp": {
+  "room": null,
+  "note": "v6 mesh-derived (tube). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). metro_tunnel_portal_ramp band15 axis2: BAND OVER BUDGET (10) tube walls + roof slab hard-clamped 103->30 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "metro_tunnel_portal_ramp_b0",
+    "center": [
+     9.098,
+     7.7,
+     1.273
+    ],
+    "size": [
+     0.912,
+     0.6,
+     2.55
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b1",
+    "center": [
+     -13.408,
+     0.6,
+     -7.664
+    ],
+    "size": [
+     0.7,
+     1.2,
+     0.5
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b2",
+    "center": [
+     13.392,
+     0.6,
+     -7.664
+    ],
+    "size": [
+     0.7,
+     1.2,
+     0.5
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b3",
+    "center": [
+     -10.558,
+     2.3,
+     -2.685
+    ],
+    "size": [
+     0.8,
+     3.8,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b4",
+    "center": [
+     10.542,
+     2.3,
+     -2.685
+    ],
+    "size": [
+     0.8,
+     3.8,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b5",
+    "center": [
+     -9.858,
+     3.05,
+     -1.472
+    ],
+    "size": [
+     0.8,
+     5.1,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b6",
+    "center": [
+     9.842,
+     3.05,
+     -1.472
+    ],
+    "size": [
+     0.8,
+     5.1,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b7",
+    "center": [
+     9.092,
+     2.125,
+     -0.212
+    ],
+    "size": [
+     0.7,
+     2.65,
+     0.665
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b8",
+    "center": [
+     -5.958,
+     1.5,
+     -0.017
+    ],
+    "size": [
+     6.1,
+     1.4,
+     0.725
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b9",
+    "center": [
+     6.042,
+     1.5,
+     -0.017
+    ],
+    "size": [
+     6.1,
+     1.4,
+     0.725
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b10",
+    "center": [
+     -5.958,
+     3.075,
+     -0.017
+    ],
+    "size": [
+     6.1,
+     0.65,
+     0.725
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b11",
+    "center": [
+     6.042,
+     3.075,
+     -0.017
+    ],
+    "size": [
+     6.1,
+     0.65,
+     0.725
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b12",
+    "center": [
+     0.042,
+     6.15,
+     -0.017
+    ],
+    "size": [
+     18.1,
+     2.1,
+     0.725
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b13",
+    "center": [
+     0.025,
+     6.575,
+     2.493
+    ],
+    "size": [
+     18.15,
+     2.95,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b14",
+    "center": [
+     0.0,
+     8.525,
+     0.6
+    ],
+    "size": [
+     18.6,
+     1.55,
+     3.8
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b15",
+    "center": [
+     -0.008,
+     0.4,
+     -0.1
+    ],
+    "size": [
+     18.9,
+     0.8,
+     0.89
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b16",
+    "center": [
+     2.971,
+     5.125,
+     1.14
+    ],
+    "size": [
+     0.12,
+     5.75,
+     2.8
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b17",
+    "center": [
+     -11.258,
+     2.275,
+     -3.897
+    ],
+    "size": [
+     0.8,
+     3.85,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b18",
+    "center": [
+     11.242,
+     2.275,
+     -3.897
+    ],
+    "size": [
+     0.8,
+     3.85,
+     0.76
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b19",
+    "center": [
+     -6.0,
+     1.95,
+     2.493
+    ],
+    "size": [
+     6.1,
+     2.9,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b20",
+    "center": [
+     6.025,
+     1.95,
+     2.493
+    ],
+    "size": [
+     6.15,
+     2.9,
+     0.12
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b21",
+    "center": [
+     -9.098,
+     3.6,
+     0.373
+    ],
+    "size": [
+     0.912,
+     7.2,
+     4.35
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b22",
+    "center": [
+     -6.0,
+     3.525,
+     -0.212
+    ],
+    "size": [
+     0.64,
+     7.05,
+     0.665
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b23",
+    "center": [
+     6.0,
+     3.525,
+     -0.212
+    ],
+    "size": [
+     0.64,
+     7.05,
+     0.665
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b24",
+    "center": [
+     -2.719,
+     5.1,
+     1.16
+    ],
+    "size": [
+     0.603,
+     5.9,
+     2.82
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b25",
+    "center": [
+     0.39,
+     6.237,
+     1.005
+    ],
+    "size": [
+     5.043,
+     3.675,
+     3.099
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b26",
+    "center": [
+     -3.309,
+     1.825,
+     1.003
+    ],
+    "size": [
+     0.602,
+     3.65,
+     3.095
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b27",
+    "center": [
+     3.371,
+     1.875,
+     1.003
+    ],
+    "size": [
+     0.758,
+     3.55,
+     3.095
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b28",
+    "center": [
+     -12.308,
+     1.5,
+     -5.716
+    ],
+    "size": [
+     1.5,
+     3.0,
+     1.972
+    ]
+   },
+   {
+    "id": "metro_tunnel_portal_ramp_b29",
+    "center": [
+     12.292,
+     1.5,
+     -5.716
+    ],
+    "size": [
+     1.5,
+     3.0,
+     1.972
+    ]
+   }
+  ]
+ }
+}

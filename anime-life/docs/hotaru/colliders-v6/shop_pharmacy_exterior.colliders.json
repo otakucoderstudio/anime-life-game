@@ -1,0 +1,116 @@
+{
+ "shop_pharmacy_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 17->8 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "shop_pharmacy_exterior_b0",
+    "center": [
+     -3.5,
+     1.85,
+     0.125
+    ],
+    "size": [
+     0.305,
+     2.95,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b1",
+    "center": [
+     -3.5,
+     4.65,
+     0.125
+    ],
+    "size": [
+     0.305,
+     1.45,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b2",
+    "center": [
+     3.5,
+     2.425,
+     0.125
+    ],
+    "size": [
+     0.27,
+     4.1,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b3",
+    "center": [
+     3.5,
+     5.0,
+     0.125
+    ],
+    "size": [
+     0.27,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b4",
+    "center": [
+     1.025,
+     2.15,
+     -3.0
+    ],
+    "size": [
+     1.85,
+     1.45,
+     0.51
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b5",
+    "center": [
+     0.045,
+     2.875,
+     -2.5
+    ],
+    "size": [
+     0.15,
+     5.05,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b6",
+    "center": [
+     0.05,
+     3.5,
+     3.0
+    ],
+    "size": [
+     0.15,
+     1.9,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_pharmacy_exterior_b7",
+    "center": [
+     0.05,
+     5.025,
+     3.0
+    ],
+    "size": [
+     0.15,
+     0.75,
+     0.12
+    ]
+   }
+  ]
+ }
+}

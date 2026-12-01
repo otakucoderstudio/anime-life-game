@@ -1,0 +1,64 @@
+{
+ "wall_pri_straight": {
+  "room": null,
+  "note": "v6 mesh-derived (prop). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). ",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "wall_pri_straight_b0",
+    "center": [
+     -2.0,
+     2.5,
+     0.005
+    ],
+    "size": [
+     0.34,
+     4.5,
+     0.7
+    ]
+   },
+   {
+    "id": "wall_pri_straight_b1",
+    "center": [
+     2.0,
+     2.5,
+     0.005
+    ],
+    "size": [
+     0.34,
+     4.5,
+     0.7
+    ]
+   },
+   {
+    "id": "wall_pri_straight_b2",
+    "center": [
+     0.005,
+     2.55,
+     -0.32
+    ],
+    "size": [
+     4.35,
+     4.7,
+     0.14
+    ]
+   },
+   {
+    "id": "wall_pri_straight_b3",
+    "center": [
+     0.005,
+     2.55,
+     0.32
+    ],
+    "size": [
+     4.35,
+     4.7,
+     0.14
+    ]
+   }
+  ]
+ }
+}
