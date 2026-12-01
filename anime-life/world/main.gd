@@ -2,6 +2,7 @@ extends Node3D
 # Entry point. Builds the district from data/map_v4.json, then the player, touch UI and door/interior logic.
 const Builder := preload("res://world/district.gd")
 const PlayerScript := preload("res://player/player.gd")
+var mapfly: CanvasLayer
 var player: CharacterBody3D
 var district: Node3D
 var far_field: Node3D
@@ -76,6 +77,7 @@ func _ready():
 	tc.name = "Touch"
 	add_child(tc)
 	player.touch = tc
+	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
 	traffic = load("res://world/traffic.gd").new()
 	traffic.name = "Traffic"
 	add_child(traffic)
@@ -98,6 +100,7 @@ const OPEN_R := 1.6   # an Open button appears this close to a door; nothing ope
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	var t = player.touch
+	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
 	var want := false
 	if bus != null and inside_kind == "" and bus.tick(player, t, _dt): return
 	if inside_kind == "":
