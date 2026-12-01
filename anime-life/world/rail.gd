@@ -48,6 +48,7 @@ func build() -> void:
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	_stair(body, j.stair)
+	if j.has("climb"): _climb(body, j.climb)
 	# plug the open south end of the hall until the next rail PR continues the tunnel
 	_box(body, Vector3(xt, rail_y + 2.5, s1 + hh + 0.25), Vector3(8, 6, 0.5))
 
@@ -131,3 +132,17 @@ func _ramp(body: StaticBody3D, o: Vector3, a: Vector3, b: Vector3, width: float)
 	var mid := o + (a + b) / 2.0
 	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(length, 0.3, width); cs.shape = bx
 	cs.position = mid - Vector3(0, 0.15 * cos(ang), 0); cs.rotation.z = ang; body.add_child(cs)
+
+# Hotaru S1 climb v2 (rail_platform_climb_v2.glb, 0.90 x 3.30 m, rise 1.55): from the track bed up to the platform deck along the platform face.
+# Colliders from his s1_climb_v2_colliders.json: one ramp run (bottom z +1.65 local, top z -1.05, 29.9 deg) and the landing box (z -1.05..-1.65, top at the deck).
+func _climb(body: StaticBody3D, c: Dictionary) -> void:
+	var o := Vector3(c.origin[0], c.origin[1], c.origin[2]); var yaw: float = float(c.yaw)
+	_piece("rail_platform_climb_v2", o, yaw, 30.0)
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), o)
+	var a := Vector3(0, 0.0, 1.65); var b := Vector3(0, 1.55, -1.05)
+	var d := b - a; var length: float = d.length(); var ang: float = atan2(d.y, -d.z)
+	var up := Vector3(0, cos(ang), sin(ang))
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(0.9, 0.3, length); cs.shape = bx
+	cs.transform = xf * Transform3D(Basis(Vector3.RIGHT, ang), (a + b) / 2.0 - up * 0.15); body.add_child(cs)
+	var ls := CollisionShape3D.new(); var lb := BoxShape3D.new(); lb.size = Vector3(0.9, 0.1, 0.6); ls.shape = lb
+	ls.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, -1.35)); body.add_child(ls)
