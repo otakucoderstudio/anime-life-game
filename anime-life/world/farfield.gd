@@ -98,8 +98,8 @@ func _ground(d: Dictionary) -> void:
 	var ex: Dictionary = d.extent
 	var frects: Array = preload("res://world/rail.gd").slab_rects([ex.x[0], ex.x[1], -190.0, ex.z[1]])
 	for fr in frects: _flat("FarGround", fr[0], fr[1], fr[2], fr[3], -0.04, gm)
-	_flat("Beach", ex.x[0], ex.x[1], -190.0, -184.0, -0.03, sm)
-	_flat("Sea", ex.x[0], ex.x[1], ex.z[0], -190.0, -0.35, wm)
+	_beach(ex.x[0], ex.x[1], ex.z[0], sm)
+	_sea(ex.x[0] - 60.0, ex.x[1] + 60.0, ex.z[0] - 60.0, -190.0)   # 60 m past the map edge on the non-shore sides, so the foam only shows along the beach
 	var body := StaticBody3D.new(); body.name = "FarGroundBody"
 	body.position = Vector3(0, -0.55, 0); add_child(body)
 	for fr in frects:
@@ -111,6 +111,40 @@ func _ground(d: Dictionary) -> void:
 	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
 		var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(seg[1] - seg[0], 6, seg[3]); wc.shape = wb
 		wc.position = Vector3((seg[0] + seg[1]) / 2.0, 3, seg[2]); wall.add_child(wc)
+
+# Hotaru water v1: the sea strip as one mesh (one draw, as the old flat plane). Vertex colour R = depth: 0 at the beach (z = z1), 1 from 10 m out.
+# Rows are denser near the shore for the gradient and foam; columns every 8 m for the small swell. Full shader at High, lite shader below.
+var sea_mi: MeshInstance3D
+func _sea(x0: float, x1: float, z0: float, z1: float) -> void:
+	var rows := [0.0, 1.5, 3.0, 4.5, 6.0, 8.0, 10.0, 16.0, 30.0, 60.0, z1 - z0]
+	var nx := int(ceil((x1 - x0) / 8.0)); var dx := (x1 - x0) / nx
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.UP)
+	for r in rows.size() - 1:
+		if rows[r] >= z1 - z0: break
+		var da: float = minf(float(rows[r]) / 10.0, 1.0); var db: float = minf(float(rows[r + 1]) / 10.0, 1.0)
+		var za: float = z1 - float(rows[r]); var zb: float = z1 - minf(float(rows[r + 1]), z1 - z0)
+		for i in nx:
+			var xa: float = x0 + i * dx; var xb: float = xa + dx
+			for q in [[xa, zb, db], [xb, zb, db], [xb, za, da], [xa, zb, db], [xb, za, da], [xa, za, da]]:   # clockwise seen from above
+				st.set_color(Color(q[2], 0, 0, 0.5)); st.add_vertex(Vector3(q[0], -0.35, q[1]))
+	sea_mi = MeshInstance3D.new(); sea_mi.name = "Sea"; sea_mi.mesh = st.commit()
+	sea_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(sea_mi)
+	Quality.changed.connect(apply_water); apply_water()
+
+func apply_water() -> void:
+	if sea_mi == null: return
+	var full: bool = String(Quality.cfg().get("water", "lite")) == "full"
+	sea_mi.material_override = load("res://water/materials/water_full.tres" if full else "res://water/materials/water_lite.tres")
+
+# beach strip plus a sand seabed 3 m down under the sea (the water is transparent near the shore), one mesh = one draw
+func _beach(x0: float, x1: float, zmin: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new(); mi.name = "Beach"
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.UP)
+	for q in [[x0, x1, -190.0, -184.0, -0.03], [x0 - 60.0, x1 + 60.0, zmin - 60.0, -190.0, -3.0]]:
+		var a := Vector3(q[0], q[4], q[2]); var b := Vector3(q[1], q[4], q[2]); var c := Vector3(q[1], q[4], q[3]); var d := Vector3(q[0], q[4], q[3])
+		for v in [a, b, c, a, c, d]: st.add_vertex(v)
+	mi.mesh = st.commit(); mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
 	var mi := MeshInstance3D.new(); mi.name = nm
