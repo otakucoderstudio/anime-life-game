@@ -31,10 +31,11 @@ var yaw_to := 0.0
 var own_rids: Array = []
 var qshape: BoxShape3D
 var body: StaticBody3D
+var mesh: Node3D   # the whole car is one closed mesh: it is hidden while the player sits inside (the camera would see its inner roof and floor)
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
-	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst)
+	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst); mesh = inst
 	var far: float = float(Quality.cfg().draw_dist)
 	for g in inst.find_children("*", "GeometryInstance3D", true, false):
 		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -96,6 +97,7 @@ func _enter(pl: CharacterBody3D) -> void:
 	if fx != null: fx.door(true)
 
 func _hud(on: bool) -> void:
+	mesh.visible = not on
 	hud.set_active(on, true)
 	if on:
 		hud.set_fuel(fuel)

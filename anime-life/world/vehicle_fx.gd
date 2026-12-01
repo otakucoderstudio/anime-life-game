@@ -49,10 +49,10 @@ func _put(name: String, mod: String, pos: Vector3, rear: bool, mirror: bool) -> 
 	add_child(n); lamps.get_or_add(name, []).append(n)
 
 func _build_lamps() -> void:
-	if not lamps.is_empty(): return
+	if spot != null: return
 	var c := "bus" if kind == "bus" else "car"
 	var h: Dictionary = mounts.headlight; var i: Dictionary = mounts.indicator; var t: Dictionary = mounts.taillight; var r: Dictionary = mounts.reverse
-	for side in [false, true]:
+	for side in ([false, true] if kind == "bus" else []):   # the car body is hidden while you sit in it, so its lamp meshes would float in the view: only its headlight beam is kept
 		_put("head_off", "veh_headlight_%s_off" % c, Vector3(h.x, h.y, h.z), false, side)
 		_put("head_on", "veh_headlight_%s_on" % c, Vector3(h.x, h.y, h.z), false, side)
 		_put("ind_off", "veh_indicator_%s_off" % c, Vector3(i.x, i.y, i.z), false, side)
@@ -67,6 +67,7 @@ func _build_lamps() -> void:
 
 func _vis(names: Array, on: bool, side := 0) -> void:
 	for nm in names:
+		if not lamps.has(nm): continue
 		for k in range(lamps[nm].size()):
 			# k even = right lamp (x as is), odd = left; side -1 left, +1 right, 0 both
 			var left: bool = k % 2 == 1
@@ -75,7 +76,8 @@ func _vis(names: Array, on: bool, side := 0) -> void:
 func lamps_update(h: CanvasLayer) -> void:
 	if not h.active:
 		_active = false
-		for nm in lamps: for n in lamps[nm]: (n as Node3D).queue_free()
+		for nm in lamps:
+			for n in lamps[nm]: (n as Node3D).queue_free()
 		lamps.clear()
 		if spot != null: spot.queue_free(); spot = null
 		return
