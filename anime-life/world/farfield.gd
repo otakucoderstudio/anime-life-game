@@ -478,8 +478,36 @@ func _props() -> void:
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
 		pm.free()
 	_lights_v2(body)
+	_far_shops(body)
 	_scatter(body)
 	add_child(body)
+
+# Far-field shops (Hotaru placement_r1: barber, electronics, clothing, bookstore) and the phone shop v1.2 exterior with its two doors.
+# Static scene instances (body + door leaves, doors stay closed, no animation, no interior wired). Body collider = mesh bounds with the front apron/awning left out.
+func _far_shops(body: StaticBody3D) -> void:
+	var f := FileAccess.open("res://data/shops_far.json", FileAccess.READ)
+	if f == null: return
+	for r in JSON.parse_string(f.get_as_text())["rows"]:
+		var ps = load("res://assets/models/shops_far/%s.glb" % r[0])
+		if ps == null: continue
+		var inst: Node3D = (ps as PackedScene).instantiate()
+		inst.name = "Far_" + String(r[0]); inst.position = Vector3(r[1], 0.0, r[2]); inst.rotation_degrees.y = float(r[3])
+		add_child(inst)
+		var box := AABB(); var first := true
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			var gi := g as GeometryInstance3D
+			if String(g.name).contains("_door"):
+				gi.visibility_range_end = 30.0; gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				far_nodes.append([gi, 1.5])
+				if gi is MeshInstance3D:
+					var ab: AABB = (gi as MeshInstance3D).get_aabb(); box = ab if first else box.merge(ab); first = false
+		stats.models += 1
+		if float(r[4]) < 0.0 or first: continue
+		var bs := BoxShape3D.new(); bs.size = Vector3(box.size.x, box.size.y, box.size.z - float(r[4]))
+		var cs := CollisionShape3D.new(); cs.shape = bs
+		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(box.get_center().x, box.size.y / 2.0, box.position.z + float(r[4]) + (box.size.z - float(r[4])) / 2.0))
+		body.add_child(cs)
 
 # PROCEDURAL scatter (not a Hotaru placement): grass and rocks on the empty park lawn (map_v4 park zone x 9..61, z -20..-1, inset 3 m from roads).
 # Fixed seed, one MultiMesh per kind, large rocks get thin cylinder colliders. Economy builds only clump + small rock (2 draws).
