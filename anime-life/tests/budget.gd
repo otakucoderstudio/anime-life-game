@@ -7,7 +7,7 @@ func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
 	root.add_child(m)
 	for i in 5: await process_frame
-	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60)}
+	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60), "alley_x": Vector3(-35, 0.1, 56), "alley_z": Vector3(-45, 0.1, 100), "alley_e": Vector3(35, 0.1, 150)}
 	var fail := false
 	var MAX_DRAWS := 100 if int(root.get_node("Quality").tier) == 0 else 130
 	for k in spots:

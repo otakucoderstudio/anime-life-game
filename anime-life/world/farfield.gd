@@ -52,6 +52,7 @@ func build() -> void:
 	all_roads = d.roads
 	for r in d.roads: _road(chunks, r, float(d.road_w), float(d.sidewalk))
 	for l in d.lots: _lot(chunks, l)
+	_alleys(chunks)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	for ck in chunks:
@@ -526,3 +527,37 @@ func _dashes(c: Dictionary, r: Dictionary, p: float, q: float, h: float) -> void
 			if along_x: _quad(c, t, t + 3.0, r.c - 0.12, r.c + 0.12, 0.04, col)
 			else: _quad(c, r.c - 0.12, r.c + 0.12, t, t + 3.0, 0.04, col)
 		t += 6.0
+
+
+# Hotaru roads v1.2.1 alley pieces (data/alleys_v121.json). Baked into the 80 m far chunks (vertex colours, one draw per chunk as before) with a
+# trimesh collider per chunk so the 0.18 m kerbs are step-ups. Pieces sit at y 0 (far ground visual is y -0.04, collider top -0.05).
+func _alleys(chunks: Dictionary) -> void:
+	var f := FileAccess.open("res://data/alleys_v121.json", FileAccess.READ)
+	if f == null: return
+	var rows: Array = JSON.parse_string(f.get_as_text()).rows
+	var cache := {}
+	var faces := {}
+	for r in rows:
+		var nm: String = r[0]
+		if not cache.has(nm):
+			var inst: Node = (load("res://assets/models/roadfit/%s.glb" % nm) as PackedScene).instantiate()
+			var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0]
+			cache[nm] = mi.mesh.surface_get_arrays(0); inst.free()
+		var arr: Array = cache[nm]
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var cs: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var bs := Basis(Vector3.UP, deg_to_rad(float(r[3])))
+		var c: Dictionary = _chunk(chunks, float(r[1]), float(r[2]))
+		var st: SurfaceTool = c.st; var o: Vector3 = c.origin
+		var shift := Vector3(float(r[1]), 0.0, float(r[2])) - o
+		var key := Vector2i(int(floor(float(r[1]) / CHUNK)), int(floor(float(r[2]) / CHUNK)))
+		if not faces.has(key): faces[key] = PackedVector3Array()
+		var fc: PackedVector3Array = faces[key]
+		for i in ix:
+			var v: Vector3 = bs * vs[i] + shift
+			st.set_color(cs[i]); st.set_normal(bs * ns[i]); st.add_vertex(v)
+			fc.append(v)
+		faces[key] = fc
+	for key in faces:
+		var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(faces[key])
+		var cso := CollisionShape3D.new(); cso.shape = sh; chunks[key].body.add_child(cso)
