@@ -7,7 +7,7 @@ func _initialize():
 	var m = load("res://world/main.tscn").instantiate()
 	root.add_child(m)
 	for i in 5: await process_frame
-	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60), "alley_x": Vector3(-35, 0.1, 56), "alley_z": Vector3(-45, 0.1, 100), "alley_e": Vector3(35, 0.1, 150)}
+	var spots := {"spawn": Vector3(0, 0.1, 0), "mid": Vector3(0, 0.1, -45), "avenue2": Vector3(0, 0.1, -95), "west": Vector3(-70, 0.1, -60), "alley_x": Vector3(-35, 0.1, 56), "alley_z": Vector3(-45, 0.1, 100), "alley_e": Vector3(35, 0.1, 150), "marina_q": Vector3(272, 0.5, -183), "marina_p": Vector3(272, 0.5, -207)}
 	var fail := false
 	var _tier := int(root.get_node("Quality").tier)
 	var MAX_DRAWS := 100 if _tier == 0 else (132 if _tier == 2 else 130)   # High 132: the bus-finder label (#130) and the parked car (#133) cost 3 draws; limit raised on Main's instruction (11:04 PM Dec 1)
