@@ -1,7 +1,7 @@
 {
  "shop_ramen_exterior": {
   "room": null,
-  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 13->10 (file budget 12)",
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 13->10 (file budget 12) v6.1: side boxes pulled to mesh x +/-3.45 (were +/-3.68).",
   "levels_slab_top_y": [
    0.0
   ],
@@ -10,12 +10,12 @@
    {
     "id": "shop_ramen_exterior_b0",
     "center": [
-     -3.5,
+     -3.386,
      1.7,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      2.65,
      0.15
     ]
@@ -23,12 +23,12 @@
    {
     "id": "shop_ramen_exterior_b1",
     "center": [
-     -3.5,
+     -3.386,
      4.2,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      0.55,
      0.15
     ]
@@ -36,12 +36,12 @@
    {
     "id": "shop_ramen_exterior_b2",
     "center": [
-     -3.5,
+     -3.386,
      5.0,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      0.75,
      0.15
     ]
@@ -49,12 +49,12 @@
    {
     "id": "shop_ramen_exterior_b3",
     "center": [
-     3.5,
+     3.386,
      1.85,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      2.95,
      0.15
     ]
@@ -62,12 +62,12 @@
    {
     "id": "shop_ramen_exterior_b4",
     "center": [
-     3.5,
+     3.386,
      4.2,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      0.55,
      0.15
     ]
@@ -75,12 +75,12 @@
    {
     "id": "shop_ramen_exterior_b5",
     "center": [
-     3.5,
+     3.386,
      5.0,
      0.53
     ],
     "size": [
-     0.355,
+     0.128,
      0.75,
      0.15
     ]
