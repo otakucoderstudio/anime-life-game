@@ -1,14 +1,13 @@
 extends CanvasLayer
-# Minimap (top-left), tap it for the full map, and a Fly toggle (dev-style free flight, no collision).
-# The map is one image painted once from data/map_v7.json (roads, lots, sea); the minimap and the full map only draw a part of it, no extra nodes or meshes.
+# A small map thumbnail (top-left, one draw call); tap it for the full map with the player arrow and a Fly toggle (dev-style free flight, no collision).
+# The map is one image painted once from data/map_v7.json (roads, lots, sea). Everything except the thumbnail is hidden until the map is open, so the phone draw budget is untouched.
 const PX := 1.5   # metres per map pixel
-const MINI := 220.0
-const MINI_SPAN := 150.0   # metres across the minimap
 var player: Node3D
 var tex: ImageTexture
 var ext_x := Vector2(-340, 450)
 var ext_z := Vector2(-270, 260)
 var mini: Control
+var thumb: TextureButton
 var full := false
 var flybtn: Button
 var upbtn: Button
@@ -21,10 +20,13 @@ var excl: Array = []   # controls that must not start the stick or look (read by
 func _ready() -> void:
 	layer = 51
 	_paint()
-	mini = Control.new(); mini.custom_minimum_size = Vector2(MINI, MINI); mini.size = Vector2(MINI, MINI); mini.clip_contents = true
+	mini = Control.new(); mini.clip_contents = true
 	mini.mouse_filter = Control.MOUSE_FILTER_STOP
 	mini.draw.connect(_draw_map); mini.gui_input.connect(_mini_input); add_child(mini)
-	flybtn = _btn("Fly", Vector2(100, 56)); flybtn.pressed.connect(_toggle_fly)
+	mini.visible = false
+	thumb = TextureButton.new(); thumb.texture_normal = tex; thumb.ignore_texture_size = true; thumb.stretch_mode = TextureButton.STRETCH_SCALE
+	thumb.size = Vector2(120, 80); thumb.pressed.connect(_open_map); add_child(thumb)
+	flybtn = _btn("Fly", Vector2(100, 56)); flybtn.pressed.connect(_toggle_fly); flybtn.visible = false
 	upbtn = _btn("Up", Vector2(100, 90)); dnbtn = _btn("Down", Vector2(100, 90))
 	upbtn.button_down.connect(func(): up_held = true); upbtn.button_up.connect(func(): up_held = false)
 	dnbtn.button_down.connect(func(): dn_held = true); dnbtn.button_up.connect(func(): dn_held = false)
@@ -36,14 +38,12 @@ func _btn(t: String, sz: Vector2) -> Button:
 
 func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
-	if full:
-		var k := minf((s.x - 40.0) / float(tex.get_width()), (s.y - 40.0) / float(tex.get_height()))
-		mini.size = Vector2(tex.get_width(), tex.get_height()) * k; mini.position = (s - mini.size) * 0.5
-	else:
-		mini.size = Vector2(MINI, MINI); mini.position = Vector2(24, 70)
-	flybtn.position = Vector2(24, 70 + MINI + 10)
+	var k := minf((s.x - 40.0) / float(tex.get_width()), (s.y - 100.0) / float(tex.get_height()))
+	mini.size = Vector2(tex.get_width(), tex.get_height()) * k; mini.position = Vector2((s.x - mini.size.x) * 0.5, 20)
+	thumb.position = Vector2(24, 70)
+	flybtn.position = Vector2(s.x * 0.5 - 50, s.y - 70)
 	upbtn.position = Vector2(s.x - 130, s.y * 0.5 - 100); dnbtn.position = Vector2(s.x - 130, s.y * 0.5 + 10)
-	excl = [mini, flybtn, upbtn, dnbtn]
+	excl = [thumb, mini, flybtn, upbtn, dnbtn]
 	mini.queue_redraw()
 
 func _paint() -> void:
@@ -73,22 +73,23 @@ func _draw_map() -> void:
 	var sz := mini.size
 	var pp := _px(Vector2(player.global_position.x, player.global_position.z))
 	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
-	if full:
-		mini.draw_texture_rect(tex, Rect2(Vector2.ZERO, sz), false)
-		var k := sz.x / float(tex.get_width()); _arrow(pp * k, yaw, 9.0)
-	else:
-		var span := MINI_SPAN / PX
-		mini.draw_texture_rect_region(tex, Rect2(Vector2.ZERO, sz), Rect2(pp - Vector2(span, span) * 0.5, Vector2(span, span)))
-		_arrow(sz * 0.5, yaw, 8.0)
+	mini.draw_texture_rect(tex, Rect2(Vector2.ZERO, sz), false)
+	var k := sz.x / float(tex.get_width()); _arrow(pp * k, yaw, 9.0)
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.9), false, 3.0)
 
 func _arrow(c: Vector2, yaw: float, r: float) -> void:
 	var f := Vector2(-sin(yaw), -cos(yaw)); var n := Vector2(-f.y, f.x)
 	mini.draw_colored_polygon(PackedVector2Array([c + f * r * 1.5, c - f * r + n * r * 0.9, c - f * r * 0.4, c - f * r - n * r * 0.9]), Color(1, 0.15, 0.1))
 
+func _open_map() -> void:
+	full = true; mini.visible = true; flybtn.visible = true; thumb.visible = false; _layout()
+
+func _close_map() -> void:
+	full = false; mini.visible = false; flybtn.visible = false; thumb.visible = true
+
 func _mini_input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
-		full = not full; _layout()
+		_close_map()
 
 func _toggle_fly() -> void:
 	if player == null: return
@@ -96,9 +97,10 @@ func _toggle_fly() -> void:
 	player.set_fly(on)
 	flybtn.text = "Fly: on" if on else "Fly"
 	upbtn.visible = on; dnbtn.visible = on
+	_close_map()
 
 func _process(dt: float) -> void:
 	_t += dt
 	if player != null:
 		player.fly_vert = (1.0 if up_held else 0.0) - (1.0 if dn_held else 0.0)
-	if _t > 0.1 or full != (mini.size.x > MINI + 1.0): _t = 0.0; mini.queue_redraw()
+	if full and _t > 0.1: _t = 0.0; mini.queue_redraw()

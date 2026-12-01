@@ -13,21 +13,23 @@ func _initialize():
 	await process_frame; await process_frame
 	if tag != "": root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_mini.png" % tag)
 	# full map
-	mf._mini_input(InputEventScreenTouch.new()); var ev := InputEventScreenTouch.new(); ev.pressed = true; mf._mini_input(ev)
+	var ev := InputEventScreenTouch.new(); ev.pressed = true; mf._open_map()
 	await process_frame; await process_frame; await process_frame
 	print("MAPFLY full=", mf.full, " size=", mf.mini.size)
 	if tag != "": root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_full.png" % tag)
 	if not mf.full: fails += 1
 	mf._mini_input(ev); await process_frame
-	if mf.full: fails += 1
+	if mf.full or mf.mini.visible or mf.flybtn.visible or not mf.thumb.visible: fails += 1
+	mf._open_map()   # open the map to reach the Fly button, as a player would
+	await process_frame
 	# overlap of the new controls with the touch layout
 	var t = p.touch
-	var rs: Array = [mf.mini.get_global_rect(), mf.flybtn.get_global_rect(), t.btn.get_global_rect(), t.qbtn.get_global_rect(), t.base.get_global_rect()]
+	var rs: Array = [mf.thumb.get_global_rect(), t.btn.get_global_rect(), t.qbtn.get_global_rect(), t.base.get_global_rect()]
 	var ov := false
 	for i in rs.size():
 		for j in range(i + 1, rs.size()):
 			if rs[i].intersects(rs[j]): ov = true
-	print("MAPFLY overlap=", ov, " mini=", rs[0], " fly=", rs[1])
+	print("MAPFLY overlap=", ov, " thumb=", rs[0])
 	if ov: fails += 1
 	# fly through a house wall: aim at a core building, fly forward from the street
 	mf._toggle_fly(); await physics_frame; await physics_frame
