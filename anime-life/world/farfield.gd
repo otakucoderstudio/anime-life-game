@@ -53,6 +53,7 @@ func build() -> void:
 	for r in d.roads: _road(chunks, r, float(d.road_w), float(d.sidewalk))
 	for l in d.lots: _lot(chunks, l)
 	_alleys(chunks)
+	_marina(chunks)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	for ck in chunks:
@@ -108,7 +109,8 @@ func _ground(d: Dictionary) -> void:
 		cs.position = Vector3((fr[0] + fr[1]) / 2.0, 0, (fr[2] + fr[3]) / 2.0); body.add_child(cs)
 	# invisible sea wall, open where the pier (x -84..-76, z -267..-185) crosses it, plus a stop at the pier's far end
 	var wall := StaticBody3D.new(); wall.name = "SeaWall"; add_child(wall)
-	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
+	# the marina (SEA3, pontoons and boats south of the wall line) is left open x 262..338: stepping off a pontoon falls into the water and the safe-spot respawn puts the player back
+	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, 262.0, -197.0, 2.0], [338.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
 		var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(seg[1] - seg[0], 6, seg[3]); wc.shape = wb
 		wc.position = Vector3((seg[0] + seg[1]) / 2.0, 3, seg[2]); wall.add_child(wc)
 
@@ -556,6 +558,40 @@ func _alleys(chunks: Dictionary) -> void:
 		for i in ix:
 			var v: Vector3 = bs * vs[i] + shift
 			st.set_color(cs[i]); st.set_normal(bs * ns[i]); st.add_vertex(v)
+			fc.append(v)
+		faces[key] = fc
+	for key in faces:
+		var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(faces[key])
+		var cso := CollisionShape3D.new(); cso.shape = sh; chunks[key].body.add_child(cso)
+
+# SEA3 marina (Hotaru marina kit v1.1 + boats v2.1): meshes baked into the existing 80 m far chunk (no extra draw calls), one concave collider per chunk so the quay, bridges, pontoons and boat decks are walkable.
+func _marina(chunks: Dictionary) -> void:
+	var f := FileAccess.open("res://data/marina_sea3.json", FileAccess.READ)
+	if f == null: return
+	var rows: Array = JSON.parse_string(f.get_as_text()).rows
+	var cache := {}
+	var faces := {}
+	for r in rows:
+		var nm: String = r[0]
+		if not cache.has(nm):
+			var ps = load("res://assets/models/marina/%s.glb" % nm)
+			if ps == null: continue
+			var inst: Node = (ps as PackedScene).instantiate()
+			var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0]
+			cache[nm] = mi.mesh.surface_get_arrays(0); inst.free()
+		var arr: Array = cache[nm]
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var cs: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var bs := Basis(Vector3.UP, deg_to_rad(float(r[4])))
+		var c: Dictionary = _chunk(chunks, float(r[1]), float(r[3]))
+		var st: SurfaceTool = c.st; var o: Vector3 = c.origin
+		var shift := Vector3(float(r[1]), float(r[2]), float(r[3])) - o
+		var key := Vector2i(int(floor(float(r[1]) / CHUNK)), int(floor(float(r[3]) / CHUNK)))
+		if not faces.has(key): faces[key] = PackedVector3Array()
+		var fc: PackedVector3Array = faces[key]
+		for i in ix:
+			var v: Vector3 = bs * vs[i] + shift
+			st.set_color(cs[i] if cs.size() > i else Color.WHITE); st.set_normal(bs * ns[i]); st.add_vertex(v)
 			fc.append(v)
 		faces[key] = fc
 	for key in faces:
