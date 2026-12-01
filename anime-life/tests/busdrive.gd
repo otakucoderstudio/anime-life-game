@@ -25,6 +25,10 @@ func _initialize():
 	var stand_now: bool = p.touch.obtn.visible and p.touch.obtn.text == "Stand up"
 	print("DRIVE stand button while still=", stand_now, " ", "PASS" if stand_now else "FAIL"); if not stand_now: fails += 1
 	await _shot("1_seat")
+	# the engine must be started with the key (hold the ignition button) before the pedals do anything
+	if m.driving.active:
+		m.driving.press("btn_ignition"); await _w(70); m.driving.release()
+		print("DRIVE engine on=", m.driving.engine_on, " ", "PASS" if m.driving.engine_on else "FAIL"); if not m.driving.engine_on: fails += 1
 	# gas
 	await _hold("ui_up", 120)
 	var moved: float = b.global_position.distance_to(start)

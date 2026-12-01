@@ -1,0 +1,21 @@
+{
+ "hud_fuel_frame.png": {
+  "size": [
+   512,
+   128
+  ]
+ },
+ "track_rect_px_in_frame": {
+  "x": 112,
+  "y": 40,
+  "w": 288,
+  "h": 44
+ },
+ "text_rect_px_in_frame": {
+  "x": 396,
+  "y": 30,
+  "w": 100,
+  "h": 68
+ },
+ "note": "TextureProgressBar: under=frame, progress=fill (position at track_rect, fill left->right). Percent label goes in text_rect (centred, ~44px high, white, bold). Swap fill at <=25% low, <=10% critical."
+}

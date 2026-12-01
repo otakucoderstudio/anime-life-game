@@ -38,6 +38,10 @@ const STEER_RATE := 1.6
 const WHEELBASE := 5.5
 const STILL_V := 0.3
 var speed := 0.0
+var hud: CanvasLayer = null   # ui/driving.gd: ignition, pedals, wheel, horn, lights
+var has_gauge := false      # cars have a fuel gauge, the bus does not
+var fuel := 100.0
+var fx: Node = null           # world/vehicle_fx.gd: lamps and sounds for this vehicle
 var steer := 0.0
 var hull_box := AABB()
 var own_rids: Array = []
@@ -65,6 +69,7 @@ func build(pos: Vector3, yaw_deg: float) -> void:
 		var c := Vector3(b.center[0], b.center[1], b.center[2]); var h := Vector3(b.size[0], b.size[1], b.size[2]) * 0.5
 		lo = lo.min(c - h); hi = hi.max(c + h)
 	hull_box = AABB(lo, hi - lo)
+	fx = load("res://world/vehicle_fx.gd").new(); fx.name = "Fx"; add_child(fx); fx.setup("bus_enter", "bus")
 	qshape = BoxShape3D.new(); qshape.size = Vector3(hull_box.size.x - 0.15, 1.6, hull_box.size.z - 0.15)
 	own_rids = [hb.get_rid(), ib.get_rid()]
 
@@ -158,9 +163,9 @@ func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 				_drive(pl, t, dt)
 				if absf(speed) > STILL_V:
 					t.hide_open(); t._open = false
-					t.hint.text = "Drive: stick up / down, left / right"
+					t.hint.text = ("Hold the key to start, then gas and steer" if hud != null else "Drive: stick up / down, left / right")
 					return true
-				t.hint.text = "Drive: stick up / down, left / right"
+				t.hint.text = ("Hold the key to start, then gas and steer" if hud != null else "Drive: stick up / down, left / right")
 			else:
 				_sit_move(pl)
 			t.show_open("Stand up")
@@ -238,6 +243,7 @@ func _start_sit(pl: CharacterBody3D, si: int) -> void:
 	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
 	_lock(pl, true); state = "seated"
 	close_in = -1.0
+	if si == -1 and hud != null: _hud_on(true)
 
 func _sit_move(pl: CharacterBody3D) -> void:
 	var k := clampf(st / SIT_T, 0.0, 1.0); var ks := k * k * (3.0 - 2.0 * k)
@@ -252,7 +258,32 @@ func _stand(pl: CharacterBody3D) -> void:
 	# back into the aisle level with the seat (the driver stands just behind the cab screen)
 	var spot := Vector3(0.0, FLOOR_Y + 0.05, sp[0][2]) if seat_i >= 0 else Vector3(0.0, FLOOR_Y + 0.05, -2.55)
 	speed = 0.0; steer = 0.0
+	if hud != null and hud.active: _hud_on(false)
 	state = "in"; _lock(pl, false); pl.teleport(to_global(spot)); cool = 0.5
+
+func _hud_on(on: bool) -> void:
+	hud.set_active(on, has_gauge)
+	if fx != null: fx.lamps_update(hud)
+	if on:
+		for sg in ["engine_start_requested", "engine_stop_requested", "horn_pressed", "toggled"]:
+			var cb := Callable(self, "_on_" + sg)
+			if not hud.is_connected(sg, cb): hud.connect(sg, cb)
+	elif fx != null: fx.engine(false); fx.lamps_update(hud)
+
+func _on_engine_start_requested() -> void:
+	if hud.active and not hud.engine_on and (not has_gauge or fuel > 0.0):
+		hud.set_engine(true)
+		if fx != null: fx.engine(true)
+
+func _on_engine_stop_requested() -> void:
+	hud.set_engine(false)
+	if fx != null: fx.engine(false)
+
+func _on_horn_pressed() -> void:
+	if fx != null: fx.horn()
+
+func _on_toggled(_w: String) -> void:
+	if fx != null: fx.lamps_update(hud)
 
 func _free_at(xf: Transform3D) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -271,6 +302,19 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 	if t.move.length() > 0.1: v = t.move
 	v = v.limit_length(1.0)
 	var thr := -v.y
+	var brk := false
+	if hud != null:
+		# with the HUD the stick is gone: the engine must be on, gas and brake are buttons, steering is the wheel or the arrows
+		hud.vehicle_speed = speed
+		if fx != null: fx.update(hud, speed, dt)
+		if not hud.engine_on: v = Vector2.ZERO; thr = 0.0
+		else:
+			v = Vector2(hud.steer, 0.0); thr = hud.gas
+			brk = hud.brake > 0.5
+			if has_gauge and fuel <= 0.0: thr = 0.0; _on_engine_stop_requested()
+	if brk:
+		if speed > 0.05: thr = 0.0; speed = move_toward(speed, 0.0, BRAKE * dt)   # braking
+		else: thr = -1.0                                                          # held while stopped: reverse
 	if absf(thr) < 0.1:
 		speed = move_toward(speed, 0.0, COAST * dt)
 	elif thr * speed < 0.0:

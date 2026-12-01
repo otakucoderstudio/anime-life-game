@@ -3,6 +3,7 @@ extends Node3D
 const Builder := preload("res://world/district.gd")
 const PlayerScript := preload("res://player/player.gd")
 var mapfly: CanvasLayer
+var driving: CanvasLayer
 var player: CharacterBody3D
 var district: Node3D
 var far_field: Node3D
@@ -78,12 +79,13 @@ func _ready():
 	add_child(tc)
 	player.touch = tc
 	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
+	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
 	traffic = load("res://world/traffic.gd").new()
 	traffic.name = "Traffic"
 	add_child(traffic)
 	traffic.build(int(Quality.cfg().cars), player)
 	bus = preload("res://world/bus_enter.gd").new(); bus.name = "BusEnter"; add_child(bus)
-	bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
+	bus.hud = driving; bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.TIERS.size()))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
