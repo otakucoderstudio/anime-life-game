@@ -14,7 +14,9 @@ var btn: Button
 var qbtn: Button
 var hint: Label
 var obtn: Button   # "Open" prompt, shown only next to a door
+var obtn2: Button  # second prompt above the first (a bus seat pair: aisle seat and window seat)
 var _open := false
+var _open2 := false
 
 func _origin() -> Vector2:
 	var s := get_viewport().get_visible_rect().size
@@ -33,6 +35,8 @@ func _ready() -> void:
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
 	obtn = Button.new(); obtn.custom_minimum_size = Vector2(260, 96); obtn.visible = false
 	obtn.add_theme_font_size_override("font_size", 30); obtn.button_down.connect(func(): _open = true); add_child(obtn)
+	obtn2 = Button.new(); obtn2.custom_minimum_size = Vector2(260, 96); obtn2.visible = false
+	obtn2.add_theme_font_size_override("font_size", 30); obtn2.button_down.connect(func(): _open2 = true); add_child(obtn2)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -44,6 +48,7 @@ func _layout() -> void:
 	qbtn.position = Vector2(s.x - 260, 104)
 	hint.position = Vector2(24, 24)
 	obtn.position = Vector2(s.x - 300, s.y - 150)
+	obtn2.position = Vector2(s.x - 300, s.y - 260)
 
 func _disc(r: float, col: Color) -> Control:
 	var p := Panel.new(); p.custom_minimum_size = Vector2(r * 2, r * 2); p.size = Vector2(r * 2, r * 2)
@@ -55,7 +60,14 @@ func show_open(text: String) -> void:
 	obtn.text = text; obtn.visible = true
 
 func hide_open() -> void:
-	obtn.visible = false
+	obtn.visible = false; obtn2.visible = false
+
+func show_open2(text: String) -> void:
+	obtn2.text = text; obtn2.visible = true
+
+func take_open2() -> bool:
+	var o := _open2; _open2 = false
+	return o
 
 # true once per tap on the Open button, or while the accept key is held (desktop)
 func take_open() -> bool:

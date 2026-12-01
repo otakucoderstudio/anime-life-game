@@ -22,6 +22,7 @@ var pitch := 0.0
 var body: Node3D = null    # kept for old callers, never created (first person only)
 var skip_frames := 0       # after a teleport the physics server still holds the old transform; skip move_and_slide for 2 steps
 var jump_queued := false
+var ctl := false          # another script (the bus) moves the player and the camera position; look still works
 var _coyote := 0.0
 var _buffer := 0.0
 var _h := Vector2.ZERO     # intended horizontal velocity; move_and_slide zeroes `velocity` against walls, this keeps the push so curbs and steps get climbed
@@ -46,6 +47,12 @@ func request_jump() -> void:
 func _physics_process(dt: float) -> void:
 	if skip_frames > 0:
 		skip_frames -= 1; return
+	if ctl:
+		if touch != null:
+			var lk0: Vector2 = touch.take_look(); yaw -= lk0.x * 0.006; pitch = clampf(pitch - lk0.y * 0.004, -1.35, 1.35)
+			touch.take_jump()
+		cam.global_rotation = Vector3(pitch, yaw, 0)
+		return
 	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if touch != null:
 		if touch.move.length() > 0.1: v = touch.move
