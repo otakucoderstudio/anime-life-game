@@ -529,10 +529,10 @@ func _dashes(c: Dictionary, r: Dictionary, p: float, q: float, h: float) -> void
 		t += 6.0
 
 
-# Hotaru roads v1.2.1 alley pieces (data/alleys_v121.json). Baked into the 80 m far chunks (vertex colours, one draw per chunk as before) with a
+# Hotaru roads v1.2.2 narrow alley pieces (data/alleys_v122.json). Baked into the 80 m far chunks (vertex colours, one draw per chunk as before) with a
 # trimesh collider per chunk so the 0.18 m kerbs are step-ups. Pieces sit at y 0 (far ground visual is y -0.04, collider top -0.05).
 func _alleys(chunks: Dictionary) -> void:
-	var f := FileAccess.open("res://data/alleys_v121.json", FileAccess.READ)
+	var f := FileAccess.open("res://data/alleys_v122.json", FileAccess.READ)
 	if f == null: return
 	var rows: Array = JSON.parse_string(f.get_as_text()).rows
 	var cache := {}

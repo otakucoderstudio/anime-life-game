@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://chwwqw2vq8akg"
-path="res://.godot/imported/road_alley_cross_3p6.glb-1513987b60bb494258bb27d789d249e4.scn"
+uid="uid://k0ox4au28824"
+path="res://.godot/imported/road_alley_n_straight_19p8.glb-0bb32130f8492f5e86b204a43fc505a4.scn"
 
 [deps]
 
-source_file="res://assets/models/roadfit/road_alley_cross_3p6.glb"
-dest_files=["res://.godot/imported/road_alley_cross_3p6.glb-1513987b60bb494258bb27d789d249e4.scn"]
+source_file="res://assets/models/roadfit/road_alley_n_straight_19p8.glb"
+dest_files=["res://.godot/imported/road_alley_n_straight_19p8.glb-0bb32130f8492f5e86b204a43fc505a4.scn"]
 
 [params]
 
