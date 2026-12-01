@@ -1,1 +1,4 @@
-Gold-frame UI set for Anime Life. Original artwork generated for this project; no third-party or Genshin Impact assets.
+Gold-frame UI icon set for Anime Life.
+Author: Marwan Mohamed Fathy
+Tool: original artwork generated programmatically with Python/PIL (vector-style drawing) by an AI assistant. No third-party or Genshin Impact assets.
+Licence: free to use within this game project only.
