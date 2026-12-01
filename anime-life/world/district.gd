@@ -301,6 +301,13 @@ const EXT := {
 	"apartment_a": ["apartment_a", 2.5, "hd", [-0.85, 0.85]],
 	"school": ["school", 6.5, "hd", [-4.5, -1.5]],
 }
+# Hotaru shops v1.4 (round 5): the five core shops resized to their lots. One GLB each: body + two door leaves with a "doors_open" animation, no LOD file.
+# name -> [file, half_depth (door plane is 0.14 m in front of the body), door centre local x]
+const V14 := {
+	"shop_cafe": ["cafe", 3.3, 1.02], "shop_konbini": ["convenience", 3.25, 1.17], "shop_ramen": ["ramen", 2.2, 0.795],
+	"shop_bakery": ["bakery", 2.45, 0.87], "shop_pharmacy": ["pharmacy", 2.65, 1.02],
+}
+var anim_doors: Array = []  # {ap, center(world), st}: 0 closed, 1 opening, 2 open, 3 closing
 const SLIDE := {"konbini": 0.85, "ramen": 0.9, "supermarket": 1.1, "pharmacy": 0.8, "station": 1.1}
 const LOD_DIST := 60.0
 var door_leaves: Array = []  # {node, closed, open, center(world), }
@@ -311,8 +318,11 @@ func _glb(path: String) -> Node3D:
 
 func _place_model(holder: Node3D, l: Dictionary) -> void:
 	var ex = EXT.get(l.name)
+	var v14 = V14.get(l.name)
+	if v14 != null: ex = [v14[0], v14[1], "", []]
 	var inst: Node3D
-	if ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
+	if v14 != null: inst = _glb("res://assets/models/shops_v14/shop_%s_exterior.glb" % v14[0])
+	elif ex != null: inst = _glb("res://assets/models/exteriors_v3/ext_%s_v3.glb" % ex[0])
 	else: inst = _glb("res://assets/models/layout/%s.glb" % l.name)
 	if inst == null:
 		push_warning("missing model " + str(l.name)); return
@@ -321,7 +331,15 @@ func _place_model(holder: Node3D, l: Dictionary) -> void:
 	inst.rotation_degrees.y = l.yaw
 	holder.add_child(inst)
 	var box := _aabb(inst)
-	if ex != null:
+	if v14 != null:
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			if String(g.name).contains("_door_"):
+				g.visibility_range_end = 30.0; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # door leaves are small: no shadow pass, hidden beyond 30 m
+			else: far_nodes.append(g)
+		var ap := inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null:
+			anim_doors.append({"ap": ap, "center": inst.to_global(Vector3(v14[2], 0, -(float(v14[1]) + 0.14))), "st": 0})
+	elif ex != null:
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			g.visibility_range_end = LOD_DIST; g.visibility_range_end_margin = 4.0
 			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
@@ -384,8 +402,17 @@ func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
 
 var player_ref: Node3D
 func _process(delta: float) -> void:
-	if player_ref == null or door_leaves.is_empty(): return
+	if player_ref == null: return
 	var pp := player_ref.global_position
+	for ad in anim_doors:
+		var ap: AnimationPlayer = ad.ap
+		var near: bool = pp.distance_to(ad.center) < 3.5
+		if not ap.is_playing():
+			if ad.st == 1: ad.st = 2
+			elif ad.st == 3: ad.st = 0
+		if near and (ad.st == 0 or ad.st == 3): ap.play("doors_open"); ad.st = 1
+		elif not near and ad.st == 2: ap.play_backwards("doors_open"); ad.st = 3
+	if door_leaves.is_empty(): return
 	for dl in door_leaves:
 		var near: bool = pp.distance_to(dl.center) < 3.5
 		var t: float = move_toward(dl.t, 1.0 if near else 0.0, delta * 2.5)
