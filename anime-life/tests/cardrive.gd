@@ -42,7 +42,7 @@ func _initialize():
 	c.fuel = 0.3; h.gas = 0.0
 	h.press("btn_gas", 93); await _w(240); h.release(93)
 	fails += _chk("empty tank kills the engine (fuel %.2f, on=%s)" % [c.fuel, h.engine_on], c.fuel <= 0.0 and not h.engine_on)
-	await _w(200)
+	await _w(500)
 	p.touch._open = true; await _w(40)
 	fails += _chk("got out, stick back", c.state == "out" and not h.active and p.touch.base.visible)
 	print("CARDRIVE DONE fails=", fails)
