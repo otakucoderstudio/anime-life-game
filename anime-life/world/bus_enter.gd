@@ -25,6 +25,23 @@ var cool := 0.0
 var close_in := -1.0
 var sit_from := Vector3.ZERO
 var sit_to := Vector3.ZERO
+var sit_loc := Vector3.ZERO   # the seat's eye point in bus space: the eye follows the bus while it drives
+var last_by := 0.0
+# Driving (the parked bus is the only one you can drive; the traffic buses are untouched). Kinematic: no physics, a shape test stops it at walls.
+const MAX_V := 11.0
+const MAX_REV := 3.0
+const ACC := 2.8
+const BRAKE := 6.0
+const COAST := 1.5
+const MAX_STEER := 0.5
+const STEER_RATE := 1.6
+const WHEELBASE := 5.5
+const STILL_V := 0.3
+var speed := 0.0
+var steer := 0.0
+var hull_box := AABB()
+var own_rids: Array = []
+var qshape: BoxShape3D
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
@@ -42,6 +59,14 @@ func build(pos: Vector3, yaw_deg: float) -> void:
 	# a closed door leaf in each door gap (same height as the wall, width from door_zones), so nobody walks out sideways; Get off is the only way out
 	for z in d.door_zones: inside_shapes.append(_box(ib, [z.center[0], 1.9, z.center[2]], [0.1, 2.0, z.width]))
 	_set_inside(false)
+	# shape used to test the bus against the world: the hull's outline lifted above curbs (0.55 m), a little smaller than the hull
+	var lo := Vector3(1e9, 1e9, 1e9); var hi := -lo
+	for b in d.city_bus_hull.boxes:
+		var c := Vector3(b.center[0], b.center[1], b.center[2]); var h := Vector3(b.size[0], b.size[1], b.size[2]) * 0.5
+		lo = lo.min(c - h); hi = hi.max(c + h)
+	hull_box = AABB(lo, hi - lo)
+	qshape = BoxShape3D.new(); qshape.size = Vector3(hull_box.size.x - 0.15, 1.6, hull_box.size.z - 0.15)
+	own_rids = [hb.get_rid(), ib.get_rid()]
 
 func _box(body: StaticBody3D, c: Array, s: Array) -> CollisionShape3D:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(s[0], s[1], s[2]); cs.shape = bs
@@ -129,9 +154,17 @@ func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 				st += dt; _sit_move(pl)
 				t.hide_open(); t._open = false
 				return true
-			_sit_move(pl)
+			if seat_i == -1:
+				_drive(pl, t, dt)
+				if absf(speed) > STILL_V:
+					t.hide_open(); t._open = false
+					t.hint.text = "Drive: stick up / down, left / right"
+					return true
+				t.hint.text = "Drive: stick up / down, left / right"
+			else:
+				_sit_move(pl)
 			t.show_open("Stand up")
-			if t.take_open() and cool <= 0.0: _stand(pl)
+			if t.take_open() and cool <= 0.0: t.hint.text = ""; _stand(pl)
 			return true
 	return false
 
@@ -200,13 +233,15 @@ func _start_sit(pl: CharacterBody3D, si: int) -> void:
 	seat_i = si; st = 0.0; cool = 0.5
 	var sp: Array = _seat_pos(si)
 	sit_from = pl.cam.global_position
-	sit_to = to_global(Vector3(sp[1][0], sp[1][1], sp[1][2]))
+	sit_loc = Vector3(sp[1][0], sp[1][1], sp[1][2]); last_by = _yaw(); speed = 0.0; steer = 0.0
+	sit_to = to_global(sit_loc)
 	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
 	_lock(pl, true); state = "seated"
 	close_in = -1.0
 
 func _sit_move(pl: CharacterBody3D) -> void:
 	var k := clampf(st / SIT_T, 0.0, 1.0); var ks := k * k * (3.0 - 2.0 * k)
+	sit_to = to_global(sit_loc)
 	var eye := sit_from.lerp(sit_to, ks)
 	pl.cam.global_position = eye
 	pl.global_position = eye - Vector3(0, pl.EYE, 0)
@@ -216,4 +251,42 @@ func _stand(pl: CharacterBody3D) -> void:
 	var sp: Array = _seat_pos(seat_i)
 	# back into the aisle level with the seat (the driver stands just behind the cab screen)
 	var spot := Vector3(0.0, FLOOR_Y + 0.05, sp[0][2]) if seat_i >= 0 else Vector3(0.0, FLOOR_Y + 0.05, -2.55)
+	speed = 0.0; steer = 0.0
 	state = "in"; _lock(pl, false); pl.teleport(to_global(spot)); cool = 0.5
+
+func _free_at(xf: Transform3D) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = qshape
+	var c := hull_box.get_center()
+	q.transform = xf * Transform3D(Basis.IDENTITY, Vector3(c.x, 0.55 + 0.8, c.z))
+	q.exclude = own_rids + [get_parent().player.get_rid()]
+	q.collision_mask = 1
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+# Driving the parked bus from the driver's seat: stick up = gas, down = brake then reverse, left / right = steer. Stops at walls and buildings.
+func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
+	if st < SIT_T:
+		st += dt; _sit_move(pl); return
+	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if t.move.length() > 0.1: v = t.move
+	v = v.limit_length(1.0)
+	var thr := -v.y
+	if absf(thr) < 0.1:
+		speed = move_toward(speed, 0.0, COAST * dt)
+	elif thr * speed < 0.0:
+		speed = move_toward(speed, 0.0, BRAKE * dt)   # pushing against the way it rolls: brake first
+	else:
+		var tgt := thr * (MAX_V if thr > 0.0 else MAX_REV)
+		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
+	steer = move_toward(steer, v.x * MAX_STEER, STEER_RATE * dt)
+	if absf(speed) > 0.01:
+		var xf := global_transform
+		var dy := -(speed / WHEELBASE) * tan(steer) * dt
+		var nxf := Transform3D(Basis(Vector3.UP, dy) * xf.basis, xf.origin + (-xf.basis.z) * speed * dt)
+		if _free_at(nxf) or not _free_at(xf):
+			global_transform = nxf
+		else:
+			speed = 0.0
+	var by := _yaw()
+	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
+	_sit_move(pl)
