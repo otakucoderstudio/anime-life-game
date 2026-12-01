@@ -58,11 +58,11 @@ func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
 	base.position = _origin() - Vector2(BASE_D, BASE_D) * 0.5
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
-	btn.position = Vector2(s.x - BTN_D - 30, 24)
+	btn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)   # jump sits at the bottom right, under the thumb; interact prompts stack above it
 	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
 	hint.position = Vector2(24, 24)
-	obtn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)
-	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
+	obtn.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
+	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 3.0 * BTN_D - 58)
 
 func _t(nm: String) -> Texture2D:
 	if not _tex.has(nm): _tex[nm] = load(UI + nm + ".png")
