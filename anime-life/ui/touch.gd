@@ -23,6 +23,12 @@ var obtn: Button   # "Open" prompt, shown only next to a door
 var obtn2: Button  # second prompt above the first (a bus seat pair: aisle seat and window seat)
 var _open := false
 var _open2 := false
+var extra: Node = null   # the map/fly layer: its controls (map, Fly, Up, Down) must not start the stick or the look drag
+func _on_extra(pos: Vector2) -> bool:
+	if extra == null: return false
+	for c in extra.excl:
+		if c.visible and c.get_global_rect().grow(8).has_point(pos): return true
+	return false
 
 func _origin() -> Vector2:
 	var s := get_viewport().get_visible_rect().size
@@ -115,6 +121,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var pos: Vector2 = e.position
 		if e.pressed:
+			if _on_extra(pos): return
 			if pos.x < half and _stick_id == -1:
 				_stick_id = e.index; _stick_look(true); _stick_to(pos)
 			elif pos.x >= half and _look_id == -1 and not (btn.get_global_rect().grow(10).has_point(pos) or qbtn.get_global_rect().grow(10).has_point(pos) or (obtn.visible and obtn.get_global_rect().grow(10).has_point(pos)) or (obtn2.visible and obtn2.get_global_rect().grow(10).has_point(pos))):

@@ -31,17 +31,29 @@ var _jumping := false
 var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so curbs do not pop the view
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
+var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
+var fly_vert := 0.0
+var _cs: CollisionShape3D
+const FLY_SPEED := 16.0
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE: jump_queued = true
 func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3 * K; cap.height = 1.7 * K
-	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs)
+	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs); _cs = cs
 	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
 	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
 	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_t = 0.0
+func set_fly(on: bool) -> void:
+	fly = on
+	_cs.set_deferred("disabled", on)
+	velocity = Vector3.ZERO; _h = Vector2.ZERO
+	if not on:   # land on whatever is below (ground, roof, deck) so the walker never starts inside geometry
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.5, 0), global_position + Vector3(0, -400, 0))
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		teleport(hit.position + Vector3(0, 0.1, 0) if not hit.is_empty() else Vector3(global_position.x, 0.1, global_position.z))
 func request_jump() -> void:
 	jump_queued = true
 func _physics_process(dt: float) -> void:
@@ -52,6 +64,17 @@ func _physics_process(dt: float) -> void:
 			var lk0: Vector2 = touch.take_look(); yaw -= lk0.x * 0.006; pitch = clampf(pitch - lk0.y * 0.004, -1.35, 1.35)
 			touch.take_jump()
 		cam.global_rotation = Vector3(pitch, yaw, 0)
+		return
+	if fly:
+		var fv := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+		if touch != null:
+			if touch.move.length() > 0.1: fv = touch.move
+			var lkf: Vector2 = touch.take_look(); yaw -= lkf.x * 0.006; pitch = clampf(pitch - lkf.y * 0.004, -1.35, 1.35)
+			touch.take_jump()
+		var fb := Basis.from_euler(Vector3(pitch, yaw, 0))
+		global_position += (fb * Vector3(fv.x, 0, fv.y).limit_length(1.0) + Vector3(0, fly_vert, 0)) * FLY_SPEED * dt
+		_cam_y = global_position.y
+		cam.global_position = global_position + Vector3(0, EYE, 0); cam.global_rotation = Vector3(pitch, yaw, 0)
 		return
 	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if touch != null:
