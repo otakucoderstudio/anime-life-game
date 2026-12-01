@@ -36,7 +36,8 @@
     155,
     8.2
    ],
-   "triangles": 248
+   "triangles": 296,
+   "morph_targets": []
   },
   {
    "id": "phone_02",
@@ -71,7 +72,8 @@
     132,
     8.6
    ],
-   "triangles": 232
+   "triangles": 272,
+   "morph_targets": []
   },
   {
    "id": "phone_03",
@@ -106,7 +108,8 @@
     153,
     8.0
    ],
-   "triangles": 244
+   "triangles": 296,
+   "morph_targets": []
   },
   {
    "id": "phone_04",
@@ -141,7 +144,8 @@
     150,
     9.2
    ],
-   "triangles": 228
+   "triangles": 272,
+   "morph_targets": []
   },
   {
    "id": "phone_05",
@@ -176,7 +180,8 @@
     148,
     9.6
    ],
-   "triangles": 228
+   "triangles": 360,
+   "morph_targets": []
   },
   {
    "id": "phone_06",
@@ -211,7 +216,11 @@
     160,
     6.4
    ],
-   "triangles": 366
+   "triangles": 426,
+   "morph_targets": [
+    "fold_half",
+    "fold_closed"
+   ]
   },
   {
    "id": "phone_07",
@@ -246,7 +255,11 @@
     82,
     7.2
    ],
-   "triangles": 276
+   "triangles": 324,
+   "morph_targets": [
+    "fold_half",
+    "fold_closed"
+   ]
   },
   {
    "id": "phone_08",
@@ -281,7 +294,8 @@
     168,
     15.5
    ],
-   "triangles": 382
+   "triangles": 414,
+   "morph_targets": []
   },
   {
    "id": "phone_09",
@@ -316,7 +330,8 @@
     176,
     10.5
    ],
-   "triangles": 472
+   "triangles": 488,
+   "morph_targets": []
   },
   {
    "id": "phone_10",
@@ -351,7 +366,8 @@
     158,
     5.1
    ],
-   "triangles": 232
+   "triangles": 272,
+   "morph_targets": []
   },
   {
    "id": "phone_11",
@@ -386,7 +402,8 @@
     108,
     17
    ],
-   "triangles": 341
+   "triangles": 349,
+   "morph_targets": []
   },
   {
    "id": "phone_12",
@@ -421,7 +438,8 @@
     118,
     15
    ],
-   "triangles": 341
+   "triangles": 349,
+   "morph_targets": []
   },
   {
    "id": "phone_13",
@@ -456,7 +474,8 @@
     162,
     9.8
    ],
-   "triangles": 260
+   "triangles": 438,
+   "morph_targets": []
   },
   {
    "id": "phone_14",
@@ -491,7 +510,8 @@
     170,
     8.6
    ],
-   "triangles": 232
+   "triangles": 280,
+   "morph_targets": []
   },
   {
    "id": "phone_15",
@@ -526,7 +546,8 @@
     128,
     12.5
    ],
-   "triangles": 492
+   "triangles": 500,
+   "morph_targets": []
   },
   {
    "id": "phone_16",
@@ -561,7 +582,8 @@
     120,
     13
    ],
-   "triangles": 364
+   "triangles": 372,
+   "morph_targets": []
   },
   {
    "id": "phone_17",
@@ -596,7 +618,10 @@
     120,
     18
    ],
-   "triangles": 298
+   "triangles": 346,
+   "morph_targets": [
+    "slide_closed"
+   ]
   },
   {
    "id": "phone_18",
@@ -631,7 +656,8 @@
     160,
     7.6
    ],
-   "triangles": 228
+   "triangles": 280,
+   "morph_targets": []
   },
   {
    "id": "phone_19",
@@ -666,7 +692,11 @@
     78,
     7.8
    ],
-   "triangles": 276
+   "triangles": 324,
+   "morph_targets": [
+    "fold_half",
+    "fold_closed"
+   ]
   },
   {
    "id": "phone_20",
@@ -701,7 +731,8 @@
     170,
     9.4
    ],
-   "triangles": 472
+   "triangles": 488,
+   "morph_targets": []
   }
  ]
 }
