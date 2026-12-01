@@ -31,7 +31,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if FILES.has(k):
 		var inst: Node3D = load(FILES[k]).instantiate(); add_child(inst)
 		var bb := _bounds(inst, inst)
-		if k == "school": _patch_school_wall()
+		#v1.1 model closes the wall: patch off
 		if k == "home":
 			_home_upstairs()
 			_ceiling(bb.position.x, bb.end.x, bb.position.z, bb.end.z, 2.55, [[-4.3, -3.3, -1.34, 1.3]], "CeilingGround")
