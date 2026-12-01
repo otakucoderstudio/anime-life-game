@@ -7,7 +7,9 @@ func _initialize():
 	m.player.set_physics_process(false)
 	for dr in m.doors:
 		m.player.global_position = Vector3(dr.p[0], 0.1, dr.p[2])
-		for i in 12: await physics_frame
+		for i in 12:
+			m.player.touch._open = true  # tap the Open button (Space/accept no longer opens doors)
+			await physics_frame
 		var ok_in: bool = (m.inside_kind == dr.kind)
 		var cam: Camera3D = m.player.cam
 		if ok_in:
@@ -24,6 +26,8 @@ func _initialize():
 			root.get_viewport().get_texture().get_image().save_png("/tmp/al_in_%s.png" % dr.kind)
 			# walk to the exit: teleport next to the door wall inside
 			m.player.global_position = m.interior.global_position + Vector3(sp.door_x, 0.1, -float(sp.hz) + 0.2)
-			for i in 4: await process_frame
+			for i in 6:
+				m.player.touch._open = true
+				await process_frame
 		print("DOOR ", dr.kind, " entered=", ok_in, " exited=", m.inside_kind == "", " pos=", m.player.global_position)
 	quit()
