@@ -146,3 +146,6 @@ func _climb(body: StaticBody3D, c: Dictionary) -> void:
 	cs.transform = xf * Transform3D(Basis(Vector3.RIGHT, ang), (a + b) / 2.0 - up * 0.15); body.add_child(cs)
 	var ls := CollisionShape3D.new(); var lb := BoxShape3D.new(); lb.size = Vector3(0.9, 0.1, 0.6); ls.shape = lb
 	ls.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, -1.35)); body.add_child(ls)
+	# end guard rail across the far end of the landing (Hotaru v2.1 collider: center [0, 2.04, -1.65], size [0.9, 0.99, 0.07])
+	var gs := CollisionShape3D.new(); var gb := BoxShape3D.new(); gb.size = Vector3(0.9, 0.99, 0.07); gs.shape = gb
+	gs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 2.04, -1.65)); body.add_child(gs)

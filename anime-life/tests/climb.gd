@@ -64,5 +64,12 @@ func _initialize():
 	var pl: Vector3 = p.global_position
 	var pl_ok: bool = pl.z < oz - 4.0 and absf(pl.y + 4.0) < 0.12
 	print("CLIMB walk along the platform past the piece: ", pl, " ", "PASS" if pl_ok else "FAIL"); if not pl_ok: fails += 1
+	# 6. end guard: walking on along -Z from the landing must stop at the railing, not drop to the track bed
+	p.teleport(Vector3(ox, -3.95, oz - 1.1)); p.yaw = 0.0; await _w(8)
+	await _hold("ui_up", 120)
+	var gd: Vector3 = p.global_position
+	var g_ok: bool = absf(gd.y + 4.0) < 0.12 and gd.z > oz - 1.66 and gd.z < oz - 1.2
+	print("CLIMB end guard stops the walk at ", gd, " ", "PASS" if g_ok else "FAIL"); if not g_ok: fails += 1
+	await _shot("6_guard")
 	print("CLIMB DONE fails=", fails)
 	quit()
