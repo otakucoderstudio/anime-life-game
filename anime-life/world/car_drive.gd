@@ -1,7 +1,7 @@
 extends Node3D
 # One parked Hotaru car_hatch the player can enter (Enter prompt at the door), start with the key, and drive. Same HUD as the bus plus a fuel gauge in percent.
 # Kinematic like the bus: no physics, a shape test stops it at walls. Fuel drains by distance and a little at idle; at 0 the engine dies. No refuel yet.
-const GLB := "res://assets/models/vehicles/car_hatch_v3_sky.glb"
+const GLB := "res://assets/models/vehicles/car_hatch_v41_sky.glb"
 const MAX_V := 16.0
 const MAX_REV := 4.0
 const ACC := 4.5

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dfbg4ryr0rs6d"
-path="res://.godot/imported/car_hatch_v3_sky.glb-bc726886e6feaf8d2a76486f030b975f.scn"
+uid="uid://bmoqu2i5bcfjc"
+path="res://.godot/imported/car_hatch_v41_sky.glb-1fcb6ce22231f7f4a2a49673f0ed79a9.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/car_hatch_v3_sky.glb"
-dest_files=["res://.godot/imported/car_hatch_v3_sky.glb-bc726886e6feaf8d2a76486f030b975f.scn"]
+source_file="res://assets/models/vehicles/car_hatch_v41_sky.glb"
+dest_files=["res://.godot/imported/car_hatch_v41_sky.glb-1fcb6ce22231f7f4a2a49673f0ed79a9.scn"]
 
 [params]
 

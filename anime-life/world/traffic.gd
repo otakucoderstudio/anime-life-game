@@ -63,7 +63,7 @@ func build(count: int, player_node: Node3D) -> void:
 			var mp: String = DIR + model + lv[2] + ".glb"
 			if lv[2] == "":
 				# Hotaru vehicles round 4: hatchback v3 (3 colourways) on all tiers, bus v11 (9k tris, 5 surfaces) on High only; the old bus stays on Economy and Balanced
-				if model == "car_hatch": mp = DIR + "car_hatch_v3_%s.glb" % ["coral", "cream", "sky"][i % 3]
+				if model == "car_hatch": mp = DIR + "car_hatch_v41_%s.glb" % ["coral", "cream", "sky"][i % 3]
 				elif model == "bus_city" and bool(Quality.cfg().get("bus_v11", false)): mp = DIR + "bus_city_v11.glb"
 			var ps = load(mp)
 			if ps == null: continue
