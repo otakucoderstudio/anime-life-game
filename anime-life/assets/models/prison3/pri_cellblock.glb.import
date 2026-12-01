@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bjgss1lecr438"
-path="res://.godot/imported/pri_cellblock_b.glb-3a3e3410db78f4883ad29fb2c459020c.scn"
+uid="uid://02di6t2n0lbk"
+path="res://.godot/imported/pri_cellblock.glb-7757422392d7f63911500d3821a8c814.scn"
 
 [deps]
 
-source_file="res://assets/models/prison/pri_cellblock_b.glb"
-dest_files=["res://.godot/imported/pri_cellblock_b.glb-3a3e3410db78f4883ad29fb2c459020c.scn"]
+source_file="res://assets/models/prison3/pri_cellblock.glb"
+dest_files=["res://.godot/imported/pri_cellblock.glb-7757422392d7f63911500d3821a8c814.scn"]
 
 [params]
 

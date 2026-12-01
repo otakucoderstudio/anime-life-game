@@ -27,10 +27,6 @@ const MODELS := [
 	["mil_watchtower", -220.0, 112.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 112.0, 0.0, true, "military"],
 	["mil_watchtower", -220.0, 200.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 200.0, 0.0, true, "military"],
 	
-	["pri_cellblock_a", -72.5, 198.0, 0.0, true, "prison"], ["pri_cellblock_b", -39.0, 198.0, 0.0, true, "prison"], ["pri_wing", -14.0, 205.0, 0.0, true, "prison"],
-	["pri_workshop", -72.5, 217.5, 0.0, true, "prison"],
-	["pri_watchtower", -95.0, 182.0, 0.0, true, "prison"], ["pri_watchtower", -5.0, 182.0, 0.0, true, "prison"],
-	["pri_watchtower", -95.0, 226.0, 0.0, true, "prison"], ["pri_watchtower", -5.0, 226.0, 0.0, true, "prison"],
 	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -155.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
@@ -326,7 +322,7 @@ func _house_multimeshes() -> void:
 			add_child(mmi); far_nodes.append([mmi, 0.75 if key.begins_with("inf") else 1.0]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
-const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0], ["pri", -95.0, -5.0, 182.0, 226.0, -50.0, 182.0]]
+const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
 func _walls() -> void:
 	for z in ZONES:
 		var kit: String = z[0]
@@ -479,6 +475,7 @@ func _props() -> void:
 		pm.free()
 	_lights_v2(body)
 	_far_shops(body)
+	_prison(body)
 	_mountains(body)
 	_scatter(body)
 	add_child(body)
@@ -504,6 +501,39 @@ func _mountains(body: StaticBody3D) -> void:
 		var cs := CollisionShape3D.new(); cs.shape = bs
 		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(core.center[0], core.center[1], core.center[2]))
 		body.add_child(cs)
+
+# Hotaru prison kit v3 (data/prison_v3.json). Walls and watchtowers are one MultiMesh each (1 draw), the gate and three buildings are single models. Box colliders per model from the kit's colliders.json.
+func _prison(body: StaticBody3D) -> void:
+	var f := FileAccess.open("res://data/prison_v3.json", FileAccess.READ)
+	if f == null: return
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	var multi := {}
+	for r in d["rows"]:
+		var ps = load("res://assets/models/prison3/%s.glb" % r[0])
+		if ps == null: continue
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), Vector3(r[1], 0.0, r[2]))
+		for b in d["colliders"].get(r[0], []):
+			var bs := BoxShape3D.new(); bs.size = Vector3(b.s[0], b.s[1], b.s[2])
+			var cs := CollisionShape3D.new(); cs.shape = bs
+			cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.c[0], b.c[1], b.c[2])); body.add_child(cs)
+		if r[0] == "pri_wall" or r[0] == "pri_watchtower":
+			if not multi.has(r[0]): multi[r[0]] = []
+			multi[r[0]].append(xf)
+			continue
+		var inst: Node3D = (ps as PackedScene).instantiate(); inst.name = String(r[0]); inst.transform = xf; add_child(inst); stats.models += 1
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 2.0])
+	for k in multi:
+		var sn: Node3D = (load("res://assets/models/prison3/%s.glb" % k) as PackedScene).instantiate()
+		var mesh: Mesh = null
+		for g in sn.find_children("*", "MeshInstance3D", true, false): mesh = (g as MeshInstance3D).mesh
+		sn.queue_free()
+		if mesh == null: continue
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = multi[k].size()
+		for i in multi[k].size(): mm.set_instance_transform(i, multi[k][i])
+		var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.name = "Prison_" + k; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.custom_aabb = AABB(Vector3(-60, -2, 180), Vector3(60, 16, 48))
+		add_child(mmi); far_nodes.append([mmi, 2.0]); stats.models += 1
 
 func _far_shops(body: StaticBody3D) -> void:
 	var f := FileAccess.open("res://data/shops_far.json", FileAccess.READ)

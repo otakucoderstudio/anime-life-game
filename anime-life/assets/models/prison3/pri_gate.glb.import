@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://hlt7qj8gkcvd"
-path="res://.godot/imported/pri_watchtower.glb-55e667b9ae61f963253a90e8e09a975d.scn"
+uid="uid://dqw5bf1s5ujhu"
+path="res://.godot/imported/pri_gate.glb-c204f94086ce8df50984048e5bda8ece.scn"
 
 [deps]
 
-source_file="res://assets/models/prison/pri_watchtower.glb"
-dest_files=["res://.godot/imported/pri_watchtower.glb-55e667b9ae61f963253a90e8e09a975d.scn"]
+source_file="res://assets/models/prison3/pri_gate.glb"
+dest_files=["res://.godot/imported/pri_gate.glb-c204f94086ce8df50984048e5bda8ece.scn"]
 
 [params]
 
