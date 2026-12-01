@@ -1,0 +1,94 @@
+{
+ "note": "Hotaru placement_mountains_v2 minus the (-300,127.5) foothill, which overlaps the existing hill_r40 at (-300,108). Colliders are mountain_colliders.json core boxes (approximate, unwalkable).",
+ "rows": [
+  [
+   "mtn_massif_shoulder_40",
+   -197.5,
+   200.5,
+   270.0
+  ],
+  [
+   "mtn_massif_ridge_60",
+   -147.0,
+   200.5,
+   90.0
+  ],
+  [
+   "mtn_massif_ridge_60",
+   185.0,
+   200.5,
+   90.0
+  ],
+  [
+   "mtn_massif_ridge_60",
+   245.0,
+   195.0,
+   90.0
+  ],
+  [
+   "mtn_massif_peak_60",
+   305.0,
+   195.0,
+   90.0
+  ],
+  [
+   "mtn_massif_ridge_60",
+   365.0,
+   195.0,
+   90.0
+  ],
+  [
+   "mtn_massif_peak_60",
+   419.0,
+   195.0,
+   90.0
+  ],
+  [
+   "mtn_massif_shoulder_40",
+   419.0,
+   92.25,
+   180.0
+  ]
+ ],
+ "cores": {
+  "mtn_massif_peak_60": {
+   "id": "core",
+   "center": [
+    0,
+    19.2,
+    0
+   ],
+   "size": [
+    33.6,
+    38.4,
+    42.0
+   ]
+  },
+  "mtn_massif_ridge_60": {
+   "id": "core",
+   "center": [
+    0,
+    12.6,
+    0
+   ],
+   "size": [
+    30.8,
+    25.2,
+    42.0
+   ]
+  },
+  "mtn_massif_shoulder_40": {
+   "id": "core",
+   "center": [
+    0,
+    6.6,
+    0
+   ],
+   "size": [
+    28.0,
+    13.2,
+    28.0
+   ]
+  }
+ }
+}
