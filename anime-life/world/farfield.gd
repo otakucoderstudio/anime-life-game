@@ -478,7 +478,42 @@ func _props() -> void:
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
 		pm.free()
 	_lights_v2(body)
+	_scatter(body)
 	add_child(body)
+
+# PROCEDURAL scatter (not a Hotaru placement): grass and rocks on the empty park lawn (map_v4 park zone x 9..61, z -20..-1, inset 3 m from roads).
+# Fixed seed, one MultiMesh per kind, large rocks get thin cylinder colliders. Economy builds only clump + small rock (2 draws).
+const SCATTER_RECT := Rect2(12.0, -17.0, 46.0, 14.0)
+const SCATTER := [["grass_clump", 70, 0.8, 1.3, true], ["rock_small", 16, 0.8, 1.4, true], ["grass_tuft", 160, 0.8, 1.4, false], ["rock_large", 7, 0.8, 1.2, false]]   # kind, count, scale min, scale max, on Economy
+func _scatter(body: StaticBody3D) -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 4242
+	var econ: bool = Quality.tier == 0
+	var rocks: Array = []
+	for sp in SCATTER:
+		if econ and not sp[4]: continue
+		var pm := _glb_mesh("res://assets/models/props/prop_%s.glb" % sp[0])
+		if pm == null: continue
+		var n: int = sp[1]; var is_rock: bool = String(sp[0]).begins_with("rock")
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = n
+		var big: bool = sp[0] == "rock_large"
+		for i in n:
+			var pos := Vector2.ZERO; var ok := false
+			for tries in 30:
+				pos = Vector2(rng.randf_range(SCATTER_RECT.position.x, SCATTER_RECT.end.x), rng.randf_range(SCATTER_RECT.position.y, SCATTER_RECT.end.y))
+				ok = true
+				if is_rock:
+					for q in rocks:
+						if pos.distance_to(q) < 4.0: ok = false; break
+				if ok: break
+			var sc: float = rng.randf_range(sp[2], sp[3])
+			if is_rock: rocks.append(pos)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sc), Vector3(pos.x, 0.0, pos.y)))
+			if big:
+				var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = 0.95 * sc; sh.height = 1.0; cs.shape = sh
+				cs.position = Vector3(pos.x, 0.5, pos.y); body.add_child(cs)
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "Scatter_" + String(sp[0]); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi); far_nodes.append([mmi, 0.9]); stats.models += 1
+		pm.free()
 
 # Lights v2: 253 poles in 4 designs, one day MultiMesh and one night MultiMesh per design (10 draws at most; only the lit state is visible).
 # Each lamp has a switch offset (-20..+20 min). Night MM is sorted ascending, day MM descending, so "lamps on" is always a prefix: stagger without per-instance work.
