@@ -673,5 +673,338 @@
    }
   ],
   "note": "origin at waterline: place at world y=-0.35 (deck top then 0.75). Door opening 0.9 wide x 2.0 high on +X side of wheelhouse. Rails/fenders/mast not collidable. Interior floor = deck."
+ },
+ "mar_lighthouse_small": {
+  "boxes": [
+   {
+    "id": "tower",
+    "center": [
+     0,
+     5.1,
+     0
+    ],
+    "size": [
+     3.2,
+     10.2,
+     3.2
+    ]
+   }
+  ]
+ },
+ "mar_kiosk_bait": {
+  "boxes": [
+   {
+    "id": "body",
+    "center": [
+     0,
+     1.4,
+     0.2
+    ],
+    "size": [
+     3.6,
+     2.5,
+     2.4
+    ]
+   },
+   {
+    "id": "counter",
+    "center": [
+     0,
+     0.6,
+     -1.12
+    ],
+    "size": [
+     3.6,
+     0.9,
+     0.5
+    ]
+   }
+  ]
+ },
+ "mar_toilet_block": {
+  "boxes": [
+   {
+    "id": "body",
+    "center": [
+     0,
+     1.55,
+     0
+    ],
+    "size": [
+     5.6,
+     2.8,
+     3.0
+    ]
+   }
+  ]
+ },
+ "mar_shelter_open": {
+  "boxes": [
+   {
+    "id": "posts_back",
+    "center": [
+     0,
+     1.3,
+     1.35
+    ],
+    "size": [
+     4.6,
+     1.5,
+     0.1
+    ]
+   },
+   {
+    "id": "bench",
+    "center": [
+     0,
+     0.35,
+     1.0
+    ],
+    "size": [
+     4.0,
+     0.5,
+     0.5
+    ]
+   }
+  ]
+ },
+ "mar_gantry_crane": {
+  "boxes": [
+   {
+    "id": "leg_a",
+    "center": [
+     -1.6,
+     2.5,
+     0
+    ],
+    "size": [
+     0.4,
+     5.0,
+     0.4
+    ]
+   },
+   {
+    "id": "leg_b",
+    "center": [
+     1.6,
+     2.5,
+     0
+    ],
+    "size": [
+     0.4,
+     5.0,
+     0.4
+    ]
+   },
+   {
+    "id": "leg_c",
+    "center": [
+     -1.6,
+     2.5,
+     2.0
+    ],
+    "size": [
+     0.4,
+     5.0,
+     0.4
+    ]
+   },
+   {
+    "id": "leg_d",
+    "center": [
+     1.6,
+     2.5,
+     2.0
+    ],
+    "size": [
+     0.4,
+     5.0,
+     0.4
+    ]
+   }
+  ]
+ },
+ "mar_rail_quay_5": {
+  "boxes": [
+   {
+    "id": "rail",
+    "center": [
+     0,
+     0.55,
+     0
+    ],
+    "size": [
+     5.0,
+     1.1,
+     0.15
+    ]
+   }
+  ]
+ },
+ "mar_prop_lamp_post": {
+  "boxes": [
+   {
+    "id": "pole",
+    "center": [
+     0,
+     2.25,
+     0
+    ],
+    "size": [
+     0.3,
+     4.5,
+     0.3
+    ]
+   }
+  ]
+ },
+ "mar_prop_bench": {
+  "boxes": [
+   {
+    "id": "bench",
+    "center": [
+     0,
+     0.5,
+     0.05
+    ],
+    "size": [
+     1.8,
+     1.0,
+     0.5
+    ]
+   }
+  ]
+ },
+ "mar_prop_bin": {
+  "boxes": [
+   {
+    "id": "bin",
+    "center": [
+     0,
+     0.45,
+     0
+    ],
+    "size": [
+     0.64,
+     0.9,
+     0.64
+    ]
+   }
+  ]
+ },
+ "mar_prop_fish_boxes": {
+  "boxes": [
+   {
+    "id": "stack",
+    "center": [
+     0,
+     0.32,
+     0
+    ],
+    "size": [
+     2.06,
+     0.64,
+     0.5
+    ]
+   }
+  ]
+ },
+ "mar_prop_dinghy": {
+  "boxes": [
+   {
+    "id": "hull",
+    "center": [
+     0,
+     0.4,
+     0
+    ],
+    "size": [
+     1.3,
+     0.8,
+     3.2
+    ]
+   }
+  ]
+ },
+ "mar_prop_mooring_post": {
+  "boxes": [
+   {
+    "id": "post",
+    "center": [
+     0,
+     0.5,
+     0
+    ],
+    "size": [
+     0.5,
+     1.0,
+     0.5
+    ]
+   }
+  ]
+ },
+ "mar_sign_harbour": {
+  "boxes": [
+   {
+    "id": "board",
+    "center": [
+     0,
+     1.3,
+     0
+    ],
+    "size": [
+     3.2,
+     2.6,
+     0.2
+    ]
+   }
+  ]
+ },
+ "mar_prop_boat_trailer": {
+  "boxes": [
+   {
+    "id": "body",
+    "center": [
+     0,
+     0.7,
+     0
+    ],
+    "size": [
+     1.8,
+     1.4,
+     5.0
+    ]
+   }
+  ]
+ },
+ "mar_trawler_a_v2": {
+  "boxes": [
+   {
+    "id": "hull_deck",
+    "center": [
+     0,
+     -0.05,
+     0
+    ],
+    "size": [
+     3.2,
+     2.3,
+     8.0
+    ]
+   },
+   {
+    "id": "deckhouse",
+    "center": [
+     0,
+     2.2,
+     1.9
+    ],
+    "size": [
+     2.1,
+     2.2,
+     2.8
+    ]
+   }
+  ]
  }
 }
