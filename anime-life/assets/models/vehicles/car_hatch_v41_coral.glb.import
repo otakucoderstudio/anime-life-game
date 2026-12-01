@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bgyf4omjel5gi"
-path="res://.godot/imported/car_hatch_v3_coral.glb-de485924e9ca874cbb9d6928e57b4409.scn"
+uid="uid://o8pxdacbs4di"
+path="res://.godot/imported/car_hatch_v41_coral.glb-0ccfe5b0bc76ac67a12ca8c0791c8d24.scn"
 
 [deps]
 
-source_file="res://assets/models/vehicles/car_hatch_v3_coral.glb"
-dest_files=["res://.godot/imported/car_hatch_v3_coral.glb-de485924e9ca874cbb9d6928e57b4409.scn"]
+source_file="res://assets/models/vehicles/car_hatch_v41_coral.glb"
+dest_files=["res://.godot/imported/car_hatch_v41_coral.glb-0ccfe5b0bc76ac67a12ca8c0791c8d24.scn"]
 
 [params]
 
