@@ -479,11 +479,32 @@ func _props() -> void:
 		pm.free()
 	_lights_v2(body)
 	_far_shops(body)
+	_mountains(body)
 	_scatter(body)
 	add_child(body)
 
 # Far-field shops (Hotaru placement_r1: barber, electronics, clothing, bookstore) and the phone shop v1.2 exterior with its two doors.
 # Static scene instances (body + door leaves, doors stay closed, no animation, no interior wired). Body collider = mesh bounds with the front apron/awning left out.
+# Hotaru mountains v1.4 (round 4) south barrier and east foothill, placement_mountains_v2 (data/mountains.json). One mesh per piece, no shadows, seen from far away; colliders are the approximate core boxes.
+func _mountains(body: StaticBody3D) -> void:
+	var f := FileAccess.open("res://data/mountains.json", FileAccess.READ)
+	if f == null: return
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	for r in d["rows"]:
+		var ps = load("res://assets/models/mountains/%s.glb" % r[0])
+		if ps == null: continue
+		var inst: Node3D = (ps as PackedScene).instantiate()
+		inst.name = "Mtn_%s_%d" % [r[0], int(r[1])]; inst.position = Vector3(r[1], 0.0, r[2]); inst.rotation_degrees.y = float(r[3])
+		add_child(inst)
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; far_nodes.append([g, 4.0])
+		stats.models += 1
+		var core: Dictionary = d["cores"][r[0]]
+		var bs := BoxShape3D.new(); bs.size = Vector3(core.size[0], core.size[1], core.size[2])
+		var cs := CollisionShape3D.new(); cs.shape = bs
+		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(core.center[0], core.center[1], core.center[2]))
+		body.add_child(cs)
+
 func _far_shops(body: StaticBody3D) -> void:
 	var f := FileAccess.open("res://data/shops_far.json", FileAccess.READ)
 	if f == null: return
