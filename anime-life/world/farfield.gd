@@ -426,11 +426,12 @@ func _roadfx() -> void:
 		body.position = RoadFx.TOWER + Vector3(0, 40.5, 0); body.add_child(cs2); add_child(body)
 
 # onsen lot ONS1 + pond + backdrop hills (Hotaru onsen kit v1). Hills are half buried and use the mesh as collider (gentle domes).
-const ONSEN := [["ons_bathhouse", -273.5, 194.0, 180.0, "box", 2.0], ["ons_pond", -270.0, 205.0, 0.0, "tri", 2.0],
-	["hill_r40", -292.0, 142.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
+# Hotaru placement r1 + hills v1.5: onsen on ONS1_NEW (replaces the old bathhouse and pond), ryokan (trim: the full one is 30x23 m and does not fit RYO1) and cabin, fronts toward +X
+const ONSEN := [["hills_onsen_exterior", -273.47, 192.38, 270.0, "box", 2.0, "hills"], ["hills_ryokan_exterior", -275.53, 163.97, 270.0, "box", 2.0, "hills"], ["hills_cabin_exterior", -300.5, 194.11, 270.0, "box", 2.0, "hills"],
+	["hill_r40", -300.0, 108.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
 func _onsen() -> void:
 	for o in ONSEN:
-		var ps = load("res://assets/models/onsen/%s.glb" % o[0])
+		var ps = load("res://assets/models/%s/%s.glb" % [o[6] if o.size() > 6 else "onsen", o[0]])
 		if ps == null: continue
 		var n: Node3D = ps.instantiate(); n.position = Vector3(o[1], 0, o[2]); n.rotation_degrees.y = o[3]; add_child(n); stats.models += 1
 		for g in n.find_children("*", "GeometryInstance3D", true, false):
@@ -443,7 +444,7 @@ func _onsen() -> void:
 				aabb = ab if first else aabb.merge(ab); first = false
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			var sz := aabb.size; if int(o[3]) % 180 == 90: sz = Vector3(sz.z, sz.y, sz.x)
-			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]); body.add_child(cs); add_child(body)
+			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]) + Basis(Vector3.UP, deg_to_rad(float(o[3]))) * Vector3(aabb.get_center().x, 0, aabb.get_center().z); body.add_child(cs); add_child(body)
 
 # Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
 const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
