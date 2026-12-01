@@ -457,6 +457,7 @@ func _props() -> void:
 	var rows: Array = JSON.parse_string(f.get_as_text())["props"]
 	var by := {}
 	for r in rows:
+		if r[0] == "prop_streetlight" and not (r[1] > -140.0 and r[1] < 140.0 and r[3] > -140.0 and r[3] < 40.0): continue   # replaced by lights v2 outside the core
 		if not by.has(r[0]): by[r[0]] = []
 		by[r[0]].append(r)
 	var body := StaticBody3D.new(); body.name = "PropColliders"
@@ -476,7 +477,58 @@ func _props() -> void:
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "Props_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
 		pm.free()
+	_lights_v2(body)
 	add_child(body)
+
+# Lights v2: 253 poles in 4 designs, one day MultiMesh and one night MultiMesh per design (10 draws at most; only the lit state is visible).
+# Each lamp has a switch offset (-20..+20 min). Night MM is sorted ascending, day MM descending, so "lamps on" is always a prefix: stagger without per-instance work.
+var lamp_sets: Array = []   # [day_mmi, night_mmi, offs_asc]
+func _lights_v2(body: StaticBody3D) -> void:
+	var f := FileAccess.open("res://data/lights_v2.json", FileAccess.READ)
+	if f == null: return
+	var ds: Dictionary = JSON.parse_string(f.get_as_text())["designs"]
+	for a in ds:
+		var pms := []
+		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
+		var cells := {}
+		for r in ds[a]:
+			var k := Vector2i(int(floor(r[0] / 120.0)), int(floor(r[1] / 120.0)))
+			if not cells.has(k): cells[k] = []
+			cells[k].append(r)
+			var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = 0.25; sh.height = 3.0; cs.shape = sh
+			cs.position = Vector3(r[0], 1.5, r[1]); body.add_child(cs)
+		for k in cells:
+			var l: Array = cells[k]
+			l.sort_custom(func(p, q): return p[3] < q[3])
+			var n := l.size()
+			var mis := []
+			for si in 2:
+				if pms[si] == null: mis.append(null); continue
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = (pms[si] as MeshInstance3D).mesh; mm.instance_count = n
+				for i in n:
+					var r: Array = l[i] if si == 1 else l[n - 1 - i]
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(r[2])), Vector3(r[0], 0.0, r[1])))
+				var mmi := MultiMeshInstance3D.new(); mmi.name = "Lights_%s_%s_%d_%d" % [a, "on" if si == 1 else "off", k.x, k.y]; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(mmi); far_nodes.append([mmi, 0.45]); stats.models += 1
+				mis.append(mmi)
+			var offs := []
+			for r in l: offs.append(r[3])
+			lamp_sets.append([mis[0], mis[1], offs])
+		for pm in pms:
+			if pm != null: (pm as Node).free()
+	set_lamp_hour(12.0)
+
+# Game hour 0..24. Lamp is on from 18:00 + offset (evening) until 06:00 - offset (morning), offset in minutes/60.
+func set_lamp_hour(h: float) -> void:
+	for e in lamp_sets:
+		var offs: Array = e[2]; var n := offs.size(); var on := 0
+		for o in offs:
+			var t := float(o) / 60.0
+			if (h >= 12.0 and h >= 18.0 + t) or (h < 12.0 and h < 6.0 - t): on += 1
+		if e[1] != null:
+			(e[1] as MultiMeshInstance3D).multimesh.visible_instance_count = on; (e[1] as MultiMeshInstance3D).visible = on > 0
+		if e[0] != null:
+			(e[0] as MultiMeshInstance3D).multimesh.visible_instance_count = n - on; (e[0] as MultiMeshInstance3D).visible = n - on > 0
 
 # Hotaru boardwalk v1: one MultiMesh per piece kind, no collision (0.11 m deck), clear of the pier, beach sets and lighthouse (data/boardwalk.json).
 func _boardwalk() -> void:
