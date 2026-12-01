@@ -1,0 +1,15 @@
+# Phones (20 fictional models)
+
+- `models/phone_NN.glb`: one mesh, one material (white PBR, colours from vertex colours), 290-498 triangles. Y up, front faces +Z, real-world metre scale. Vertex colours include a screen/back gradient and a lighter metal rim. The foldable (06), flips (07, 19) and slider (17) ship in their open pose with glTF morph targets (Godot blend shapes) for the moving part: `fold_half` (0 to 90 deg, weight 0..1) then `fold_closed` (90 to 180 deg: keep `fold_half` at 1 and raise `fold_closed` 0..1); the slider has `slide_closed` (0..1). Mid-values: glTF blends are linear, which shrinks the moving part mid-swing (up to 15 mm off). Round 4 adds corrective targets `fold_half_arc` and `fold_closed_arc` (and keeps the old names). Set the arc target to `4*t*(1-t)` where `t` is the weight of its base target (0 at both ends); error drops to under 2 mm at every angle (`tools/verify_morph.py`). Without the arc weight the old linear behaviour is unchanged. Camera phone (13) has a lens housing, grip and shutter/dial.
+- `ui/phone_NN_ui.png` (home screen) and `ui/phone_NN_lock.png` (lock screen), 540x1170, one distinct art style per phone.
+- `../../data/phones_catalog.json`: id, brand, name, type, price (JPY), screen_color, body_color, model + UI paths, `ui` theme block, size_mm, triangles. All brands and models are fictional.
+- `preview/`: render sheets (software-rendered, not from Godot): `models_front/back`, `models_poses` (fold/slide states), `model_13_camera_detail`, UI sheets.
+- `tools/`: generator (`python3 gen_phones.py OUT_DIR [phone_01,...]`) and `make_sheets.py OUT_DIR` (preview renders); need Pillow and numpy. Not used by the game.
+
+Nothing in the game reads these files yet; the phone shop and the buy-to-use logic are wired separately.
+
+## Round 4 (polish)
+- Models: lens mounts and recessed glass on camera islands, brand marks and antenna bands on slab backs, flip phones got back cameras and a lit cover screen, gaming phones got a proper d-pad, coloured ABXY, RGB back ring and louvres (and the duplicated button ring on the left was removed), rugged back tread and PTT key, keypad and qwerty back details. Still one mesh, one material, bbox width/height unchanged (depth drift at most 1.2 mm).
+- UI images now match each real screen aspect (they were all 540x1170): `data/phones_catalog.json` has a `screens` list per phone (size_mm, ui_px, image paths). Landscape gaming (889x600), qwerty (600x400), flip halves (560x252/242) and flip cover screens (290x270), LCD keypads (440x394, 480x389) and the unfolded foldable (830x1000, spans both panes) have their own layouts. `ui_screen` and `ui_lock_screen` point at the main screen. Phone 07 only has its lower screen lit; 19 also has `phone_19_upper.png`.
+- Tools: `verify_phones.py MODELS_DIR [OLD_MODELS_DIR]` (GLB checks), `verify_morph.py`, `make_ui_sheet.py`. `make_sheets.py OUT [OLD_TOOLS_DIR]` writes before/after sheets (kept under `preview/round4/`).
+- Not tested: import into Godot (blend shape names, vertex colours, UV-less screen mapping). Previews are software renders.

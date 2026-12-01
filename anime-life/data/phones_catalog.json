@@ -1,0 +1,1131 @@
+{
+ "version": 1,
+ "polish_round": 4,
+ "currency": "JPY",
+ "note": "all brands/models fictional",
+ "phones": [
+  {
+   "id": "phone_01",
+   "brand": "Kirin Works",
+   "name": "Aurora X1",
+   "type": "flagship",
+   "price": 189800,
+   "screen_color": "#0B1E3A",
+   "body_color": "#C9CED8",
+   "model": "res://assets/phones/models/phone_01.glb",
+   "ui_theme": "glass_aurora",
+   "ui_screen": "res://assets/phones/ui/phone_01_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_01_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "squircle",
+    "background": [
+     "#1B2A6B",
+     "#7B3FA8"
+    ],
+    "accent": "#7DF9FF",
+    "text": "#FFFFFF",
+    "tile": "#2B3C8F",
+    "border": "#E6C36A",
+    "decoration": "stars",
+    "carrier": "KIRIN 5G",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    72,
+    155,
+    8.2
+   ],
+   "triangles": 346,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      64.2,
+      147.2
+     ],
+     "aspect": 0.436,
+     "ui_px": [
+      540,
+      1238
+     ],
+     "ui_home": "res://assets/phones/ui/phone_01_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_01_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_02",
+   "brand": "Kirin Works",
+   "name": "Aurora Mini",
+   "type": "compact",
+   "price": 98800,
+   "screen_color": "#141B2D",
+   "body_color": "#E8B4C8",
+   "model": "res://assets/phones/models/phone_02.glb",
+   "ui_theme": "pastel_pop",
+   "ui_screen": "res://assets/phones/ui/phone_02_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_02_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "circle",
+    "background": [
+     "#FFD6E8",
+     "#C6E6FF"
+    ],
+    "accent": "#FF6FA5",
+    "text": "#3A2A4A",
+    "tile": "#FF8FBB",
+    "border": "#FFFFFF",
+    "decoration": "bokeh",
+    "carrier": "POP NET",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    64,
+    132,
+    8.6
+   ],
+   "triangles": 310,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      56.2,
+      124.2
+     ],
+     "aspect": 0.452,
+     "ui_px": [
+      540,
+      1193
+     ],
+     "ui_home": "res://assets/phones/ui/phone_02_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_02_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_03",
+   "brand": "Sakura Mobile",
+   "name": "Hanami S5",
+   "type": "midrange",
+   "price": 64800,
+   "screen_color": "#1A1030",
+   "body_color": "#F4A6C0",
+   "model": "res://assets/phones/models/phone_03.glb",
+   "ui_theme": "sakura_cards",
+   "ui_screen": "res://assets/phones/ui/phone_03_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_03_lock.png",
+   "ui": {
+    "layout": "cards",
+    "icon_style": "squircle",
+    "background": [
+     "#FFE3EE",
+     "#FFF8FB"
+    ],
+    "accent": "#E8618C",
+    "text": "#4A2236",
+    "tile": "#E8618C",
+    "border": "#E6C36A",
+    "decoration": "petals",
+    "carrier": "SAKURA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    71,
+    153,
+    8.0
+   ],
+   "triangles": 332,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      63.2,
+      145.2
+     ],
+     "aspect": 0.435,
+     "ui_px": [
+      540,
+      1241
+     ],
+     "ui_home": "res://assets/phones/ui/phone_03_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_03_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_04",
+   "brand": "Sakura Mobile",
+   "name": "Hanami Lite",
+   "type": "budget",
+   "price": 24800,
+   "screen_color": "#101820",
+   "body_color": "#6C8EAD",
+   "model": "res://assets/phones/models/phone_04.glb",
+   "ui_theme": "simple_list",
+   "ui_screen": "res://assets/phones/ui/phone_04_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_04_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "square",
+    "background": [
+     "#F4F6F8",
+     "#E4E9EE"
+    ],
+    "accent": "#3D7BD8",
+    "text": "#1F2933",
+    "tile": "#3D7BD8",
+    "border": "#B8C4D0",
+    "decoration": "none",
+    "carrier": "SAKURA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    70,
+    150,
+    9.2
+   ],
+   "triangles": 296,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.2,
+      142.2
+     ],
+     "aspect": 0.437,
+     "ui_px": [
+      540,
+      1235
+     ],
+     "ui_home": "res://assets/phones/ui/phone_04_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_04_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_05",
+   "brand": "Tanuki Tel",
+   "name": "Pon C2",
+   "type": "budget",
+   "price": 14800,
+   "screen_color": "#0E2418",
+   "body_color": "#3F7D5A",
+   "model": "res://assets/phones/models/phone_05.glb",
+   "ui_theme": "tanuki_leaf",
+   "ui_screen": "res://assets/phones/ui/phone_05_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_05_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "leaf",
+    "background": [
+     "#E9F5E1",
+     "#C9E6B5"
+    ],
+    "accent": "#4F9A3F",
+    "text": "#25421C",
+    "tile": "#4F9A3F",
+    "border": "#8C6B2E",
+    "decoration": "waves",
+    "carrier": "TANUKI",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    69,
+    148,
+    9.6
+   ],
+   "triangles": 372,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      61.2,
+      140.2
+     ],
+     "aspect": 0.437,
+     "ui_px": [
+      540,
+      1237
+     ],
+     "ui_home": "res://assets/phones/ui/phone_05_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_05_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_06",
+   "brand": "Yamabiko",
+   "name": "Fold Z7",
+   "type": "foldable",
+   "price": 298000,
+   "screen_color": "#0E1626",
+   "body_color": "#2B2F3A",
+   "model": "res://assets/phones/models/phone_06.glb",
+   "ui_theme": "split_pane",
+   "ui_screen": "res://assets/phones/ui/phone_06_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_06_lock.png",
+   "ui": {
+    "layout": "split",
+    "icon_style": "squircle",
+    "background": [
+     "#10131C",
+     "#232A3C"
+    ],
+    "accent": "#6EA8FF",
+    "text": "#EAF0FF",
+    "tile": "#2B3A5C",
+    "border": "#E6C36A",
+    "decoration": "grid",
+    "carrier": "YAMA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    134,
+    160,
+    6.4
+   ],
+   "triangles": 462,
+   "morph_targets": [
+    "fold_half",
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "inner",
+     "part": "body+right",
+     "size_mm": [
+      126.6,
+      152.6
+     ],
+     "aspect": 0.83,
+     "ui_px": [
+      830,
+      1000
+     ],
+     "ui_home": "res://assets/phones/ui/phone_06_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_06_lock.png",
+     "note": "UI spans both panes of the unfolded screen (fold crease in the middle); split it at the centre for the two panes"
+    }
+   ]
+  },
+  {
+   "id": "phone_07",
+   "brand": "Yamabiko",
+   "name": "Flip Petal",
+   "type": "flip",
+   "price": 128000,
+   "screen_color": "#1B1230",
+   "body_color": "#B9A3E3",
+   "model": "res://assets/phones/models/phone_07.glb",
+   "ui_theme": "retro_pixel",
+   "ui_screen": "res://assets/phones/ui/phone_07_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_07_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "pixel",
+    "background": [
+     "#2B1B4D",
+     "#4B2E83"
+    ],
+    "accent": "#FFD84A",
+    "text": "#FFFFFF",
+    "tile": "#6A3FB5",
+    "border": "#FFD84A",
+    "decoration": "pixels",
+    "carrier": "YAMA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    72,
+    82,
+    7.2
+   ],
+   "triangles": 403,
+   "morph_targets": [
+    "fold_half",
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "lower",
+     "part": "body",
+     "size_mm": [
+      63.6,
+      28.6
+     ],
+     "aspect": 2.224,
+     "ui_px": [
+      560,
+      252
+     ],
+     "ui_home": "res://assets/phones/ui/phone_07_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_07_lock.png"
+    },
+    {
+     "id": "cover",
+     "part": "top (back)",
+     "size_mm": [
+      29.0,
+      27.0
+     ],
+     "aspect": 1.074,
+     "ui_px": [
+      290,
+      270
+     ],
+     "ui_home": "res://assets/phones/ui/phone_07_cover.png",
+     "note": "small back screen, shown when the phone is closed"
+    }
+   ]
+  },
+  {
+   "id": "phone_08",
+   "brand": "Kumo Rugged",
+   "name": "Bedrock R9",
+   "type": "rugged",
+   "price": 79800,
+   "screen_color": "#10190F",
+   "body_color": "#E0A21A",
+   "model": "res://assets/phones/models/phone_08.glb",
+   "ui_theme": "hazard_big",
+   "ui_screen": "res://assets/phones/ui/phone_08_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_08_lock.png",
+   "ui": {
+    "layout": "bigbuttons",
+    "icon_style": "square",
+    "background": [
+     "#222222",
+     "#3A3A3A"
+    ],
+    "accent": "#FFC400",
+    "text": "#FFFFFF",
+    "tile": "#FFC400",
+    "border": "#FFC400",
+    "decoration": "stripes",
+    "carrier": "KUMO",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    80,
+    168,
+    15.5
+   ],
+   "triangles": 460,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      64.0,
+      132.0
+     ],
+     "aspect": 0.485,
+     "ui_px": [
+      540,
+      1114
+     ],
+     "ui_home": "res://assets/phones/ui/phone_08_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_08_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_09",
+   "brand": "Raiden Gear",
+   "name": "Storm GX",
+   "type": "gaming",
+   "price": 138000,
+   "screen_color": "#12061E",
+   "body_color": "#1A1A22",
+   "model": "res://assets/phones/models/phone_09.glb",
+   "ui_theme": "neon_grid",
+   "ui_screen": "res://assets/phones/ui/phone_09_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_09_lock.png",
+   "ui": {
+    "layout": "bigbuttons",
+    "icon_style": "hex",
+    "background": [
+     "#0B0420",
+     "#2A0A4A"
+    ],
+    "accent": "#FF2D6F",
+    "text": "#E8FFFB",
+    "tile": "#1C0B3A",
+    "border": "#FF2D6F",
+    "decoration": "grid",
+    "carrier": "RAIDEN",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    86,
+    176,
+    10.5
+   ],
+   "triangles": 436,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      116.8,
+      78.8
+     ],
+     "aspect": 1.482,
+     "ui_px": [
+      889,
+      600
+     ],
+     "ui_home": "res://assets/phones/ui/phone_09_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_09_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_10",
+   "brand": "Noir Slim",
+   "name": "Hairline 6",
+   "type": "slim",
+   "price": 119800,
+   "screen_color": "#05070D",
+   "body_color": "#222831",
+   "model": "res://assets/phones/models/phone_10.glb",
+   "ui_theme": "mono_minimal",
+   "ui_screen": "res://assets/phones/ui/phone_10_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_10_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "outline",
+    "background": [
+     "#000000",
+     "#0A0A0A"
+    ],
+    "accent": "#FFFFFF",
+    "text": "#EDEDED",
+    "tile": "#0A0A0A",
+    "border": "#6A6A6A",
+    "decoration": "none",
+    "carrier": "NOIR",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    70,
+    158,
+    5.1
+   ],
+   "triangles": 302,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.2,
+      150.2
+     ],
+     "aspect": 0.414,
+     "ui_px": [
+      540,
+      1304
+     ],
+     "ui_home": "res://assets/phones/ui/phone_10_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_10_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_11",
+   "brand": "Moshi Moshi",
+   "name": "Gara-Kei Classic",
+   "type": "keypad",
+   "price": 5800,
+   "screen_color": "#122B1E",
+   "body_color": "#8A8F98",
+   "model": "res://assets/phones/models/phone_11.glb",
+   "ui_theme": "lcd_green",
+   "ui_screen": "res://assets/phones/ui/phone_11_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_11_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "pixel",
+    "background": [
+     "#9BBC0F",
+     "#8BAC0F"
+    ],
+    "accent": "#0F380F",
+    "text": "#0F380F",
+    "tile": "#8BAC0F",
+    "border": "#0F380F",
+    "decoration": "pixels",
+    "carrier": "MOSHI",
+    "dock": false,
+    "softkeys": true
+   },
+   "size_mm": [
+    50,
+    108,
+    17
+   ],
+   "triangles": 367,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      38.0,
+      34.0
+     ],
+     "aspect": 1.118,
+     "ui_px": [
+      440,
+      394
+     ],
+     "ui_home": "res://assets/phones/ui/phone_11_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_11_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_12",
+   "brand": "Moshi Moshi",
+   "name": "Gara-Kei Pro",
+   "type": "keypad",
+   "price": 9800,
+   "screen_color": "#0E2A44",
+   "body_color": "#C23B3B",
+   "model": "res://assets/phones/models/phone_12.glb",
+   "ui_theme": "retro_blue",
+   "ui_screen": "res://assets/phones/ui/phone_12_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_12_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "square",
+    "background": [
+     "#1E4F8F",
+     "#2E6FC0"
+    ],
+    "accent": "#FFD54F",
+    "text": "#FFFFFF",
+    "tile": "#FFD54F",
+    "border": "#FFD54F",
+    "decoration": "none",
+    "carrier": "MOSHI",
+    "dock": false,
+    "softkeys": true
+   },
+   "size_mm": [
+    54,
+    118,
+    15
+   ],
+   "triangles": 367,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      42.0,
+      34.0
+     ],
+     "aspect": 1.235,
+     "ui_px": [
+      480,
+      389
+     ],
+     "ui_home": "res://assets/phones/ui/phone_12_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_12_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_13",
+   "brand": "Lumen Optics",
+   "name": "Shutter P1",
+   "type": "camera",
+   "price": 168000,
+   "screen_color": "#1B1B1F",
+   "body_color": "#2E2E34",
+   "model": "res://assets/phones/models/phone_13.glb",
+   "ui_theme": "camera_dark",
+   "ui_screen": "res://assets/phones/ui/phone_13_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_13_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "circle",
+    "background": [
+     "#141416",
+     "#26262B"
+    ],
+    "accent": "#FF5A36",
+    "text": "#F2F2F2",
+    "tile": "#2C2C32",
+    "border": "#8A8A92",
+    "decoration": "none",
+    "carrier": "LUMEN",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    76,
+    162,
+    9.8
+   ],
+   "triangles": 438,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      68.2,
+      154.2
+     ],
+     "aspect": 0.442,
+     "ui_px": [
+      540,
+      1221
+     ],
+     "ui_home": "res://assets/phones/ui/phone_13_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_13_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_14",
+   "brand": "Kirin Works",
+   "name": "Aurora Max",
+   "type": "phablet",
+   "price": 159800,
+   "screen_color": "#0D2748",
+   "body_color": "#D8DCE6",
+   "model": "res://assets/phones/models/phone_14.glb",
+   "ui_theme": "widgets_big",
+   "ui_screen": "res://assets/phones/ui/phone_14_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_14_lock.png",
+   "ui": {
+    "layout": "widgets",
+    "icon_style": "squircle",
+    "background": [
+     "#0F2B5B",
+     "#2D5BA8"
+    ],
+    "accent": "#8FD3FF",
+    "text": "#FFFFFF",
+    "tile": "#2D5BA8",
+    "border": "#E6C36A",
+    "decoration": "stars",
+    "carrier": "KIRIN 5G",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    80,
+    170,
+    8.6
+   ],
+   "triangles": 312,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      72.2,
+      162.2
+     ],
+     "aspect": 0.445,
+     "ui_px": [
+      540,
+      1213
+     ],
+     "ui_home": "res://assets/phones/ui/phone_14_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_14_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_15",
+   "brand": "Hoshi Kids",
+   "name": "Pochi Jr",
+   "type": "kids",
+   "price": 19800,
+   "screen_color": "#FFF3C4",
+   "body_color": "#FFB84D",
+   "model": "res://assets/phones/models/phone_15.glb",
+   "ui_theme": "kids_bubbles",
+   "ui_screen": "res://assets/phones/ui/phone_15_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_15_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "bubble",
+    "background": [
+     "#FFF0A8",
+     "#A8E6FF"
+    ],
+    "accent": "#FF7043",
+    "text": "#4A2C00",
+    "tile": "#FF7043",
+    "border": "#FFFFFF",
+    "decoration": "bokeh",
+    "carrier": "POCHI",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    66,
+    128,
+    12.5
+   ],
+   "triangles": 498,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      62.6,
+      124.6
+     ],
+     "aspect": 0.502,
+     "ui_px": [
+      540,
+      1075
+     ],
+     "ui_home": "res://assets/phones/ui/phone_15_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_15_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_16",
+   "brand": "Tsukue Biz",
+   "name": "Memo QW",
+   "type": "business",
+   "price": 58800,
+   "screen_color": "#0F2233",
+   "body_color": "#2C3440",
+   "model": "res://assets/phones/models/phone_16.glb",
+   "ui_theme": "corporate_blue",
+   "ui_screen": "res://assets/phones/ui/phone_16_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_16_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "square",
+    "background": [
+     "#F2F6FA",
+     "#DCE6F0"
+    ],
+    "accent": "#0A66C2",
+    "text": "#10253A",
+    "tile": "#0A66C2",
+    "border": "#A9BBD0",
+    "decoration": "none",
+    "carrier": "TSUKUE",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    64,
+    120,
+    13
+   ],
+   "triangles": 388,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      54.0,
+      36.0
+     ],
+     "aspect": 1.5,
+     "ui_px": [
+      600,
+      400
+     ],
+     "ui_home": "res://assets/phones/ui/phone_16_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_16_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_17",
+   "brand": "Yamabiko",
+   "name": "Slide Origami",
+   "type": "slider",
+   "price": 44800,
+   "screen_color": "#1A2230",
+   "body_color": "#B22222",
+   "model": "res://assets/phones/models/phone_17.glb",
+   "ui_theme": "origami_tiles",
+   "ui_screen": "res://assets/phones/ui/phone_17_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_17_lock.png",
+   "ui": {
+    "layout": "tiles",
+    "icon_style": "fold",
+    "background": [
+     "#2B3548",
+     "#4A5A78"
+    ],
+    "accent": "#FF5252",
+    "text": "#FFFFFF",
+    "tile": "#FF5252",
+    "border": "#FFFFFF",
+    "decoration": "stripes",
+    "carrier": "YAMA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    60,
+    120,
+    18
+   ],
+   "triangles": 352,
+   "morph_targets": [
+    "slide_closed"
+   ],
+   "screens": [
+    {
+     "id": "main",
+     "part": "top",
+     "size_mm": [
+      50.4,
+      72.4
+     ],
+     "aspect": 0.696,
+     "ui_px": [
+      540,
+      776
+     ],
+     "ui_home": "res://assets/phones/ui/phone_17_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_17_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_18",
+   "brand": "Ink&Co",
+   "name": "Washi E1",
+   "type": "eink",
+   "price": 36800,
+   "screen_color": "#E7E2D3",
+   "body_color": "#F2EFE6",
+   "model": "res://assets/phones/models/phone_18.glb",
+   "ui_theme": "eink_paper",
+   "ui_screen": "res://assets/phones/ui/phone_18_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_18_lock.png",
+   "ui": {
+    "layout": "list",
+    "icon_style": "outline",
+    "background": [
+     "#EFEBDD",
+     "#E4DFCE"
+    ],
+    "accent": "#222222",
+    "text": "#222222",
+    "tile": "#EFEBDD",
+    "border": "#222222",
+    "decoration": "none",
+    "carrier": "INK&CO",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    75,
+    160,
+    7.6
+   ],
+   "triangles": 302,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      55.2,
+      152.2
+     ],
+     "aspect": 0.363,
+     "ui_px": [
+      540,
+      1489
+     ],
+     "ui_home": "res://assets/phones/ui/phone_18_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_18_lock.png"
+    }
+   ]
+  },
+  {
+   "id": "phone_19",
+   "brand": "Sakura Mobile",
+   "name": "Hanami Flip Duo",
+   "type": "flip",
+   "price": 108000,
+   "screen_color": "#2A0F2A",
+   "body_color": "#F28DB2",
+   "model": "res://assets/phones/models/phone_19.glb",
+   "ui_theme": "candy_pink",
+   "ui_screen": "res://assets/phones/ui/phone_19_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_19_lock.png",
+   "ui": {
+    "layout": "grid",
+    "icon_style": "circle",
+    "background": [
+     "#FF9ECF",
+     "#FFE0F0"
+    ],
+    "accent": "#7A2E8E",
+    "text": "#4A1A44",
+    "tile": "#C04FD0",
+    "border": "#E6C36A",
+    "decoration": "stars",
+    "carrier": "SAKURA",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    70,
+    78,
+    7.8
+   ],
+   "triangles": 403,
+   "morph_targets": [
+    "fold_half",
+    "fold_half_arc",
+    "fold_closed",
+    "fold_closed_arc"
+   ],
+   "screens": [
+    {
+     "id": "lower",
+     "part": "body",
+     "size_mm": [
+      61.6,
+      26.6
+     ],
+     "aspect": 2.316,
+     "ui_px": [
+      560,
+      242
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_19_lock.png"
+    },
+    {
+     "id": "upper",
+     "part": "top",
+     "size_mm": [
+      61.6,
+      26.6
+     ],
+     "aspect": 2.316,
+     "ui_px": [
+      560,
+      242
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_upper.png",
+     "note": "upper (info) screen, only on models with two live screens"
+    },
+    {
+     "id": "cover",
+     "part": "top (back)",
+     "size_mm": [
+      29.0,
+      27.0
+     ],
+     "aspect": 1.074,
+     "ui_px": [
+      290,
+      270
+     ],
+     "ui_home": "res://assets/phones/ui/phone_19_cover.png",
+     "note": "small back screen, shown when the phone is closed"
+    }
+   ]
+  },
+  {
+   "id": "phone_20",
+   "brand": "Raiden Gear",
+   "name": "Storm Lite",
+   "type": "gaming",
+   "price": 68000,
+   "screen_color": "#101A2A",
+   "body_color": "#1E2A3A",
+   "model": "res://assets/phones/models/phone_20.glb",
+   "ui_theme": "cyber_teal",
+   "ui_screen": "res://assets/phones/ui/phone_20_ui.png",
+   "ui_lock_screen": "res://assets/phones/ui/phone_20_lock.png",
+   "ui": {
+    "layout": "bigbuttons",
+    "icon_style": "hex",
+    "background": [
+     "#04161F",
+     "#08323F"
+    ],
+    "accent": "#00E5FF",
+    "text": "#D8FBFF",
+    "tile": "#08323F",
+    "border": "#00E5FF",
+    "decoration": "waves",
+    "carrier": "RAIDEN",
+    "dock": true,
+    "softkeys": false
+   },
+   "size_mm": [
+    82,
+    170,
+    9.4
+   ],
+   "triangles": 436,
+   "morph_targets": [],
+   "screens": [
+    {
+     "id": "main",
+     "part": "body",
+     "size_mm": [
+      110.8,
+      74.8
+     ],
+     "aspect": 1.481,
+     "ui_px": [
+      889,
+      600
+     ],
+     "ui_home": "res://assets/phones/ui/phone_20_ui.png",
+     "ui_lock": "res://assets/phones/ui/phone_20_lock.png"
+    }
+   ]
+  }
+ ]
+}
