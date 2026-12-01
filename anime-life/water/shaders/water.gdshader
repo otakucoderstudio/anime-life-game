@@ -31,8 +31,6 @@ uniform vec2 flow_b = vec2(-0.013, 0.017);
 uniform float normal_strength = 0.55;
 uniform float wave_height = 0.06;    // vertex swell in m, 0 = flat
 uniform float wave_speed = 0.8;
-// 1.0 enables the second foam layer (one extra texture fetch). Set per quality tier by world/farfield.gd: High keeps the first layer only.
-uniform float foam2_on = 0.0;
 group_uniforms sun;
 uniform vec3 sun_dir = vec3(-0.4, -0.7, -0.6);  // direction light travels, world space
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.80);
@@ -43,6 +41,7 @@ uniform sampler2D foam_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 foam_color : source_color = vec3(0.96, 1.0, 1.0);
 uniform float foam_width = 0.16;     // in depth units (COLOR.r)
 uniform float foam_speed = 0.05;
+uniform bool foam_layer2 = true;      // r4.1: set false to skip the second foam layer (saves 1 texture fetch per pixel, quality-tier switch)
 uniform float foam_cut = 0.55;
 group_uniforms night_look;
 uniform vec3 night_tint : source_color = vec3(0.30, 0.38, 0.70);
@@ -110,11 +109,11 @@ void fragment() {
 	vec2 fuv = wpos.xz / (tile_size * 0.6);
 	vec4 ft  = texture(foam_tex, fuv + vec2(TIME * foam_speed, TIME * foam_speed * 0.6));
 	vec4 ft2 = vec4(0.0);
-	if (foam2_on > 0.5) ft2 = texture(foam_tex, fuv * 2.3 + vec2(-TIME * foam_speed * 0.7, TIME * foam_speed * 0.4) + 0.5);
+	if (foam_layer2) { ft2 = texture(foam_tex, fuv * 2.3 + vec2(-TIME * foam_speed * 0.7, TIME * foam_speed * 0.4) + 0.5); }   // uniform branch: no fetch when off
 	float band = 1.0 - smoothstep(fw * 0.4, fw, vdepth);
 	float wob = 0.5 + 0.5 * sin(TIME * 1.4 + wpos.x * 0.6 + wpos.z * 0.4 + nv * 9.0);   // phase differs per stretch of shore
 	float cut = foam_cut - band * 0.35 - wob * 0.08 + (nv2 - 0.5) * 0.18;
-	float cells = max(step(cut, ft.r), step(cut + 0.08, ft2.r) * 0.7);
+	float cells = max(step(cut, ft.r), foam_layer2 ? step(cut + 0.08, ft2.r) * 0.7 : 0.0);
 	float rim = (1.0 - smoothstep(0.0, fw * (0.22 + 0.25 * nv2), vdepth));                // thin edge line with uneven thickness
 	float foam = clamp(max(cells * band, rim * (0.75 + 0.25 * wob)), 0.0, 1.0);
 	foam = max(foam, step(0.93, ft.g) * 0.25 * smoothstep(0.3, 1.0, vdepth));
