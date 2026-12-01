@@ -174,10 +174,35 @@ func _lots() -> void:
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
 	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
+	# Hotaru towers G1-G41 v1.2 placement (data/towers_g.json): 17/20/23 m lots get the tower GLB, 11/14 m lots keep the massing box at that class height until those models land
+	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
 	var placed := []
 	var ci := 0
 	for l in map.lots:
-		if l.kind == "generated":
+		if l.kind == "generated" and tg.has(l.id):
+			var an: String = tg[l.id].asset
+			var hcls := float(an.get_slice("m", 0).get_slice("_", 2)) if an.contains("m") else 11.0
+			l["height"] = hcls
+			var tp := "res://assets/models/towers/%s.glb" % an
+			if ResourceLoader.exists(tp):
+				# bake the tower mesh (vertex colour, one material) into the 40 m cell mesh: same draw as the blocks, 0 extra draws
+				var ti: Node3D = load(tp).instantiate()
+				var ck2 := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
+				if not cells.has(ck2):
+					var nst2 := SurfaceTool.new(); nst2.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck2] = nst2
+				var tx := Transform3D(Basis(Vector3.UP, deg_to_rad(float(tg[l.id].rot))), Vector3(l.cx, 0, l.cz))
+				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
+					var arr: Array = (mi2 as MeshInstance3D).mesh.surface_get_arrays(0)
+					var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+					var cs2: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+					for i in ix:
+						cells[ck2].set_color(cs2[i] * 0.8); cells[ck2].set_normal(tx.basis * ns[i]); cells[ck2].add_vertex(tx * vs[i])
+				ti.free()
+				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
+				tbs.size = Vector3(l.size_x, hcls, l.size_z)
+				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+				continue
+		elif l.kind == "generated":
 			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
 			var tries := 0
 			while tries < 5:
