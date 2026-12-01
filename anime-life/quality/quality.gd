@@ -5,7 +5,10 @@ const TIERS := [
 	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4,"water":"lite"},
 	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8,"water":"lite"},
 	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true},
+	# Ultra: opt-in only (AL_TIER=3), not in the Quality button cycle. Desktop use, over the phone budget.
+	{"name":"Ultra","render_h":0,"shadows":true,"draw_dist":240.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":14,"parked":0,"npcs":20,"water":"full","bus_v11":true,"water_foam2":true},
 ]
+const CYCLE := 3 # tiers the Quality button cycles through (Ultra excluded)
 var tier := 0
 signal changed
 func _ready():
