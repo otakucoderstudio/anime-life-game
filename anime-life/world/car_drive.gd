@@ -1,0 +1,167 @@
+extends Node3D
+# One parked Hotaru car_hatch the player can enter (Enter prompt at the door), start with the key, and drive. Same HUD as the bus plus a fuel gauge in percent.
+# Kinematic like the bus: no physics, a shape test stops it at walls. Fuel drains by distance and a little at idle; at 0 the engine dies. No refuel yet.
+const GLB := "res://assets/models/vehicles/car_hatch.glb"
+const MAX_V := 16.0
+const MAX_REV := 4.0
+const ACC := 4.5
+const BRAKE := 9.0
+const COAST := 2.0
+const MAX_STEER := 0.55
+const STEER_RATE := 2.2
+const WHEELBASE := 2.7
+const STILL_V := 0.3
+const ENTER_R := 2.8
+const SIT_T := 0.6
+const EYE := Vector3(0.38, 1.12, -0.15)   # driver (right side, left-hand traffic), car-local
+const M_PER_PCT := 50.0
+const IDLE_PCT_S := 0.02
+var hud: CanvasLayer = null
+var fx: Node = null
+var state := "out"    # out, entering, driving
+var st := 0.0
+var speed := 0.0
+var steer := 0.0
+var fuel := 100.0
+var cool := 0.0
+var last_by := 0.0
+var sit_from := Vector3.ZERO
+var yaw_from := 0.0
+var yaw_to := 0.0
+var own_rids: Array = []
+var qshape: BoxShape3D
+var body: StaticBody3D
+var mesh: Node3D   # the whole car is one closed mesh: it is hidden while the player sits inside (the camera would see its inner roof and floor)
+
+func build(pos: Vector3, yaw_deg: float) -> void:
+	position = pos; rotation_degrees.y = yaw_deg
+	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst); mesh = inst
+	var far: float = float(Quality.cfg().draw_dist)
+	for g in inst.find_children("*", "GeometryInstance3D", true, false):
+		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body = StaticBody3D.new(); body.name = "Body"; add_child(body)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(1.86, 1.2, 3.89); cs.shape = bs; cs.position = Vector3(0, 0.95, 0); body.add_child(cs)
+	own_rids = [body.get_rid()]
+	qshape = BoxShape3D.new(); qshape.size = Vector3(1.7, 1.0, 3.7)
+	fx = load("res://world/vehicle_fx.gd").new(); fx.name = "Fx"; add_child(fx); fx.setup("car_hatch", "car")
+
+func _yaw() -> float:
+	return rotation.y   # player yaw is radians, the car faces local -Z like the player at yaw 0
+
+func door_world() -> Vector3:
+	return to_global(Vector3(1.2, 0, -0.15))
+
+func _free_at(xf: Transform3D) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new(); q.shape = qshape
+	q.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.55 + 0.5, 0))
+	q.exclude = own_rids + [get_parent().player.get_rid()]; q.collision_mask = 1
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+func _lock(pl: CharacterBody3D, on: bool) -> void:
+	pl.ctl = on; pl.velocity = Vector3.ZERO; pl._h = Vector2.ZERO
+
+func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
+	visible = pl.get_parent().district.visible
+	cool = maxf(0.0, cool - dt)
+	match state:
+		"out":
+			if not visible: return false
+			var p := pl.global_position
+			if absf(p.y - 0.35) > 1.2: return false
+			var dw := door_world()
+			if Vector2(p.x - dw.x, p.z - dw.z).length() < ENTER_R:
+				t.show_open("Enter")
+				if t.take_open() and cool <= 0.0: _enter(pl)
+				return true
+			return false
+		"entering":
+			t.hide_open(); t._open = false
+			st += dt; _seat_move(pl)
+			if st >= SIT_T: state = "driving"; _hud(true)
+			return true
+		"driving":
+			_drive(pl, t, dt)
+			if absf(speed) > STILL_V: t.hide_open(); t._open = false
+			else:
+				t.show_open("Get out")
+				if t.take_open() and cool <= 0.0: _exit(pl)
+			t.hint.text = "Hold the key to start, then gas and steer" if not hud.engine_on else ""
+			return true
+	return false
+
+func _enter(pl: CharacterBody3D) -> void:
+	state = "entering"; st = 0.0; cool = 0.5; speed = 0.0; steer = 0.0
+	sit_from = pl.cam.global_position; last_by = _yaw()
+	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
+	_lock(pl, true)
+	if fx != null: fx.door(true)
+
+func _hud(on: bool) -> void:
+	mesh.visible = not on
+	hud.set_active(on, true)
+	if on:
+		hud.set_fuel(fuel)
+		for sg in ["engine_start_requested", "engine_stop_requested", "horn_pressed", "toggled"]:
+			var cb := Callable(self, "_on_" + sg)
+			if not hud.is_connected(sg, cb): hud.connect(sg, cb)
+	elif fx != null: fx.engine(false)
+	if fx != null: fx.lamps_update(hud)
+
+func _on_engine_start_requested() -> void:
+	if state == "driving" and hud.active and not hud.engine_on and fuel > 0.0:
+		hud.set_engine(true); fx.engine(true)
+
+func _on_engine_stop_requested() -> void:
+	hud.set_engine(false); fx.engine(false)
+
+func _on_horn_pressed() -> void:
+	fx.horn()
+
+func _on_toggled(_w: String) -> void:
+	fx.lamps_update(hud)
+
+func _seat_move(pl: CharacterBody3D) -> void:
+	var k := clampf(st / SIT_T, 0.0, 1.0); var ks := k * k * (3.0 - 2.0 * k)
+	var eye := sit_from.lerp(to_global(EYE), ks)
+	pl.cam.global_position = eye; pl.global_position = eye - Vector3(0, pl.EYE, 0)
+	if st < SIT_T: pl.yaw = lerp_angle(yaw_from, yaw_to, ks)
+
+func _exit(pl: CharacterBody3D) -> void:
+	if hud.engine_on: _on_engine_stop_requested()
+	_hud(false)
+	speed = 0.0; steer = 0.0
+	var spot := to_global(Vector3(1.7, 0.1, -0.15))
+	state = "out"; _lock(pl, false); pl.teleport(spot); cool = 0.6
+	fx.door(false)
+
+func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
+	hud.vehicle_speed = speed
+	fx.update(hud, speed, dt)
+	var thr := 0.0; var v := 0.0; var brk := false
+	if hud.engine_on:
+		v = hud.steer; thr = hud.gas; brk = hud.brake > 0.5
+		if fuel <= 0.0: thr = 0.0; _on_engine_stop_requested()
+		else: fuel = maxf(0.0, fuel - IDLE_PCT_S * dt)
+	if brk:
+		if speed > 0.05: thr = 0.0; speed = move_toward(speed, 0.0, BRAKE * dt)
+		else: thr = -1.0
+	if absf(thr) < 0.1:
+		speed = move_toward(speed, 0.0, COAST * dt)
+	elif thr * speed < 0.0:
+		speed = move_toward(speed, 0.0, BRAKE * dt)
+	else:
+		var tgt := thr * (MAX_V if thr > 0.0 else MAX_REV)
+		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
+	steer = move_toward(steer, v * MAX_STEER, STEER_RATE * dt)
+	if absf(speed) > 0.01:
+		var xf := global_transform
+		var dy := -(speed / WHEELBASE) * tan(steer) * dt
+		var nxf := Transform3D(Basis(Vector3.UP, dy) * xf.basis, xf.origin + (-xf.basis.z) * speed * dt)
+		if _free_at(nxf) or not _free_at(xf):
+			if hud.engine_on and fuel > 0.0: fuel = maxf(0.0, fuel - absf(speed) * dt / M_PER_PCT)
+			global_transform = nxf
+		else: speed = 0.0
+	hud.set_fuel(fuel)
+	var by := _yaw()
+	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
+	_seat_move(pl)
