@@ -3,6 +3,7 @@ extends Node3D
 # so roads, sidewalks and markings are 3 draw calls total no matter how many roads there are.
 const DATA := "res://data/district.json"  # roads, sidewalk widths, traffic lights; lots come from map_v4.json
 var data: Dictionary
+var _rail_b2: Dictionary   # data/rail_b2.json, parsed once (see _rail_data)
 
 func build() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -149,9 +150,15 @@ func _roads() -> void:
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
 
+func _rail_data() -> Dictionary:
+	# parse rail_b2.json once instead of once per sidewalk segment
+	if _rail_b2.is_empty():
+		_rail_b2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json"))
+	return _rail_b2
+
 func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
 	# the rail stair opening (data/rail_b2.json) cuts the walking collider of the sidewalk it overlaps
-	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole
+	var h: Array = _rail_data().stair.hole
 	if h[1] > x0 and h[0] < x1 and h[3] > z0 and h[2] < z1:
 		var pieces := []
 		if h[2] > z0: pieces.append([x0, x1, z0, h[2]])
