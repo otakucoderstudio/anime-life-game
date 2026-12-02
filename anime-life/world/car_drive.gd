@@ -14,6 +14,7 @@ const STILL_V := 0.3
 const ENTER_R := 2.8
 const SIT_T := 0.6
 const EYE := Vector3(0.38, 1.12, -0.15)   # driver (right side, left-hand traffic), car-local
+const HIDE_WHEN_DRIVING := ["car_hatch_sky", "car_hatch_coral", "car_hatch_cream", "glass_front", "glass_side_l", "glass_side_r"]
 const WHEEL_TILT := 18.0   # degrees, v8 steer_wheel disc normal points back and up
 const STEER_RATIO := 4.0
 const M_PER_PCT := 50.0
@@ -102,7 +103,11 @@ func _enter(pl: CharacterBody3D) -> void:
 	if fx != null: fx.door(true)
 
 func _hud(on: bool) -> void:
-	mesh.visible = true   # v8 has a real interior (dash, seats, liner), so the whole car stays visible from the driver eye
+	# v8 has a real interior (dash, seats, liner) that stays visible from the driver eye. The outer shell and the glass panes are hidden while driving:
+	# seen from inside they read as big grey see-through panels and a blue bar across the sky.
+	for nm in HIDE_WHEN_DRIVING:
+		var hn := mesh.find_child(nm, true, false)
+		if hn != null: hn.visible = not on
 	hud.set_active(on, true)
 	if on:
 		hud.set_fuel(fuel)
