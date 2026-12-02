@@ -4,7 +4,7 @@ extends Node3D
 # hidden by visibility range so only nearby chunks cost draw calls.
 const DATA := "res://data/map_v7.json"
 const CHUNK := 80.0
-const INF3_MAX_RANGE := 90.0
+const INF3_MAX_RANGE := 80.0
 const INF3_CELL := 40.0   # informal v3 kits are about 1.6k tris each: smaller MultiMesh cells so distance culling is finer
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]
@@ -74,7 +74,7 @@ func apply_quality() -> void:
 	for e in far_nodes:
 		var g := e[0] as GeometryInstance3D
 		g.visibility_range_end = dd * float(e[1]); g.visibility_range_end_margin = 8.0
-		if String(g.name).contains("_inf3_"): g.visibility_range_end = minf(g.visibility_range_end, INF3_MAX_RANGE)   # 1.6k-tri kits: cap the range on High/Ultra
+		if String(g.name).contains("_inf3"): g.visibility_range_end = minf(g.visibility_range_end, INF3_MAX_RANGE)   # 1.6k-tri kits: cap the range on High/Ultra
 		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 func _chunk(chunks: Dictionary, x: float, z: float) -> Dictionary:
@@ -277,6 +277,10 @@ func _inf_v3() -> Dictionary:
 			var j = JSON.parse_string(f.get_as_text())
 			if j is Dictionary: _inf_v3_cache = j
 	return _inf_v3_cache.lots
+var inf_enter_doors: Array = []   # doors of the enterable informal kits: {kind, label, p, ret}
+var inf_leaf: Array = []          # [MultiMesh, base transforms, open fraction per leaf]: door leaves slide by editing their instance transform (0 extra nodes)
+func inf_specs() -> Dictionary: _inf_v3(); return _inf_v3_cache.get("specs", {})
+func inf_colliders() -> Dictionary: _inf_v3(); return _inf_v3_cache.get("colliders", {})
 var house_xf := {}   # chunk key -> "kit:variant" -> Array[[Transform3D, Color]]
 func _house(chunks: Dictionary, l: Array) -> void:
 	var cx: float = (l[2] + l[3]) / 2.0; var cz: float = (l[4] + l[5]) / 2.0
@@ -293,6 +297,16 @@ func _house(chunks: Dictionary, l: Array) -> void:
 			# Hotaru residential v3.1 kits (549/549): exact placement and yaw from her rows, no squeeze
 			xf = Transform3D(Basis(Vector3.UP, deg_to_rad(float(iv[3]))), Vector3(float(iv[1]), 0, float(iv[2]))); key = "inf3:%d" % int(iv[0])
 			k = Vector2i(1000 + int(floor(float(iv[1]) / INF3_CELL)), 1000 + int(floor(float(iv[2]) / INF3_CELL)))
+			var ent: Dictionary = _inf_v3_cache.get("enter", {})
+			if ent.has(str(int(iv[0]))):
+				var dl: Array = _inf_v3_cache.door_local[str(int(iv[0]))]
+				var dw: Vector3 = xf * Vector3(dl[0], dl[1], dl[2])
+				var sp: Dictionary = _inf_v3_cache.specs[ent[str(int(iv[0]))]]
+				var fr: Vector3 = xf.basis * Vector3(0, 0, -1)
+				inf_enter_doors.append({"kind": sp.kind, "label": sp.label, "p": [dw.x, 0.0, dw.z], "side": 1, "ret": [dw.x + fr.x * 1.9, 0.0, dw.z + fr.z * 1.9]})
+				if not house_xf.has(k): house_xf[k] = {}
+				if not house_xf[k].has("inf3leaf:0"): house_xf[k]["inf3leaf:0"] = []
+				house_xf[k]["inf3leaf:0"].append([Transform3D(xf.basis, dw), Color(1, 1, 1)])
 		else:
 			var sc := Vector3(clampf((l[3] - l[2]) / 6.0, 0.85, 1.0), 1.0, clampf((l[5] - l[4]) / 6.8, 0.85, 1.0))
 			xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
@@ -321,12 +335,53 @@ func _first_mesh(path: String) -> Mesh:
 	for g in inst.find_children("*", "MeshInstance3D", true, false): mesh = (g as MeshInstance3D).mesh; break
 	inst.free(); return mesh
 
+# Informal v3.1 kits: the shared door (frame + leaf, same vertex-colour material) is baked into each shell mesh at its door spot, so a closed door costs 0 draws.
+# Enterable kits keep only the frame in the shell; their leaves are one MultiMesh per cell that slides open by editing the instance transform.
+func _bake_inf3_doors(meshes: Dictionary, n: int) -> void:
+	var dp = load("res://assets/models/informal3/inf_door_w100.glb")
+	if dp == null or n == 0: return
+	var inst: Node = dp.instantiate(); var frame: Mesh = null; var leaf: Mesh = null
+	for g in inst.find_children("*", "MeshInstance3D", true, false):
+		if String(g.name).contains("frame"): frame = (g as MeshInstance3D).mesh
+		elif String(g.name).contains("leaf"): leaf = (g as MeshInstance3D).mesh
+	inst.free()
+	if frame == null or leaf == null: return
+	var ent: Dictionary = _inf_v3_cache.get("enter", {})
+	for i in n:
+		var shell: Mesh = meshes.get("inf3:%d" % i)
+		if shell == null: continue
+		var dl: Array = _inf_v3_cache.door_local[str(i)]
+		var st := SurfaceTool.new(); st.create_from(shell, 0)
+		var xf := Transform3D(Basis.IDENTITY, Vector3(dl[0], dl[1], dl[2]))
+		st.append_from(frame, 0, xf)
+		if not ent.has(str(i)): st.append_from(leaf, 0, xf)
+		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["inf3:%d" % i] = out
+	meshes["inf3leaf:0"] = leaf
+
+func _process(dt: float) -> void:
+	if inf_leaf.is_empty(): return
+	var pl = get_parent().get("player")
+	if pl == null: return
+	var pp: Vector3 = (pl as Node3D).global_position
+	for rec in inf_leaf:
+		var mm: MultiMesh = rec[0]; var bases: Array = rec[1]; var op: Array = rec[2]
+		for i in bases.size():
+			var b: Transform3D = bases[i]
+			var d2 := pp.distance_squared_to(b.origin)
+			var tgt := 1.0 if d2 < 10.0 else 0.0
+			if d2 > 400.0 and op[i] == 0.0: continue
+			var o: float = op[i]
+			if o == tgt: continue
+			o = move_toward(o, tgt, dt * 2.0); op[i] = o
+			mm.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(0.85 * o, 0, 0)))
+
 func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
 	for i in ET_HOUSES.size(): meshes["et:%d" % i] = _first_mesh("res://assets/models/easttown/%s.glb" % ET_HOUSES[i])
 	var inf3n: Array = _inf_v3_cache.names if _inf_v3_cache != null else []
 	for i in inf3n.size(): meshes["inf3:%d" % i] = _first_mesh("res://assets/models/informal3/%s.glb" % inf3n[i])
+	_bake_inf3_doors(meshes, inf3n.size())
 	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
 		for key in house_xf[k]:
@@ -341,6 +396,11 @@ func _house_multimeshes() -> void:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if k.x >= 900: mmi.custom_aabb = AABB(Vector3((k.x - 1000) * INF3_CELL - 10, -2, (k.y - 1000) * INF3_CELL - 10), Vector3(INF3_CELL + 20, 20, INF3_CELL + 20))
 			else: mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
+			if key == "inf3leaf:0":
+				var bases: Array = []
+				for e2 in arr: bases.append(e2[0])
+				var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
+				inf_leaf.append([mm, bases, ops])
 			add_child(mmi); far_nodes.append([mmi, (0.75 if key.begins_with("inf3") else 0.75) if key.begins_with("inf") else 1.0]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.

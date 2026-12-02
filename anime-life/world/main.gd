@@ -71,6 +71,9 @@ func _ready():
 		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
 		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
 	colliders = JSON.parse_string(FileAccess.get_file_as_string("res://docs/hotaru/colliders-v1/colliders.json"))
+	var ffs: Dictionary = ff.inf_specs(); var ffc: Dictionary = ff.inf_colliders()
+	for kd in ffs: interior_specs[kd] = ffs[kd]; colliders[kd] = ffc[kd]
+	for dr in ff.inf_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
 	player.name = "Player"
 	add_child(player)
@@ -119,7 +122,7 @@ func _physics_process(_dt: float) -> void:
 			if player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2])) < OPEN_R: near = dr; break
 		t.hint.text = ""
 		if not near.is_empty():
-			want = true; t.show_open("Open " + String(near.kind))
+			want = true; t.show_open("Open " + String(near.get("label", near.kind)))
 			if t.take_open():
 				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
 				if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
