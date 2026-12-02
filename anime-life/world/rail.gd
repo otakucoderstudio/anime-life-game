@@ -280,6 +280,26 @@ func build_jog() -> void:
 		_arc_boxes(body, Vector2(arc[0][0], arc[0][1]), arc[1], arc[2], j.R, j.th, 10, 7.5, rail_y - 0.3, 0.6)   # floor
 		_arc_boxes(body, Vector2(arc[0][0], arc[0][1]), arc[1], arc[2], j.R, j.th, 10, 9.0, rail_y + 5.3, 0.5)   # roof, top at street level (the ground slab is cut above the tunnel)
 	_box(body, Vector3(18.0, rail_y + 5.3, (sz[0] + sz[1]) / 2.0), Vector3(9.0, 0.5, sl))
+	# visible roof: the sjog shells leave a strip of sky open along the curves, so a dark ceiling slab (the same chords as the roof collider) closes it. One MultiMesh, one draw.
+	var xf: Array = [Transform3D(Basis.from_scale(Vector3(9.0, 0.5, sl)), Vector3(18.0, rail_y + 5.3, (sz[0] + sz[1]) / 2.0))]
+	for arc in [[j.r_entry, 0.0, -1.0], [j.l_entry, deg_to_rad(j.l_yaw), 1.0]]:
+		xf.append_array(_arc_roof_xf(Vector2(arc[0][0], arc[0][1]), arc[1], arc[2], j.R, j.th, 10, 9.0, rail_y + 5.3, 0.5))
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+	var bm := BoxMesh.new(); bm.size = Vector3.ONE; mm.mesh = bm; mm.instance_count = xf.size()
+	for i in xf.size(): mm.set_instance_transform(i, xf[i])
+	var rmat := StandardMaterial3D.new(); rmat.albedo_color = Color(0.30, 0.31, 0.35); rmat.cull_mode = BaseMaterial3D.CULL_DISABLED; bm.material = rmat
+	var rmi := MultiMeshInstance3D.new(); rmi.multimesh = mm; rmi.name = "JogRoof"; rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rmi.custom_aabb = AABB(Vector3(-10, -3, -60), Vector3(40, 6, 80)); add_child(rmi)
+
+func _arc_roof_xf(e: Vector2, a0: float, sgn: float, rr: float, th: float, n: int, width: float, y: float, h: float) -> Array:
+	var out := []
+	var dirv := Vector2(sin(a0), cos(a0)); var perp := Vector2(cos(a0), -sin(a0)) * sgn
+	for i in n:
+		var f0: float = th * i / n; var f1: float = th * (i + 1) / n; var fm: float = (f0 + f1) / 2.0
+		var pm := e + rr * (dirv * sin(fm) + perp * (1.0 - cos(fm)))
+		var ln: float = 2.0 * rr * sin((f1 - f0) / 2.0) + 0.4
+		out.append(Transform3D(Basis(Vector3.UP, a0 + (fm if sgn > 0.0 else -fm)) * Basis.from_scale(Vector3(width, h, ln)), Vector3(pm.x, y, pm.y)))
+	return out
 
 # chord boxes along an arc: entry point e (x, z), entry heading angle a0 (dir = (sin a, cos a)), sgn +1 turns toward +X side, -1 toward -X; box centre y, thickness h
 func _arc_boxes(body: StaticBody3D, e: Vector2, a0: float, sgn: float, rr: float, th: float, n: int, width: float, y: float, h: float) -> void:
