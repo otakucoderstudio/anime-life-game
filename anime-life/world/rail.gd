@@ -18,6 +18,7 @@ static func slab_rects(base: Array) -> Array:
 	var rects := [base]
 	var allh: Array = rj.holes.duplicate()
 	allh.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).holes)
+	allh.append([8.5, 10.9, -71.0, -67.0])   # S1 kiosk v2 stair opening (kiosk at 9.7, -67, yaw 90): ground slab and its collider skip it
 	for h in allh:
 		var nr := []
 		for r in rects:
@@ -54,9 +55,8 @@ func build() -> void:
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
-	# S1 kiosk stand-in (Hotaru rail_station_ug_kiosk, 532 tris): spec position (9.7, 0, -67) yaw 90, colliders from her mesh
-	_piece("rail_station_ug_kiosk", Vector3(9.7, 0.0, -67.0), 90.0, 60.0)
-	_kit_boxes(body, "rail_station_ug_kiosk", Vector3(9.7, 0.0, -67.0), 90.0)
+	# S1 kiosk v2 stand-in (Hotaru rail_station_ug_kiosk_v2) at the proposed spot (9.7, 0, -67) yaw 90, with her v1 colliders (same bounds) and the v2 U-stair in its shaft
+	_kiosk(body, Vector3(9.7, 0.0, -67.0), 90.0)
 	_stair(body, j.stair)
 	_enclosure(s1, false)
 	if j.has("climb"): _climb(body, j.climb)
@@ -133,6 +133,38 @@ func _stair(body: StaticBody3D, st: Dictionary) -> void:
 	_box(body, Vector3(o.x + 2.35, 0.55, o.z), Vector3(0.2, 1.1, 3.8))
 	for c in [[2.31, 1.96], [-2.31, 1.96], [2.31, -1.96], [-2.31, -1.96]]:
 		_box(body, Vector3(o.x + c[0], 1.7, o.z + c[1]), Vector3(0.26, 3.4, 0.26))
+
+# Kiosk v2 + stair v2 (same origin and yaw). The stair GLB sits 4 m below grade; its walk surface was measured from the mesh (ray probe): flight 1 at local z +0.6
+# rises along +x (y = 0.05 + 0.941 x, x 0..2.7), landing x 2.7..4.0 top y 2.5, flight 2 at z -0.6 climbs back along -x (y = 4.89 - 0.95 x, x 2.6..0.6), top y 4.23 (grade -4 + 4.23 = +0.23).
+func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
+	_piece("rail_station_ug_kiosk_v2", o, yaw, 60.0)
+	_kit_boxes(body, "rail_station_ug_kiosk_v2", o, yaw)
+	var k := get_child(get_child_count() - 1)
+	for c in get_children():
+		if c.name == "rail_station_ug_kiosk_v2": k = c
+	for ap in k.find_children("*", "AnimationPlayer", true, false):
+		(ap as AnimationPlayer).play("doors_open"); (ap as AnimationPlayer).seek(1.0, true); (ap as AnimationPlayer).pause()   # shutter retracted into the shaft (always open)
+	_piece("rail_station_ug_stair_v2", o + Vector3(0, -4.0, 0), yaw, 22.0)
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), o + Vector3(0, -4.0, 0))
+	_wramp(body, xf, Vector2(0.0, 0.05), Vector2(2.7, 2.59), 0.6, 1.0)
+	_wbox(body, xf, Vector3(3.35, 2.4, 0.0), Vector3(1.3, 0.2, 2.4))
+	_wramp(body, xf, Vector2(2.7, 2.30), Vector2(0.55, 4.28), -0.6, 1.0)
+	_wbox(body, xf, Vector3(-1.0, 4.13, 0.0), Vector3(2.4, 0.2, 2.2))   # top landing toward the kiosk floor
+	_wbox(body, xf, Vector3(1.9, -0.1, 0.0), Vector3(4.4, 0.2, 2.4))   # shaft floor at the stair foot
+	_wbox(body, xf, Vector3(1.9, 2.0, 1.15), Vector3(4.2, 4.0, 0.1))   # stair side walls (the shaft walls from the kiosk json stop at its own bounds)
+	_wbox(body, xf, Vector3(1.9, 2.0, -1.15), Vector3(4.2, 4.0, 0.1))
+
+func _wbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = sz; cs.shape = bx
+	cs.transform = xf * Transform3D(Basis.IDENTITY, c); body.add_child(cs)
+
+# ramp along local x from (xa, ya) to (xb, yb) at lane z, top surface on the line
+func _wramp(body: StaticBody3D, xf: Transform3D, a: Vector2, b: Vector2, z: float, w: float) -> void:
+	var d := b - a; var ang := atan2(d.y, d.x); var len := d.length()
+	var rb := Basis(Vector3(0, 0, 1), ang)
+	var mid := Vector3((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, z) - rb.y * 0.1
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(len, 0.2, w); cs.shape = bx
+	cs.transform = xf * Transform3D(rb, mid); body.add_child(cs)
 
 # The S2 hall lies under Main Street, so its stair pavilion stands on the roadway. It now sits on a raised paved island (sidewalk colour, one mesh, one draw)
 # with a 0.5 m curb on the open sides, so it reads as a street island with traffic keeping to the east lanes. No traffic route runs here (data in traffic.gd stops at z 4).
