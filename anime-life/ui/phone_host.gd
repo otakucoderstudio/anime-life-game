@@ -163,6 +163,7 @@ func open_app(a: String) -> void:
 	elif a == "notes": _notes_app(cw, ch)
 	elif a == "map": _map(cw, ch)
 	elif a == "settings": _settings(cw, ch)
+	elif a == "camera": _camera(cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
@@ -268,6 +269,53 @@ func _settings(cw: float, ch: float) -> void:
 		var qb := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * _u); qb.size = Vector2(cw * 0.2, 44 * _u)
 		qb.pressed.connect(func():
 			Quality.set_tier((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
+
+# Camera app: the shutter hides the phone for two frames, grabs the game view and saves a PNG in user://photos.
+const PHOTO_DIR := "user://photos"
+var _cam_prev: TextureRect = null
+func photo_files() -> Array:
+	var out := []
+	var d := DirAccess.open(PHOTO_DIR)
+	if d == null: return out
+	for f in d.get_files(): if f.ends_with(".png"): out.append(f)
+	out.sort()
+	return out
+func _show_photo(f: String) -> void:
+	if _cam_prev == null: return
+	var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
+	if im != null: _cam_prev.texture = ImageTexture.create_from_image(im)
+func take_photo() -> String:
+	DirAccess.make_dir_recursive_absolute(PHOTO_DIR)
+	visible = false
+	await get_tree().process_frame; await get_tree().process_frame
+	var im := get_viewport().get_texture().get_image()
+	visible = true
+	var dt := Time.get_datetime_dict_from_system(false)
+	var f := "photo_%04d%02d%02d_%02d%02d%02d.png" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+	if im.save_png("%s/%s" % [PHOTO_DIR, f]) != OK: return ""
+	if _app == "camera": open_app("camera")
+	return f
+func _camera(cw: float, ch: float) -> void:
+	_title("الكاميرا", cw)
+	var files := photo_files()
+	var ph := ch * 0.5
+	var fr := Panel.new(); fr.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0.55), 8 * _u)); fr.position = Vector2(8 * _u, 52 * _u); fr.size = Vector2(cw - 16 * _u, ph); content.add_child(fr)
+	_cam_prev = TextureRect.new(); _cam_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _cam_prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cam_prev.position = Vector2(8 * _u, 52 * _u); _cam_prev.size = fr.size; content.add_child(_cam_prev)
+	if files.size() > 0: _show_photo(files[files.size() - 1])
+	else:
+		var e := _lbl("لا توجد صور بعد", 14, Color(1, 1, 1, 0.7)); e.position = Vector2(0, 52 * _u + ph * 0.45); e.size = Vector2(cw, 30 * _u); content.add_child(e)
+	var sh := _btn("التقاط", 18, _accent, Color.WHITE); sh.position = Vector2(cw * 0.25, 52 * _u + ph + 10 * _u); sh.size = Vector2(cw * 0.5, 44 * _u)
+	sh.pressed.connect(func(): take_photo()); content.add_child(sh)
+	var n := files.size()
+	var tw := (cw - 16 * _u) / 4.0
+	for i in range(maxi(0, n - 4), n):
+		var f: String = files[i]
+		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE
+		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
+		if im != null: im.resize(96, 54); b.icon = ImageTexture.create_from_image(im); b.expand_icon = true
+		b.position = Vector2(8 * _u + (i - maxi(0, n - 4)) * tw, 52 * _u + ph + 64 * _u); b.size = Vector2(tw - 4 * _u, tw * 0.6)
+		b.pressed.connect(func(): _show_photo(f)); content.add_child(b)
 
 func _shell(a: String, cw: float, ch: float) -> void:
 	var nm := ""

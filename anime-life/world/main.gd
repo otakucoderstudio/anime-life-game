@@ -312,12 +312,15 @@ const MAP_ICON := {"cafe": "cafe", "konbini": "kiosk", "inf3_b_blue_kiosk": "kio
 func _map_markers() -> void:
 	for dr in doors:
 		var k := String(dr.kind)
-		if MAP_ICON.has(k): mapfly.markers.append({"icon": MAP_ICON[k], "p": Vector2(float(dr.p[0]), float(dr.p[2]))})
+		if MAP_ICON.has(k) and k != "school": mapfly.markers.append({"icon": MAP_ICON[k], "p": Vector2(float(dr.p[0]), float(dr.p[2]))})
 	# houses of the playable town (house_a, house_b, lane houses) get a home pin at the lot centre
 	var m4 = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for l in m4.lots:
 		var nm := String(l.name)
 		if nm.begins_with("house_") or nm.begins_with("lane_house"):
 			mapfly.markers.append({"icon": "home", "p": Vector2(float(l.cx), float(l.cz))})
+	for dr in doors:
+		if String(dr.kind) == "school":
+			for off in [-2.5, 2.5]: mapfly.markers.append({"icon": "school", "p": Vector2(float(dr.p[0]) + off, float(dr.p[2]))})
 	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", -8.3, 18.5]]:
 		mapfly.markers.append({"icon": fx[0], "p": Vector2(fx[1], fx[2])})
