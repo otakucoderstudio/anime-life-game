@@ -160,7 +160,7 @@ func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
 	_wbox(body, xf, Vector3(3.35, 2.4, 0.0), Vector3(1.3, 0.2, 2.4))
 	_wramp(body, xf, Vector2(2.7, 2.30), Vector2(0.55, 4.28), -0.6, 1.0)
 	_wbox(body, xf, Vector3(-0.65, 4.13, 0.0), Vector3(3.1, 0.2, 2.2))   # top landing toward the kiosk floor, runs to x 0.9 so it meets flight 2 (it used to stop at 0.2: a 0.6 m hole to the shaft floor)
-	_wbox(body, xf, Vector3(1.9, -0.1, 0.0), Vector3(4.4, 0.2, 2.4))   # shaft floor at the stair foot
+	_wbox(body, xf, Vector3(1.55, -0.1, 0.0), Vector3(5.1, 0.2, 2.4))   # shaft floor at the stair foot, local x -1.0..4.1 so it also runs under the hall doorway (n51: it used to start at -0.3)
 	_wbox(body, xf, Vector3(2.7, 2.0, 1.15), Vector3(2.6, 4.0, 0.1))   # stair side wall on the hall side, starts after the doorway (local x 1.4..4.0)
 	_wbox(body, xf, Vector3(1.9, 2.0, -1.15), Vector3(4.2, 4.0, 0.1))
 
