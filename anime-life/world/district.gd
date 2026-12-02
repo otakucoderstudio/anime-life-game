@@ -34,6 +34,21 @@ func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.add_vertex(v[f[k]])
 
+
+# stair openings through the sidewalk (x0, x1, z0, z1): S1 kiosk v2 shaft at (9.7, -67) yaw 90. Both the sidewalk mesh and its collider skip the opening.
+const WALK_HOLES := [[8.5, 10.9, -71.0, -67.0]]
+func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
+	for h in WALK_HOLES:
+		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
+			if h[2] > za: _walk_cut(st, xa, xb, za, h[2])
+			if h[3] < zb: _walk_cut(st, xa, xb, h[3], zb)
+			var mz0: float = maxf(za, h[2]); var mz1: float = minf(zb, h[3])
+			if h[0] > xa: _walk_cut(st, xa, h[0], mz0, mz1)
+			if h[1] < xb: _walk_cut(st, h[1], xb, mz0, mz1)
+			return
+	_box(st, xa, xb, za, zb, 0.0, 0.35, Color(0.80, 0.76, 0.72))
+	_walk_body(xa, xb, za, zb)
+
 func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = nm
@@ -110,10 +125,9 @@ func _roads() -> void:
 				var c0: float = r.at + side * 6.9
 				var c1: float = r.at + side * 7.3
 				if r.axis == "z":
-					_box(walk, minf(a0, a1), maxf(a0, a1), s.x, s.y, 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					_walk_cut(walk, minf(a0, a1), maxf(a0, a1), s.x, s.y)
 					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.5, Color(0.72, 0.70, 0.68))
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
-					_walk_body(minf(a0, a1), maxf(a0, a1), s.x, s.y)
 				else:
 					_box(walk, s.x, s.y, minf(a0, a1), maxf(a0, a1), 0.0, 0.35, Color(0.80, 0.76, 0.72))
 					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.5, Color(0.72, 0.70, 0.68))
