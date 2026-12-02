@@ -58,7 +58,7 @@ func build() -> void:
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	# S1 kiosk v2 stand-in (Hotaru rail_station_ug_kiosk_v2) at the proposed spot (9.7, 0, -67) yaw 90, with her v1 colliders (same bounds) and the v2 U-stair in its shaft
 	_kiosk(body, Vector3(9.7, 0.0, -67.0), 90.0)
-	_piece("rail_station_ug_doorframe", Vector3(10.86, -4.0, -67.2), 0.0, 40.0)   # Hotaru doorframe v1 (preview), colliders equal the cuts above
+	_piece("rail_station_ug_doorframe", Vector3(10.86, -4.0, -67.2), 0.0, 14.0)   # Hotaru doorframe v1 (preview), colliders equal the cuts above
 	_stair(body, j.stair)
 	_enclosure(s1, false)
 	if j.has("climb"): _climb(body, j.climb)
@@ -238,7 +238,7 @@ func build_south() -> void:
 	_piece("rail_station_ug_platform_36_door_s2", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
 	_hall_colliders(body, s2, hh, j.stair.hole, [17.1, 19.5, -4.0, -1.4], false)   # doorway to the S2 kiosk stair, shared west wall x -7.3..-6.8
 	_kiosk(body, Vector3(-8.3, 0.0, 18.5), 90.0)
-	_piece("rail_station_ug_doorframe", Vector3(-7.0, -4.0, 18.3), 0.0, 40.0)   # S1 kiosk v2 mirrored to the west side; replaces the old stair and island
+	_piece("rail_station_ug_doorframe", Vector3(-7.0, -4.0, 18.3), 0.0, 14.0)   # S1 kiosk v2 mirrored to the west side; replaces the old stair and island
 	_climb(body, j.climb)
 	_enclosure(s2, false)
 	# south portal face + ramp up to street level (kit ramp piece yaw 90: local +X runs toward -Z)
