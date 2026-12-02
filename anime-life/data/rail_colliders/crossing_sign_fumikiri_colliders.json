@@ -1,0 +1,29 @@
+{
+ "piece": "crossing_sign_fumikiri",
+ "stage": "preview",
+ "space": "GLB local, origin base centre, y ABSOLUTE up, faces +Z",
+ "levels_slab_top_y": [
+  0.0
+ ],
+ "walls": [
+  {
+   "centre": [
+    0,
+    1.5,
+    0
+   ],
+   "size": [
+    0.08,
+    3.0,
+    0.08
+   ],
+   "note": "pole"
+  }
+ ],
+ "slabs": [],
+ "props_exterior": [],
+ "interior_walls": [],
+ "furniture": [],
+ "stairs_runs": [],
+ "note": "Diamond panel has no collider (thin sign)."
+}

@@ -1,0 +1,68 @@
+{
+ "piece": "crossing_gate_6m2",
+ "stage": "preview",
+ "space": "GLB local, origin base centre, y ABSOLUTE up, arm along +X at closed 0 deg",
+ "levels_slab_top_y": [
+  0.0
+ ],
+ "walls": [
+  {
+   "centre": [
+    0,
+    0.63,
+    0
+   ],
+   "size": [
+    0.38,
+    1.26,
+    0.38
+   ],
+   "note": "post A + housing (origin, curb strip)"
+  },
+  {
+   "centre": [
+    13.4,
+    0.63,
+    0
+   ],
+   "size": [
+    0.38,
+    1.26,
+    0.38
+   ],
+   "note": "post B + housing (mirrored, far curb)"
+  },
+  {
+   "centre": [
+    3.56,
+    1.02,
+    0
+   ],
+   "size": [
+    7.0,
+    0.14,
+    0.1
+   ],
+   "note": "arm closed, node arm (lane A)"
+  },
+  {
+   "centre": [
+    9.84,
+    1.02,
+    0
+   ],
+   "size": [
+    7.0,
+    0.14,
+    0.1
+   ],
+   "note": "arm_b closed, node arm_b (lane B, mirrored)"
+  }
+ ],
+ "slabs": [],
+ "props_exterior": [],
+ "interior_walls": [],
+ "furniture": [],
+ "stairs_runs": [],
+ "note": "Per-side full-width unit: posts 13.4 m apart stand on the curb strips (walk side of each road edge); 7.0 m arms overlap 0.72 m at the road centreline. Arm colliders for the closed position; game animates nodes arm/arm_b about pivots (0,1.02,0) and (13.4,1.02,0), closed 0 deg -> open +75 deg."
+}

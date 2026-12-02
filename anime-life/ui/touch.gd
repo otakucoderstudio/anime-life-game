@@ -48,7 +48,7 @@ func _ready() -> void:
 	btn = _art_button("btn_jump", BTN_D); btn.button_down.connect(func(): _jump = true); add_child(btn)
 	sbtn = _art_button("btn_sprint", 100.0); sbtn.button_down.connect(func(): sprint = true); sbtn.button_up.connect(func(): sprint = false); add_child(sbtn)
 	mbtn = _art_button("btn_menu", SMALL_D); mbtn.pressed.connect(func(): quality_pressed.emit()); add_child(mbtn)
-	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if phone_host != null: phone_host.open() elif extra != null and not extra.full: extra._open_map()); add_child(pbtn)
+	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if extra != null and not extra.full: extra._open_map())   # the phone host (ui/phone_host.gd) is built but not opened from this button, by request; add_child(pbtn)
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)

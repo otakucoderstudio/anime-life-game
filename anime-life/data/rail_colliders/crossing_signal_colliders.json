@@ -1,0 +1,29 @@
+{
+ "piece": "crossing_signal",
+ "stage": "preview",
+ "space": "GLB local, origin base centre, y ABSOLUTE up, faces +Z",
+ "levels_slab_top_y": [
+  0.0
+ ],
+ "walls": [
+  {
+   "centre": [
+    0,
+    1.35,
+    0
+   ],
+   "size": [
+    0.2,
+    2.7,
+    0.2
+   ],
+   "note": "pole + head"
+  }
+ ],
+ "slabs": [],
+ "props_exterior": [],
+ "interior_walls": [],
+ "furniture": [],
+ "stairs_runs": [],
+ "note": "Lenses EM_lamp_L/EM_lamp_R, emissiveStrength 5, alternate flash."
+}

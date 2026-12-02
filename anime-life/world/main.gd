@@ -8,6 +8,7 @@ var player: CharacterBody3D
 var district: Node3D
 var far_field: Node3D
 var daynight: Node
+var crossing: Node = null
 var night_lights: Node3D
 var env: Environment
 var sun: DirectionalLight3D
@@ -56,6 +57,7 @@ func _ready():
 	var rj := preload("res://world/rail.gd").new(); rj.name = "RailJog"; add_child(rj); rj.build_jog()
 	var re := preload("res://world/rail.gd").new(); re.name = "RailEast"; add_child(re); re.build_east()
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
+	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
