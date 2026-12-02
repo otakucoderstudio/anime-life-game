@@ -208,6 +208,7 @@ func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: floa
 			var z0: float = minf(band0, band1); var z1: float = maxf(band0, band1)
 			if along_x and ln[1] < z1 and ln[2] > z0: holes.append(Vector2(ln[0] - 4.5, ln[0] + 4.5))
 		if along_x and absf(rc - 100.0) < 0.1 and side > 0.0: holes.append(Vector2(-19.6, -11.4)); holes.append(Vector2(11.4, 19.6))   # Av5 pedestrian underpass stair openings (south sidewalk)
+		if not along_x and absf(rc) < 0.1 and side < 0.0: holes.append(Vector2(14.5, 18.5))   # S2 kiosk v2 shaft (kiosk at -8.3, 18.5) cuts the west sidewalk
 		holes.sort_custom(func(a, b): return a.x < b.x)
 		var segs := []; var cur := p
 		for hl in holes:

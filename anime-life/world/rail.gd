@@ -18,6 +18,7 @@ static func slab_rects(base: Array) -> Array:
 	var rects := [base]
 	var allh: Array = rj.holes.duplicate()
 	allh.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).holes)
+	allh.append([-9.5, -7.1, 14.5, 18.5])   # S2 kiosk v2 stair opening (kiosk at -8.3, 18.5, yaw 90)
 	allh.append([8.5, 10.9, -71.0, -67.0])   # S1 kiosk v2 stair opening (kiosk at 9.7, -67, yaw 90): ground slab and its collider skip it
 	for h in allh:
 		var nr := []
@@ -53,7 +54,7 @@ func build() -> void:
 	var s1: float = j.s1_center_z; var hh: float = j.s1_half
 	# platform hall: file X is the long axis; yaw -90 turns it along +Z; its track sits at file z=-1.8 so shift x by +1.8
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
-	_hall_colliders(body, s1, hh)
+	_hall_colliders(body, s1, hh, [], [-68.4, -66.0, -4.0, -1.4])   # doorway to the S1 kiosk stair (shared wall at x 10.7..11.2)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	# S1 kiosk v2 stand-in (Hotaru rail_station_ug_kiosk_v2) at the proposed spot (9.7, 0, -67) yaw 90, with her v1 colliders (same bounds) and the v2 U-stair in its shaft
 	_kiosk(body, Vector3(9.7, 0.0, -67.0), 90.0)
@@ -88,15 +89,23 @@ func _level_colliders(body: StaticBody3D, z0: float, z1: float) -> void:
 	_box(body, Vector3(xt, rail_y + 4.95, zm), Vector3(7.5, 0.5, len))
 
 # platform hall (file X long axis -> world Z, file z -> world x mirrored): floor, platform block, side walls, roof, end walls with the 6.0 x 4.6 bore on the north end
-func _hall_colliders(body: StaticBody3D, zc: float, half: float, hole_in := []) -> void:
+func _hall_colliders(body: StaticBody3D, zc: float, half: float, hole_in := [], door := [], roof_hole := true) -> void:
 	var x0 := xt - 1.8 - 5.5; var x1 := xt - 1.8 + 5.5; var len: float = half * 2.0
 	_box(body, Vector3((x0 + x1) / 2.0, rail_y - 0.3, zc), Vector3(x1 - x0, 0.6, len))
 	var px0 := xt - 1.8 - 5.0; var px1 := xt - 1.8 + 0.065
 	_box(body, Vector3((px0 + px1) / 2.0, rail_y + 0.775, zc), Vector3(px1 - px0, 1.55, len - 0.5))
-	_box(body, Vector3(x0 + 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
+	if door.size() == 4:   # doorway [z0, z1, y0, y1] in the west wall: wall below the sill and above the lintel stay
+		var wz0: float = zc - half; var wz1: float = zc + half
+		_box(body, Vector3(x0 + 0.25, rail_y + 2.5, (wz0 + door[0]) / 2.0), Vector3(0.5, 5.0, door[0] - wz0))
+		_box(body, Vector3(x0 + 0.25, rail_y + 2.5, (door[1] + wz1) / 2.0), Vector3(0.5, 5.0, wz1 - door[1]))
+		var wy0: float = rail_y - 0.0; var wy1: float = rail_y + 5.0
+		_box(body, Vector3(x0 + 0.25, (wy0 + door[2]) / 2.0, (door[0] + door[1]) / 2.0), Vector3(0.5, door[2] - wy0, door[1] - door[0]))
+		_box(body, Vector3(x0 + 0.25, (door[3] + wy1) / 2.0, (door[0] + door[1]) / 2.0), Vector3(0.5, wy1 - door[3], door[1] - door[0]))
+	else:
+		_box(body, Vector3(x0 + 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
 	_box(body, Vector3(x1 - 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
 	var hole: Array = hole_in if not hole_in.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # stair opening through the roof
-	var rr := [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
+	var rr := [[x0, x1, zc - half, zc + half]] if not roof_hole else [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
 	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
 		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 5.3, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))   # top y 0.0 = street level (was -0.55)
 	var zn: float = zc - half + 0.125
@@ -138,7 +147,7 @@ func _stair(body: StaticBody3D, st: Dictionary) -> void:
 # rises along +x (y = 0.05 + 0.941 x, x 0..2.7), landing x 2.7..4.0 top y 2.5, flight 2 at z -0.6 climbs back along -x (y = 4.89 - 0.95 x, x 2.6..0.6), top y 4.23 (grade -4 + 4.23 = +0.23).
 func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
 	_piece("rail_station_ug_kiosk_v2", o, yaw, 60.0)
-	_kit_boxes(body, "rail_station_ug_kiosk_v2", o, yaw)
+	_kit_boxes(body, "rail_station_ug_kiosk_v2", o, yaw, false, [-1.0, 1.4, -4.0, -1.4])
 	var k := get_child(get_child_count() - 1)
 	for c in get_children():
 		if c.name == "rail_station_ug_kiosk_v2": k = c
@@ -151,7 +160,7 @@ func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
 	_wramp(body, xf, Vector2(2.7, 2.30), Vector2(0.55, 4.28), -0.6, 1.0)
 	_wbox(body, xf, Vector3(-1.0, 4.13, 0.0), Vector3(2.4, 0.2, 2.2))   # top landing toward the kiosk floor
 	_wbox(body, xf, Vector3(1.9, -0.1, 0.0), Vector3(4.4, 0.2, 2.4))   # shaft floor at the stair foot
-	_wbox(body, xf, Vector3(1.9, 2.0, 1.15), Vector3(4.2, 4.0, 0.1))   # stair side walls (the shaft walls from the kiosk json stop at its own bounds)
+	_wbox(body, xf, Vector3(2.7, 2.0, 1.15), Vector3(2.6, 4.0, 0.1))   # stair side wall on the hall side, starts after the doorway (local x 1.4..4.0)
 	_wbox(body, xf, Vector3(1.9, 2.0, -1.15), Vector3(4.2, 4.0, 0.1))
 
 func _wbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
@@ -226,9 +235,8 @@ func build_south() -> void:
 	var body := StaticBody3D.new(); body.name = "RailSouthBody"; add_child(body)
 	var s2: float = j.s2_center_z; var hh: float = j.s2_half
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
-	_hall_colliders(body, s2, hh, j.stair.hole)
-	_stair(body, j.stair)
-	_island(body, j.stair.origin[0] - 0.4, j.stair.origin[2], 7.6, 9.6)
+	_hall_colliders(body, s2, hh, j.stair.hole, [17.1, 19.5, -4.0, -1.4], false)   # doorway to the S2 kiosk stair, shared west wall x -7.3..-6.8
+	_kiosk(body, Vector3(-8.3, 0.0, 18.5), 90.0)   # S1 kiosk v2 mirrored to the west side; replaces the old stair and island
 	_climb(body, j.climb)
 	_enclosure(s2, false)
 	# south portal face + ramp up to street level (kit ramp piece yaw 90: local +X runs toward -Z)
@@ -262,13 +270,25 @@ func build_south() -> void:
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 9.0, rail_y + 5.3, 0.5)
 
 # piece-local collider boxes (docs/hotaru colliders-v6 json) moved by the piece transform; skip_floor drops nothing (these have no floors)
-func _kit_boxes(body: StaticBody3D, piece: String, pos: Vector3, yaw: float, _ramp := false) -> void:
+func _kit_boxes(body: StaticBody3D, piece: String, pos: Vector3, yaw: float, _ramp := false, door := []) -> void:
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_colliders/" + piece + ".colliders.json"))
 	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), pos)
 	for b in doc[piece].boxes:
-		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
-		bx.size = Vector3(b.size[0], b.size[1], b.size[2]); cs.shape = bx
-		cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.center[0], b.center[1], b.center[2])); body.add_child(cs)
+		var c := Vector3(b.center[0], b.center[1], b.center[2]); var sz := Vector3(b.size[0], b.size[1], b.size[2])
+		# doorway [lx0, lx1, y0, y1] (piece-local x, world-height y) cut through boxes of the +z shaft wall (centre z > 0.9) that span it
+		if door.size() == 4 and c.z > 0.9 and c.y - sz.y / 2.0 < door[2] and c.y + sz.y / 2.0 > door[3] and c.x - sz.x / 2.0 < door[1] and c.x + sz.x / 2.0 > door[0]:
+			var x0: float = c.x - sz.x / 2.0; var x1: float = c.x + sz.x / 2.0; var y0: float = c.y - sz.y / 2.0; var y1: float = c.y + sz.y / 2.0
+			if door[0] > x0: _kbox(body, xf, Vector3((x0 + door[0]) / 2.0, c.y, c.z), Vector3(door[0] - x0, sz.y, sz.z))
+			if door[1] < x1: _kbox(body, xf, Vector3((door[1] + x1) / 2.0, c.y, c.z), Vector3(x1 - door[1], sz.y, sz.z))
+			var dx0: float = maxf(x0, door[0]); var dx1: float = minf(x1, door[1])
+			_kbox(body, xf, Vector3((dx0 + dx1) / 2.0, (y0 + door[2]) / 2.0, c.z), Vector3(dx1 - dx0, door[2] - y0, sz.z))   # sill
+			_kbox(body, xf, Vector3((dx0 + dx1) / 2.0, (door[3] + y1) / 2.0, c.z), Vector3(dx1 - dx0, y1 - door[3], sz.z))   # lintel
+		else:
+			_kbox(body, xf, c, sz)
+
+func _kbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = sz; cs.shape = bx
+	cs.transform = xf * Transform3D(Basis.IDENTITY, c); body.add_child(cs)
 
 # walkable slope along z from (za, ya) to (zb, yb), 5.1 m wide at x = xt, top surface on the line
 func _slope_floor(body: StaticBody3D, za: float, ya: float, zb: float, yb: float) -> void:
