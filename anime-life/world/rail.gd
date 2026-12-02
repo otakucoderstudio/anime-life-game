@@ -258,6 +258,16 @@ func build_south() -> void:
 	_slope_floor(body, d.top_z, -0.05, d.portal_z - 0.25, rail_y)
 	# left curve: shell + track at the settled transforms, concave collider from the shell mesh
 	var c: Dictionary = j.curve
+	# n51: straight tunnel from the dip portal to the curve (curve_dz m), so the east leg runs clear of the airport
+	var cdz: float = j.get("curve_dz", 0.0)
+	if cdz > 0.0:
+		var tz0: float = d.portal_z; var tz1: float = tz0 + cdz
+		_piece("rail_tunnel_20_v2", Vector3(xt, rail_y, tz0 + cdz / 2.0), 90.0, 60.0, Vector3(cdz / 20.0, 1.0, 1.0))
+		var tl: float = tz1 - tz0; var tzm: float = (tz0 + tz1) / 2.0
+		_box(body, Vector3(xt, rail_y - 0.3, tzm), Vector3(7.5, 0.6, tl))
+		_box(body, Vector3(xt - 3.375, rail_y + 2.6, tzm), Vector3(0.75, 5.2, tl))
+		_box(body, Vector3(xt + 3.375, rail_y + 2.6, tzm), Vector3(0.75, 5.2, tl))
+		_box(body, Vector3(xt, rail_y + 4.95, tzm), Vector3(7.5, 0.5, tl))
 	_piece("rail_tunnel_curve90_L", Vector3(c.shell[0], c.shell[1], c.shell[2]), c.shell[3], 60.0)
 	_piece("rail_track_curve90_L", Vector3(c.track[0], c.track[1], c.track[2]), c.track[3], 60.0)
 	var sh: Node3D = get_child(get_child_count() - 2) as Node3D
@@ -272,7 +282,7 @@ func build_south() -> void:
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 9.0, rail_y + 5.3, 0.5)
 	# ground cap over the curve's far-field hole: the hole rect is wider than the curve roof, so beside the roof it was an open pit with no floor (the player fell under the world at x -3.8..4, z 150..157). Top -0.1, below the roof top.
 	var cap_cs := CollisionShape3D.new(); var cap_bx := BoxShape3D.new(); cap_bx.size = Vector3(18.8, 0.3, 17.8); cap_cs.shape = cap_bx
-	cap_cs.position = Vector3(5.6, -0.25, 147.8); body.add_child(cap_cs)
+	cap_cs.position = Vector3(5.6, -0.25, 147.8 + float(j.get("curve_dz", 0.0))); body.add_child(cap_cs)
 	var cap_mi := MeshInstance3D.new(); var cap_m := BoxMesh.new(); cap_m.size = Vector3(18.8, 0.3, 17.8); cap_mi.mesh = cap_m
 	var cap_mat := StandardMaterial3D.new(); cap_mat.albedo_color = Color(0.6, 0.82, 0.55); cap_mat.roughness = 1.0; cap_mi.material_override = cap_mat
 	cap_mi.position = cap_cs.position; add_child(cap_mi)
