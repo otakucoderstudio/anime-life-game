@@ -8,7 +8,7 @@ func build() -> void:
 	var n: Node3D = ps.instantiate(); n.name = "beach_cafe_pavilion"; add_child(n)
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(g as GeometryInstance3D).visibility_range_end = 400.0
+		(g as GeometryInstance3D).visibility_range_end = float(Quality.cfg().draw_dist)   # 1.0 x the tier draw distance: the hotel has about 10 draws, keep it out of the budget spots
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sea/beach_cafe_pavilion_colliders.json"))
 	var body := StaticBody3D.new(); body.name = "CafeBody"; add_child(body)
 	var lv: Array = doc.levels_slab_top_y
