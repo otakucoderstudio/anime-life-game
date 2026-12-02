@@ -1,7 +1,7 @@
 extends Node3D
 # One parked Hotaru car_hatch the player can enter (Enter prompt at the door), start with the key, and drive. Same HUD as the bus plus a fuel gauge in percent.
 # Kinematic like the bus: no physics, a shape test stops it at walls. Fuel drains by distance and a little at idle; at 0 the engine dies. No refuel yet.
-const GLB := "res://assets/models/vehicles/car_hatch_sky_v8.glb"
+const GLB := "res://assets/models/vehicles/car_hatch_sky_v8_1.glb"
 const MAX_V := 16.0
 const MAX_REV := 4.0
 const ACC := 4.5
@@ -14,6 +14,8 @@ const STILL_V := 0.3
 const ENTER_R := 2.8
 const SIT_T := 0.6
 const EYE := Vector3(0.38, 1.12, -0.15)   # driver (right side, left-hand traffic), car-local
+const WHEEL_TILT := 18.0   # degrees, v8 steer_wheel disc normal points back and up
+const STEER_RATIO := 4.0
 const M_PER_PCT := 50.0
 const IDLE_PCT_S := 0.02
 var hud: CanvasLayer = null
@@ -31,14 +33,15 @@ var yaw_to := 0.0
 var own_rids: Array = []
 var qshape: BoxShape3D
 var body: StaticBody3D
-var cab: Node3D   # steering wheel + dash, shown only while driving
+var cab: Node3D   # v8 steer_wheel node, turns with the steer angle
 var mesh: Node3D   # the whole car is one closed mesh: it is hidden while the player sits inside (the camera would see its inner roof and floor)
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
 	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst); mesh = inst
 	var far: float = float(Quality.cfg().draw_dist)
-	cab = load("res://world/cab_props.gd").add(self, "car", Vector3(0.38, 0.82, -0.70), Vector3(0, 0.311, 0.95), 6.0); cab.visible = false
+	cab = inst.get_node_or_null("steer")   # Hotaru v8 steering wheel (pivot at the wheel centre, tilt baked into the mesh)
+	if cab != null: cab.set_meta("axis", Vector3(0, sin(deg_to_rad(WHEEL_TILT)), cos(deg_to_rad(WHEEL_TILT))))
 	for g in inst.find_children("*", "GeometryInstance3D", true, false):
 		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body = StaticBody3D.new(); body.name = "Body"; add_child(body)
@@ -99,8 +102,7 @@ func _enter(pl: CharacterBody3D) -> void:
 	if fx != null: fx.door(true)
 
 func _hud(on: bool) -> void:
-	mesh.visible = not on
-	if cab != null: cab.visible = on
+	mesh.visible = true   # v8 has a real interior (dash, seats, liner), so the whole car stays visible from the driver eye
 	hud.set_active(on, true)
 	if on:
 		hud.set_fuel(fuel)
@@ -156,7 +158,7 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 		var tgt := thr * (MAX_V if thr > 0.0 else MAX_REV)
 		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
 	steer = move_toward(steer, v * MAX_STEER, STEER_RATE * dt)
-	load("res://world/cab_props.gd").turn(cab, steer, 4.0)
+	if cab != null: cab.basis = Basis(cab.get_meta("axis"), -steer * STEER_RATIO)
 	if absf(speed) > 0.01:
 		var xf := global_transform
 		var dy := -(speed / WHEELBASE) * tan(steer) * dt
