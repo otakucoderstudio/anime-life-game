@@ -7,6 +7,13 @@ const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
 const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["settings", "الإعدادات"]]
 const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 var touch: Node = null
+var sub: SubViewport
+var held: Node3D = null      # 3D phone in the player's hand (child of the camera)
+var _quad: MeshInstance3D
+var _cam: Camera3D = null
+var _fov0 := 60.0
+var _hold_tw: Tween = null
+const SCR_M := Vector2(0.0642, 0.1472)   # screen size in metres (phone_01 catalog entry)
 var mapfly: Node = null
 var root: Control
 var frame: Panel
@@ -40,11 +47,11 @@ func _ready() -> void:
 	var cf := ConfigFile.new()
 	if cf.load("user://own_phone.cfg") == OK: own_id = String(cf.get_value("phone", "id", "")); own_name = String(cf.get_value("phone", "name", "")); _accent = Color(String(cf.get_value("phone", "accent", "#e86a92")))
 	if _looks.size() > 0: _apply_look()
-	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(root)
-	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.72); dim.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(dim)
+	# the phone UI renders into a SubViewport; that texture is the screen of a 3D phone held in front of the camera (see _hold)
+	sub = SubViewport.new(); sub.size = Vector2i(540, 1238); sub.render_target_update_mode = SubViewport.UPDATE_DISABLED; sub.transparent_bg = false; add_child(sub)
+	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_STOP; sub.add_child(root)
 	frame = Panel.new(); frame.add_theme_stylebox_override("panel", _sb(Color(0.05, 0.05, 0.06), 34)); root.add_child(frame)
 	screen = Panel.new(); screen.clip_contents = true; frame.add_child(screen)
-	get_viewport().size_changed.connect(_layout)
 
 func _sb(c: Color, r: float, border := 0.0, bc := Color.TRANSPARENT) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(int(r))
@@ -89,9 +96,61 @@ func take_trial() -> void:
 	_trial = ""; _trial_p = {}
 	open_app("home")
 
+func _hold(on: bool) -> void:
+	if on:
+		_cam = get_viewport().get_camera_3d()
+		if _cam == null: return
+		if held == null:
+			held = Node3D.new(); held.name = "HeldPhone"
+			var path := "res://assets/phones/models/%s.glb" % (own_id if own_id != "" else "phone_01")
+			if not ResourceLoader.exists(path): path = "res://assets/phones/models/phone_01.glb"
+			var ps = load(path)
+			if ps != null: held.add_child(ps.instantiate())
+			_quad = MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = SCR_M; _quad.mesh = qm
+			var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.albedo_texture = sub.get_texture(); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			_quad.material_override = mat; _quad.position = Vector3(0, 0, 0.0056); held.add_child(_quad)
+		_cam.add_child(held)
+		_fov0 = _cam.fov
+		held.visible = true; held.position = Vector3(0.0, -0.45, -0.3); held.rotation_degrees = Vector3(-35, 0, 0)
+		sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		if _hold_tw != null: _hold_tw.kill()
+		_hold_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_hold_tw.tween_property(held, "position", Vector3(0.0, 0.004, -0.275), 0.4)
+		_hold_tw.tween_property(held, "rotation_degrees", Vector3(-14, 0, 0), 0.4)
+		_hold_tw.tween_property(_cam, "fov", 36.0, 0.4)
+	else:
+		sub.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		if _hold_tw != null: _hold_tw.kill()
+		if _cam != null and is_instance_valid(_cam): _cam.fov = _fov0
+		if held != null and held.get_parent() != null: held.get_parent().remove_child(held)
+
+# taps on the held phone: ray from the camera onto the screen quad, forwarded into the SubViewport
+func _input(e: InputEvent) -> void:
+	if not visible or held == null or _cam == null: return
+	if not (e is InputEventMouseButton or e is InputEventMouseMotion): return
+	var pos: Vector2 = e.position
+	var uv := screen_uv(pos)
+	get_viewport().set_input_as_handled()
+	if uv.x < 0.0: return
+	var ev: InputEvent = e.duplicate()
+	ev.position = uv * Vector2(sub.size); ev.global_position = ev.position
+	sub.push_input(ev, true)
+func screen_uv(pos: Vector2) -> Vector2:
+	var o := _cam.project_ray_origin(pos); var d := _cam.project_ray_normal(pos)
+	var xf := _quad.global_transform
+	var n := xf.basis.z.normalized()
+	var den := n.dot(d)
+	if absf(den) < 0.0001: return Vector2(-1, -1)
+	var t := n.dot(xf.origin - o) / den
+	var loc := xf.affine_inverse() * (o + d * t)
+	var uv := Vector2(loc.x / SCR_M.x + 0.5, 0.5 - loc.y / SCR_M.y)
+	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0: return Vector2(-1, -1)
+	return uv
+
 func open() -> void:
 	if visible: return
 	visible = true
+	_hold(true)
 	if touch != null: touch.visible = false; touch.set_process_input(false)
 	if mapfly != null: mapfly.thumb.visible = false; mapfly.finder.visible = false
 	_app = "home"; _layout()
@@ -102,6 +161,7 @@ func close() -> void:
 	_trial = ""; _trial_p = {}
 	if _notes != null: _save_notes()
 	visible = false
+	_hold(false)
 	if touch != null: touch.visible = true; touch.set_process_input(true)
 	if mapfly != null and not mapfly.full: mapfly.thumb.visible = true; mapfly.finder.visible = true
 
@@ -126,11 +186,9 @@ func _tick() -> void:
 
 func _layout() -> void:
 	if root == null: return
-	var s := get_viewport().get_visible_rect().size
-	var h := s.y * 0.94; var w := h * 0.47
-	if w > s.x * 0.92: w = s.x * 0.92; h = w / 0.47
-	frame.size = Vector2(w, h); frame.position = (s - frame.size) / 2.0
-	var bz := w * 0.03
+	var w := float(sub.size.x); var h := float(sub.size.y)
+	frame.size = Vector2(w, h); frame.position = Vector2.ZERO
+	var bz := w * 0.025
 	screen.position = Vector2(bz, bz); screen.size = Vector2(w - 2.0 * bz, h - 2.0 * bz)
 	screen.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.82), 26))
 	_u = screen.size.x / 320.0
@@ -287,9 +345,11 @@ func _show_photo(f: String) -> void:
 func take_photo() -> String:
 	DirAccess.make_dir_recursive_absolute(PHOTO_DIR)
 	visible = false
+	if held != null: held.visible = false
 	await get_tree().process_frame; await get_tree().process_frame
 	var im := get_viewport().get_texture().get_image()
 	visible = true
+	if held != null: held.visible = true
 	var dt := Time.get_datetime_dict_from_system(false)
 	var f := "photo_%04d%02d%02d_%02d%02d%02d.png" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
 	if im.save_png("%s/%s" % [PHOTO_DIR, f]) != OK: return ""
