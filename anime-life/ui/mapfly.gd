@@ -245,10 +245,15 @@ func _draw_view(c: Control) -> void:
 	for mk in markers:
 		var tx: Texture2D = _icon(String(mk.icon))
 		if tx == null: continue
-		if not near and String(mk.icon) == "kiosk": continue
+		var minor: bool = String(mk.icon) == "kiosk" or String(mk.icon) == "home"
+		if not near and minor: continue
 		var sp := _w2s(mk.p, c)
 		if sp.x < -r or sp.y < -r * 3 or sp.x > c.size.x + r or sp.y > c.size.y + r * 3: continue
-		_pin(c, sp, tx, r)
+		if minor:   # houses and kiosks: a small round dot with the icon, so a dense old town stays readable
+			var rm := r * 0.62
+			c.draw_circle(sp, rm + 1.5, _accent.darkened(0.1)); c.draw_circle(sp, rm, Color.WHITE)
+			c.draw_texture_rect(tx, Rect2(sp - Vector2(rm, rm) * 0.85, Vector2(rm, rm) * 1.7), false)
+		else: _pin(c, sp, tx, r)
 	for t in targets:
 		var n: Node3D = t.node
 		var tp := _w2s(Vector2(n.global_position.x, n.global_position.z), c)
