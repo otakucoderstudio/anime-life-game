@@ -5,7 +5,7 @@ func _initialize():
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i in 6: await process_frame
 	var p = m.player
-	var shots := [["sj_l1", Vector3(9.5, -4.9, -20.0), -35.0, 0.45], ["sj_l2", Vector3(8.0, -4.9, -8.0), 0.0, 0.5], ["sj_r1", Vector3(17.0, -4.9, -40.0), 0.0, 0.5]]
+	var shots := [["night_lamp1", Vector3(2.0, 0.1, -55.0), 0.0, 0.15], ["night_lamp2", Vector3(-4.0, 0.1, -85.0), 180.0, 0.1]]
 	for s in shots:
 		p.teleport(s[1]); p.yaw = deg_to_rad(s[2]); p.pitch = s[3]
 		for i in 40: await physics_frame

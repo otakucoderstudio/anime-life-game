@@ -82,6 +82,7 @@ func apply() -> void:
 	var a: Array = rows[i]; var b: Array = rows[j]
 	if main.far_field != null and absf(hour - _last_lamp) > 0.02:
 		_last_lamp = hour; main.far_field.set_lamp_hour(hour)
+	if main.night_lights != null: main.night_lights.set_hour(hour)
 	_sky_update()
 	if main.inside_kind != "": return   # interiors keep their own light and fog
 	var sun: DirectionalLight3D = main.sun; var env: Environment = main.env
