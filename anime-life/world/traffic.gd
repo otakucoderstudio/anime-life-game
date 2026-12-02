@@ -55,7 +55,7 @@ func build(count: int, player_node: Node3D) -> void:
 		var pn := Node3D.new(); pn.name = "Parked%d" % i
 		var pm: String = PARKED_MODELS[i % PARKED_MODELS.size()]
 		for lv in [[0.0, 52.0, "_lod1"], [52.0, 1000.0, "_lod2"]]:
-			var ps = load(DIR + ("car_hatch_sky_v8low" if (pm == "car_hatch" and lv[2] == "_lod1") else pm + lv[2]) + ".glb")
+			var ps = load(DIR + ("car_hatch_sky_v8low_1" if (pm == "car_hatch" and lv[2] == "_lod1") else pm + lv[2]) + ".glb")
 			if ps == null: continue
 			var inst: Node3D = ps.instantiate(); pn.add_child(inst)
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
@@ -71,7 +71,7 @@ func build(count: int, player_node: Node3D) -> void:
 			var mp: String = DIR + model + lv[2] + ".glb"
 			if lv[2] == "":
 				# Hotaru vehicles round 4: hatchback v3 (3 colourways) on all tiers, bus v11 (9k tris, 5 surfaces) on High only; the old bus stays on Economy and Balanced
-				if model == "car_hatch": mp = DIR + "car_hatch_%s_v8low.glb" % ["coral", "cream", "sky"][i % 3]   # Hotaru v8 low (3.7k tris) for traffic
+				if model == "car_hatch": mp = DIR + "car_hatch_%s_v8low_1.glb" % ["coral", "cream", "sky"][i % 3]   # Hotaru v8 low (3.7k tris) for traffic
 				elif model == "bus_city" and bool(Quality.cfg().get("bus_v11", false)): mp = DIR + "bus_city_v11.glb"
 			var ps = load(mp)
 			if ps == null: continue
