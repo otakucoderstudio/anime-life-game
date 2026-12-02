@@ -36,7 +36,7 @@ func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float
 
 
 # stair openings through the sidewalk (x0, x1, z0, z1): S1 kiosk v2 shaft at (9.7, -67) yaw 90. Both the sidewalk mesh and its collider skip the opening.
-const WALK_HOLES := [[8.5, 10.9, -71.0, -67.0]]
+const WALK_HOLES := [[8.5, 10.9, -71.0, -67.0], [-9.5, -7.1, 14.5, 18.5]]
 func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
 	for h in WALK_HOLES:
 		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
