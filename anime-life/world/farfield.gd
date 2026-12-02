@@ -224,6 +224,8 @@ func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: floa
 				_boxc(c, sg.x, sg.y, minf(a0, a1), maxf(a0, a1), 0.35, WALK_COL, true); _boxc(c, sg.x, sg.y, minf(c0, c1), maxf(c0, c1), 0.5, CURB_COL, false)
 			else:
 				_boxc(c, minf(a0, a1), maxf(a0, a1), sg.x, sg.y, 0.35, WALK_COL, true); _boxc(c, minf(c0, c1), maxf(c0, c1), sg.x, sg.y, 0.5, CURB_COL, false)
+		if not along_x and absf(rc) < 0.1 and side < 0.0 and p < 18.5 and q > 14.5:   # sidewalk beside the S2 kiosk shaft: keep the part west of the shaft (x -12.3..-9.5)
+			_boxc(c, minf(a0, a1), -9.5, maxf(p, 14.5), minf(q, 18.5), 0.35, WALK_COL, true)
 
 func _boxc(c: Dictionary, x0: float, x1: float, z0: float, z1: float, hgt: float, col: Color, collide: bool) -> void:
 	var st: SurfaceTool = c.st; var o: Vector3 = c.origin
