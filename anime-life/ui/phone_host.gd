@@ -4,7 +4,7 @@ extends CanvasLayer
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["settings", "الإعدادات"]]
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["settings", "الإعدادات"]]
 const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 var touch: Node = null
 var sub: SubViewport
@@ -222,6 +222,7 @@ func open_app(a: String) -> void:
 	elif a == "map": _map(cw, ch)
 	elif a == "settings": _settings(cw, ch)
 	elif a == "camera": _camera(cw, ch)
+	elif a == "messages" or a == "chat": _threads(a, cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
@@ -376,6 +377,67 @@ func _camera(cw: float, ch: float) -> void:
 		if im != null: im.resize(96, 54); b.icon = ImageTexture.create_from_image(im); b.expand_icon = true
 		b.position = Vector2(8 * _u + (i - maxi(0, n - 4)) * tw, 52 * _u + ph + 64 * _u); b.size = Vector2(tw - 4 * _u, tw * 0.6)
 		b.pressed.connect(func(): _show_photo(f)); content.add_child(b)
+
+# Messages (private threads) and Chat (group). Offline: tap a quick reply, the contact answers, everything is saved in user://chat_<app>.json.
+const THREADS := {
+	"messages": [["mama", "ماما", ["مرحبا يا حبيبي، لا تتأخر الليلة.", "حاضر يا ماما", "أنا في الطريق", "هل أحتاج شيئا من السوق؟"], ["تمام، انتبه لنفسك.", "حسنا، سأحضّر العشاء.", "أحضر خبزا من المخبز من فضلك."]],
+		["yuki", "يوكي", ["هل ستأتي إلى المدرسة غدا؟", "أكيد", "لا أظن", "ما رأيك أن نلتقي في المقهى؟"], ["رائع، نلتقي عند البوابة!", "أوه، سأخبرك بالدروس.", "فكرة ممتازة، الساعة الخامسة."]],
+		["shop", "المتجر", ["طلبك جاهز للاستلام.", "شكرا", "متى تغلقون؟", "هل لديكم هواتف جديدة؟"], ["على الرحب والسعة.", "نغلق الساعة العاشرة مساء.", "نعم، تفضل بزيارتنا."]]],
+	"chat": [["class", "شلة المدرسة", ["يوكي: من سيذاكر معنا اليوم؟", "أنا معكم", "اليوم لا أستطيع", "من يريد الذهاب إلى الملعب؟"], ["هاروكا: ممتاز، نبدأ بعد الحصة.", "ريو: خسارة، غدا إن شاء الله.", "يوكي: الملعب! سأحضر الكرة."]]]
+}
+var _th_view := ""
+func _th_file(a: String) -> String: return "user://chat_%s.json" % a
+func _th_load(a: String) -> Dictionary:
+	if FileAccess.file_exists(_th_file(a)):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(_th_file(a)))
+		if d is Dictionary: return d
+	return {}
+func _th_save(a: String, d: Dictionary) -> void:
+	var f := FileAccess.open(_th_file(a), FileAccess.WRITE)
+	if f != null: f.store_string(JSON.stringify(d))
+func _th_msgs(a: String, t: Array, d: Dictionary) -> Array:
+	if d.has(t[0]): return d[t[0]]
+	return [["them", String(t[2][0])]]
+func reply_thread(a: String, tid: String, opt: int) -> void:
+	for t in THREADS[a]:
+		if t[0] != tid: continue
+		var d := _th_load(a); var m: Array = _th_msgs(a, t, d)
+		m.append(["me", String(t[2][1 + opt])]); m.append(["them", String(t[3][opt % t[3].size()])])
+		d[tid] = m; _th_save(a, d)
+	open_app(a)
+func _threads(a: String, cw: float, ch: float) -> void:
+	_title("الرسائل" if a == "messages" else "الدردشة", cw)
+	var d := _th_load(a)
+	var y := 52.0 * _u
+	if _th_view != "" and not _th_view.begins_with(a + ":"): _th_view = ""
+	if _th_view == "":
+		for t in THREADS[a]:
+			var m: Array = _th_msgs(a, t, d)
+			var b := _btn(String(t[1]) + "\n" + String(m[m.size() - 1][1]), 13, Color(1, 1, 1, 0.1)); b.position = Vector2(10 * _u, y); b.size = Vector2(cw - 20 * _u, 62 * _u)
+			var tid: String = t[0]
+			b.pressed.connect(func(): _th_view = a + ":" + tid; open_app(a)); content.add_child(b); y += 70 * _u
+		return
+	var tid2 := _th_view.get_slice(":", 1)
+	for t in THREADS[a]:
+		if t[0] != tid2: continue
+		var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
+		back.pressed.connect(func(): _th_view = ""; open_app(a)); content.add_child(back)
+		var nl := _lbl(String(t[1]), 15, Color.WHITE); nl.position = Vector2(48 * _u, 8 * _u); nl.size = Vector2(cw - 96 * _u, 30 * _u); content.add_child(nl)
+		var m: Array = _th_msgs(a, t, d)
+		var shown: Array = m.slice(maxi(0, m.size() - 6))
+		var yy := 52.0 * _u
+		for e in shown:
+			var me: bool = e[0] == "me"
+			var bl := _lbl(String(e[1]), 12, Color.WHITE if me else Color(1, 1, 1, 0.92)); bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var bw := cw * 0.72
+			var pn := Panel.new(); pn.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.2) if me else Color(1, 1, 1, 0.14), 12 * _u))
+			pn.size = Vector2(bw, 42 * _u); pn.position = Vector2(cw - bw - 8 * _u if me else 8 * _u, yy); content.add_child(pn)
+			bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl); yy += 48 * _u
+		var ry := ch - 3 * 40 * _u - 6 * _u
+		for i in 3:
+			var q := _btn(String(t[2][1 + i]), 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u, ry + i * 40 * _u); q.size = Vector2(cw - 20 * _u, 34 * _u)
+			var oi := i; var tt: String = t[0]
+			q.pressed.connect(func(): reply_thread(a, tt, oi)); content.add_child(q)
 
 func _shell(a: String, cw: float, ch: float) -> void:
 	var nm := ""
