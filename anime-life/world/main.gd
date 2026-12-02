@@ -58,6 +58,7 @@ func _ready():
 	var re := preload("res://world/rail.gd").new(); re.name = "RailEast"; add_child(re); re.build_east()
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
 	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
+	_build_perimeter()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
@@ -205,3 +206,14 @@ func exit_interior() -> void:
 	env.ambient_light_energy = 0.45
 	env.fog_enabled = true
 	interior.queue_free(); interior = null; inside_kind = ""
+
+
+# invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
+const EDGE_X0 := -340.0; const EDGE_X1 := 451.0; const EDGE_Z0 := -190.0; const EDGE_Z1 := 261.0
+func _build_perimeter() -> void:
+	var body := StaticBody3D.new(); body.name = "Perimeter"; add_child(body)
+	var t := 4.0; var h := 60.0; var w := EDGE_X1 - EDGE_X0 + 2.0 * t; var d := EDGE_Z1 - EDGE_Z0 + 2.0 * t
+	var cx := (EDGE_X0 + EDGE_X1) * 0.5; var cz := (EDGE_Z0 + EDGE_Z1) * 0.5
+	for spec in [[Vector3(cx, 0, EDGE_Z0 - t * 0.5), Vector3(w, h, t)], [Vector3(cx, 0, EDGE_Z1 + t * 0.5), Vector3(w, h, t)], [Vector3(EDGE_X0 - t * 0.5, 0, cz), Vector3(t, h, d)], [Vector3(EDGE_X1 + t * 0.5, 0, cz), Vector3(t, h, d)]]:
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = spec[1]; cs.shape = bs
+		cs.position = spec[0] + Vector3(0, h * 0.5 - 20.0, 0); body.add_child(cs)
