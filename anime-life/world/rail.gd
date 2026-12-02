@@ -302,6 +302,7 @@ func _slope_floor(body: StaticBody3D, za: float, ya: float, zb: float, yb: float
 
 # S-jog (two R50 arcs, 34.9 deg each, x 18 -> 0): Marwan 3 shells R/L, Hotaru track arcs + 2.51 m straight, y -5.55 for all. Concave colliders from the shells, chord floor boxes.
 func _process(dt: float) -> void:
+	if _x_closed: _xing_tick(dt)
 	if ug == null and not hide_above: return
 	_acc += dt
 	if _acc < 0.25: return
@@ -424,3 +425,55 @@ func build_underpass() -> void:
 			var lb := Basis.IDENTITY
 			if b.has("rot_deg"): lb = Basis.from_euler(Vector3(deg_to_rad(b.rot_deg[0]), deg_to_rad(b.rot_deg[1]), deg_to_rad(b.rot_deg[2])))
 			cs.transform = xf * Transform3D(lb, Vector3(b.center[0], b.center[1], b.center[2])); body.add_child(cs)
+
+# ---- Av5 level crossing (Hotaru crossing set, preview): two full-width gates, two signals, two fumikiri signs. No train exists yet, so the gates stand OPEN (arms +75 deg, arm colliders off)
+# and the lamps are dark; set_crossing_closed(true) closes both arms (colliders on) and flashes the lamps alternately.
+const XING := [["crossing_gate_6m2", -3.5, 0.5, 93.3, 270.0], ["crossing_gate_6m2", 3.5, 0.5, 106.7, 90.0],
+	["crossing_signal", -3.9, 0.35, 92.6, 180.0], ["crossing_signal", 3.9, 0.35, 92.6, 0.0],
+	["crossing_sign_fumikiri", -17.5, 0.35, 92.6, 180.0], ["crossing_sign_fumikiri", 17.5, 0.35, 92.6, 0.0]]
+var _x_arms: Array = []    # [Node3D arm, closed rotation z]
+var _x_arm_cols: Array = []
+var _x_lamps: Array = []   # [lamp_L material, lamp_R material] per signal
+var _x_closed := false
+var _x_t := 0.0
+
+func build_crossing() -> void:
+	var body := StaticBody3D.new(); body.name = "CrossingBody"; add_child(body)
+	for row in XING:
+		var nm: String = row[0]; var pos := Vector3(row[1], row[2], row[3]); var yaw: float = row[4]
+		_piece(nm, pos, yaw, 55.0)
+		var node: Node3D = get_child(get_child_count() - 1) as Node3D
+		if _pp != null: node = _pp.get_child(_pp.get_child_count() - 1) as Node3D
+		var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_colliders/" + nm + "_colliders.json"))
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), pos)
+		for b in doc.walls if doc.has("walls") else []:
+			var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(b.size[0], b.size[1], b.size[2]); cs.shape = bx
+			cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.centre[0], b.centre[1], b.centre[2])); body.add_child(cs)
+			if nm == "crossing_gate_6m2" and String(b.note).begins_with("arm"): _x_arm_cols.append(cs)
+		if nm == "crossing_gate_6m2":
+			for an in ["arm", "arm_b"]:
+				var a := node.find_child(an, true, false) as Node3D
+				if a != null: _x_arms.append(a)
+		elif nm == "crossing_signal":
+			var pair := []
+			for ln in ["lamp_L", "lamp_R"]:
+				var l := node.find_child(ln, true, false) as MeshInstance3D
+				if l != null:
+					var m := (l.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+					l.material_override = m; m.emission_enabled = true; pair.append(m)
+			_x_lamps.append(pair)
+	set_crossing_closed(false)
+
+func set_crossing_closed(on: bool) -> void:
+	_x_closed = on
+	for a in _x_arms: (a as Node3D).rotation.z = 0.0 if on else deg_to_rad(75.0)
+	for c in _x_arm_cols: (c as CollisionShape3D).disabled = not on
+	if not on: for pair in _x_lamps: for m in pair: (m as StandardMaterial3D).emission_energy_multiplier = 0.0
+	set_process(on)
+
+func _xing_tick(dt: float) -> void:
+	if not _x_closed: return
+	_x_t += dt
+	var phase := int(_x_t * 2.0) % 2   # 1 Hz alternate flash
+	for pair in _x_lamps:
+		for i in pair.size(): (pair[i] as StandardMaterial3D).emission_energy_multiplier = 5.0 if i == phase else 0.0
