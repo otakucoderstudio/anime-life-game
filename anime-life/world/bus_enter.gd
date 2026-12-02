@@ -33,8 +33,9 @@ const MAX_REV := 3.0
 const ACC := 2.8
 const BRAKE := 6.0
 const COAST := 1.5
-const MAX_STEER := 0.5
-const STEER_RATE := 1.6
+const MAX_STEER := 0.5          # lock at top speed
+const MAX_STEER_LOW := 0.8      # lock when slow: the phone report said the bus barely turned (yaw rate was only 0.4 rad/s at 4 m/s)
+const STEER_RATE := 3.2
 const WHEELBASE := 5.5
 const STILL_V := 0.3
 var speed := 0.0
@@ -322,7 +323,8 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 	else:
 		var tgt := thr * (MAX_V if thr > 0.0 else MAX_REV)
 		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
-	steer = move_toward(steer, v.x * MAX_STEER, STEER_RATE * dt)
+	var lock := lerpf(MAX_STEER_LOW, MAX_STEER, clampf(absf(speed) / MAX_V, 0.0, 1.0))
+	steer = move_toward(steer, v.x * lock, STEER_RATE * dt)
 	if absf(speed) > 0.01:
 		var xf := global_transform
 		var dy := -(speed / WHEELBASE) * tan(steer) * dt
