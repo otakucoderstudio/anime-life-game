@@ -159,7 +159,7 @@ func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
 	_wramp(body, xf, Vector2(0.0, 0.05), Vector2(2.7, 2.59), 0.6, 1.0)
 	_wbox(body, xf, Vector3(3.35, 2.4, 0.0), Vector3(1.3, 0.2, 2.4))
 	_wramp(body, xf, Vector2(2.7, 2.30), Vector2(0.55, 4.28), -0.6, 1.0)
-	_wbox(body, xf, Vector3(-1.0, 4.13, 0.0), Vector3(2.4, 0.2, 2.2))   # top landing toward the kiosk floor
+	_wbox(body, xf, Vector3(-0.65, 4.13, 0.0), Vector3(3.1, 0.2, 2.2))   # top landing toward the kiosk floor, runs to x 0.9 so it meets flight 2 (it used to stop at 0.2: a 0.6 m hole to the shaft floor)
 	_wbox(body, xf, Vector3(1.9, -0.1, 0.0), Vector3(4.4, 0.2, 2.4))   # shaft floor at the stair foot
 	_wbox(body, xf, Vector3(2.7, 2.0, 1.15), Vector3(2.6, 4.0, 0.1))   # stair side wall on the hall side, starts after the doorway (local x 1.4..4.0)
 	_wbox(body, xf, Vector3(1.9, 2.0, -1.15), Vector3(4.2, 4.0, 0.1))
@@ -270,6 +270,12 @@ func build_south() -> void:
 	var fl := Vector3(c.shell[0], c.shell[1], c.shell[2])
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 7.5, rail_y - 0.3, 0.6)
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 9.0, rail_y + 5.3, 0.5)
+	# ground cap over the curve's far-field hole: the hole rect is wider than the curve roof, so beside the roof it was an open pit with no floor (the player fell under the world at x -3.8..4, z 150..157). Top -0.1, below the roof top.
+	var cap_cs := CollisionShape3D.new(); var cap_bx := BoxShape3D.new(); cap_bx.size = Vector3(18.8, 0.3, 17.8); cap_cs.shape = cap_bx
+	cap_cs.position = Vector3(5.6, -0.25, 147.8); body.add_child(cap_cs)
+	var cap_mi := MeshInstance3D.new(); var cap_m := BoxMesh.new(); cap_m.size = Vector3(18.8, 0.3, 17.8); cap_mi.mesh = cap_m
+	var cap_mat := StandardMaterial3D.new(); cap_mat.albedo_color = Color(0.6, 0.82, 0.55); cap_mat.roughness = 1.0; cap_mi.material_override = cap_mat
+	cap_mi.position = cap_cs.position; add_child(cap_mi)
 
 # piece-local collider boxes (docs/hotaru colliders-v6 json) moved by the piece transform; skip_floor drops nothing (these have no floors)
 func _kit_boxes(body: StaticBody3D, piece: String, pos: Vector3, yaw: float, _ramp := false, door := []) -> void:
