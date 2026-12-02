@@ -4,7 +4,10 @@ extends CanvasLayer
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["settings", "الإعدادات"]]
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"]]
+const EXTRA := preload("res://ui/phone_apps/extra_apps.gd")
+var _cal_y := 0
+var _cal_m := 1
 const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 var touch: Node = null
 var sub: SubViewport
@@ -213,6 +216,8 @@ func close() -> void:
 		_accent = Color("#e86a92")
 	_trial = ""; _trial_p = {}
 	if _notes != null: _save_notes()
+	if _call_with != "":   # closing the phone mid-call ends the call and logs it (Marwan)
+		_call_t = (Time.get_ticks_msec() - _call_t0) / 1000.0; end_call()
 	visible = false; _photo_gen += 1
 	_hold(false); _claims.clear()
 	if touch != null: touch.visible = true; touch.set_process_input(true)
@@ -281,6 +286,9 @@ func open_app(a: String) -> void:
 	elif a == "gallery": _gallery(cw, ch)
 	elif a == "calls": _calls(cw, ch)
 	elif a == "music": _music(cw, ch)
+	elif a == "weather": EXTRA.weather(self, cw, ch)
+	elif a == "calendar": EXTRA.calendar(self, cw, ch)
+	elif a == "contacts": EXTRA.contacts(self, cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
