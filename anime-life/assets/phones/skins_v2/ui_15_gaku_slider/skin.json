@@ -1,0 +1,42 @@
+{
+ "look": "ui_15_gaku_slider",
+ "accent": "#4f9e6b",
+ "screens": {
+  "lock_screen": {
+   "file": "screens/lock_screen.png",
+   "size": [
+    191,
+    247
+   ]
+  },
+  "app_settings": {
+   "file": "screens/app_settings.png",
+   "size": [
+    191,
+    247
+   ]
+  },
+  "app_chat": {
+   "file": "screens/app_chat.png",
+   "size": [
+    191,
+    247
+   ]
+  },
+  "app_map": {
+   "file": "screens/app_map.png",
+   "size": [
+    191,
+    247
+   ]
+  },
+  "app_camera": {
+   "file": "screens/app_camera.png",
+   "size": [
+    191,
+    247
+   ]
+  }
+ },
+ "note": "v2 per-look layout rebuild; text-free; game draws Arabic RTL labels (AL-032 family); component family matches Marwan 3 ui skins v2"
+}

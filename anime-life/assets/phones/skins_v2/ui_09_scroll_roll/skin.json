@@ -1,0 +1,77 @@
+{
+ "look": "ui_09_scroll_roll",
+ "accent": "#c98a4b",
+ "screens": {
+  "lock_screen_closed": {
+   "file": "screens/lock_screen_closed.png",
+   "size": [
+    320,
+    656
+   ]
+  },
+  "app_settings_closed": {
+   "file": "screens/app_settings_closed.png",
+   "size": [
+    320,
+    656
+   ]
+  },
+  "app_chat_closed": {
+   "file": "screens/app_chat_closed.png",
+   "size": [
+    320,
+    656
+   ]
+  },
+  "app_map_closed": {
+   "file": "screens/app_map_closed.png",
+   "size": [
+    320,
+    656
+   ]
+  },
+  "app_camera_closed": {
+   "file": "screens/app_camera_closed.png",
+   "size": [
+    320,
+    656
+   ]
+  },
+  "lock_screen_extended": {
+   "file": "screens/lock_screen_extended.png",
+   "size": [
+    440,
+    656
+   ]
+  },
+  "app_settings_extended": {
+   "file": "screens/app_settings_extended.png",
+   "size": [
+    440,
+    656
+   ]
+  },
+  "app_chat_extended": {
+   "file": "screens/app_chat_extended.png",
+   "size": [
+    440,
+    656
+   ]
+  },
+  "app_map_extended": {
+   "file": "screens/app_map_extended.png",
+   "size": [
+    440,
+    656
+   ]
+  },
+  "app_camera_extended": {
+   "file": "screens/app_camera_extended.png",
+   "size": [
+    440,
+    656
+   ]
+  }
+ },
+ "note": "v2 per-look layout rebuild; text-free; game draws Arabic RTL labels (AL-032 family); component family matches Marwan 3 ui skins v2"
+}
