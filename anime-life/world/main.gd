@@ -51,6 +51,7 @@ func _ready():
 	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
 	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
 	var rs := preload("res://world/rail.gd").new(); rs.name = "RailSouth"; add_child(rs); rs.build_south()
+	var rj := preload("res://world/rail.gd").new(); rj.name = "RailJog"; add_child(rj); rj.build_jog()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
