@@ -4,6 +4,8 @@ extends Node3D
 # hidden by visibility range so only nearby chunks cost draw calls.
 const DATA := "res://data/map_v7.json"
 const CHUNK := 80.0
+const INF3_MAX_RANGE := 90.0
+const INF3_CELL := 40.0   # informal v3 kits are about 1.6k tris each: smaller MultiMesh cells so distance culling is finer
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]
 var stats := {"chunks": 0, "lots": 0, "models": 0}
@@ -72,6 +74,7 @@ func apply_quality() -> void:
 	for e in far_nodes:
 		var g := e[0] as GeometryInstance3D
 		g.visibility_range_end = dd * float(e[1]); g.visibility_range_end_margin = 8.0
+		if String(g.name).contains("_inf3_"): g.visibility_range_end = minf(g.visibility_range_end, INF3_MAX_RANGE)   # 1.6k-tri kits: cap the range on High/Ultra
 		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 func _chunk(chunks: Dictionary, x: float, z: float) -> Dictionary:
@@ -265,6 +268,15 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 		cs.transform = Transform3D(bas, Vector3(cx, hgt / 2.0, cz) - o); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+var _inf_v3_cache = null
+func _inf_v3() -> Dictionary:
+	if _inf_v3_cache == null:
+		_inf_v3_cache = {"names": [], "lots": {}}
+		var f := FileAccess.open("res://data/informal_v3.json", FileAccess.READ)
+		if f != null:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary: _inf_v3_cache = j
+	return _inf_v3_cache.lots
 var house_xf := {}   # chunk key -> "kit:variant" -> Array[[Transform3D, Color]]
 func _house(chunks: Dictionary, l: Array) -> void:
 	var cx: float = (l[2] + l[3]) / 2.0; var cz: float = (l[4] + l[5]) / 2.0
@@ -276,9 +288,15 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	var xf: Transform3D; var key: String
 	if informal:
 		# lot is 5.1-6.4 x 6-7 m; kits are 5.8-7.7 x 7.2-8.5 m with balconies, so squeeze the kit to the lot (never above 1.0)
-		var sc := Vector3(clampf((l[3] - l[2]) / 6.0, 0.85, 1.0), 1.0, clampf((l[5] - l[4]) / 6.8, 0.85, 1.0))
-		xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
-		key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
+		var iv: Array = _inf_v3().get(str(l[0]), [])
+		if iv.size() == 4:
+			# Hotaru residential v3.1 kits (549/549): exact placement and yaw from her rows, no squeeze
+			xf = Transform3D(Basis(Vector3.UP, deg_to_rad(float(iv[3]))), Vector3(float(iv[1]), 0, float(iv[2]))); key = "inf3:%d" % int(iv[0])
+			k = Vector2i(1000 + int(floor(float(iv[1]) / INF3_CELL)), 1000 + int(floor(float(iv[2]) / INF3_CELL)))
+		else:
+			var sc := Vector3(clampf((l[3] - l[2]) / 6.0, 0.85, 1.0), 1.0, clampf((l[5] - l[4]) / 6.8, 0.85, 1.0))
+			xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
+			key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
 	else:
 		# East town model is 9.3 m deep on an 8 m lot: shift back by 0.65 m. Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift.
 		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if front0 else -0.65)
@@ -307,6 +325,8 @@ func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
 	for i in ET_HOUSES.size(): meshes["et:%d" % i] = _first_mesh("res://assets/models/easttown/%s.glb" % ET_HOUSES[i])
+	var inf3n: Array = _inf_v3_cache.names if _inf_v3_cache != null else []
+	for i in inf3n.size(): meshes["inf3:%d" % i] = _first_mesh("res://assets/models/informal3/%s.glb" % inf3n[i])
 	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
 		for key in house_xf[k]:
@@ -319,8 +339,9 @@ func _house_multimeshes() -> void:
 				mm.set_instance_transform(i, arr[i][0]); mm.set_instance_color(i, arr[i][1])
 			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.name = "Houses_%d_%d_%s" % [k.x, k.y, key.replace(":", "_")]
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
-			add_child(mmi); far_nodes.append([mmi, 0.75 if key.begins_with("inf") else 1.0]); stats.models += 1
+			if k.x >= 900: mmi.custom_aabb = AABB(Vector3((k.x - 1000) * INF3_CELL - 10, -2, (k.y - 1000) * INF3_CELL - 10), Vector3(INF3_CELL + 20, 20, INF3_CELL + 20))
+			else: mmi.custom_aabb = AABB(Vector3(k.x * CHUNK - 10, -2, k.y * CHUNK - 10), Vector3(CHUNK + 20, 20, CHUNK + 20))
+			add_child(mmi); far_nodes.append([mmi, (0.75 if key.begins_with("inf3") else 0.75) if key.begins_with("inf") else 1.0]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
@@ -426,7 +447,7 @@ func _roadfx() -> void:
 # onsen lot ONS1 + pond + backdrop hills (Hotaru onsen kit v1). Hills are half buried and use the mesh as collider (gentle domes).
 # Hotaru placement r1 + hills v1.5: onsen on ONS1_NEW (replaces the old bathhouse and pond), ryokan (trim: the full one is 30x23 m and does not fit RYO1) and cabin, fronts toward +X
 const ONSEN := [["hills_onsen_exterior", -273.47, 192.38, 270.0, "box", 2.0, "hills"], ["hills_ryokan_exterior", -275.53, 163.97, 270.0, "box", 2.0, "hills"], ["hills_cabin_exterior", -300.5, 194.11, 270.0, "box", 2.0, "hills"],
-	["hill_r40", -300.0, 108.0, 0.0, "tri", 4.0], ["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
+	["hill_r20", -290.0, 238.0, 0.0, "tri", 4.0]]
 func _onsen() -> void:
 	for o in ONSEN:
 		var ps = load("res://assets/models/%s/%s.glb" % [o[6] if o.size() > 6 else "onsen", o[0]])
