@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cyrd68mnulkwn"
-path="res://.godot/imported/interior_phone_v1.glb-f71fd77d4e44e567a72b23ea7f2bc220.scn"
+uid="uid://disj86cl5ynu7"
+path="res://.godot/imported/interior_phone_v141.glb-53b0a1a9106934e43bc46757ce1491e3.scn"
 
 [deps]
 
-source_file="res://assets/models/interiors_v3/interior_phone_v1.glb"
-dest_files=["res://.godot/imported/interior_phone_v1.glb-f71fd77d4e44e567a72b23ea7f2bc220.scn"]
+source_file="res://assets/models/interiors_v3/interior_phone_v141.glb"
+dest_files=["res://.godot/imported/interior_phone_v141.glb-53b0a1a9106934e43bc46757ce1491e3.scn"]
 
 [params]
 

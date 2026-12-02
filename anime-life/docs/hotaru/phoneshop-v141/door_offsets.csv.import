@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cghebu6b2y5h3"
+
+[deps]
+
+files=["res://docs/hotaru/phoneshop-v141/door_offsets.x.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.y.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.z.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.rot.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.note.translation"]
+
+source_file="res://docs/hotaru/phoneshop-v141/door_offsets.csv"
+dest_files=["res://docs/hotaru/phoneshop-v141/door_offsets.x.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.y.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.z.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.rot.translation", "res://docs/hotaru/phoneshop-v141/door_offsets.note.translation"]
+
+[params]
+
+compress=true
+delimiter=0

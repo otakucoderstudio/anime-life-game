@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bvc3t27imxvbo"
+
+[deps]
+
+files=["res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.x.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.y.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.z.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.rot.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.note.translation"]
+
+source_file="res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.csv"
+dest_files=["res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.x.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.y.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.z.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.rot.translation", "res://docs/hotaru/phoneshop-v141/phoneshop_placement_v1.note.translation"]
+
+[params]
+
+compress=true
+delimiter=0
