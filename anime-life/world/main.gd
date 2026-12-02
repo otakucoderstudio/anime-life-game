@@ -157,10 +157,24 @@ func _physics_process(_dt: float) -> void:
 		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
 			want = true; t.show_open("Open door (go out)")
 			if t.take_open(): exit_interior()
+	if inside_kind != "" and interior != null:   # sit on a chair: a Sit button near any chair, Stand up while seated
+		if player.sitting:
+			want = true; t.show_open("Stand up")
+			if t.take_open(): player.stand_up()
+		elif not want:
+			var best := 1.2
+			var bs: Dictionary = {}
+			for sd in interior.seats:
+				var dd: float = Vector2(player.global_position.x - sd.p.x, player.global_position.z - sd.p.z).length()
+				if dd < best: best = dd; bs = sd
+			if not bs.is_empty():
+				want = true; t.show_open("Sit")
+				if t.take_open(): player.sit_on(bs.p)
 	if not want:
 		t.hide_open(); t._open = false
 
 func enter(kind: String, ret: Vector3) -> void:
+	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
 	var idx: int = kind_idx[kind]
 	var it: Node3D = InteriorScript.new()

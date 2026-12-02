@@ -34,6 +34,20 @@ var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
 var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
 var fly_vert := 0.0
+var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
+var _stand_pos := Vector3.ZERO
+const SIT_EYE := 1.15
+func sit_on(seat_xz: Vector3) -> void:
+	if sitting: return
+	_stand_pos = global_position; sitting = true
+	_cs.set_deferred("disabled", true)
+	velocity = Vector3.ZERO; _h = Vector2.ZERO
+	global_position = Vector3(seat_xz.x, global_position.y, seat_xz.z)
+func stand_up() -> void:
+	if not sitting: return
+	sitting = false
+	_cs.set_deferred("disabled", false)
+	teleport(_stand_pos)
 var _cs: CollisionShape3D
 const FLY_SPEED := 16.0
 func _unhandled_input(e: InputEvent) -> void:
@@ -60,6 +74,14 @@ func request_jump() -> void:
 func _physics_process(dt: float) -> void:
 	if skip_frames > 0:
 		skip_frames -= 1; return
+	if sitting:
+		if touch != null:
+			var lks: Vector2 = touch.take_look(); yaw -= lks.x * 0.006; pitch = clampf(pitch - lks.y * 0.004, -1.35, 1.35)
+			touch.take_jump()
+			if touch.move.length() > 0.5: stand_up(); return
+		if Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down").length() > 0.5: stand_up(); return
+		cam.global_position = global_position + Vector3(0, SIT_EYE, 0); cam.global_rotation = Vector3(pitch, yaw, 0)
+		return
 	if ctl:
 		if touch != null:
 			var lk0: Vector2 = touch.take_look(); yaw -= lk0.x * 0.006; pitch = clampf(pitch - lk0.y * 0.004, -1.35, 1.35)

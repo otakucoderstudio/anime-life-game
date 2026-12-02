@@ -29,6 +29,7 @@ var kind: String
 var hx := 3.0
 var hz := 3.0
 var door_x := 0.0
+var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
 
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
@@ -64,6 +65,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			var ly := 0.0
 			if b.has("lv") and spec.has("levels"): ly = float(spec.levels[int(b.lv)])   # informal v3.1: y is up from the floor of the box's level
 			_solid(Vector3(b.center[0], b.center[1] + ly, b.center[2]), Vector3(sx, b.size[1], sz))
+			var bid := String(b.id)
+			if bid.contains("chair") or bid.contains("stool") or bid.contains("sofa") or bid.contains("couch") or bid.contains("bench") or bid.contains("seat"):
+				seats.append({"id": bid, "p": global_position + Vector3(b.center[0], ly, b.center[2])})
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
