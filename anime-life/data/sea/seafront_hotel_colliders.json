@@ -1,6 +1,6 @@
 {
  "piece": "seafront_hotel",
- "stage": 4,
+ "stage": 5,
  "space": "GLB local space (origin building centre on the ground, metres, Y-up, front -Z) for walls/slabs/props_exterior",
  "extent_x": 16.0,
  "extent_z": 10.0,

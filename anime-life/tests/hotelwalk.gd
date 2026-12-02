@@ -33,9 +33,9 @@ func _initialize():
 			print("FLOOR L", li, " want=", y, " got=", snappedf(gy2, 0.01), " ", "PASS" if absf(gy2 - y) < 0.1 else "FAIL")
 		print("STAIR FAILS=", fails)
 	var o := Vector3(99, 0, -172)
-	var shots := [["h1", Vector3(99, 2.0, -200), 180.0, 0.05], ["h2", Vector3(80, 4.0, -195), 145.0, 0.1], ["h3", Vector3(99, 1.6, -178), 180.0, 0.0], ["h4", Vector3(99, 1.6, -168), 180.0, -0.1]]
+	var shots := [["h1", Vector3(99, 1.8, -190), 0.0, 0.0], ["h2", Vector3(115, 2.5, -188), 0.0, 0.0], ["h3", Vector3(82, 2.0, -190), 0.0, 0.0], ["h4", Vector3(99, 1.6, -183), 0.0, 0.0]]
 	for s in shots:
-		p.teleport(s[1]); p.yaw = deg_to_rad(s[2]); p.pitch = s[3]
+		p.teleport(s[1]); p.yaw = PI + deg_to_rad(s[2]) + (0.0 if s[1].x == 99.0 else (0.45 if s[1].x > 99.0 else -0.45)); p.pitch = s[3]
 		for i in 4: await physics_frame
 		for i in 8: await process_frame
 		root.get_viewport().get_texture().get_image().save_png("/downloads/ln_%s_%s.png" % [tag, s[0]])
