@@ -53,7 +53,7 @@ func build() -> void:
 		track_pts.append([z - 10.0, z + 10.0, "tunnel"])
 	var s1: float = j.s1_center_z; var hh: float = j.s1_half
 	# platform hall: file X is the long axis; yaw -90 turns it along +Z; its track sits at file z=-1.8 so shift x by +1.8
-	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
+	_piece("rail_station_ug_platform_36_door_s1", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
 	_hall_colliders(body, s1, hh, [], [-68.4, -66.0, -4.0, -1.4])   # doorway to the S1 kiosk stair (shared wall at x 10.7..11.2)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	# S1 kiosk v2 stand-in (Hotaru rail_station_ug_kiosk_v2) at the proposed spot (9.7, 0, -67) yaw 90, with her v1 colliders (same bounds) and the v2 U-stair in its shaft
@@ -147,11 +147,11 @@ func _stair(body: StaticBody3D, st: Dictionary) -> void:
 # Kiosk v2 + stair v2 (same origin and yaw). The stair GLB sits 4 m below grade; its walk surface was measured from the mesh (ray probe): flight 1 at local z +0.6
 # rises along +x (y = 0.05 + 0.941 x, x 0..2.7), landing x 2.7..4.0 top y 2.5, flight 2 at z -0.6 climbs back along -x (y = 4.89 - 0.95 x, x 2.6..0.6), top y 4.23 (grade -4 + 4.23 = +0.23).
 func _kiosk(body: StaticBody3D, o: Vector3, yaw: float) -> void:
-	_piece("rail_station_ug_kiosk_v2", o, yaw, 60.0)
+	_piece("rail_station_ug_kiosk_v3", o, yaw, 60.0)   # v3 = v2 with the shaft east wall doorway cut (same nodes, animation, colliders)
 	_kit_boxes(body, "rail_station_ug_kiosk_v2", o, yaw, false, [-1.0, 1.4, -4.0, -1.4])
 	var k := get_child(get_child_count() - 1)
 	for c in get_children():
-		if c.name == "rail_station_ug_kiosk_v2": k = c
+		if c.name == "rail_station_ug_kiosk_v3": k = c
 	for ap in k.find_children("*", "AnimationPlayer", true, false):
 		(ap as AnimationPlayer).play("doors_open"); (ap as AnimationPlayer).seek(1.0, true); (ap as AnimationPlayer).pause()   # shutter retracted into the shaft (always open)
 	_piece("rail_station_ug_stair_v2", o + Vector3(0, -4.0, 0), yaw, 22.0)
@@ -235,7 +235,7 @@ func build_south() -> void:
 	xt = j.x; rail_y = j.rail_y
 	var body := StaticBody3D.new(); body.name = "RailSouthBody"; add_child(body)
 	var s2: float = j.s2_center_z; var hh: float = j.s2_half
-	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
+	_piece("rail_station_ug_platform_36_door_s2", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
 	_hall_colliders(body, s2, hh, j.stair.hole, [17.1, 19.5, -4.0, -1.4], false)   # doorway to the S2 kiosk stair, shared west wall x -7.3..-6.8
 	_kiosk(body, Vector3(-8.3, 0.0, 18.5), 90.0)
 	_piece("rail_station_ug_doorframe", Vector3(-7.0, -4.0, 18.3), 0.0, 40.0)   # S1 kiosk v2 mirrored to the west side; replaces the old stair and island
