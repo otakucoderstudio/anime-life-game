@@ -31,7 +31,7 @@ const MODELS := [
 	
 	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -166.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
-	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
+	["sea_restaurant_pavilion", 139.0, -174.0, 1.0, false],   # SEA2, Hotaru v1.1.1 (20 x 12 m: stalls at x 130/138/146 removed, they stood inside it)
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
 	["air_terminal", 320.0, 135.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
 	["air_hangar2", 418.54, 130.06, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
@@ -795,6 +795,7 @@ func _models() -> void:
 	_pier_access()
 	_walls()
 	_house_multimeshes()
+	_restaurant_colliders()
 	for m in MODELS:
 		var dir: String = m[5] if m.size() > 5 else "seafront"
 		var ps = load("res://assets/models/%s/%s.glb" % [dir, m[0]])
@@ -827,6 +828,14 @@ func _models() -> void:
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = aabb.size; cs.shape = bs; body.position = Vector3(m[1], aabb.size.y / 2.0, m[2]) + Basis(Vector3.UP, deg_to_rad(myaw)) * Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 			body.add_child(cs); add_child(body)
+
+func _restaurant_colliders() -> void:
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sea/sea_restaurant_pavilion_colliders.json"))
+	var body := StaticBody3D.new(); body.name = "SeaRestaurantBody"; body.position = Vector3(139.0, 0, -174.0); add_child(body)
+	for sh in doc.shapes:
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(sh.size[0], sh.size[1], sh.size[2]); cs.shape = bx
+		cs.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(sh.rotation_deg[0]), deg_to_rad(sh.rotation_deg[1]), deg_to_rad(sh.rotation_deg[2]))), Vector3(sh.centre[0], sh.centre[1], sh.centre[2]))
+		body.add_child(cs)
 
 func _labels(d: Dictionary) -> void:
 	var cen := {}
