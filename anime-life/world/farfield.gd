@@ -21,7 +21,7 @@ const DHEIGHT := {"Informal village": 4.0, "Old town (houses + alleys)": 6.0, "E
 const MODELS := [
 	["hotel_b_resort", -99.0, -164.0, 9.75, true], ["hotel_a_tower", -46.0, -164.0, 9.0, true], ["hotel_c_ryokan", -23.0, -164.0, 9.55, true],
 	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true],
-	["corp_b_stepped", 141.0, -125.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -125.0, 0.0, true, "corporate"],
+	["corp_c_round", 199.0, -125.0, 0.0, true, "corporate"],
 	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
 	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
 	["mil_barracks_a", -201.0, 131.0, 0.0, true, "military"], ["mil_barracks_b", -175.0, 131.0, 0.0, true, "military"], ["mil_barracks_c", -149.0, 131.0, 0.0, true, "military"],
@@ -797,6 +797,7 @@ func _models() -> void:
 	_house_multimeshes()
 	_restaurant_colliders()
 	var sc := preload("res://world/seacafe.gd").new(); add_child(sc); sc.build()   # SEA1 beach cafe; the sea_shrine placeholder at (-135,-172) stood on this lot and is removed
+	var co := preload("res://world/corpoffice.gd").new(); add_child(co); co.build()   # C1 office tower replaces corp_b_stepped at x 141, z -125
 	var sh := preload("res://world/seahotel.gd").new(); add_child(sh); sh.build()   # H6 replaces the hotel_b_resort placeholder at x 99
 	for m in MODELS:
 		var dir: String = m[5] if m.size() > 5 else "seafront"
