@@ -441,6 +441,15 @@ func build_underpass() -> void:
 			var lb := Basis.IDENTITY
 			if b.has("rot_deg"): lb = Basis.from_euler(Vector3(deg_to_rad(b.rot_deg[0]), deg_to_rad(b.rot_deg[1]), deg_to_rad(b.rot_deg[2])))
 			cs.transform = xf * Transform3D(lb, Vector3(b.center[0], b.center[1], b.center[2])); body.add_child(cs)
+	_cover_underpass_slivers()
+
+# Av5 underpass stairs: 0.15 to 0.3 m of the stair opening beside the stair walls showed the sky (no mesh and no floor there). Flat pavement-coloured strips close it at grade, over the wall tops.
+func _cover_underpass_slivers() -> void:
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.46, 0.49, 0.58); mat.roughness = 1.0
+	for xr in [Vector2(-18.8, -11.9), Vector2(11.9, 18.8)]:
+		for zr in [Vector2(107.75, 108.05), Vector2(109.95, 110.25)]:
+			var mi := MeshInstance3D.new(); mi.name = "UgSliverCover"; var bm := BoxMesh.new(); bm.size = Vector3(xr.y - xr.x, 0.04, zr.y - zr.x); mi.mesh = bm
+			mi.material_override = mat; mi.position = Vector3((xr.x + xr.y) * 0.5, -0.07, (zr.x + zr.y) * 0.5); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 # ---- Av5 level crossing (Hotaru crossing set, preview): two full-width gates, two signals, two fumikiri signs. No train exists yet, so the gates stand OPEN (arms +75 deg, arm colliders off)
 # and the lamps are dark; set_crossing_closed(true) closes both arms (colliders on) and flashes the lamps alternately.

@@ -13,10 +13,12 @@ func _initialize():
 			var r = sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 8.0, z), Vector3(x, -40.0, z)))
 			n += 1
 			if r and r.position.y >= -1.0: okset[Vector2i(int(round(x / st)), int(round(z / st)))] = true
-			if not r: voids.append(Vector3(x, 0, z))
+			if not r:
+				voids.append(Vector3(x, 0, z))
+				if OS.get_environment("ALL") != "": print("HOLE none ", x, " ", z)
 			elif r.position.y < -1.0:
 				voids.append(Vector3(x, r.position.y, z))
-				if OS.get_environment("VERB") != "" and int(x) % 2 == 0 and int(z) % 4 == 0: print("HOLE pt ", x, " ", z, " lands y=", snappedf(r.position.y, 0.01), " ", r.collider.get_path())
+				if OS.get_environment("VERB") != "" and (OS.get_environment("ALL") != "" or (int(x) % 2 == 0 and int(z) % 4 == 0)): print("HOLE pt ", x, " ", z, " lands y=", snappedf(r.position.y, 0.01), " ", r.collider.get_path())
 			z += st
 		x += st
 	print("HOLE scanned ", n, " suspicious ", voids.size())
