@@ -75,9 +75,17 @@ func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 			var p := pl.global_position
 			if absf(p.y - 0.35) > 1.2: return false
 			var dw := door_world()
+			var part := _near_part(p)
 			if Vector2(p.x - dw.x, p.z - dw.z).length() < ENTER_R:
 				t.show_open("Enter")
-				if t.take_open() and cool <= 0.0: _enter(pl)
+				if part != "": t.show_open2(_part_label(part))   # second prompt above Enter: the panel you stand next to
+				var ent: bool = t.take_open()
+				if ent and cool <= 0.0: _enter(pl)
+				elif part != "" and t.take_open2(): _toggle_part(part)
+				return true
+			if part != "":
+				t.show_open(_part_label(part))
+				if t.take_open(): _toggle_part(part)
 				return true
 			return false
 		"entering":
@@ -95,7 +103,36 @@ func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 			return true
 	return false
 
+# Hotaru v8.1 animations: hood_open, trunk_open, flap_open (1 s each). Stand at the front, rear or the left rear fuel flap to get a prompt; tap to open, tap again to close.
+const PARTS := {"hood_open": ["Hood", Vector3(0, 0, -2.3), 1.5], "trunk_open": ["Trunk", Vector3(0, 0, 2.5), 1.5], "flap_open": ["Fuel flap", Vector3(-1.5, 0, 1.5), 1.2]}
+var _parts_open := {}
+
+func _near_part(p: Vector3) -> String:
+	var lp := to_local(p); var best := ""; var bd := 1e9
+	for k in PARTS:
+		var d := Vector2(lp.x - PARTS[k][1].x, lp.z - PARTS[k][1].z).length()
+		if d < float(PARTS[k][2]) and d < bd: bd = d; best = k
+	return best
+
+func _part_label(k: String) -> String:
+	return ("Close " if _parts_open.get(k, false) else "Open ") + String(PARTS[k][0])
+
+func _toggle_part(k: String) -> void:
+	var ap := mesh.get_node_or_null("AnimationPlayer") as AnimationPlayer if mesh != null else null
+	if ap == null or not ap.has_animation(k): return
+	if _parts_open.get(k, false): ap.play_backwards(k)
+	else: ap.play(k)
+	_parts_open[k] = not _parts_open.get(k, false)
+
+func _close_parts() -> void:
+	var ap := mesh.get_node_or_null("AnimationPlayer") as AnimationPlayer if mesh != null else null
+	if ap == null: return
+	for k in _parts_open:
+		if _parts_open[k]: ap.play_backwards(k)
+		_parts_open[k] = false
+
 func _enter(pl: CharacterBody3D) -> void:
+	_close_parts()
 	state = "entering"; st = 0.0; cool = 0.5; speed = 0.0; steer = 0.0
 	sit_from = pl.cam.global_position; last_by = _yaw()
 	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
