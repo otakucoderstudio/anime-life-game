@@ -1,0 +1,159 @@
+{
+ "rail_ramp_25": {
+  "room": null,
+  "note": "v6 mesh-derived (ramp). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). sloped run fitted from mesh",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     25.67,
+     -4.44,
+     1.17
+    ],
+    "top": [
+     -0.67,
+     0.27,
+     -1.17
+    ],
+    "width": 5.13,
+    "slope_deg": 10.1,
+    "steps": 0
+   }
+  ],
+  "boxes": [
+   {
+    "id": "rail_ramp_25_b0",
+    "center": [
+     0.111,
+     -0.575,
+     -2.35
+    ],
+    "size": [
+     0.292,
+     0.75,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b1",
+    "center": [
+     0.111,
+     -0.575,
+     2.35
+    ],
+    "size": [
+     0.292,
+     0.75,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b2",
+    "center": [
+     24.993,
+     -5.475,
+     -2.35
+    ],
+    "size": [
+     0.12,
+     0.95,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b3",
+    "center": [
+     24.993,
+     -5.475,
+     2.35
+    ],
+    "size": [
+     0.12,
+     0.95,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b4",
+    "center": [
+     24.993,
+     -1.9,
+     -2.35
+    ],
+    "size": [
+     0.12,
+     5.2,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b5",
+    "center": [
+     24.993,
+     -1.9,
+     2.35
+    ],
+    "size": [
+     0.12,
+     5.2,
+     0.5
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b6",
+    "center": [
+     12.517,
+     -0.2,
+     -2.561
+    ],
+    "size": [
+     25.1,
+     1.7,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b7",
+    "center": [
+     12.55,
+     -0.125,
+     -2.1
+    ],
+    "size": [
+     25.1,
+     1.65,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b8",
+    "center": [
+     12.55,
+     -0.2,
+     2.1
+    ],
+    "size": [
+     25.1,
+     1.7,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_ramp_25_b9",
+    "center": [
+     12.517,
+     -0.125,
+     2.557
+    ],
+    "size": [
+     25.1,
+     1.65,
+     0.12
+    ]
+   }
+  ]
+ }
+}

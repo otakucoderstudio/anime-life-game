@@ -11,7 +11,9 @@ var track_pts: Array = []
 static func slab_rects(base: Array) -> Array:
 	var rj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json"))
 	var rects := [base]
-	for h in rj.holes:
+	var allh: Array = rj.holes.duplicate()
+	allh.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).holes)
+	for h in allh:
 		var nr := []
 		for r in rects:
 			if h[1] <= r[0] or h[0] >= r[1] or h[3] <= r[2] or h[2] >= r[3]: nr.append(r); continue
@@ -78,14 +80,14 @@ func _level_colliders(body: StaticBody3D, z0: float, z1: float) -> void:
 	_box(body, Vector3(xt, rail_y + 4.95, zm), Vector3(7.5, 0.5, len))
 
 # platform hall (file X long axis -> world Z, file z -> world x mirrored): floor, platform block, side walls, roof, end walls with the 6.0 x 4.6 bore on the north end
-func _hall_colliders(body: StaticBody3D, zc: float, half: float) -> void:
+func _hall_colliders(body: StaticBody3D, zc: float, half: float, hole_in := []) -> void:
 	var x0 := xt - 1.8 - 5.5; var x1 := xt - 1.8 + 5.5; var len: float = half * 2.0
 	_box(body, Vector3((x0 + x1) / 2.0, rail_y - 0.3, zc), Vector3(x1 - x0, 0.6, len))
 	var px0 := xt - 1.8 - 5.0; var px1 := xt - 1.8 + 0.065
 	_box(body, Vector3((px0 + px1) / 2.0, rail_y + 0.775, zc), Vector3(px1 - px0, 1.55, len - 0.5))
 	_box(body, Vector3(x0 + 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
 	_box(body, Vector3(x1 - 0.25, rail_y + 2.5, zc), Vector3(0.5, 5.0, len))
-	var hole: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # stair opening through the roof
+	var hole: Array = hole_in if not hole_in.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # stair opening through the roof
 	var rr := [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
 	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
 		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 5.3, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))   # top y 0.0 = street level (was -0.55)
@@ -153,9 +155,70 @@ func _climb(body: StaticBody3D, c: Dictionary) -> void:
 
 # Hotaru S1 enclosure v1 (visual only, hall-local frame: same transform as the hall mesh). The existing hall floor box and the
 # south end plug box already cover both pieces for collision. The south cap is its own node so it can be removed when a tunnel connects south.
-func _enclosure(s1: float) -> void:
+func _enclosure(s1: float, cap := true) -> void:
 	var o := Vector3(xt - 1.8, rail_y, s1)
 	_piece("s1_hall_floor_strip", o, -90.0, 40.0)
-	_piece("s1_hall_south_cap", o, -90.0, 45.0)
+	if cap: _piece("s1_hall_south_cap", o, -90.0, 45.0)
 	_piece("s1_hall_roof_A_prep", o, -90.0, 28.0)   # Hotaru roof v1.1: top -0.05 / underside -0.45 matches the existing hall roof slabs
 	_piece("s1_hall_roof_B_prep", o, -90.0, 28.0)
+
+# ---- south half (mixed route, Marwan 2026-12-02): S2 hall at x 0, south portal + ramp, at-grade track, Av5 level crossing, dip, left curve. Data: data/rail_south.json.
+# Heights: rail_y -5.55 everywhere; Hotaru's v3 rows are 0.25 higher up, so kit rows below are his y + 0.25.
+func build_south() -> void:
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json"))
+	xt = j.x; rail_y = j.rail_y
+	var body := StaticBody3D.new(); body.name = "RailSouthBody"; add_child(body)
+	var s2: float = j.s2_center_z; var hh: float = j.s2_half
+	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
+	_hall_colliders(body, s2, hh, j.stair.hole)
+	# the hall's north end stays closed until the jog tunnel arrives: the wall with its bore is replaced by a plug
+	_box(body, Vector3(xt, rail_y + 2.5, s2 - hh - 0.1), Vector3(8, 6, 0.4))
+	_stair(body, j.stair)
+	_climb(body, j.climb)
+	_enclosure(s2, false)
+	# south portal face + ramp up to street level (kit ramp piece yaw 90: local +X runs toward -Z)
+	var pz: float = j.south_ramp.portal_z; var tz: float = j.south_ramp.top_z
+	_piece("rail_portal_face", Vector3(xt, rail_y, pz), 90.0, 70.0)
+	_kit_boxes(body, "rail_portal_face", Vector3(xt, rail_y, pz), 90.0)
+	_piece("rail_ramp_25", Vector3(xt, rail_y + 5.0, tz), 90.0, 70.0)
+	_kit_boxes(body, "rail_ramp_25", Vector3(xt, rail_y + 5.0, tz), 90.0, true)
+	_slope_floor(body, pz + 0.25, rail_y, tz, -0.05)
+	for g in j.grade: _piece(g[0], Vector3(g[1], g[2], g[3]), g[4], 90.0)
+	# dip: ramp down (yaw 270: local +X runs toward +Z), portal face at its bottom
+	var d: Dictionary = j.dip
+	_piece("rail_ramp_25", Vector3(xt, rail_y + 5.0, d.top_z), 270.0, 70.0)
+	_kit_boxes(body, "rail_ramp_25", Vector3(xt, rail_y + 5.0, d.top_z), 270.0, true)
+	_piece("rail_portal_face", Vector3(xt, rail_y, d.portal_z), 270.0, 70.0)
+	_kit_boxes(body, "rail_portal_face", Vector3(xt, rail_y, d.portal_z), 270.0)
+	_slope_floor(body, d.top_z, -0.05, d.portal_z - 0.25, rail_y)
+	# left curve: shell + track at the settled transforms, concave collider from the shell mesh
+	var c: Dictionary = j.curve
+	_piece("rail_tunnel_curve90_L", Vector3(c.shell[0], c.shell[1], c.shell[2]), c.shell[3], 60.0)
+	_piece("rail_track_curve90_L", Vector3(c.track[0], c.track[1], c.track[2]), c.track[3], 60.0)
+	var sh: Node3D = get_child(get_child_count() - 2) as Node3D
+	for mi in sh.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null: continue
+		var cs := CollisionShape3D.new(); cs.shape = m.mesh.create_trimesh_shape()
+		cs.transform = sh.transform * m.transform; body.add_child(cs)
+	# floor under the curve (the shell has none) and a plug at the east end until the east leg is installed
+	var fl := Vector3(c.shell[0], c.shell[1], c.shell[2])
+	_box(body, Vector3(7.0, rail_y - 0.3, fl.z + 7.0), Vector3(20.0, 0.6, 20.0))
+	_box(body, Vector3(c.end[0] + 0.6, rail_y + 2.5, c.end[1]), Vector3(0.4, 6, 8))
+
+# piece-local collider boxes (docs/hotaru colliders-v6 json) moved by the piece transform; skip_floor drops nothing (these have no floors)
+func _kit_boxes(body: StaticBody3D, piece: String, pos: Vector3, yaw: float, _ramp := false) -> void:
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_colliders/" + piece + ".colliders.json"))
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), pos)
+	for b in doc[piece].boxes:
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+		bx.size = Vector3(b.size[0], b.size[1], b.size[2]); cs.shape = bx
+		cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.center[0], b.center[1], b.center[2])); body.add_child(cs)
+
+# walkable slope along z from (za, ya) to (zb, yb), 5.1 m wide at x = xt, top surface on the line
+func _slope_floor(body: StaticBody3D, za: float, ya: float, zb: float, yb: float) -> void:
+	var dz: float = zb - za; var dy: float = yb - ya
+	var ang: float = atan2(dy, dz)   # rotation about X: positive tilts +Z downward, so use -ang for a rise toward +Z
+	var length: float = sqrt(dz * dz + dy * dy)
+	var up := Vector3(0, cos(ang), -sin(ang))
+	_box(body, Vector3(xt, (ya + yb) / 2.0, (za + zb) / 2.0) - up * 0.15, Vector3(5.1, 0.3, length), -ang)
