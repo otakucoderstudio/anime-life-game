@@ -43,10 +43,12 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
 	_solid(Vector3(0, -0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
 	# four walls, 3 m high, placed just outside the inner half size
-	_solid(Vector3(0, 1.5, -hz - 0.5), Vector3(hx * 2 + 2, 3, 1))
-	_solid(Vector3(0, 1.5, hz + 0.5), Vector3(hx * 2 + 2, 3, 1))
-	_solid(Vector3(-hx - 0.5, 1.5, 0), Vector3(1, 3, hz * 2))
-	_solid(Vector3(hx + 0.5, 1.5, 0), Vector3(1, 3, hz * 2))
+	var wh: float = float(spec.get("wall_h", 3.0))
+	_solid(Vector3(0, wh / 2.0, -hz - 0.5), Vector3(hx * 2 + 2, wh, 1))
+	_solid(Vector3(0, wh / 2.0, hz + 0.5), Vector3(hx * 2 + 2, wh, 1))
+	_solid(Vector3(-hx - 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
+	_solid(Vector3(hx + 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
+	if spec.has("levels"): _levels(spec)
 	if colliders.has(k):
 		for b in colliders[k].boxes:
 			if String(b.id).ends_with("_pit"): continue  # metro track pit already lies outside the walkable bounds
@@ -54,7 +56,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			var sx: float = float(b.size[0]); var sz: float = float(b.size[2])
 			if sx <= 0.46 and sz <= 0.46 and (kind != "home" or String(b.id).contains("chair")):
 				sx = 0.25; sz = 0.25
-			_solid(Vector3(b.center[0], b.center[1], b.center[2]), Vector3(sx, b.size[1], sz))
+			var ly := 0.0
+			if b.has("lv") and spec.has("levels"): ly = float(spec.levels[int(b.lv)])   # informal v3.1: y is up from the floor of the box's level
+			_solid(Vector3(b.center[0], b.center[1] + ly, b.center[2]), Vector3(sx, b.size[1], sz))
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
 	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
@@ -71,6 +75,25 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
 	return true
+
+# Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
+# walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
+func _levels(spec: Dictionary) -> void:
+	var lv: Array = spec.levels; var st: Dictionary = spec.stair
+	var x0: float = st.x0; var x1: float = st.x1; var zb: float = st.zb; var zt: float = st.zt
+	for j in range(1, lv.size()):
+		var top: float = lv[j]; var cy := top - 0.15
+		for r in [[-hx, x0, -hz, hz], [x1, hx, -hz, hz], [x0, x1, -hz, st.hole0], [x0, x1, st.hole1, hz]]:
+			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
+			_solid(Vector3((r[0] + r[1]) / 2.0, cy, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+		# the run up to this floor
+		var y0: float = lv[j - 1]; var rise := top - y0; var run := zt - zb
+		var ang := atan2(rise, run); var length := sqrt(rise * rise + run * run)
+		var nrm := Vector3(0, cos(ang), -sin(ang))
+		var mid := Vector3((x0 + x1) / 2.0, y0 + rise / 2.0, zb + run / 2.0) - nrm * 0.1
+		var body := _solid(mid, Vector3(x1 - x0, 0.2, length))
+		body.rotation.x = -ang
+		var o := OmniLight3D.new(); o.position = Vector3(0, top + 2.4, 0); o.light_energy = 0.7; o.omni_range = maxf(hx, hz) * 1.8; add_child(o)
 
 # Hotaru's school corridor model has an open slot in the north wall between the two windows (x -0.6..0.6, y 0..2.45 at z -8.0): the sky showed through it. A plain wall-coloured
 # quad closes it (colour = the average of the neighbouring wall vertex colours). The model itself should be fixed by Hotaru.
@@ -111,9 +134,10 @@ func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array
 	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 	return mi
 
-func _solid(c: Vector3, size: Vector3) -> void:
+func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
+	return body
 
 func spawn_point() -> Vector3:
 	return global_position + Vector3(door_x, 0.1, -hz + 0.7)
