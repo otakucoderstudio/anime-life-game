@@ -177,7 +177,17 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 			var mid := (p + q) / 2.0
 			var c: Dictionary = _chunk(chunks, mid if along_x else r.c, r.c if along_x else mid)
 			if along_x:
-				_quad(c, p, q, r.c - h - sw, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
+				if absf(r.c - 100.0) < 0.1:   # Av5: the pavement under the sidewalks must not cover the underpass stair openings (it hid the stairs from above as a flat beige sheet)
+					var cur: float = p
+					for xr in [Vector2(-18.8, -11.9), Vector2(11.9, 18.8)]:
+						if xr.y <= cur or xr.x >= q: continue
+						if xr.x > cur: _quad(c, cur, xr.x, r.c - h - sw, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
+						var a0: float = maxf(xr.x, cur); var a1: float = minf(xr.y, q)
+						_quad(c, a0, a1, r.c - h - sw, 107.75, 0.015, Color(0.84, 0.81, 0.75)); _quad(c, a0, a1, 110.25, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
+						cur = a1
+					if cur < q: _quad(c, cur, q, r.c - h - sw, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
+				else:
+					_quad(c, p, q, r.c - h - sw, r.c + h + sw, 0.015, Color(0.84, 0.81, 0.75))
 				_curbs(c, true, r.c, p, q, h, sw)
 				_quad(c, p, q, r.c - h, r.c + h, 0.03, Color(0.46, 0.45, 0.48))
 			else:
