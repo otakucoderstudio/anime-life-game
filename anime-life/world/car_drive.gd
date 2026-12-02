@@ -31,12 +31,14 @@ var yaw_to := 0.0
 var own_rids: Array = []
 var qshape: BoxShape3D
 var body: StaticBody3D
+var cab: Node3D   # steering wheel + dash, shown only while driving
 var mesh: Node3D   # the whole car is one closed mesh: it is hidden while the player sits inside (the camera would see its inner roof and floor)
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
 	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst); mesh = inst
 	var far: float = float(Quality.cfg().draw_dist)
+	cab = load("res://world/cab_props.gd").add(self, "car", Vector3(0.38, 0.82, -0.70), Vector3(0, 0.311, 0.95), 6.0); cab.visible = false
 	for g in inst.find_children("*", "GeometryInstance3D", true, false):
 		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body = StaticBody3D.new(); body.name = "Body"; add_child(body)
@@ -98,6 +100,7 @@ func _enter(pl: CharacterBody3D) -> void:
 
 func _hud(on: bool) -> void:
 	mesh.visible = not on
+	if cab != null: cab.visible = on
 	hud.set_active(on, true)
 	if on:
 		hud.set_fuel(fuel)
@@ -153,6 +156,7 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 		var tgt := thr * (MAX_V if thr > 0.0 else MAX_REV)
 		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
 	steer = move_toward(steer, v * MAX_STEER, STEER_RATE * dt)
+	load("res://world/cab_props.gd").turn(cab, steer, 4.0)
 	if absf(speed) > 0.01:
 		var xf := global_transform
 		var dy := -(speed / WHEELBASE) * tan(steer) * dt
