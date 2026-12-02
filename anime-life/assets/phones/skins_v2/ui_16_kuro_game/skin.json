@@ -1,0 +1,42 @@
+{
+ "look": "ui_16_kuro_game",
+ "accent": "#e03040",
+ "screens": {
+  "lock_screen": {
+   "file": "screens/lock_screen.png",
+   "size": [
+    264,
+    558
+   ]
+  },
+  "app_settings": {
+   "file": "screens/app_settings.png",
+   "size": [
+    264,
+    558
+   ]
+  },
+  "app_chat": {
+   "file": "screens/app_chat.png",
+   "size": [
+    264,
+    558
+   ]
+  },
+  "app_map": {
+   "file": "screens/app_map.png",
+   "size": [
+    264,
+    558
+   ]
+  },
+  "app_camera": {
+   "file": "screens/app_camera.png",
+   "size": [
+    264,
+    558
+   ]
+  }
+ },
+ "note": "v2 per-look layout rebuild; text-free; game draws Arabic RTL labels (AL-032 family); component family matches Marwan 3 ui skins v2"
+}
