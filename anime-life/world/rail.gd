@@ -6,6 +6,9 @@ var xt := 18.0
 var rail_y := -5.55
 var stats := {"nodes": 0, "tris": 0}
 var track_pts: Array = []
+var hide_above := false   # closed underground pieces (the jog): not drawn while the player is above ground, saves draws at the street
+var _pl: Node3D
+var _acc := 0.0
 
 # slab rectangles [x0, x1, z0, z1] minus the rail corridor holes of data/rail_b2.json
 static func slab_rects(base: Array) -> Array:
@@ -50,10 +53,9 @@ func build() -> void:
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
 	_stair(body, j.stair)
-	_enclosure(s1)
+	_enclosure(s1, false)
 	if j.has("climb"): _climb(body, j.climb)
 	# plug the open south end of the hall until the next rail PR continues the tunnel
-	_box(body, Vector3(xt, rail_y + 2.5, s1 + hh + 0.25), Vector3(8, 6, 0.5))
 
 func _piece(nm: String, pos: Vector3, yaw: float, vis: float, scl := Vector3.ONE) -> void:
 	var ps = load(DIR + nm + ".glb")
@@ -171,8 +173,6 @@ func build_south() -> void:
 	var s2: float = j.s2_center_z; var hh: float = j.s2_half
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
 	_hall_colliders(body, s2, hh, j.stair.hole)
-	# the hall's north end stays closed until the jog tunnel arrives: the wall with its bore is replaced by a plug
-	_box(body, Vector3(xt, rail_y + 2.5, s2 - hh - 0.1), Vector3(8, 6, 0.4))
 	_stair(body, j.stair)
 	_climb(body, j.climb)
 	_enclosure(s2, false)
@@ -203,7 +203,8 @@ func build_south() -> void:
 		cs.transform = sh.transform * m.transform; body.add_child(cs)
 	# floor under the curve (the shell has none) and a plug at the east end until the east leg is installed
 	var fl := Vector3(c.shell[0], c.shell[1], c.shell[2])
-	_box(body, Vector3(7.0, rail_y - 0.3, fl.z + 7.0), Vector3(20.0, 0.6, 20.0))
+	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 7.5, rail_y - 0.3, 0.6)
+	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 9.0, rail_y + 5.3, 0.5)
 	_box(body, Vector3(c.end[0] + 0.6, rail_y + 2.5, c.end[1]), Vector3(0.4, 6, 8))
 
 # piece-local collider boxes (docs/hotaru colliders-v6 json) moved by the piece transform; skip_floor drops nothing (these have no floors)
@@ -222,3 +223,48 @@ func _slope_floor(body: StaticBody3D, za: float, ya: float, zb: float, yb: float
 	var length: float = sqrt(dz * dz + dy * dy)
 	var up := Vector3(0, cos(ang), -sin(ang))
 	_box(body, Vector3(xt, (ya + yb) / 2.0, (za + zb) / 2.0) - up * 0.15, Vector3(5.1, 0.3, length), -ang)
+
+# S-jog (two R50 arcs, 34.9 deg each, x 18 -> 0): Marwan 3 shells R/L, Hotaru track arcs + 2.51 m straight, y -5.55 for all. Concave colliders from the shells, chord floor boxes.
+func _process(dt: float) -> void:
+	if not hide_above: return
+	_acc += dt
+	if _acc < 0.25: return
+	_acc = 0.0
+	if _pl == null: _pl = get_parent().get("player")
+	if _pl != null: visible = _pl.global_position.y < -1.2
+
+func build_jog() -> void:
+	hide_above = true; visible = false
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).jog
+	xt = 18.0; rail_y = -5.55
+	var body := StaticBody3D.new(); body.name = "RailJogBody"; add_child(body)
+	var sz: Array = j.straight_z; var sl: float = sz[1] - sz[0]
+	_piece("metro_tunnel_5_75", Vector3(18.0, rail_y, (sz[0] + sz[1]) / 2.0), 0.0, 40.0, Vector3(1, 1, sl / 5.75))
+	_level_colliders(body, sz[0], sz[1])
+	var t: Dictionary = j.track
+	_piece("rail_track_straight_2p514", Vector3(t.straight[0], rail_y, t.straight[1]), 270.0, 40.0)
+	_piece("rail_track_arc_r50_34p9_R", Vector3(t.arc_r[0], rail_y, t.arc_r[1]), 270.0, 60.0)
+	_piece("rail_track_arc_r50_34p9_L", Vector3(t.arc_l[0], rail_y, t.arc_l[1]), t.arc_l_yaw, 60.0)
+	var n0 := get_child_count()
+	_piece("rail_tunnel_sjog_R50_R", Vector3(j.r_entry[0], rail_y, j.r_entry[1]), 0.0, 60.0)
+	_piece("rail_tunnel_sjog_R50_L", Vector3(j.l_entry[0], rail_y, j.l_entry[1]), j.l_yaw, 60.0)
+	for k in 2:
+		var sh := get_child(n0 + k) as Node3D
+		for mi in sh.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			if m.mesh == null: continue
+			var cs := CollisionShape3D.new(); cs.shape = m.mesh.create_trimesh_shape()
+			cs.transform = sh.transform * m.transform; body.add_child(cs)
+	for arc in [[j.r_entry, 0.0, -1.0], [j.l_entry, deg_to_rad(j.l_yaw), 1.0]]:
+		_arc_boxes(body, Vector2(arc[0][0], arc[0][1]), arc[1], arc[2], j.R, j.th, 10, 7.5, rail_y - 0.3, 0.6)   # floor
+		_arc_boxes(body, Vector2(arc[0][0], arc[0][1]), arc[1], arc[2], j.R, j.th, 10, 9.0, rail_y + 5.3, 0.5)   # roof, top at street level (the ground slab is cut above the tunnel)
+	_box(body, Vector3(18.0, rail_y + 5.3, (sz[0] + sz[1]) / 2.0), Vector3(9.0, 0.5, sl))
+
+# chord boxes along an arc: entry point e (x, z), entry heading angle a0 (dir = (sin a, cos a)), sgn +1 turns toward +X side, -1 toward -X; box centre y, thickness h
+func _arc_boxes(body: StaticBody3D, e: Vector2, a0: float, sgn: float, rr: float, th: float, n: int, width: float, y: float, h: float) -> void:
+	var dirv := Vector2(sin(a0), cos(a0)); var perp := Vector2(cos(a0), -sin(a0)) * sgn
+	for i in n:
+		var f0: float = th * i / n; var f1: float = th * (i + 1) / n; var fm: float = (f0 + f1) / 2.0
+		var pm := e + rr * (dirv * sin(fm) + perp * (1.0 - cos(fm)))
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(width, h, 2.0 * rr * sin((f1 - f0) / 2.0) + 0.4); cs.shape = bx
+		cs.position = Vector3(pm.x, y, pm.y); cs.rotation.y = a0 + (fm if sgn > 0.0 else -fm); body.add_child(cs)
