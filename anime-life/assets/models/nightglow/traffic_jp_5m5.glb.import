@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c3am2usj0ktx4"
-valid=false
+path="res://.godot/imported/traffic_jp_5m5.glb-481d767745db322c0961d29751603702.scn"
 
 [deps]
 
 source_file="res://assets/models/nightglow/traffic_jp_5m5.glb"
+dest_files=["res://.godot/imported/traffic_jp_5m5.glb-481d767745db322c0961d29751603702.scn"]
 
 [params]
 
