@@ -4,7 +4,7 @@ extends CanvasLayer
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["settings", "الإعدادات"]]
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["settings", "الإعدادات"]]
 const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 var touch: Node = null
 var sub: SubViewport
@@ -182,6 +182,8 @@ func _tick() -> void:
 	var n := _now()
 	if _page_clock != null: _page_clock.text = "%02d:%02d:%02d" % [n.hour, n.minute, n.second]
 	if _page_date != null: _page_date.text = "%s %d/%d/%d" % [DAYS[n.weekday], n.day, n.month, n.year]
+	if _call_with != "": _call_t = (Time.get_ticks_msec() - _call_t0) / 1000.0
+	if _call_lbl != null: _call_lbl.text = "%02d:%02d" % [int(_call_t) / 60, int(_call_t) % 60]
 	if _sw_lbl != null: _sw_lbl.text = "%02d:%05.2f" % [int(_sw_t) / 60, fmod(_sw_t, 60.0)]
 
 func _layout() -> void:
@@ -223,6 +225,9 @@ func open_app(a: String) -> void:
 	elif a == "settings": _settings(cw, ch)
 	elif a == "camera": _camera(cw, ch)
 	elif a == "messages" or a == "chat": _threads(a, cw, ch)
+	elif a == "gallery": _gallery(cw, ch)
+	elif a == "calls": _calls(cw, ch)
+	elif a == "music": _music(cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
@@ -438,6 +443,107 @@ func _threads(a: String, cw: float, ch: float) -> void:
 			var q := _btn(String(t[2][1 + i]), 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u, ry + i * 40 * _u); q.size = Vector2(cw - 20 * _u, 34 * _u)
 			var oi := i; var tt: String = t[0]
 			q.pressed.connect(func(): reply_thread(a, tt, oi)); content.add_child(q)
+
+# Gallery: the photos the Camera app saved (user://photos). Tap one to see it big, delete it from there.
+var _gal_view := ""
+func _gallery(cw: float, ch: float) -> void:
+	_title("المعرض", cw)
+	var files := photo_files()
+	if _gal_view != "" and not files.has(_gal_view): _gal_view = ""
+	if _gal_view != "":
+		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, _gal_view])
+		var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if im != null: tr.texture = ImageTexture.create_from_image(im)
+		tr.position = Vector2(6 * _u, 52 * _u); tr.size = Vector2(cw - 12 * _u, ch * 0.55); content.add_child(tr)
+		var bk := _btn("رجوع", 14, Color(1, 1, 1, 0.14)); bk.position = Vector2(10 * _u, ch - 50 * _u); bk.size = Vector2(cw * 0.42, 40 * _u); bk.pressed.connect(func(): _gal_view = ""; open_app("gallery")); content.add_child(bk)
+		var dl := _btn("حذف", 14, Color(0.7, 0.2, 0.25)); dl.position = Vector2(cw * 0.5 + 4 * _u, ch - 50 * _u); dl.size = Vector2(cw * 0.42, 40 * _u)
+		var fn := _gal_view
+		dl.pressed.connect(func(): DirAccess.remove_absolute("%s/%s" % [PHOTO_DIR, fn]); _gal_view = ""; open_app("gallery")); content.add_child(dl)
+		return
+	if files.size() == 0:
+		var e := _lbl("لا توجد صور بعد. التقط صورة من الكاميرا.", 14, Color(1, 1, 1, 0.7)); e.position = Vector2(8 * _u, ch * 0.4); e.size = Vector2(cw - 16 * _u, 60 * _u); e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(e)
+		return
+	var cols := 3; var m := 6.0 * _u; var tw := (cw - m * (cols + 1)) / cols
+	var shown := files.duplicate(); shown.reverse(); shown = shown.slice(0, 15)
+	for i in shown.size():
+		var f: String = shown[i]
+		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE
+		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
+		if im != null: im.resize(160, 90); b.icon = ImageTexture.create_from_image(im); b.expand_icon = true
+		b.position = Vector2(m + (i % cols) * (tw + m), 52 * _u + (i / cols) * (tw * 0.62 + m)); b.size = Vector2(tw, tw * 0.56)
+		b.pressed.connect(func(): _gal_view = f; open_app("gallery")); content.add_child(b)
+
+# Calls: contacts (same people as Messages), a fake call screen with a running timer, a saved call log (user://calls.json). Offline, no real calls.
+var _call_with := ""
+var _call_t := 0.0
+var _call_t0 := 0
+var _call_lbl: Label = null
+func _call_log() -> Array:
+	if FileAccess.file_exists("user://calls.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("user://calls.json"))
+		if d is Array: return d
+	return []
+func end_call() -> void:
+	if _call_with == "": return
+	var log := _call_log(); log.append([_call_with, int(_call_t), _hm()])
+	var f := FileAccess.open("user://calls.json", FileAccess.WRITE)
+	if f != null: f.store_string(JSON.stringify(log.slice(maxi(0, log.size() - 20))))
+	_call_with = ""; _call_lbl = null
+	if _app == "calls": open_app("calls")
+func _calls(cw: float, ch: float) -> void:
+	_title("الاتصال", cw)
+	if _call_with != "":
+		var nl := _lbl(_call_with, 24, Color.WHITE); nl.position = Vector2(0, ch * 0.22); nl.size = Vector2(cw, 44 * _u); content.add_child(nl)
+		_call_lbl = _lbl("00:00", 18, Color(1, 1, 1, 0.8), false); _call_lbl.position = Vector2(0, ch * 0.22 + 52 * _u); _call_lbl.size = Vector2(cw, 30 * _u); content.add_child(_call_lbl)
+		var en := _btn("إنهاء", 16, Color(0.8, 0.2, 0.25)); en.position = Vector2(cw * 0.2, ch - 90 * _u); en.size = Vector2(cw * 0.6, 48 * _u); en.pressed.connect(end_call); content.add_child(en)
+		return
+	var y := 52.0 * _u
+	for t in THREADS["messages"]:
+		var nm: String = t[1]
+		var b := _btn(nm, 15, Color(1, 1, 1, 0.1)); b.position = Vector2(10 * _u, y); b.size = Vector2(cw - 20 * _u, 44 * _u)
+		b.pressed.connect(func(): _call_with = nm; _call_t = 0.0; _call_t0 = Time.get_ticks_msec(); open_app("calls")); content.add_child(b); y += 50 * _u
+	var rl := _lbl("آخر المكالمات", 13, Color(1, 1, 1, 0.7)); rl.position = Vector2(0, y + 6 * _u); rl.size = Vector2(cw, 24 * _u); content.add_child(rl); y += 34 * _u
+	var log := _call_log(); log.reverse()
+	for e in log.slice(0, 5):
+		var ll := _lbl("%s  %s  %02d:%02d" % [String(e[0]), String(e[2]), int(e[1]) / 60, int(e[1]) % 60], 12, Color(1, 1, 1, 0.85)); ll.position = Vector2(0, y); ll.size = Vector2(cw, 24 * _u); content.add_child(ll); y += 26 * _u
+
+# Music: plays the .ogg/.mp3/.wav files in res://assets/audio/music (none shipped yet, the tracks come from Hotaru). Play/pause, next, previous.
+const MUSIC_DIR := "res://assets/audio/music"
+var _mus: AudioStreamPlayer = null
+var _mus_i := 0
+func music_tracks() -> Array:
+	var out := []
+	var d := DirAccess.open(MUSIC_DIR)
+	if d == null: return out
+	for f in d.get_files():
+		var n := f.trim_suffix(".import")
+		if (n.ends_with(".ogg") or n.ends_with(".mp3") or n.ends_with(".wav")) and not out.has(n): out.append(n)
+	out.sort()
+	return out
+func music_toggle() -> void:
+	var tr := music_tracks()
+	if tr.size() == 0: return
+	if _mus == null: _mus = AudioStreamPlayer.new(); add_child(_mus)
+	if _mus.playing: _mus.stop(); return
+	_mus.stream = load("%s/%s" % [MUSIC_DIR, tr[_mus_i % tr.size()]]); _mus.play()
+func _music(cw: float, ch: float) -> void:
+	_title("الموسيقى", cw)
+	var tr := music_tracks()
+	if tr.size() == 0:
+		var e := _lbl("لا توجد أغاني بعد", 16, Color(1, 1, 1, 0.7)); e.position = Vector2(0, ch * 0.4); e.size = Vector2(cw, 40 * _u); content.add_child(e)
+		return
+	_mus_i = _mus_i % tr.size()
+	var nl := _lbl(String(tr[_mus_i]).get_basename(), 16, Color.WHITE, false); nl.position = Vector2(0, ch * 0.25); nl.size = Vector2(cw, 40 * _u); content.add_child(nl)
+	var bs := [["<", 0.1, -1], [">", 0.7, 1]]
+	for bb in bs:
+		var b := _btn(bb[0], 20, _accent, Color.WHITE, false); b.position = Vector2(cw * bb[1], ch * 0.5); b.size = Vector2(cw * 0.2, 48 * _u)
+		var dd: int = bb[2]
+		b.pressed.connect(func():
+			var was: bool = _mus != null and _mus.playing
+			if _mus != null: _mus.stop()
+			_mus_i = (_mus_i + dd + tr.size()) % tr.size(); if was: music_toggle()
+			open_app("music")); content.add_child(b)
+	var pp := _btn("تشغيل / إيقاف", 15, _accent.darkened(0.1)); pp.position = Vector2(cw * 0.3, ch * 0.5); pp.size = Vector2(cw * 0.4, 48 * _u); pp.pressed.connect(music_toggle); content.add_child(pp)
 
 func _shell(a: String, cw: float, ch: float) -> void:
 	var nm := ""
