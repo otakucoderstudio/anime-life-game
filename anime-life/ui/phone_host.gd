@@ -5,6 +5,10 @@ extends CanvasLayer
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
 const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"]]
+const WALL := preload("res://ui/phone_apps/wallpaper.gd")
+var _fs := 1.0          # font scale (Settings)
+var _wp_browse := ""
+var _wp_page := 0
 const EXTRA := preload("res://ui/phone_apps/extra_apps.gd")
 var _cal_y := 0
 var _cal_m := 1
@@ -46,6 +50,7 @@ var _t := 0.0
 func _ready() -> void:
 	layer = 30; visible = false; process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load(FONT)
+	WALL.load_cfg(self)
 	_looks = P.looks()
 	var cf := ConfigFile.new()
 	if cf.load("user://own_phone.cfg") == OK: own_id = String(cf.get_value("phone", "id", "")); own_name = String(cf.get_value("phone", "name", "")); _accent = Color(String(cf.get_value("phone", "accent", "#e86a92")))
@@ -62,14 +67,14 @@ func _sb(c: Color, r: float, border := 0.0, bc := Color.TRANSPARENT) -> StyleBox
 	return s
 
 func _lbl(t: String, sz: float, col := Color.WHITE, ar := true) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", int(sz * _u)); l.add_theme_color_override("font_color", col)
+	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", int(sz * _u * _fs)); l.add_theme_color_override("font_color", col)
 	if ar: l.add_theme_font_override("font", _font); l.text_direction = Control.TEXT_DIRECTION_RTL; l.language = "ar"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 func _btn(t: String, sz: float, bg: Color, fg := Color.WHITE, ar := true) -> Button:
 	var b := Button.new(); b.text = t; b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", int(sz * _u)); b.add_theme_color_override("font_color", fg); b.add_theme_color_override("font_pressed_color", fg); b.add_theme_color_override("font_hover_color", fg)
+	b.add_theme_font_size_override("font_size", int(sz * _u * _fs)); b.add_theme_color_override("font_color", fg); b.add_theme_color_override("font_pressed_color", fg); b.add_theme_color_override("font_hover_color", fg)
 	if ar: b.add_theme_font_override("font", _font); b.text_direction = Control.TEXT_DIRECTION_RTL; b.language = "ar"
 	b.add_theme_stylebox_override("normal", _sb(bg, 14 * _u)); b.add_theme_stylebox_override("hover", _sb(bg.lightened(0.08), 14 * _u)); b.add_theme_stylebox_override("pressed", _sb(bg.lightened(0.25), 14 * _u))
 	return b
@@ -272,6 +277,7 @@ func _layout() -> void:
 
 func _build() -> void:
 	for c in screen.get_children(): c.queue_free()
+	WALL.add_layer(self, screen)
 	_page_clock = null; _page_date = null; _sw_lbl = null; _calc_lbl = null; _notes = null
 	var sw := screen.size.x; var sh := screen.size.y
 	var sbh := 34.0 * _u; var hbh := 30.0 * _u
@@ -388,6 +394,7 @@ func _map(cw: float, ch: float) -> void:
 	if mapfly != null: mapfly.build_in(content, Vector2(cw, ch), _u, _accent, _font, close)
 
 func _settings(cw: float, ch: float) -> void:
+	if _wp_browse != "": WALL.browser(self, cw, ch); return
 	_title("الإعدادات", cw)
 	var n := _lbl("شكل الهاتف", 14, Color(1, 1, 1, 0.8)); n.position = Vector2(0, 60 * _u); n.size = Vector2(cw, 24 * _u); content.add_child(n)
 	var nm := _lbl(look_name(), 16, Color.WHITE, false); nm.position = Vector2(0, 100 * _u); nm.size = Vector2(cw, 30 * _u); content.add_child(nm)
@@ -412,6 +419,7 @@ func _settings(cw: float, ch: float) -> void:
 		var qb := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * _u); qb.size = Vector2(cw * 0.2, 44 * _u)
 		qb.pressed.connect(func():
 			Quality.set_tier((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
+	WALL.rows(self, cw, 372 * _u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
 
 # Camera app: the shutter hides the phone for two frames, grabs the game view and saves a PNG in user://photos.
 const PHOTO_DIR := "user://photos"
