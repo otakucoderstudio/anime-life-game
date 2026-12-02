@@ -207,7 +207,7 @@ func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: floa
 			var l1: float = ln[2] if along_x else ln[0] + 4.5
 			var z0: float = minf(band0, band1); var z1: float = maxf(band0, band1)
 			if along_x and ln[1] < z1 and ln[2] > z0: holes.append(Vector2(ln[0] - 4.5, ln[0] + 4.5))
-		if along_x and absf(rc - 100.0) < 0.1 and side > 0.0: holes.append(Vector2(-19.6, -11.4)); holes.append(Vector2(11.4, 19.6))   # Av5 pedestrian underpass stair openings (south sidewalk)
+		if along_x and absf(rc - 100.0) < 0.1 and side > 0.0: holes.append(Vector2(-18.8, -11.9)); holes.append(Vector2(11.9, 18.8))   # Av5 pedestrian underpass stair openings (south sidewalk)
 		if not along_x and absf(rc) < 0.1 and side < 0.0: holes.append(Vector2(14.5, 18.5))   # S2 kiosk v2 shaft (kiosk at -8.3, 18.5) cuts the west sidewalk
 		holes.sort_custom(func(a, b): return a.x < b.x)
 		var segs := []; var cur := p
@@ -224,6 +224,11 @@ func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: floa
 				_boxc(c, sg.x, sg.y, minf(a0, a1), maxf(a0, a1), 0.35, WALK_COL, true); _boxc(c, sg.x, sg.y, minf(c0, c1), maxf(c0, c1), 0.5, CURB_COL, false)
 			else:
 				_boxc(c, minf(a0, a1), maxf(a0, a1), sg.x, sg.y, 0.35, WALK_COL, true); _boxc(c, minf(c0, c1), maxf(c0, c1), sg.x, sg.y, 0.5, CURB_COL, false)
+		if along_x and absf(rc - 100.0) < 0.1 and side > 0.0:   # keep the sidewalk beside the underpass stairs (stair outer walls z 107.75..110.25): no 0.4 m pocket and step
+			for xr in [Vector2(-18.8, -11.9), Vector2(11.9, 18.8)]:
+				if p > xr.x or q < xr.y: continue
+				_boxc(c, xr.x, xr.y, minf(a0, a1), 107.75, 0.35, WALK_COL, true); _boxc(c, xr.x, xr.y, 110.25, maxf(a0, a1), 0.35, WALK_COL, true)
+				_boxc(c, xr.x, xr.y, minf(c0, c1), maxf(c0, c1), 0.5, CURB_COL, false)   # curb strip stays continuous
 		if not along_x and absf(rc) < 0.1 and side < 0.0 and p < 18.5 and q > 14.5:   # sidewalk beside the S2 kiosk shaft: keep the part west of the shaft (x -12.3..-9.5)
 			_boxc(c, minf(a0, a1), -9.5, maxf(p, 14.5), minf(q, 18.5), 0.35, WALK_COL, true)
 
