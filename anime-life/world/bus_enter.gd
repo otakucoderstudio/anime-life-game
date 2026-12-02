@@ -44,6 +44,7 @@ var has_gauge := false      # cars have a fuel gauge, the bus does not
 var fuel := 100.0
 var fx: Node = null           # world/vehicle_fx.gd: lamps and sounds for this vehicle
 var steer := 0.0
+var cab: Node3D
 var hull_box := AABB()
 var own_rids: Array = []
 var qshape: BoxShape3D
@@ -55,6 +56,7 @@ func build(pos: Vector3, yaw_deg: float) -> void:
 	var far: float = float(Quality.cfg().draw_dist)
 	for g in inst.find_children("*", "GeometryInstance3D", true, false):
 		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cab = load("res://world/cab_props.gd").add(self, "bus", Vector3(-0.62, 1.585, -4.44), Vector3(0, 0.417, 0.909), 30.0)
 	var aps := inst.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty(): ap = aps[0]
 	var hb := StaticBody3D.new(); hb.name = "HullBody"; add_child(hb)
@@ -325,6 +327,7 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 		speed = move_toward(speed, tgt, ACC * dt) if absf(tgt) > absf(speed) else move_toward(speed, tgt, BRAKE * dt)
 	var lock := lerpf(MAX_STEER_LOW, MAX_STEER, clampf(absf(speed) / MAX_V, 0.0, 1.0))
 	steer = move_toward(steer, v.x * lock, STEER_RATE * dt)
+	load("res://world/cab_props.gd").turn(cab, steer, 4.0)
 	if absf(speed) > 0.01:
 		var xf := global_transform
 		var dy := -(speed / WHEELBASE) * tan(steer) * dt
