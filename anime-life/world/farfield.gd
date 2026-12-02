@@ -556,7 +556,7 @@ func _props() -> void:
 			if bake_mat == null:
 				bake_mat = pm.mesh.surface_get_material(0); bake.begin(Mesh.PRIMITIVE_TRIANGLES); bake.set_material(bake_mat)
 			for r in l:
-				bake.append_from(pm.mesh, 0, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])), Vector3(r[1], r[2], r[3]))); bake_n += 1
+				bake.append_from(pm.mesh, 0, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])) * Basis(Vector3.RIGHT, deg_to_rad(float(r[5])) if r.size() > 5 else 0.0), Vector3(r[1], r[2], r[3]))); bake_n += 1   # optional r[5]: kickstand lean about the bike long axis (X), degrees
 			pm.free(); continue
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
 		for i in l.size():
