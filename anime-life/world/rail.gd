@@ -248,7 +248,7 @@ func build_south() -> void:
 	_piece("rail_ramp_25", Vector3(xt, rail_y + 5.0, tz), 90.0, 70.0)
 	_kit_boxes(body, "rail_ramp_25", Vector3(xt, rail_y + 5.0, tz), 90.0, true)
 	_slope_floor(body, pz + 0.25, rail_y, tz, -0.05)
-	for g in j.grade: _piece(g[0], Vector3(g[1], g[2], g[3]), g[4], 90.0)
+	for g in j.grade: _piece(g[0], Vector3(g[1], g[2], g[3]), g[4], 90.0, Vector3(g[5], 1.0, 1.0) if g.size() > 5 else Vector3.ONE)   # n51: crossing centred on Av5 (z 100); optional 6th value scales the piece along the track
 	# dip: ramp down (yaw 270: local +X runs toward +Z), portal face at its bottom
 	var d: Dictionary = j.dip
 	_piece("rail_ramp_25", Vector3(xt, rail_y + 5.0, d.top_z), 270.0, 70.0)
