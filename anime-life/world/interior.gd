@@ -19,6 +19,11 @@ const FILES := {
 	"metro": "res://assets/models/interiors_v3/interior_metro_station_v3.glb",
 	"konbini": "res://assets/models/interiors_v3/interior_konbini_v3.glb",
 	"supermarket": "res://assets/models/interiors_v3/interior_supermarket_v1.glb",
+	"bookstore": "res://assets/models/interiors_v3/interior_bookstore_v1.glb",
+	"barber": "res://assets/models/interiors_v3/interior_barber_v1.glb",
+	"phone": "res://assets/models/interiors_v3/interior_phone_v1.glb",
+	"clothing": "res://assets/models/interiors_v3/interior_clothing_v1.glb",
+	"electronics": "res://assets/models/interiors_v3/interior_electronics_v1.glb",
 }
 var kind: String
 var hx := 3.0
