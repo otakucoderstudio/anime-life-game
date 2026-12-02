@@ -255,6 +255,20 @@ func _settings(cw: float, ch: float) -> void:
 			_li = (_li + d + _looks.size()) % _looks.size(); _apply_look(); _layout()
 			_app = "settings"; open_app("settings")); content.add_child(b)
 
+	# graphics quality: the same tiers as the Quality button (Economy, Balanced, High), now inside the phone
+	var ql := _lbl("جودة الرسوم", 14, Color(1, 1, 1, 0.8)); ql.position = Vector2(0, 214 * _u); ql.size = Vector2(cw, 24 * _u); content.add_child(ql)
+	var qn := _lbl("", 16, Color.WHITE, false); qn.position = Vector2(0, 250 * _u); qn.size = Vector2(cw, 30 * _u); content.add_child(qn)
+	var qd := _lbl("", 11, Color(1, 1, 1, 0.7), false); qd.position = Vector2(8 * _u, 296 * _u); qd.size = Vector2(cw - 16 * _u, 60 * _u); qd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(qd)
+	var refresh := func():
+		var c: Dictionary = Quality.cfg()
+		qn.text = String(c.name)
+		qd.text = "Shadows %s | View %d m | Outline %s | Resolution %s" % ["on" if c.shadows else "off", int(c.draw_dist), "on" if c.outline else "off", ("%dp" % int(c.render_h)) if int(c.render_h) > 0 else "native"]
+	refresh.call()
+	for d in [-1, 1]:
+		var qb := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * _u); qb.size = Vector2(cw * 0.2, 44 * _u)
+		qb.pressed.connect(func():
+			Quality.set_tier((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
+
 func _shell(a: String, cw: float, ch: float) -> void:
 	var nm := ""
 	for p in APPS: if p[0] == a: nm = p[1]
