@@ -118,6 +118,11 @@ func _ready():
 	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), 90.0)   # parked on the road a few metres behind the bus, nose to -X (away from it)
 	mapfly.targets.append({"node": bus, "label": "Bus"})
 	_map_markers()
+	tc.sit_pressed.connect(func():
+		if player.sitting: player.stand_up()
+		elif not player.fly: player.sit_here())
+	tc.sleep_pressed.connect(func():
+		if not _sleeping and not player.fly: _sleep())
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
@@ -136,6 +141,9 @@ const OPEN_R := 1.6   # an Open button appears this close to a door; nothing ope
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	var t = player.touch
+	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
+	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere (first person only)
+	t.sitbtn.text = "Stand" if player.sitting else "Sit"
 	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
 	var want := false
 	if car != null and inside_kind == "" and bus.state == "out" and car.tick(player, t, _dt): return
@@ -286,14 +294,18 @@ func phone_host_try(ph: Dictionary) -> void:
 	if h != null: h.try_catalog(ph)
 
 var _sleeping := false
-# Sleep: black screen, the clock jumps to a random morning time (06:00 to 09:00), then the screen fades back in.
+# a random wake-up time in one of three bands: morning (6 to 9), noon (11 to 14) or night (20 to 23)
+static func random_wake_hour() -> float:
+	var b: int = randi() % 3
+	return [randf_range(6.0, 9.0), randf_range(11.0, 14.0), randf_range(20.0, 23.0)][b]
+# Sleep (anywhere: HUD Sleep button, or the bed): black screen, the clock jumps to a random wake time (morning, noon or night), then the screen fades back in.
 func _sleep() -> void:
 	_sleeping = true
 	var cl := CanvasLayer.new(); cl.layer = 90; add_child(cl)
 	var r := ColorRect.new(); r.color = Color(0, 0, 0, 0); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_STOP; cl.add_child(r)
 	var tw := create_tween(); tw.tween_property(r, "color:a", 1.0, 0.8)
 	await tw.finished
-	if daynight != null: daynight.hour = randf_range(6.0, 9.0)
+	if daynight != null: daynight.hour = random_wake_hour()
 	await get_tree().create_timer(0.8).timeout
 	var tw2 := create_tween(); tw2.tween_property(r, "color:a", 0.0, 1.0)
 	await tw2.finished
