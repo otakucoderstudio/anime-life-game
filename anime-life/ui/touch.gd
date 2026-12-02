@@ -29,6 +29,7 @@ var obtn2: Button  # second prompt above the first (a bus seat pair: aisle seat 
 var _open := false
 var _open2 := false
 var drv: Node = null   # the driving HUD: while it is active the stick is unused, its controls take the touches
+var phone_host: Node = null   # the phone screen host (ui/phone_host.gd); the phone button opens it
 var extra: Node = null   # the map/fly layer: its controls (map, Fly, Up, Down) must not start the stick or the look drag
 func _on_extra(pos: Vector2) -> bool:
 	if extra == null: return false
@@ -47,7 +48,7 @@ func _ready() -> void:
 	btn = _art_button("btn_jump", BTN_D); btn.button_down.connect(func(): _jump = true); add_child(btn)
 	sbtn = _art_button("btn_sprint", 100.0); sbtn.button_down.connect(func(): sprint = true); sbtn.button_up.connect(func(): sprint = false); add_child(sbtn)
 	mbtn = _art_button("btn_menu", SMALL_D); mbtn.pressed.connect(func(): quality_pressed.emit()); add_child(mbtn)
-	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if extra != null and not extra.full: extra._open_map()); add_child(pbtn)
+	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if phone_host != null: phone_host.open() elif extra != null and not extra.full: extra._open_map()); add_child(pbtn)
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
