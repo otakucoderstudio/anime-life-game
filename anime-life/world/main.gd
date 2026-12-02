@@ -305,7 +305,7 @@ func _build_outdoor_benches() -> void:
 		cs.transform = Transform3D(basis, pos + Vector3(0, 0.3, 0)); body.add_child(cs)
 		for dx in [-0.45, 0.45]: outdoor_seats.append(pos + basis * Vector3(dx, 0, 0.0))
 
-# Hotaru map icons, one pin per place type. Door kinds map to an icon; the big far-field buildings are placed by hand. Houses, schools, barber and electronics have no icon yet.
+# Hotaru map icons, one pin per place type. S2 pin = its kiosk entrance (-8.3, 18.5, same spot as rail.gd _kiosk). Door kinds map to an icon; the big far-field buildings are placed by hand. Houses, schools, barber and electronics have no icon yet.
 const MAP_ICON := {"cafe": "cafe", "konbini": "kiosk", "inf3_b_blue_kiosk": "kiosk", "inf3_g_yellow_tin_shop": "kiosk", "inf3_d_mint_tin_low": "home", "inf3_a_ochre_two": "home", "inf3_c_pink_tin_two": "home", "inf3_e_cream_three": "home", "inf3_f_grey_unfinished": "home", "inf3_h_teal_three": "home", "inf3_i_brick_row_three": "home", "ramen": "restaurant", "bakery": "bakery", "supermarket": "supermarket", "library": "library", "pharmacy": "pharmacy",
 	"boutique": "clothes", "clothing": "clothes", "metro": "station", "home": "home", "bookstore": "bookshop", "phone": "phoneshop",
 	"barber": "barber", "electronics": "electronics", "school": "school", "apartment_a": "apartment", "apartment_b": "apartment"}
@@ -319,5 +319,5 @@ func _map_markers() -> void:
 		var nm := String(l.name)
 		if nm.begins_with("house_") or nm.begins_with("lane_house"):
 			mapfly.markers.append({"icon": "home", "p": Vector2(float(l.cx), float(l.cz))})
-	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", 0.0, 29.0]]:
+	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", -8.3, 18.5]]:
 		mapfly.markers.append({"icon": fx[0], "p": Vector2(fx[1], fx[2])})
