@@ -92,6 +92,7 @@ func _ready():
 	add_child(tc)
 	player.touch = tc
 	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
+	var phost = load("res://ui/phone_host.gd").new(); phost.name = "PhoneHost"; phost.touch = tc; phost.mapfly = mapfly; add_child(phost); tc.phone_host = phost
 	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
 	traffic = load("res://world/traffic.gd").new()
 	traffic.name = "Traffic"
