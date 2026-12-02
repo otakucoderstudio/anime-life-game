@@ -24,6 +24,15 @@ var traffic: Node3D
 var bus: Node3D
 var car: Node3D
 const InteriorScript := preload("res://world/interior.gd")
+# Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
+func _apply_look() -> void:
+	var c: Dictionary = Quality.cfg()
+	sun.directional_shadow_max_distance = float(c.get("shadow_dist", 40.0))
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
+	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
+	env.adjustment_enabled = bool(c.get("grade", false)); env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.06; env.adjustment_brightness = 1.0
 func _ready():
 	var wenv := WorldEnvironment.new()
 	var e := Environment.new()
@@ -111,8 +120,10 @@ func _ready():
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
+		_apply_look()
 		tc.qbtn.text = "Quality: " + String(Quality.cfg().name))
 	tc.qbtn.text = "Quality: " + String(Quality.cfg().name)
+	_apply_look()
 	if OS.get_environment("AL_STATS") != "":
 		get_tree().create_timer(1.0).timeout.connect(_stats)
 func _stats():
