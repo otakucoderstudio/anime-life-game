@@ -309,4 +309,24 @@ func build_east() -> void:
 	_kit_boxes(body, "rail_station_surf_platform_36", Vector3(s3.x, 0.0, s3.pz), 0.0)
 	_piece("rail_station_surf_building", Vector3(s3.x, 0.0, s3.bz), 180.0, 90.0)
 	_kit_boxes(body, "rail_station_surf_building", Vector3(s3.x, 0.0, s3.bz), 180.0)
-	for xg in j.grade_x: _piece("rail_track_20_v2", Vector3(xg, 0.0, zc), 0.0, 90.0)
+	for xg in j.grade_x: _piece("rail_track_20_v2" if xg > 290.0 else "rail_track_20", Vector3(xg, 0.0, zc), 0.0, 90.0)
+
+# Av5 pedestrian underpass (Hotaru v3 F6, position approved by Marwan via Main): 3 tunnel modules x 8 m centred x 0 along X under the rail line, centreline z 109.0, stairs at x -12 (west, yaw 180) and +12 (east).
+# Floor -2.75 (spec -2.70, dropped 5 cm so the roof is not coplanar with the track ballast): roof top and stair top land at -0.05, the far-field ground top.
+func build_underpass() -> void:
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).underpass
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_colliders/ped_ug_v2.json"))
+	var body := StaticBody3D.new(); body.name = "PedUgBody"; add_child(body)
+	var fy: float = j.floor_y; var zc: float = j.z
+	var parts := []
+	for xm in [-8.0, 0.0, 8.0]: parts.append(["ped_ug_tunnel_v2", "ped_ug_tunnel", xm, 0.0])
+	parts.append(["ped_ug_stair_v2", "ped_ug_stair", 12.0, 0.0]); parts.append(["ped_ug_stair_v2", "ped_ug_stair", -12.0, 180.0])
+	for p in parts:
+		var pos := Vector3(p[2], fy, zc)
+		_piece(p[0], pos, p[3], 45.0)
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(p[3])), pos)
+		for b in doc[p[1]].boxes:
+			var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(b.size[0], b.size[1], b.size[2]); cs.shape = bx
+			var lb := Basis.IDENTITY
+			if b.has("rot_deg"): lb = Basis.from_euler(Vector3(deg_to_rad(b.rot_deg[0]), deg_to_rad(b.rot_deg[1]), deg_to_rad(b.rot_deg[2])))
+			cs.transform = xf * Transform3D(lb, Vector3(b.center[0], b.center[1], b.center[2])); body.add_child(cs)
