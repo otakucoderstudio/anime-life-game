@@ -131,6 +131,22 @@ func _stair(body: StaticBody3D, st: Dictionary) -> void:
 	for c in [[2.31, 1.96], [-2.31, 1.96], [2.31, -1.96], [-2.31, -1.96]]:
 		_box(body, Vector3(o.x + c[0], 1.7, o.z + c[1]), Vector3(0.26, 3.4, 0.26))
 
+# The S2 hall lies under Main Street, so its stair pavilion stands on the roadway. It now sits on a raised paved island (sidewalk colour, one mesh, one draw)
+# with a 0.5 m curb on the open sides, so it reads as a street island with traffic keeping to the east lanes. No traffic route runs here (data in traffic.gd stops at z 4).
+func _island(body: StaticBody3D, cx: float, cz: float, sx: float, sz: float) -> void:
+	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(sx, 0.12, sz); mi.mesh = bm
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.80, 0.76, 0.72); mi.material_override = mat
+	mi.position = Vector3(cx, 0.06, cz); mi.name = "StationIsland"; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi); stats.nodes += 1
+	var ce := Color(0.72, 0.70, 0.68)
+	for e in [[1.0, 0.0], [0.0, -1.0], [0.0, 1.0]]:   # east end, north end, south end; the west side meets the sidewalk
+		var c := MeshInstance3D.new(); var cm := BoxMesh.new()
+		cm.size = Vector3(0.4, 0.5, sz) if e[0] != 0.0 else Vector3(sx, 0.5, 0.4)
+		c.mesh = cm; var m2 := StandardMaterial3D.new(); m2.albedo_color = ce; c.material_override = m2
+		c.position = Vector3(cx + e[0] * (sx / 2.0 - 0.2), 0.25, cz + e[1] * (sz / 2.0 - 0.2)); c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(c); stats.nodes += 1
+		_box(body, c.position, cm.size)
+
 # a sloped walkway box from stair-local point a to b (x along the run), width across z
 func _ramp(body: StaticBody3D, o: Vector3, a: Vector3, b: Vector3, width: float) -> void:
 	if b.x < a.x:   # the angle math needs a on the low-x side
@@ -177,6 +193,7 @@ func build_south() -> void:
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s2), -90.0, 26.0)
 	_hall_colliders(body, s2, hh, j.stair.hole)
 	_stair(body, j.stair)
+	_island(body, j.stair.origin[0] - 0.4, j.stair.origin[2], 7.6, 9.6)
 	_climb(body, j.climb)
 	_enclosure(s2, false)
 	# south portal face + ramp up to street level (kit ramp piece yaw 90: local +X runs toward -Z)
