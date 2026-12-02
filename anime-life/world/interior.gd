@@ -28,8 +28,9 @@ var door_x := 0.0
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
-	if FILES.has(k):
-		var inst: Node3D = load(FILES[k]).instantiate(); add_child(inst)
+	if FILES.has(k) or spec.has("glb"):
+		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst)
+		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
 		var bb := _bounds(inst, inst)
 		#v1.1 model closes the wall: patch off
 		if k == "home":
@@ -54,7 +55,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			if sx <= 0.46 and sz <= 0.46 and (kind != "home" or String(b.id).contains("chair")):
 				sx = 0.25; sz = 0.25
 			_solid(Vector3(b.center[0], b.center[1], b.center[2]), Vector3(sx, b.size[1], sz))
-	var o := OmniLight3D.new(); o.position = Vector3(0, 3.4, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
+	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	add_child(o)
 	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
 	o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
