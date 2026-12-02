@@ -336,6 +336,10 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 			global_transform = nxf
 		else:
 			speed = 0.0
+	var sbm = get_tree().root.find_child("SpeedBumps", true, false)   # speed bumps (world/speed_bumps.gd): slow down and ride the profile
+	if sbm != null:
+		if not has_meta("by"): set_meta("by", global_position.y)
+		speed = sbm.vehicle_step(self, speed, dt, float(get_meta("by")), 1.0)
 	var by := _yaw()
 	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
 	_sit_move(pl)

@@ -209,6 +209,10 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 			if hud.engine_on and fuel > 0.0: fuel = maxf(0.0, fuel - absf(speed) * dt / M_PER_PCT)
 			global_transform = nxf
 		else: speed = 0.0
+	var sbm = get_tree().root.find_child("SpeedBumps", true, false)   # speed bumps (world/speed_bumps.gd): slow down and ride the profile
+	if sbm != null:
+		if not has_meta("by"): set_meta("by", global_position.y)
+		speed = sbm.vehicle_step(self, speed, dt, float(get_meta("by")), 0.8)
 	hud.set_fuel(fuel)
 	var by := _yaw()
 	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
