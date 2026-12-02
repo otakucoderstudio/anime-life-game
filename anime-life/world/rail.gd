@@ -8,6 +8,8 @@ var stats := {"nodes": 0, "tris": 0}
 var track_pts: Array = []
 var hide_above := false   # closed underground pieces (the jog): not drawn while the player is above ground, saves draws at the street
 var _pl: Node3D
+var _pp: Node3D   # parent for placed pieces (default self)
+var ug: Node3D   # underground-only group, hidden while the player is above ground
 var _acc := 0.0
 
 # slab rectangles [x0, x1, z0, z1] minus the rail corridor holes of data/rail_b2.json
@@ -67,11 +69,12 @@ func _piece(nm: String, pos: Vector3, yaw: float, vis: float, scl := Vector3.ONE
 		gi.visibility_range_end = vis; gi.visibility_range_end_margin = 5.0
 		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null: stats.tris += 1
-	add_child(n); stats.nodes += 1
+	(_pp if _pp != null else self).add_child(n); stats.nodes += 1
 
-func _box(body: StaticBody3D, c: Vector3, sz: Vector3, rot_x := 0.0) -> void:
+func _box(body: StaticBody3D, c: Vector3, sz: Vector3, rot_x := 0.0) -> CollisionShape3D:
 	var cs := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = sz; cs.shape = b
 	cs.position = c; cs.rotation.x = rot_x; body.add_child(cs)
+	return cs
 
 # level run between z0 and z1: floor, two side walls at clear width 6.0, roof at ground level
 func _level_colliders(body: StaticBody3D, z0: float, z1: float) -> void:
@@ -205,7 +208,6 @@ func build_south() -> void:
 	var fl := Vector3(c.shell[0], c.shell[1], c.shell[2])
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 7.5, rail_y - 0.3, 0.6)
 	_arc_boxes(body, Vector2(0.0, fl.z), 0.0, 1.0, 14.0, PI / 2.0, 12, 9.0, rail_y + 5.3, 0.5)
-	_box(body, Vector3(c.end[0] + 0.6, rail_y + 2.5, c.end[1]), Vector3(0.4, 6, 8))
 
 # piece-local collider boxes (docs/hotaru colliders-v6 json) moved by the piece transform; skip_floor drops nothing (these have no floors)
 func _kit_boxes(body: StaticBody3D, piece: String, pos: Vector3, yaw: float, _ramp := false) -> void:
@@ -226,12 +228,14 @@ func _slope_floor(body: StaticBody3D, za: float, ya: float, zb: float, yb: float
 
 # S-jog (two R50 arcs, 34.9 deg each, x 18 -> 0): Marwan 3 shells R/L, Hotaru track arcs + 2.51 m straight, y -5.55 for all. Concave colliders from the shells, chord floor boxes.
 func _process(dt: float) -> void:
-	if not hide_above: return
+	if ug == null and not hide_above: return
 	_acc += dt
 	if _acc < 0.25: return
 	_acc = 0.0
 	if _pl == null: _pl = get_parent().get("player")
-	if _pl != null: visible = _pl.global_position.y < -1.2
+	if _pl != null:
+		if ug != null: ug.visible = _pl.global_position.y < -1.2
+		else: visible = _pl.global_position.y < -1.2
 
 func build_jog() -> void:
 	hide_above = true; visible = false
@@ -268,3 +272,41 @@ func _arc_boxes(body: StaticBody3D, e: Vector2, a0: float, sgn: float, rr: float
 		var pm := e + rr * (dirv * sin(fm) + perp * (1.0 - cos(fm)))
 		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(width, h, 2.0 * rr * sin((f1 - f0) / 2.0) + 0.4); cs.shape = bx
 		cs.position = Vector3(pm.x, y, pm.y); cs.rotation.y = a0 + (fm if sgn > 0.0 else -fm); body.add_child(cs)
+
+# East leg (Hotaru v3 rows shifted -0.7 in x and z to start at the curve exit (14.0, 152.9), +0.25 in y for UG): 9 tunnel modules x 14..194, east portal + ramp up to grade at x 219, S3 surface platform + building, at-grade track.
+func build_east() -> void:
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json")).east
+	rail_y = -5.55; hide_above = true
+	var zc: float = j.z
+	var body := StaticBody3D.new(); body.name = "RailEastBody"; add_child(body)
+	ug = Node3D.new(); ug.name = "UG"; ug.visible = false; add_child(ug)
+	_pp = ug
+	var x0: float = j.x0
+	for k in int(j.modules):
+		var xm: float = x0 + 10.0 + 20.0 * k
+		_piece("rail_tunnel_20_v2", Vector3(xm, rail_y, zc), 0.0, 60.0)
+	_pp = null
+	var x1: float = x0 + 20.0 * int(j.modules)
+	# tunnel colliders along X: floor, two walls (clear width 6.0), roof
+	var len: float = x1 - x0; var xm2: float = (x0 + x1) / 2.0
+	_box(body, Vector3(xm2, rail_y - 0.3, zc), Vector3(len, 0.6, 7.5))
+	_box(body, Vector3(xm2, rail_y + 2.6, zc - 3.375), Vector3(len, 5.2, 0.75))
+	_box(body, Vector3(xm2, rail_y + 2.6, zc + 3.375), Vector3(len, 5.2, 0.75))
+	_box(body, Vector3(xm2, rail_y + 4.95, zc), Vector3(len, 0.5, 7.5))
+	_piece("rail_portal_face", Vector3(x1, rail_y, zc), 180.0, 70.0)
+	_kit_boxes(body, "rail_portal_face", Vector3(x1, rail_y, zc), 180.0)
+	var rx: float = j.ramp_top_x
+	_piece("rail_ramp_25", Vector3(rx, rail_y + 5.0, zc), 180.0, 70.0)
+	_kit_boxes(body, "rail_ramp_25", Vector3(rx, rail_y + 5.0, zc), 180.0, true)
+	# walkable slope along +X from the portal (y rail) up to grade
+	var xa: float = x1 + 0.25
+	var ang: float = atan2(-0.05 - rail_y, rx - xa)
+	var length: float = sqrt((rx - xa) * (rx - xa) + (rail_y + 0.05) * (rail_y + 0.05))
+	var up := Vector3(-sin(ang), cos(ang), 0)
+	_box(body, Vector3((xa + rx) / 2.0, (rail_y - 0.05) / 2.0, zc) - up * 0.15, Vector3(length, 0.3, 5.1)).rotation.z = ang
+	var s3: Dictionary = j.s3
+	_piece("rail_station_surf_platform_36", Vector3(s3.x, 0.0, s3.pz), 0.0, 90.0)
+	_kit_boxes(body, "rail_station_surf_platform_36", Vector3(s3.x, 0.0, s3.pz), 0.0)
+	_piece("rail_station_surf_building", Vector3(s3.x, 0.0, s3.bz), 180.0, 90.0)
+	_kit_boxes(body, "rail_station_surf_building", Vector3(s3.x, 0.0, s3.bz), 180.0)
+	for xg in j.grade_x: _piece("rail_track_20_v2", Vector3(xg, 0.0, zc), 0.0, 90.0)
