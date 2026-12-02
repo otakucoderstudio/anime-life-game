@@ -402,6 +402,7 @@ func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
 
 var player_ref: Node3D
 func _process(delta: float) -> void:
+	_tl_tick(delta)
 	if player_ref == null: return
 	var pp := player_ref.global_position
 	for ad in anim_doors:
@@ -434,8 +435,26 @@ func _aabb(n: Node) -> AABB:
 		first = false
 	return out
 
+var _tl_mats := {}
+var _tl_t := 0.0
+func _tl_collect(n: Node) -> void:
+	for c in n.get_children():
+		_tl_collect(c)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var m := n as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and String(mat.resource_name).begins_with("EM_lens_"):
+				_tl_mats[String(mat.resource_name)[8]] = mat
+func _tl_tick(dt: float) -> void:
+	if _tl_mats.is_empty(): return
+	_tl_t = fmod(_tl_t + dt, 20.0)
+	var st := "g" if _tl_t < 8.0 else ("y" if _tl_t < 10.0 else "r")
+	for k in _tl_mats:
+		(_tl_mats[k] as StandardMaterial3D).emission_energy_multiplier = 3.0 if k == st else 0.0
+
 func _traffic_lights() -> void:
-	var ps = load("res://assets/models/layout/traffic_light.glb")
+	var ps = load("res://assets/models/nightglow/traffic_jp_5m5.glb")
 	if ps == null: return
 	var tl: Dictionary = data.traffic_lights
 	for zc in tl.z_centres:
@@ -450,6 +469,8 @@ func _traffic_lights() -> void:
 				# The arm must reach over the road, so poles whose arm would point away from x=0 are mirrored in X.
 				var yaw := 0.0 if sz < 0.0 else 180.0
 				inst.rotation_degrees.y = yaw
+				inst.scale.z = -1.0   # Hotaru nightglow model faces +Z (old model faced -Z)
+				_tl_collect(inst)
 				var arm_dir := 1.0 if sz < 0.0 else -1.0
 				if arm_dir * (-sx) < 0.0:
 					inst.scale.x = -1.0
