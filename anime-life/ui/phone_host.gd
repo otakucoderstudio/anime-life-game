@@ -124,26 +124,78 @@ func _hold(on: bool) -> void:
 		if _cam != null and is_instance_valid(_cam): _cam.fov = _fov0
 		if held != null and held.get_parent() != null: held.get_parent().remove_child(held)
 
-# taps on the held phone: ray from the camera onto the screen quad, forwarded into the SubViewport
-func _input(e: InputEvent) -> void:
-	if not visible or held == null or _cam == null: return
-	if not (e is InputEventMouseButton or e is InputEventMouseMotion): return
-	var pos: Vector2 = e.position
-	var uv := screen_uv(pos)
-	get_viewport().set_input_as_handled()
-	if uv.x < 0.0: return
-	var ev: InputEvent = e.duplicate()
-	ev.position = uv * Vector2(sub.size); ev.global_position = ev.position
-	sub.push_input(ev, true)
-func screen_uv(pos: Vector2) -> Vector2:
+# Touches on the held phone: the screen goes into the SubViewport UI (as mouse events), the status bar and the bezel drag the phone around, everything else
+# (joystick, look, HUD) is left alone, so the player keeps walking with the phone open. Claimed touches are tracked by finger index.
+var _claims := {}   # finger index -> "ui" or "drag"
+func _raw_uv(pos: Vector2) -> Vector2:
 	var o := _cam.project_ray_origin(pos); var d := _cam.project_ray_normal(pos)
 	var xf := _quad.global_transform
 	var n := xf.basis.z.normalized()
 	var den := n.dot(d)
-	if absf(den) < 0.0001: return Vector2(-1, -1)
+	if absf(den) < 0.0001: return Vector2(-9, -9)
 	var t := n.dot(xf.origin - o) / den
 	var loc := xf.affine_inverse() * (o + d * t)
-	var uv := Vector2(loc.x / SCR_M.x + 0.5, 0.5 - loc.y / SCR_M.y)
+	return Vector2(loc.x / SCR_M.x + 0.5, 0.5 - loc.y / SCR_M.y)
+func _kind_at(pos: Vector2) -> String:
+	var uv := _raw_uv(pos)
+	if uv.x >= 0.0 and uv.x <= 1.0 and uv.y >= 0.0 and uv.y <= 1.0:
+		return "drag" if (uv.y < 0.045 and uv.x < 0.78) else "ui"
+	if uv.x >= -0.09 and uv.x <= 1.09 and uv.y >= -0.05 and uv.y <= 1.05: return "drag"
+	return ""
+func _push_mouse(pos: Vector2, pressed: bool, motion: bool, rel := Vector2.ZERO) -> void:
+	var uv := _raw_uv(pos)
+	var sp := uv * Vector2(sub.size)
+	if motion:
+		var mm := InputEventMouseMotion.new(); mm.position = sp; mm.global_position = sp; mm.relative = rel; mm.button_mask = MOUSE_BUTTON_MASK_LEFT; sub.push_input(mm, true)
+	else:
+		var mb := InputEventMouseButton.new(); mb.button_index = MOUSE_BUTTON_LEFT; mb.pressed = pressed; mb.position = sp; mb.global_position = sp; mb.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0; sub.push_input(mb, true)
+func drag_phone(rel: Vector2) -> void:
+	if held == null or _cam == null or (_hold_tw != null and _hold_tw.is_running()): return
+	var k: float = 2.0 * tan(deg_to_rad(_cam.fov) * 0.5) * absf(held.position.z) / float(get_viewport().get_visible_rect().size.y)
+	held.position = Vector3(clampf(held.position.x + rel.x * k, -0.14, 0.14), clampf(held.position.y - rel.y * k, -0.05, 0.11), held.position.z)
+func _input(e: InputEvent) -> void:
+	if not visible or held == null or _cam == null: return
+	if e is InputEventScreenTouch:
+		var ix: int = e.index
+		if e.pressed:
+			var kd := _kind_at(e.position)
+			if kd == "": return
+			_claims[ix] = kd
+			if kd == "ui": _push_mouse(e.position, true, false)
+			get_viewport().set_input_as_handled()
+		elif _claims.has(ix):
+			if _claims[ix] == "ui": _push_mouse(e.position, false, false)
+			_claims.erase(ix); get_viewport().set_input_as_handled()
+	elif e is InputEventScreenDrag:
+		var ix: int = e.index
+		if not _claims.has(ix): return
+		if _claims[ix] == "ui":
+			var uv0 := _raw_uv(e.position); var uv1 := _raw_uv(e.position - e.relative)
+			_push_mouse(e.position, true, true, (uv0 - uv1) * Vector2(sub.size))
+		else: drag_phone(e.relative)
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton or e is InputEventMouseMotion:
+		var pos: Vector2 = e.position
+		if e.device == InputEvent.DEVICE_ID_EMULATION:   # emulated from a touch: the touch path above already handled it, just keep it away from the HUD under the phone
+			if _kind_at(pos) != "" or not _claims.is_empty(): get_viewport().set_input_as_handled()
+			return
+		if e is InputEventMouseButton:
+			if e.button_index != MOUSE_BUTTON_LEFT: return
+			if e.pressed:
+				var kd2 := _kind_at(pos)
+				if kd2 == "": return
+				_claims[99] = kd2
+				if kd2 == "ui": _push_mouse(pos, true, false)
+				get_viewport().set_input_as_handled()
+			elif _claims.has(99):
+				if _claims[99] == "ui": _push_mouse(pos, false, false)
+				_claims.erase(99); get_viewport().set_input_as_handled()
+		elif _claims.has(99) and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			if _claims[99] == "ui": _push_mouse(pos, true, true, e.relative)
+			else: drag_phone(e.relative)
+			get_viewport().set_input_as_handled()
+func screen_uv(pos: Vector2) -> Vector2:
+	var uv := _raw_uv(pos)
 	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0: return Vector2(-1, -1)
 	return uv
 
@@ -151,7 +203,6 @@ func open() -> void:
 	if visible: return
 	visible = true
 	_hold(true)
-	if touch != null: touch.visible = false; touch.set_process_input(false)
 	if mapfly != null: mapfly.thumb.visible = false; mapfly.finder.visible = false
 	_app = "home"; _layout()
 
@@ -161,7 +212,7 @@ func close() -> void:
 	_trial = ""; _trial_p = {}
 	if _notes != null: _save_notes()
 	visible = false
-	_hold(false)
+	_hold(false); _claims.clear()
 	if touch != null: touch.visible = true; touch.set_process_input(true)
 	if mapfly != null and not mapfly.full: mapfly.thumb.visible = true; mapfly.finder.visible = true
 
