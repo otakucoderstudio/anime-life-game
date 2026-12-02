@@ -454,7 +454,7 @@ func _cover_underpass_slivers() -> void:
 # ---- Av5 level crossing (Hotaru crossing set, preview): two full-width gates, two signals, two fumikiri signs. No train exists yet, so the gates stand OPEN (arms +75 deg, arm colliders off)
 # and the lamps are dark; set_crossing_closed(true) closes both arms (colliders on) and flashes the lamps alternately.
 const XING := [["crossing_gate_6m2", -3.5, 0.5, 93.3, 270.0], ["crossing_gate_6m2", 3.5, 0.5, 106.7, 90.0],
-	["crossing_signal", -3.9, 0.35, 92.6, 180.0], ["crossing_signal", 3.9, 0.35, 92.6, 0.0],
+	["crossing_signal", -3.9, 0.35, 92.6, 180.0], ["crossing_signal", 3.9, 0.35, 92.6, 0.0], ["crossing_signal", 3.9, 0.35, 107.4, 0.0], ["crossing_signal", -3.9, 0.35, 107.4, 180.0],   # south side pair (point mirror of the north pair)
 	["crossing_sign_fumikiri", -17.5, 0.35, 92.6, 180.0], ["crossing_sign_fumikiri", 17.5, 0.35, 92.6, 0.0]]
 var _x_arms: Array = []    # [Node3D arm, closed rotation z]
 var _x_arm_cols: Array = []

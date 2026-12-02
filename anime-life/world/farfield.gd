@@ -33,8 +33,8 @@ const MODELS := [
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_restaurant_pavilion", 139.0, -174.0, 1.0, false],   # SEA2, Hotaru v1.1.1 (20 x 12 m: stalls at x 130/138/146 removed, they stood inside it)
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
-	["air_terminal", 320.0, 135.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
-	["air_hangar2", 418.54, 130.06, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
+	["air_terminal", 320.0, 131.0, 0.0, true, "airport"], ["air_hangar", 234.24, 129.81, 0.0, true, "airport", 180.0],
+	["air_hangar2", 412.04, 129.81, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 const RoadFx = preload("res://world/roadfx.gd")
 var core: Array
