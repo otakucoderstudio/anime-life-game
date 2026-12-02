@@ -7,6 +7,10 @@ var mbtn: Button      # menu (opens the quality menu, same as the Quality button
 var pbtn: Button      # phone (opens the map)
 const SMALL_D := 88.0
 signal quality_pressed
+signal sit_pressed
+signal sleep_pressed
+var sitbtn: Button   # HUD: Sit (anywhere) / Stand
+var slpbtn: Button   # HUD: Sleep (anywhere)
 var move := Vector2.ZERO
 var _look := Vector2.ZERO
 var _stick_id := -1
@@ -32,6 +36,8 @@ var drv: Node = null   # the driving HUD: while it is active the stick is unused
 var phone_host: Node = null   # the phone screen host (ui/phone_host.gd); the phone button opens it
 var extra: Node = null   # the map/fly layer: its controls (map, Fly, Up, Down) must not start the stick or the look drag
 func _on_extra(pos: Vector2) -> bool:
+	for hb in [sitbtn, slpbtn]:
+		if hb != null and hb.visible and hb.get_global_rect().grow(10).has_point(pos): return true
 	if extra == null: return false
 	for c in extra.excl:
 		if c.visible and c.get_global_rect().grow(8).has_point(pos): return true
@@ -51,6 +57,11 @@ func _ready() -> void:
 	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if phone_host != null: phone_host.open() elif extra != null and not extra.full: extra._open_map()); add_child(pbtn)   # opens the phone host (ui/phone_host.gd); its map shell opens the real map
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
+	for spec in [["Sit", "sit"], ["Sleep", "sleep"]]:
+		var hb := Button.new(); hb.text = spec[0]; hb.focus_mode = Control.FOCUS_NONE; hb.custom_minimum_size = Vector2(112, 60); hb.size = Vector2(112, 60); hb.add_theme_font_size_override("font_size", 22)
+		var sg: String = spec[1]; hb.pressed.connect(func(): (sit_pressed if sg == "sit" else sleep_pressed).emit()); add_child(hb)
+		if sg == "sit": sitbtn = hb
+		else: slpbtn = hb
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
 	obtn = _art_button("btn_interact", BTN_D); obtn.visible = false; obtn.button_down.connect(func(): _open = true); add_child(obtn)
@@ -76,6 +87,7 @@ func _layout() -> void:
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
 	btn.position = Vector2(s.x - BTN_D - 30, 24)
 	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
+	sitbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90)
 	sbtn.position = Vector2(s.x - 100 - 40, s.y * 0.5 - 20)
 	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
 	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)

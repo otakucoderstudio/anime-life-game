@@ -38,8 +38,14 @@ var fly_vert := 0.0
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
 var _stand_pos := Vector3.ZERO
 const SIT_EYE := 1.15
-func sit_on(seat_xz: Vector3) -> void:
+const GROUND_EYE := 0.8   # sitting on the ground: eye height
+var _sit_eye := SIT_EYE
+func sit_here() -> void:   # sit anywhere, on the ground where the player stands (first person only)
 	if sitting: return
+	sit_on(global_position, GROUND_EYE)
+func sit_on(seat_xz: Vector3, eye := SIT_EYE) -> void:
+	if sitting: return
+	_sit_eye = eye
 	_stand_pos = global_position; sitting = true
 	_cs.set_deferred("disabled", true)
 	velocity = Vector3.ZERO; _h = Vector2.ZERO
@@ -81,7 +87,7 @@ func _physics_process(dt: float) -> void:
 			touch.take_jump()
 			if touch.move.length() > 0.5: stand_up(); return
 		if Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down").length() > 0.5: stand_up(); return
-		cam.global_position = global_position + Vector3(0, SIT_EYE, 0); cam.global_rotation = Vector3(pitch, yaw, 0)
+		cam.global_position = global_position + Vector3(0, _sit_eye, 0); cam.global_rotation = Vector3(pitch, yaw, 0)
 		return
 	if ctl:
 		if touch != null:
