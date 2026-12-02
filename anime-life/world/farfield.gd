@@ -29,7 +29,7 @@ const MODELS := [
 	["mil_watchtower", -220.0, 112.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 112.0, 0.0, true, "military"],
 	["mil_watchtower", -220.0, 200.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 200.0, 0.0, true, "military"],
 	
-	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -166.0, 3.0, false],
+	["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -166.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_restaurant_pavilion", 139.0, -174.0, 1.0, false],   # SEA2, Hotaru v1.1.1 (20 x 12 m: stalls at x 130/138/146 removed, they stood inside it)
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
@@ -796,6 +796,7 @@ func _models() -> void:
 	_walls()
 	_house_multimeshes()
 	_restaurant_colliders()
+	var sc := preload("res://world/seacafe.gd").new(); add_child(sc); sc.build()   # SEA1 beach cafe; the sea_shrine placeholder at (-135,-172) stood on this lot and is removed
 	var sh := preload("res://world/seahotel.gd").new(); add_child(sh); sh.build()   # H6 replaces the hotel_b_resort placeholder at x 99
 	for m in MODELS:
 		var dir: String = m[5] if m.size() > 5 else "seafront"
