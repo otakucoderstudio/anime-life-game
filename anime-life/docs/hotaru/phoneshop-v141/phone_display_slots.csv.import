@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c848eam3ek6us"
+
+[deps]
+
+files=["res://docs/hotaru/phoneshop-v141/phone_display_slots.kind.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.x.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.y.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.z.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.facing.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.facing.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.yaw.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.tilt.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation"]
+
+source_file="res://docs/hotaru/phoneshop-v141/phone_display_slots.csv"
+dest_files=["res://docs/hotaru/phoneshop-v141/phone_display_slots.kind.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.x.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.y.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.z.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.facing.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.facing.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.yaw.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.tilt.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation", "res://docs/hotaru/phoneshop-v141/phone_display_slots.env.translation"]
+
+[params]
+
+compress=true
+delimiter=0

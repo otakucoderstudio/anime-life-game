@@ -1,0 +1,445 @@
+{
+ "note": "Slots for Marwan 3's 20 phone GLBs. Coordinates are GLB-local Godot coords (x right, y up, z = -blender y), same origin as shop_phone_int.glb.",
+ "slots": [
+  {
+   "slot_id": "PH01",
+   "kind": "wall_row_top",
+   "position_glb_godot": [
+    -2.8,
+    1.92,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH02",
+   "kind": "wall_row_top",
+   "position_glb_godot": [
+    -1.4,
+    1.92,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH03",
+   "kind": "wall_row_top",
+   "position_glb_godot": [
+    0.0,
+    1.92,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH04",
+   "kind": "wall_row_top",
+   "position_glb_godot": [
+    1.4,
+    1.92,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH05",
+   "kind": "wall_row_top",
+   "position_glb_godot": [
+    2.8,
+    1.92,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH06",
+   "kind": "wall_row_mid",
+   "position_glb_godot": [
+    -2.8,
+    1.32,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH07",
+   "kind": "wall_row_mid",
+   "position_glb_godot": [
+    -1.4,
+    1.32,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH08",
+   "kind": "wall_row_mid",
+   "position_glb_godot": [
+    0.0,
+    1.32,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH09",
+   "kind": "wall_row_mid",
+   "position_glb_godot": [
+    1.4,
+    1.32,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH10",
+   "kind": "wall_row_mid",
+   "position_glb_godot": [
+    2.8,
+    1.32,
+    3.48
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 12,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH11",
+   "kind": "island_table",
+   "position_glb_godot": [
+    -2.8,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH12",
+   "kind": "island_table",
+   "position_glb_godot": [
+    -2.2,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH13",
+   "kind": "island_table",
+   "position_glb_godot": [
+    -1.6,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH14",
+   "kind": "island_table",
+   "position_glb_godot": [
+    1.6,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH15",
+   "kind": "island_table",
+   "position_glb_godot": [
+    2.2,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH16",
+   "kind": "island_table",
+   "position_glb_godot": [
+    2.8,
+    0.92,
+    0.3
+   ],
+   "facing_godot": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "yaw_deg_godot": 180.0,
+   "tilt_back_deg": 55,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH17",
+   "kind": "counter_top",
+   "position_glb_godot": [
+    4.15,
+    1.08,
+    2.4
+   ],
+   "facing_godot": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "yaw_deg_godot": -90.0,
+   "tilt_back_deg": 30,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH18",
+   "kind": "counter_top",
+   "position_glb_godot": [
+    4.15,
+    1.08,
+    1.4
+   ],
+   "facing_godot": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "yaw_deg_godot": -90.0,
+   "tilt_back_deg": 30,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH19",
+   "kind": "counter_top",
+   "position_glb_godot": [
+    4.15,
+    1.08,
+    0.4
+   ],
+   "facing_godot": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "yaw_deg_godot": -90.0,
+   "tilt_back_deg": 30,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  },
+  {
+   "slot_id": "PH20",
+   "kind": "counter_top",
+   "position_glb_godot": [
+    4.15,
+    1.08,
+    -0.6
+   ],
+   "facing_godot": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "yaw_deg_godot": -90.0,
+   "tilt_back_deg": 30,
+   "envelope_m": {
+    "width": 0.1,
+    "height": 0.2,
+    "depth": 0.03
+   },
+   "note": "origin = bottom-centre of the phone resting on the stand; tilt leans the top away from the customer; price tag sits 0.12 m in front"
+  }
+ ]
+}

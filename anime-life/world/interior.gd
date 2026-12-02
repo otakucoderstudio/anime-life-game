@@ -21,7 +21,7 @@ const FILES := {
 	"supermarket": "res://assets/models/interiors_v3/interior_supermarket_v1.glb",
 	"bookstore": "res://assets/models/interiors_v3/interior_bookstore_v1.glb",
 	"barber": "res://assets/models/interiors_v3/interior_barber_v1.glb",
-	"phone": "res://assets/models/interiors_v3/interior_phone_v1.glb",
+	"phone": "res://assets/models/interiors_v3/interior_phone_v141.glb",
 	"clothing": "res://assets/models/interiors_v3/interior_clothing_v1.glb",
 	"electronics": "res://assets/models/interiors_v3/interior_electronics_v1.glb",
 }
