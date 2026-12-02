@@ -447,35 +447,39 @@ func _tl_collect(n: Node) -> void:
 		for i in msh.get_surface_count():
 			var mat := msh.surface_get_material(i)
 			if mat is StandardMaterial3D and String(mat.resource_name).begins_with("EM_lens_"):
-				_tl_mats[String(mat.resource_name)[8]] = mat
+				var lk := String(mat.resource_name)[8]
+				if not _tl_mats.has(lk): _tl_mats[lk] = []
+				if not (_tl_mats[lk] as Array).has(mat): (_tl_mats[lk] as Array).append(mat)
 func _tl_tick(dt: float) -> void:
 	if _tl_mats.is_empty(): return
 	_tl_t = fmod(_tl_t + dt, 20.0)
 	var st := "g" if _tl_t < 8.0 else ("y" if _tl_t < 10.0 else "r")
 	for k in _tl_mats:
-		(_tl_mats[k] as StandardMaterial3D).emission_energy_multiplier = 1.5 if k == st else 0.0
+		for mt in _tl_mats[k]: (mt as StandardMaterial3D).emission_energy_multiplier = 1.5 if k == st else 0.0
 
 func _traffic_lights() -> void:
-	var ps = load("res://assets/models/nightglow/traffic_jp_5m5.glb")
-	if ps == null: return
+	# Japan, left-hand traffic, red on the right of every pole (Hotaru traffic_jp_5m5 v1.1 + _rp). No negative scales: the signal at each corner faces the traffic that stops there
+	# (north corners face -Z, south corners face +Z). Left-curb pole (driver's left): original model, arm to the right. Right-curb pole: _rp model, arm to the left.
 	var tl: Dictionary = data.traffic_lights
-	var xfs: Array[Transform3D] = []
+	var groups := {"res://assets/models/nightglow/traffic_jp_5m5.glb": [] as Array[Transform3D], "res://assets/models/nightglow/traffic_jp_5m5_rp.glb": [] as Array[Transform3D]}
+	var keys: Array = groups.keys()
 	for zc in tl.z_centres:
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				var yaw := 0.0 if sz < 0.0 else 180.0
-				var arm_dir := 1.0 if sz < 0.0 else -1.0
-				# Hotaru nightglow model faces +Z, so z is mirrored; arm must reach over the road, so mirror X when needed
-				var scl := Vector3(-1.0 if arm_dir * (-sx) < 0.0 else 1.0, 1.0, -1.0)
-				xfs.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(scl), Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)))
-	# one MultiMesh per model part (4 draws for all signals instead of 4 per signal)
-	var tmpl: Node3D = ps.instantiate()
-	for n in tmpl.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mi.mesh; mm.instance_count = xfs.size()
-		var local: Transform3D = tmpl.global_transform.affine_inverse() * mi.global_transform if mi.is_inside_tree() else mi.transform
-		for k in xfs.size(): mm.set_instance_transform(k, xfs[k] * local)
-		var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
-		_tl_collect(mmi)
-	tmpl.free()
+				var yaw := 180.0 if sz < 0.0 else 0.0
+				var left_curb: bool = (sx > 0.0) == (sz < 0.0)   # sz<0: driver heads +Z, his left curb is +X; sz>0: driver heads -Z, left curb is -X
+				(groups[keys[0] if left_curb else keys[1]] as Array).append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)))
+	for gp in keys:
+		var ps = load(gp)
+		if ps == null: continue
+		var xfs: Array = groups[gp]
+		var tmpl: Node3D = ps.instantiate()
+		for n in tmpl.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mi.mesh; mm.instance_count = xfs.size()
+			var local: Transform3D = tmpl.global_transform.affine_inverse() * mi.global_transform if mi.is_inside_tree() else mi.transform
+			for k in xfs.size(): mm.set_instance_transform(k, (xfs[k] as Transform3D) * local)
+			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mmi)
+			_tl_collect(mmi)
+		tmpl.free()
