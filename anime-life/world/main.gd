@@ -173,6 +173,11 @@ func _physics_process(_dt: float) -> void:
 				var ph: Dictionary = _catalog()[bi]
 				want = true; t.show_open("Try " + String(ph.name))
 				if t.take_open(): phone_host_try(ph)   # free trial
+		if not want and inside_kind == "home" and interior.upstairs and not _sleeping:   # Sleep at the bedroom bed: fade to black, wake at a random morning hour
+			var bedw: Vector3 = interior.global_position + Vector3(2.6, 3.41, 1.67)
+			if Vector2(player.global_position.x - bedw.x, player.global_position.z - bedw.z).length() < 2.4 and absf(player.global_position.y - (bedw.y - 0.6)) < 1.6:
+				want = true; t.show_open("Sleep")
+				if t.take_open(): _sleep()
 		if not want:
 			var best := 1.2
 			var bs: Dictionary = {}
@@ -254,3 +259,17 @@ func _catalog() -> Array:
 func phone_host_try(ph: Dictionary) -> void:
 	var h = get_node_or_null("PhoneHost")
 	if h != null: h.try_catalog(ph)
+
+var _sleeping := false
+# Sleep: black screen, the clock jumps to a random morning time (06:00 to 09:00), then the screen fades back in.
+func _sleep() -> void:
+	_sleeping = true
+	var cl := CanvasLayer.new(); cl.layer = 90; add_child(cl)
+	var r := ColorRect.new(); r.color = Color(0, 0, 0, 0); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_STOP; cl.add_child(r)
+	var tw := create_tween(); tw.tween_property(r, "color:a", 1.0, 0.8)
+	await tw.finished
+	if daynight != null: daynight.hour = randf_range(6.0, 9.0)
+	await get_tree().create_timer(0.8).timeout
+	var tw2 := create_tween(); tw2.tween_property(r, "color:a", 0.0, 1.0)
+	await tw2.finished
+	cl.queue_free(); _sleeping = false
