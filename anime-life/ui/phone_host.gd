@@ -16,6 +16,7 @@ var clock_lbl: Label
 var _looks: Array = []
 var _li := 0
 var _accent := Color("#e86a92")
+var _trial := ""   # shop trial: "Brand Name  price" of the catalog phone being tried (free)
 var _app := "home"
 var _font: Font
 var _u := 1.0
@@ -66,6 +67,12 @@ func _apply_look() -> void:
 	var d: Dictionary = P.load_look(_looks[_li])
 	if d.has("accent"): _accent = d.accent
 
+func try_catalog(p: Dictionary) -> void:
+	var u: Dictionary = p.get("ui", {})
+	if u.has("accent"): _accent = Color(String(u.accent))
+	_trial = "%s %s  (trial, free)" % [p.get("brand", ""), p.get("name", "")]
+	open(); open_app("home")
+
 func open() -> void:
 	if visible: return
 	visible = true
@@ -74,6 +81,7 @@ func open() -> void:
 	_app = "home"; _layout()
 
 func close() -> void:
+	_trial = ""
 	if _notes != null: _save_notes()
 	visible = false
 	if touch != null: touch.visible = true; touch.set_process_input(true)
@@ -143,6 +151,8 @@ func open_app(a: String) -> void:
 func _home(cw: float, ch: float) -> void:
 	_page_clock = _lbl("", 44, Color.WHITE, false); _page_clock.position = Vector2(0, 8 * _u); _page_clock.size = Vector2(cw, 56 * _u); content.add_child(_page_clock)
 	_page_date = _lbl("", 15, Color(1, 1, 1, 0.8)); _page_date.position = Vector2(0, 62 * _u); _page_date.size = Vector2(cw, 24 * _u); content.add_child(_page_date)
+	if _trial != "":
+		var tl0 := _lbl(_trial, 12, Color(1, 1, 1, 0.9), false); tl0.position = Vector2(0, 86 * _u); tl0.size = Vector2(cw, 20 * _u); content.add_child(tl0)
 	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var th := tw * 1.05
 	var top := 110.0 * _u
 	for i in APPS.size():

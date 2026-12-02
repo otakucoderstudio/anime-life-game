@@ -161,7 +161,17 @@ func _physics_process(_dt: float) -> void:
 		if player.sitting:
 			want = true; t.show_open("Stand up")
 			if t.take_open(): player.stand_up()
-		elif not want:
+		elif not want and inside_kind == "phone" and not interior.stands.is_empty():
+			var bst := 1.7; var bp := ""
+			for st in interior.stands:
+				var ex: float = maxf(absf(player.global_position.x - st.p.x) - st.hx, 0.0); var ez: float = maxf(absf(player.global_position.z - st.p.z) - st.hz, 0.0)
+				var dd2: float = Vector2(ex, ez).length()
+				if dd2 < bst: bst = dd2; bp = st.id
+			if bp != "" and not _catalog().is_empty():
+				var ph: Dictionary = _catalog()[_trial_i % _catalog().size()]
+				want = true; t.show_open("Try " + String(ph.name))
+				if t.take_open(): phone_host_try(ph); _trial_i += 1   # each tap at a display tries the next of the 20 catalog phones, free
+		if not want:
 			var best := 1.2
 			var bs: Dictionary = {}
 			for sd in interior.seats:
@@ -231,3 +241,14 @@ func _build_perimeter() -> void:
 	for spec in [[Vector3(cx, 0, EDGE_Z0 - t * 0.5), Vector3(w, h, t)], [Vector3(cx, 0, EDGE_Z1 + t * 0.5), Vector3(w, h, t)], [Vector3(EDGE_X0 - t * 0.5, 0, cz), Vector3(t, h, d)], [Vector3(EDGE_X1 + t * 0.5, 0, cz), Vector3(t, h, d)]]:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = spec[1]; cs.shape = bs
 		cs.position = spec[0] + Vector3(0, h * 0.5 - 20.0, 0); body.add_child(cs)
+
+var _cat: Array = []
+var _trial_i := 0
+func _catalog() -> Array:
+	if _cat.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/phones_catalog.json"))
+		if d is Dictionary: _cat = d.phones
+	return _cat
+func phone_host_try(ph: Dictionary) -> void:
+	var h = get_node_or_null("PhoneHost")
+	if h != null: h.try_catalog(ph)
