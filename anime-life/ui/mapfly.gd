@@ -63,10 +63,26 @@ func _paint() -> void:
 	for r in d.roads:
 		if String(r.axis) == "z": _rect(img, float(r.c) - rw, float(r.c) + rw, float(r.a), float(r.b), Color(0.42, 0.42, 0.44))
 		else: _rect(img, float(r.a), float(r.b), float(r.c) - rw, float(r.c) + rw, Color(0.42, 0.42, 0.44))
+	_paint_core(img)
 	for l in d.lots:
 		var c := Color.from_hsv(float(String(l[1]).hash() % 360) / 360.0, 0.35, 0.85)
 		_rect(img, l[2], l[3], l[4], l[5], c)
 	tex = ImageTexture.create_from_image(img)
+
+func _paint_core(img: Image) -> void:
+	# the playable town (district.json roads, park, map_v4.json lot footprints) is built as 3D, so the far-field data has none of it: draw it here
+	var asp := Color(0.30, 0.30, 0.33)
+	var dd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/district.json"))
+	var hw := float(dd.road_width) * 0.5
+	for r in dd.roads:
+		var a := float(r.at); var f := minf(float(r.from), float(r.to)); var t := maxf(float(r.from), float(r.to))
+		if String(r.axis) == "z": _rect(img, a - hw, a + hw, f, t, asp)
+		else: _rect(img, f, t, a - hw, a + hw, asp)
+	var pk: Dictionary = dd.park
+	_rect(img, pk.x0, pk.x1, pk.z0, pk.z1, Color(0.30, 0.55, 0.30))
+	var m4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
+	for l in m4.lots:
+		_rect(img, float(l.x0), float(l.x1), float(l.z0), float(l.z1), Color.from_hsv(float(String(l.name).hash() % 360) / 360.0, 0.35, 0.85))
 
 func _px(p: Vector2) -> Vector2: return Vector2((p.x - ext_x.x) / PX, (p.y - ext_z.x) / PX)
 func _rect(img: Image, x0: float, x1: float, z0: float, z1: float, c: Color) -> void:
