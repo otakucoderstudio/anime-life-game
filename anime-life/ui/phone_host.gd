@@ -242,8 +242,7 @@ func _save_notes() -> void:
 
 func _map(cw: float, ch: float) -> void:
 	_title("الخريطة", cw)
-	var b := _btn("فتح الخريطة", 18, _accent); b.position = Vector2(cw * 0.12, ch * 0.4); b.size = Vector2(cw * 0.76, 56 * _u)
-	b.pressed.connect(func(): close(); if mapfly != null: mapfly._open_map()); content.add_child(b)
+	if mapfly != null: mapfly.build_in(content, Vector2(cw, ch), _u, _accent, _font, close)
 
 func _settings(cw: float, ch: float) -> void:
 	_title("الإعدادات", cw)
