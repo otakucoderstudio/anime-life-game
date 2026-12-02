@@ -37,6 +37,28 @@ func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float
 
 # stair openings through the sidewalk (x0, x1, z0, z1): S1 kiosk v2 shaft at (9.7, -67) yaw 90. Both the sidewalk mesh and its collider skip the opening.
 const WALK_HOLES := [[8.5, 10.9, -71.0, -67.0], [-9.5, -7.1, 14.5, 18.5]]
+# Sidewalk strips stop at the lot rectangles of shops, houses, apartments and the school (Hotaru put the Main Street shop fronts at |x| 9.9, inside the 6.9..12.3 sidewalk; the sidewalk used to run under the buildings).
+var _lot_rects: Array = []
+func _load_lot_rects() -> void:
+	_lot_rects = []
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
+	for l in map.lots:
+		var nm := String(l.name)
+		if String(l.kind) == "numbered" or String(l.kind) == "school" or nm.begins_with("house_") or nm.begins_with("lane_house") or nm.begins_with("apartment"):
+			_lot_rects.append([float(l.x0), float(l.x1), float(l.z0), float(l.z1)])
+# the parts of the rectangle that no lot covers
+func _lot_free(xa: float, xb: float, za: float, zb: float) -> Array:
+	for h in _lot_rects:
+		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
+			var out := []
+			if h[2] > za: out.append_array(_lot_free(xa, xb, za, h[2]))
+			if h[3] < zb: out.append_array(_lot_free(xa, xb, h[3], zb))
+			var mz0: float = maxf(za, h[2]); var mz1: float = minf(zb, h[3])
+			if h[0] > xa: out.append_array(_lot_free(xa, h[0], mz0, mz1))
+			if h[1] < xb: out.append_array(_lot_free(h[1], xb, mz0, mz1))
+			return out
+	return [[xa, xb, za, zb]]
+
 func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
 	for h in WALK_HOLES:
 		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
@@ -96,6 +118,7 @@ func _roads() -> void:
 	var walk := SurfaceTool.new(); walk.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var paint := SurfaceTool.new(); paint.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var roads: Array = data.roads
+	_load_lot_rects()
 	for r in roads:
 		var sp := _span(r)
 		var segs := [sp]
@@ -125,14 +148,17 @@ func _roads() -> void:
 				var c0: float = r.at + side * 6.9
 				var c1: float = r.at + side * 7.3
 				if r.axis == "z":
-					_walk_cut(walk, minf(a0, a1), maxf(a0, a1), s.x, s.y)
+					for fr in _lot_free(minf(a0, a1), maxf(a0, a1), s.x, s.y):
+						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _walk_cut(walk, fr[0], fr[1], fr[2], fr[3])
 					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.5, Color(0.72, 0.70, 0.68))
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
 				else:
-					_box(walk, s.x, s.y, minf(a0, a1), maxf(a0, a1), 0.0, 0.35, Color(0.80, 0.76, 0.72))
+					for fr in _lot_free(s.x, s.y, minf(a0, a1), maxf(a0, a1)):
+						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05:
+							_box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.35, Color(0.80, 0.76, 0.72))
+							_walk_body(fr[0], fr[1], fr[2], fr[3])
 					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.5, Color(0.72, 0.70, 0.68))
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
-					_walk_body(s.x, s.y, minf(a0, a1), maxf(a0, a1))
 		# dashed centre line, skipped inside junctions
 		var run := _cut(sp.x, sp.y, holes)
 		for s in run:
