@@ -107,6 +107,7 @@ func _ready():
 	car = preload("res://world/car_drive.gd").new(); car.name = "CarDrive"; add_child(car)
 	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), 90.0)   # parked on the road a few metres behind the bus, nose to -X (away from it)
 	mapfly.targets.append({"node": bus, "label": "Bus"})
+	_map_markers()
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
@@ -303,3 +304,13 @@ func _build_outdoor_benches() -> void:
 		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.75, 0.6, 0.7); cs.shape = bx
 		cs.transform = Transform3D(basis, pos + Vector3(0, 0.3, 0)); body.add_child(cs)
 		for dx in [-0.45, 0.45]: outdoor_seats.append(pos + basis * Vector3(dx, 0, 0.0))
+
+# Hotaru map icons, one pin per place type. Door kinds map to an icon; the big far-field buildings are placed by hand. Houses, schools, barber and electronics have no icon yet.
+const MAP_ICON := {"cafe": "cafe", "konbini": "kiosk", "inf3_b_blue_kiosk": "kiosk", "ramen": "restaurant", "bakery": "bakery", "supermarket": "supermarket", "library": "library", "pharmacy": "pharmacy",
+	"boutique": "clothes", "clothing": "clothes", "metro": "station", "home": "home", "bookstore": "bookshop", "phone": "phoneshop"}
+func _map_markers() -> void:
+	for dr in doors:
+		var k := String(dr.kind)
+		if MAP_ICON.has(k): mapfly.markers.append({"icon": MAP_ICON[k], "p": Vector2(float(dr.p[0]), float(dr.p[2]))})
+	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", 0.0, 29.0]]:
+		mapfly.markers.append({"icon": fx[0], "p": Vector2(fx[1], fx[2])})
