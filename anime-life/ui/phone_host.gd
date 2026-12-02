@@ -1,106 +1,226 @@
 extends CanvasLayer
-# Minimal phone screen host: five shells (lock, settings, chat, map, camera) drawn from Hotaru's rich9 skins v2 (PhoneSkins), one look selector,
-# Arabic RTL labels in Noto Naskh Arabic. "v1" = the older phone_01 lock/home images. Shells only: no shop, trading or story screens.
-# The phone button opens this host; its map shell has a button that opens the real map (ui/mapfly.gd).
+# Working phone (n51): one portrait phone in the middle of the screen, everything happens INSIDE its screen. Status bar with a real clock (device local time),
+# home screen with tappable app tiles, apps: clock + stopwatch, calculator, notes (saved to user://notes.txt), map (opens the real map), chat and camera (empty shells),
+# settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const SCREENS := ["lock_screen", "app_settings", "app_chat", "app_map", "app_camera"]
-const AR := {"lock_screen": "شاشة القفل", "app_settings": "الإعدادات", "app_chat": "الدردشة", "app_map": "الخريطة", "app_camera": "الكاميرا"}
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["settings", "الإعدادات"]]
+const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 var touch: Node = null
 var mapfly: Node = null
 var root: Control
-var art: TextureRect
-var title: Label
-var look_label: Label
-var map_btn: Button
+var frame: Panel
+var screen: Panel
+var content: Control
+var clock_lbl: Label
 var _looks: Array = []
-var _li := -1   # -1 = v1
-var _screen := "lock_screen"
+var _li := 0
+var _accent := Color("#e86a92")
+var _app := "home"
 var _font: Font
-var _btns := {}
+var _u := 1.0
+var _page_clock: Label = null
+var _page_date: Label = null
+var _sw_lbl: Label = null
+var _sw_run := false
+var _sw_t := 0.0
+var _calc_text := ""
+var _calc_lbl: Label = null
+var _notes: TextEdit = null
+var _t := 0.0
 
 func _ready() -> void:
-	layer = 30; visible = false
+	layer = 30; visible = false; process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load(FONT)
 	_looks = P.looks()
+	if _looks.size() > 0: _apply_look()
 	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(root)
 	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.72); dim.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(dim)
-	art = TextureRect.new(); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_SCALE; art.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(art)
-	title = _label(34); root.add_child(title)
-	look_label = _label(22); look_label.text_direction = Control.TEXT_DIRECTION_LTR; root.add_child(look_label)
-	for sname in SCREENS:
-		var b := _button(AR[sname]); b.pressed.connect(func(): _show(sname)); root.add_child(b); _btns[sname] = b
-	_btns["prev"] = _button("<"); _btns["prev"].pressed.connect(func(): _step(-1)); root.add_child(_btns["prev"])
-	_btns["next"] = _button(">"); _btns["next"].pressed.connect(func(): _step(1)); root.add_child(_btns["next"])
-	_btns["close"] = _button("إغلاق"); _btns["close"].pressed.connect(close); root.add_child(_btns["close"])
-	map_btn = _button("فتح الخريطة"); map_btn.pressed.connect(func(): close(); if mapfly != null: mapfly._open_map()); root.add_child(map_btn)
+	frame = Panel.new(); frame.add_theme_stylebox_override("panel", _sb(Color(0.05, 0.05, 0.06), 34)); root.add_child(frame)
+	screen = Panel.new(); screen.clip_contents = true; frame.add_child(screen)
 	get_viewport().size_changed.connect(_layout)
 
-func _label(sz: int) -> Label:
-	var l := Label.new(); l.add_theme_font_override("font", _font); l.add_theme_font_size_override("font_size", sz)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.text_direction = Control.TEXT_DIRECTION_RTL; l.language = "ar"
-	l.add_theme_color_override("font_color", Color.WHITE); l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 6)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+func _sb(c: Color, r: float, border := 0.0, bc := Color.TRANSPARENT) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(int(r))
+	if border > 0.0: s.set_border_width_all(int(border)); s.border_color = bc
+	return s
+
+func _lbl(t: String, sz: float, col := Color.WHITE, ar := true) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", int(sz * _u)); l.add_theme_color_override("font_color", col)
+	if ar: l.add_theme_font_override("font", _font); l.text_direction = Control.TEXT_DIRECTION_RTL; l.language = "ar"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
-func _button(t: String) -> Button:
-	var b := Button.new(); b.text = t; b.add_theme_font_override("font", _font); b.add_theme_font_size_override("font_size", 26); b.text_direction = Control.TEXT_DIRECTION_RTL; b.language = "ar"
+func _btn(t: String, sz: float, bg: Color, fg := Color.WHITE, ar := true) -> Button:
+	var b := Button.new(); b.text = t; b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", int(sz * _u)); b.add_theme_color_override("font_color", fg); b.add_theme_color_override("font_pressed_color", fg); b.add_theme_color_override("font_hover_color", fg)
+	if ar: b.add_theme_font_override("font", _font); b.text_direction = Control.TEXT_DIRECTION_RTL; b.language = "ar"
+	b.add_theme_stylebox_override("normal", _sb(bg, 14 * _u)); b.add_theme_stylebox_override("hover", _sb(bg.lightened(0.08), 14 * _u)); b.add_theme_stylebox_override("pressed", _sb(bg.lightened(0.25), 14 * _u))
 	return b
 
 func is_open() -> bool: return visible
+
+func look_name() -> String: return String(_looks[_li]).trim_prefix("ui_") if _looks.size() > 0 else "default"
+
+func _apply_look() -> void:
+	var d: Dictionary = P.load_look(_looks[_li])
+	if d.has("accent"): _accent = d.accent
 
 func open() -> void:
 	if visible: return
 	visible = true
 	if touch != null: touch.visible = false; touch.set_process_input(false)
-	if mapfly != null: mapfly.thumb.visible = false; mapfly.finder.visible = false   # thumbnail and finder text sit at top left
-	_show("lock_screen")
+	if mapfly != null: mapfly.thumb.visible = false; mapfly.finder.visible = false
+	_app = "home"; _layout()
 
 func close() -> void:
+	if _notes != null: _save_notes()
 	visible = false
 	if touch != null: touch.visible = true; touch.set_process_input(true)
 	if mapfly != null and not mapfly.full: mapfly.thumb.visible = true; mapfly.finder.visible = true
 
-func _step(d: int) -> void:
-	_li += d
-	if _li < -1: _li = _looks.size() - 1
-	if _li >= _looks.size(): _li = -1
-	_show(_screen)
+func _process(dt: float) -> void:
+	if not visible: return
+	_t += dt
+	if _sw_run: _sw_t += dt
+	if _t >= 0.25:
+		_t = 0.0; _tick()
 
-func look_name() -> String:
-	return "v1" if _li < 0 else String(_looks[_li]).trim_prefix("ui_")
+func _now() -> Dictionary: return Time.get_datetime_dict_from_system(false)
 
-func _show(sname: String) -> void:
-	_screen = sname
-	var tex: Texture2D = null; var sz := Vector2(540, 1170)
-	if _li < 0:
-		tex = load("res://assets/phones/ui/phone_01_%s.png" % ("lock" if sname == "lock_screen" else "ui"))
-	else:
-		var d: Dictionary = P.load_look(_looks[_li])
-		var key := sname
-		if d.screens.has(sname + "_closed"): key = sname + "_closed"   # Scroll Roll opens closed
-		tex = d.screens[key].tex; sz = Vector2(d.screens[key].size)
-	art.texture = tex
-	art.set_meta("native", sz)
-	title.text = AR[sname]; look_label.text = look_name()
-	map_btn.visible = sname == "app_map"
-	_layout()
+func _hm() -> String:
+	var n := _now(); return "%02d:%02d" % [n.hour, n.minute]
+
+func _tick() -> void:
+	if clock_lbl != null: clock_lbl.text = _hm()
+	var n := _now()
+	if _page_clock != null: _page_clock.text = "%02d:%02d:%02d" % [n.hour, n.minute, n.second]
+	if _page_date != null: _page_date.text = "%s %d/%d/%d" % [DAYS[n.weekday], n.day, n.month, n.year]
+	if _sw_lbl != null: _sw_lbl.text = "%02d:%05.2f" % [int(_sw_t) / 60, fmod(_sw_t, 60.0)]
 
 func _layout() -> void:
-	if not visible and root == null: return
+	if root == null: return
 	var s := get_viewport().get_visible_rect().size
-	var col := 200.0; var bh := 70.0; var gap := 10.0
-	var nat: Vector2 = art.get_meta("native") if art.has_meta("native") else Vector2(320, 650)
-	var avail := Vector2(s.x - 2.0 * (col + 40.0), s.y - 100.0)
-	var sc: float = minf(avail.x / nat.x, avail.y / nat.y); sc = minf(sc, 2.5)
-	art.size = nat * sc; art.position = Vector2((s.x - art.size.x) / 2.0, 70.0 + (avail.y - art.size.y) / 2.0)
-	title.size = Vector2(s.x, 56); title.position = Vector2(0, 8)
-	var rx := s.x - col - 20.0
-	for i in SCREENS.size():
-		var b: Button = _btns[SCREENS[i]]; b.size = Vector2(col, bh); b.position = Vector2(rx, 80.0 + i * (bh + gap))
-	map_btn.size = Vector2(col, bh); map_btn.position = Vector2(rx, 80.0 + 5 * (bh + gap) + 10.0)
-	var lx := 20.0
-	look_label.size = Vector2(col, 50); look_label.position = Vector2(lx, 190)
-	_btns["prev"].size = Vector2(col / 2.0 - 5.0, bh); _btns["prev"].position = Vector2(lx, 250)
-	_btns["next"].size = Vector2(col / 2.0 - 5.0, bh); _btns["next"].position = Vector2(lx + col / 2.0 + 5.0, 250)
-	_btns["close"].size = Vector2(col, bh); _btns["close"].position = Vector2(lx, s.y - bh - 20.0)
+	var h := s.y * 0.94; var w := h * 0.47
+	if w > s.x * 0.92: w = s.x * 0.92; h = w / 0.47
+	frame.size = Vector2(w, h); frame.position = (s - frame.size) / 2.0
+	var bz := w * 0.03
+	screen.position = Vector2(bz, bz); screen.size = Vector2(w - 2.0 * bz, h - 2.0 * bz)
+	screen.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.82), 26))
+	_u = screen.size.x / 320.0
+	_build()
+
+func _build() -> void:
+	for c in screen.get_children(): c.queue_free()
+	_page_clock = null; _page_date = null; _sw_lbl = null; _calc_lbl = null; _notes = null
+	var sw := screen.size.x; var sh := screen.size.y
+	var sbh := 34.0 * _u; var hbh := 30.0 * _u
+	var bar := Control.new(); bar.position = Vector2.ZERO; bar.size = Vector2(sw, sbh); screen.add_child(bar)
+	clock_lbl = _lbl(_hm(), 15, Color.WHITE, false); clock_lbl.position = Vector2(sw * 0.5 - 50 * _u, 4 * _u); clock_lbl.size = Vector2(100 * _u, sbh - 6 * _u); bar.add_child(clock_lbl)
+	var x := _btn("x", 14, Color(1, 1, 1, 0.12), Color.WHITE, false); x.position = Vector2(sw - 36 * _u, 5 * _u); x.size = Vector2(28 * _u, 24 * _u); x.pressed.connect(close); bar.add_child(x)
+	var batt := _lbl("100%", 11, Color(1, 1, 1, 0.8), false); batt.position = Vector2(10 * _u, 4 * _u); batt.size = Vector2(60 * _u, sbh - 6 * _u); bar.add_child(batt)
+	content = Control.new(); content.position = Vector2(0, sbh); content.size = Vector2(sw, sh - sbh - hbh); screen.add_child(content)
+	var pill := _btn("", 1, Color(1, 1, 1, 0.55)); pill.position = Vector2(sw * 0.5 - 45 * _u, sh - hbh + 9 * _u); pill.size = Vector2(90 * _u, 8 * _u)
+	pill.add_theme_stylebox_override("normal", _sb(Color(1, 1, 1, 0.55), 4 * _u)); pill.add_theme_stylebox_override("pressed", _sb(Color.WHITE, 4 * _u)); pill.pressed.connect(func(): open_app("home")); screen.add_child(pill)
+	var hit := Button.new(); hit.flat = true; hit.focus_mode = Control.FOCUS_NONE; hit.position = Vector2(sw * 0.25, sh - hbh); hit.size = Vector2(sw * 0.5, hbh); hit.pressed.connect(func(): open_app("home")); screen.add_child(hit)
+	open_app(_app)
+
+func open_app(a: String) -> void:
+	if _notes != null: _save_notes()
+	_app = a
+	for c in content.get_children(): c.queue_free()
+	_page_clock = null; _page_date = null; _sw_lbl = null; _calc_lbl = null; _notes = null
+	var cw := content.size.x; var ch := content.size.y
+	if a == "home": _home(cw, ch)
+	elif a == "clock": _clock(cw, ch)
+	elif a == "calc": _calc(cw, ch)
+	elif a == "notes": _notes_app(cw, ch)
+	elif a == "map": _map(cw, ch)
+	elif a == "settings": _settings(cw, ch)
+	else: _shell(a, cw, ch)
+	_tick()
+
+func _home(cw: float, ch: float) -> void:
+	_page_clock = _lbl("", 44, Color.WHITE, false); _page_clock.position = Vector2(0, 8 * _u); _page_clock.size = Vector2(cw, 56 * _u); content.add_child(_page_clock)
+	_page_date = _lbl("", 15, Color(1, 1, 1, 0.8)); _page_date.position = Vector2(0, 62 * _u); _page_date.size = Vector2(cw, 24 * _u); content.add_child(_page_date)
+	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var th := tw * 1.05
+	var top := 110.0 * _u
+	for i in APPS.size():
+		var r := i / cols; var c := i % cols
+		var b := _btn(APPS[i][1], 12, _accent.darkened(0.45))
+		b.add_theme_stylebox_override("normal", _sb(_accent.darkened(0.45), 18 * _u, 2 * _u, _accent)); b.add_theme_stylebox_override("hover", _sb(_accent.darkened(0.35), 18 * _u, 2 * _u, _accent)); b.add_theme_stylebox_override("pressed", _sb(_accent, 18 * _u, 2 * _u, Color.WHITE))
+		b.position = Vector2(m + c * (tw + m), top + r * (th + m)); b.size = Vector2(tw, th)
+		var id: String = APPS[i][0]; b.pressed.connect(func(): open_app(id)); content.add_child(b)
+
+func _title(t: String, cw: float) -> void:
+	var l := _lbl(t, 20, Color.WHITE); l.position = Vector2(0, 4 * _u); l.size = Vector2(cw, 34 * _u); content.add_child(l)
+
+func _clock(cw: float, ch: float) -> void:
+	_title("الساعة", cw)
+	_page_clock = _lbl("", 46, Color.WHITE, false); _page_clock.position = Vector2(0, 50 * _u); _page_clock.size = Vector2(cw, 64 * _u); content.add_child(_page_clock)
+	_page_date = _lbl("", 16, Color(1, 1, 1, 0.85)); _page_date.position = Vector2(0, 114 * _u); _page_date.size = Vector2(cw, 26 * _u); content.add_child(_page_date)
+	var n := _lbl("مؤقت", 14, _accent.lightened(0.3)); n.position = Vector2(0, 170 * _u); n.size = Vector2(cw, 24 * _u); content.add_child(n)
+	_sw_lbl = _lbl("", 34, Color.WHITE, false); _sw_lbl.position = Vector2(0, 196 * _u); _sw_lbl.size = Vector2(cw, 50 * _u); content.add_child(_sw_lbl)
+	var go := _btn("إيقاف" if _sw_run else "ابدأ", 16, _accent); go.position = Vector2(cw * 0.1, 262 * _u); go.size = Vector2(cw * 0.38, 44 * _u)
+	go.pressed.connect(func(): _sw_run = not _sw_run; go.text = "إيقاف" if _sw_run else "ابدأ"); content.add_child(go)
+	var rs := _btn("صفر", 16, Color(1, 1, 1, 0.15)); rs.position = Vector2(cw * 0.52, 262 * _u); rs.size = Vector2(cw * 0.38, 44 * _u)
+	rs.pressed.connect(func(): _sw_run = false; _sw_t = 0.0; go.text = "ابدأ"; _tick()); content.add_child(rs)
+
+func _calc(cw: float, ch: float) -> void:
+	_calc_lbl = _lbl(_calc_text if _calc_text != "" else "0", 30, Color.WHITE, false); _calc_lbl.position = Vector2(8 * _u, 10 * _u); _calc_lbl.size = Vector2(cw - 16 * _u, 56 * _u)
+	_calc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; content.add_child(_calc_lbl)
+	var keys := ["C", "(", ")", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "<", "="]
+	var m := 8.0 * _u; var bw := (cw - m * 5) / 4.0; var bh := minf(44.0 * _u, (ch - 76.0 * _u - m * 5) / 5.0)
+	for i in keys.size():
+		var k: String = keys[i]; var op := k in ["/", "*", "-", "+", "="]
+		var b := _btn(k, 18, _accent if op else Color(1, 1, 1, 0.14), Color.WHITE, false)
+		b.position = Vector2(m + (i % 4) * (bw + m), 72 * _u + (i / 4) * (bh + m)); b.size = Vector2(bw, bh)
+		b.pressed.connect(func(): _calc_key(k)); content.add_child(b)
+
+func _calc_key(k: String) -> void:
+	if k == "C": _calc_text = ""
+	elif k == "<": _calc_text = _calc_text.substr(0, _calc_text.length() - 1)
+	elif k == "=":
+		var e := Expression.new()
+		if e.parse(_calc_text) == OK:
+			var v = e.execute([], null, false)
+			if not e.has_execute_failed() and (v is float or v is int): _calc_text = str(snappedf(float(v), 0.000001)).trim_suffix(".0")
+			else: _calc_text = ""
+		else: _calc_text = ""
+	elif _calc_text.length() < 18: _calc_text += k
+	_calc_lbl.text = _calc_text if _calc_text != "" else "0"
+
+func _notes_app(cw: float, ch: float) -> void:
+	_title("الملاحظات", cw)
+	_notes = TextEdit.new(); _notes.position = Vector2(10 * _u, 44 * _u); _notes.size = Vector2(cw - 20 * _u, ch - 54 * _u)
+	_notes.add_theme_font_size_override("font_size", int(15 * _u)); _notes.add_theme_font_override("font", _font); _notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_notes.add_theme_stylebox_override("normal", _sb(Color(1, 1, 1, 0.1), 12 * _u)); _notes.add_theme_stylebox_override("focus", _sb(Color(1, 1, 1, 0.14), 12 * _u))
+	_notes.placeholder_text = "اكتب هنا"
+	if FileAccess.file_exists("user://notes.txt"): _notes.text = FileAccess.get_file_as_string("user://notes.txt")
+	content.add_child(_notes)
+
+func _save_notes() -> void:
+	var f := FileAccess.open("user://notes.txt", FileAccess.WRITE)
+	if f != null: f.store_string(_notes.text)
+
+func _map(cw: float, ch: float) -> void:
+	_title("الخريطة", cw)
+	var b := _btn("فتح الخريطة", 18, _accent); b.position = Vector2(cw * 0.12, ch * 0.4); b.size = Vector2(cw * 0.76, 56 * _u)
+	b.pressed.connect(func(): close(); if mapfly != null: mapfly._open_map()); content.add_child(b)
+
+func _settings(cw: float, ch: float) -> void:
+	_title("الإعدادات", cw)
+	var n := _lbl("شكل الهاتف", 14, Color(1, 1, 1, 0.8)); n.position = Vector2(0, 60 * _u); n.size = Vector2(cw, 24 * _u); content.add_child(n)
+	var nm := _lbl(look_name(), 16, Color.WHITE, false); nm.position = Vector2(0, 100 * _u); nm.size = Vector2(cw, 30 * _u); content.add_child(nm)
+	for d in [-1, 1]:
+		var b := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); b.position = Vector2(cw * (0.7 if d > 0 else 0.1), 140 * _u); b.size = Vector2(cw * 0.2, 44 * _u)
+		b.pressed.connect(func():
+			if _looks.size() == 0: return
+			_li = (_li + d + _looks.size()) % _looks.size(); _apply_look(); _layout()
+			_app = "settings"; open_app("settings")); content.add_child(b)
+
+func _shell(a: String, cw: float, ch: float) -> void:
+	var nm := ""
+	for p in APPS: if p[0] == a: nm = p[1]
+	_title(nm, cw)
+	var t := _lbl("لا توجد رسائل بعد" if a == "chat" else "قريباً", 18, Color(1, 1, 1, 0.7)); t.position = Vector2(0, ch * 0.4); t.size = Vector2(cw, 40 * _u); content.add_child(t)
