@@ -6,9 +6,8 @@ func _initialize():
 	for i in 6: await process_frame
 	var p = m.player
 	var shots := [
-		["s2_entry", Vector3(3.0, 0.1, 10.0), 180.0, -0.2],
-		["s2_entry_side", Vector3(14.0, 0.1, 23.6), 90.0, -0.15],
-		["s2_entry_far", Vector3(0.0, 0.1, -10.0), 180.0, -0.1]]
+		["mil_wall_e", Vector3(-100.0, 0.1, 166.0), 90.0, -0.1],
+		["mil_wall_w", Vector3(-245.0, 0.1, 166.0), -90.0, -0.1]]
 	for s in shots:
 		p.teleport(s[1]); p.yaw = deg_to_rad(s[2]); p.pitch = s[3]
 		for i in 40: await physics_frame
