@@ -20,7 +20,7 @@ const DHEIGHT := {"Informal village": 4.0, "Old town (houses + alleys)": 6.0, "E
 # models: file, position, yaw (deg). Hotel back edge sits on the plot's south edge z=-164 (lobby canopy sticks out toward the sea).
 const MODELS := [
 	["hotel_b_resort", -99.0, -164.0, 9.75, true], ["hotel_a_tower", -46.0, -164.0, 9.0, true], ["hotel_c_ryokan", -23.0, -164.0, 9.55, true],
-	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true], ["hotel_b_resort", 99.0, -164.0, 9.75, true],
+	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true],
 	["corp_b_stepped", 141.0, -125.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -125.0, 0.0, true, "corporate"],
 	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
 	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
@@ -796,6 +796,7 @@ func _models() -> void:
 	_walls()
 	_house_multimeshes()
 	_restaurant_colliders()
+	var sh := preload("res://world/seahotel.gd").new(); add_child(sh); sh.build()   # H6 replaces the hotel_b_resort placeholder at x 99
 	for m in MODELS:
 		var dir: String = m[5] if m.size() > 5 else "seafront"
 		var ps = load("res://assets/models/%s/%s.glb" % [dir, m[0]])
