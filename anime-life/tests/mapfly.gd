@@ -12,16 +12,15 @@ func _initialize():
 	p.teleport(Vector3(0, 0.1, 0)); for i in 20: await physics_frame
 	await process_frame; await process_frame
 	if tag != "": root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_mini.png" % tag)
-	# full map
-	var ev := InputEventScreenTouch.new(); ev.pressed = true; mf._open_map()
+	# the map opens INSIDE the phone's Map app, never as a full-screen overlay
+	var ph = m.get_node("PhoneHost")
+	mf._open_map()
 	await process_frame; await process_frame; await process_frame
-	print("MAPFLY full=", mf.full, " size=", mf.mini.size)
+	print("MAPFLY phone_open=", ph.is_open(), " map_in_phone=", mf.mapc != null, " overlay=", mf.full)
 	if tag != "": root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_full.png" % tag)
-	if not mf.full: fails += 1
-	mf._mini_input(ev); await process_frame
-	if mf.full or mf.mini.visible or mf.flybtn.visible or not mf.thumb.visible: fails += 1
-	mf._open_map()   # open the map to reach the Fly button, as a player would
-	await process_frame
+	if not ph.is_open() or mf.mapc == null or mf.full: fails += 1
+	ph.close(); await process_frame
+	if not mf.thumb.visible: fails += 1
 	# overlap of the new controls with the touch layout
 	var t = p.touch
 	var rs: Array = [mf.thumb.get_global_rect(), t.btn.get_global_rect(), t.qbtn.get_global_rect(), t.base.get_global_rect()]
@@ -32,7 +31,7 @@ func _initialize():
 	print("MAPFLY overlap=", ov, " thumb=", rs[0])
 	if ov: fails += 1
 	# fly through a house wall: aim at a core building, fly forward from the street
-	mf._toggle_fly(); await physics_frame; await physics_frame
+	mf._set_fly(true); await physics_frame; await physics_frame
 	if not p.fly: fails += 1
 	var start := Vector3(0, 40.0, 0); p.teleport(start); p.fly = true
 	p.yaw = 0.0; p.pitch = 0.0
@@ -49,7 +48,7 @@ func _initialize():
 	if p.global_position.y < 45.0: fails += 1
 	if tag != "": await process_frame; root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_fly.png" % tag)
 	# land: fly off, ends on a surface within 80 m below, then walking still collides (gravity, on floor)
-	mf._toggle_fly(); for i in 60: await physics_frame
+	mf._set_fly(false); for i in 60: await physics_frame
 	print("MAPFLY landed y=", p.global_position.y, " fly=", p.fly, " on_floor=", p.is_on_floor())
 	if p.fly or not p.is_on_floor() or p.global_position.y > 30.0 or p.global_position.y < -2.0: fails += 1
 	var lp: Vector3 = p.global_position
