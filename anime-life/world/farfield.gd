@@ -21,7 +21,7 @@ const DHEIGHT := {"Informal village": 4.0, "Old town (houses + alleys)": 6.0, "E
 const MODELS := [
 	["hotel_b_resort", -99.0, -164.0, 9.75, true], ["hotel_a_tower", -46.0, -164.0, 9.0, true], ["hotel_c_ryokan", -23.0, -164.0, 9.55, true],
 	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true], ["hotel_b_resort", 99.0, -164.0, 9.75, true],
-	["corp_b_stepped", 141.0, -130.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -130.0, 0.0, true, "corporate"],
+	["corp_b_stepped", 141.0, -125.0, 0.0, true, "corporate"], ["corp_c_round", 199.0, -125.0, 0.0, true, "corporate"],
 	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
 	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
 	["mil_barracks_a", -201.0, 131.0, 0.0, true, "military"], ["mil_barracks_b", -175.0, 131.0, 0.0, true, "military"], ["mil_barracks_c", -149.0, 131.0, 0.0, true, "military"],
@@ -29,11 +29,11 @@ const MODELS := [
 	["mil_watchtower", -220.0, 112.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 112.0, 0.0, true, "military"],
 	["mil_watchtower", -220.0, 200.0, 0.0, true, "military"], ["mil_watchtower", -130.0, 200.0, 0.0, true, "military"],
 	
-	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -155.0, 3.0, false],
+	["sea_shrine", -135.0, -172.0, 5.9, true], ["sea_torii", -135.0, -183.0, 0.45, false], ["sea_ferris_wheel", 286.0, -166.0, 3.0, false],
 	["sea_lighthouse", -170.0, -187.0, 3.5, true], ["sea_beach_set", 40.0, -187.0, 3.0, false], ["sea_beach_set", -10.0, -187.0, 3.0, false],
 	["sea_night_stall", 130.0, -172.0, 1.0, false], ["sea_night_stall", 138.0, -172.0, 1.0, false], ["sea_night_stall", 146.0, -172.0, 1.0, false],
 	["sea_night_stall", 154.0, -172.0, 1.0, false], ["sea_night_stall", 162.0, -172.0, 1.0, false],
-	["air_terminal", 320.0, 129.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
+	["air_terminal", 320.0, 135.0, 0.0, true, "airport"], ["air_hangar", 231.24, 130.06, 0.0, true, "airport", 180.0],
 	["air_hangar2", 418.54, 130.06, 0.0, true, "airport", 180.0], ["air_control_tower", 320.0, 96.0, 0.0, true, "airport"],
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 const RoadFx = preload("res://world/roadfx.gd")
