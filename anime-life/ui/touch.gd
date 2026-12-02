@@ -64,6 +64,12 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
+# Android: if the app is paused or loses focus while a finger is down, the release never arrives and the stick/look stay latched (the player keeps walking on resume)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_stick_id = -1; _look_id = -1; move = Vector2.ZERO; _look = Vector2.ZERO; sprint = false; _jump = false; _open = false; _open2 = false
+		if base != null and knob != null: _stick_look(false); knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
+
 func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
 	base.position = _origin() - Vector2(BASE_D, BASE_D) * 0.5

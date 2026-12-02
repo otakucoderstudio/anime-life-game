@@ -32,6 +32,7 @@ var _jumping := false
 var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so curbs do not pop the view
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
+var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s older, so it is not the ledge the player was sliding off
 var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
 var fly_vert := 0.0
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
@@ -60,7 +61,7 @@ func _ready():
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
-	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_t = 0.0
+	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0
 func set_fly(on: bool) -> void:
 	fly = on
 	_cs.set_deferred("disabled", on)
@@ -144,8 +145,8 @@ func _physics_process(dt: float) -> void:
 	# remember a safe standing spot, and recover from falling out of the world
 	if is_on_floor():
 		_safe_t += dt
-		if _safe_t > 0.5: _safe = global_position; _safe_t = 0.0
-	if global_position.y < FALL_LIMIT: teleport(_safe)
+		if _safe_t > 0.5: _safe_old = _safe; _safe = global_position; _safe_t = 0.0
+	if global_position.y < FALL_LIMIT: teleport(_safe_old)
 	# camera height follows the body with a short smoothing while walking (curbs, seams, steps never pop the view); direct while airborne
 	if jumped: _jumping = true
 	elif is_on_floor(): _jumping = false

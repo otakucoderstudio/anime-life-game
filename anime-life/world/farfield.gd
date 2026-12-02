@@ -298,6 +298,8 @@ func _inf_v3() -> Dictionary:
 	return _inf_v3_cache.lots
 var lantern_xf: Array = []        # wall lanterns for NightLights (built from the house lots)
 var inf_enter_doors: Array = []   # doors of the enterable informal kits: {kind, label, p, ret}
+var _inf_busy := false
+var _inf_last_pp := Vector3(1e9, 0, 1e9)
 var inf_leaf: Array = []          # [MultiMesh, base transforms, open fraction per leaf]: door leaves slide by editing their instance transform (0 extra nodes)
 func inf_specs() -> Dictionary: _inf_v3(); return _inf_v3_cache.get("specs", {})
 func inf_colliders() -> Dictionary: _inf_v3(); return _inf_v3_cache.get("colliders", {})
@@ -395,6 +397,9 @@ func _process(dt: float) -> void:
 			fl.t = t; (fl.node as Node3D).position = fl.closed + Vector3(fl.dx * t, 0, 0)
 	if inf_leaf.is_empty(): return
 	var pp: Vector3 = (pl as Node3D).global_position
+	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
+	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
+	_inf_last_pp = pp; _inf_busy = false
 	for rec in inf_leaf:
 		var mm: MultiMesh = rec[0]; var bases: Array = rec[1]; var op: Array = rec[2]
 		for i in bases.size():
@@ -405,6 +410,7 @@ func _process(dt: float) -> void:
 			var o: float = op[i]
 			if o == tgt: continue
 			o = move_toward(o, tgt, dt * 2.0); op[i] = o
+			if o != tgt: _inf_busy = true
 			mm.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(0.85 * o, 0, 0)))
 
 func _house_multimeshes() -> void:

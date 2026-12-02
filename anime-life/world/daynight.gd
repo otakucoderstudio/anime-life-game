@@ -58,7 +58,7 @@ func _sky_update() -> void:
 	glow.visible = up
 	if up:
 		moon.position = dir * SKY_R * 0.93; glow.position = dir * SKY_R * 0.92
-		moon.look_at(moon.global_position + dir, Vector3.UP)
+		moon.look_at(moon.global_position + dir, Vector3.UP if absf(dir.y) < 0.999 else Vector3.RIGHT)
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/daynight_cycle.json", FileAccess.READ)
