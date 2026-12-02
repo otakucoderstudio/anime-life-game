@@ -402,6 +402,7 @@ func _doors(inst: Node3D, ex: Array, l: Dictionary) -> void:
 
 var player_ref: Node3D
 func _process(delta: float) -> void:
+	_tl_tick(delta)
 	if player_ref == null: return
 	var pp := player_ref.global_position
 	for ad in anim_doors:
@@ -434,22 +435,47 @@ func _aabb(n: Node) -> AABB:
 		first = false
 	return out
 
+var _tl_mats := {}
+var _tl_t := 0.0
+func _tl_collect(n: Node) -> void:
+	for c in n.get_children():
+		_tl_collect(c)
+	var msh: Mesh = null
+	if n is MeshInstance3D: msh = (n as MeshInstance3D).mesh
+	elif n is MultiMeshInstance3D: msh = (n as MultiMeshInstance3D).multimesh.mesh
+	if msh != null:
+		for i in msh.get_surface_count():
+			var mat := msh.surface_get_material(i)
+			if mat is StandardMaterial3D and String(mat.resource_name).begins_with("EM_lens_"):
+				_tl_mats[String(mat.resource_name)[8]] = mat
+func _tl_tick(dt: float) -> void:
+	if _tl_mats.is_empty(): return
+	_tl_t = fmod(_tl_t + dt, 20.0)
+	var st := "g" if _tl_t < 8.0 else ("y" if _tl_t < 10.0 else "r")
+	for k in _tl_mats:
+		(_tl_mats[k] as StandardMaterial3D).emission_energy_multiplier = 1.5 if k == st else 0.0
+
 func _traffic_lights() -> void:
-	var ps = load("res://assets/models/layout/traffic_light.glb")
+	var ps = load("res://assets/models/nightglow/traffic_jp_5m5.glb")
 	if ps == null: return
 	var tl: Dictionary = data.traffic_lights
+	var xfs: Array[Transform3D] = []
 	for zc in tl.z_centres:
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				var inst: Node3D = ps.instantiate()
-				inst.name = "TL_%d_%d_%d" % [int(zc), int(sx), int(sz)]
-				add_child(inst)
-				inst.position = Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)
-				# measured on the GLB: pole at the origin, mast arm toward local +X, lamp lenses face local -Z.
-				# Hotaru rule: pole at crossing - 6.9 faces -Z (yaw 0), pole at crossing + 6.9 faces +Z (yaw 180).
-				# The arm must reach over the road, so poles whose arm would point away from x=0 are mirrored in X.
 				var yaw := 0.0 if sz < 0.0 else 180.0
-				inst.rotation_degrees.y = yaw
 				var arm_dir := 1.0 if sz < 0.0 else -1.0
-				if arm_dir * (-sx) < 0.0:
-					inst.scale.x = -1.0
+				# Hotaru nightglow model faces +Z, so z is mirrored; arm must reach over the road, so mirror X when needed
+				var scl := Vector3(-1.0 if arm_dir * (-sx) < 0.0 else 1.0, 1.0, -1.0)
+				xfs.append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(scl), Vector3(sx * tl.x, 0.35, zc + sz * tl.dz)))
+	# one MultiMesh per model part (4 draws for all signals instead of 4 per signal)
+	var tmpl: Node3D = ps.instantiate()
+	for n in tmpl.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mi.mesh; mm.instance_count = xfs.size()
+		var local: Transform3D = tmpl.global_transform.affine_inverse() * mi.global_transform if mi.is_inside_tree() else mi.transform
+		for k in xfs.size(): mm.set_instance_transform(k, xfs[k] * local)
+		var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+		_tl_collect(mmi)
+	tmpl.free()
