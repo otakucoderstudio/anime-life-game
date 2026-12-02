@@ -59,6 +59,7 @@ func _ready():
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
 	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
 	_build_perimeter()
+	_build_outdoor_benches()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
@@ -138,6 +139,17 @@ func _physics_process(_dt: float) -> void:
 				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
 				if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
 				enter(near.kind, ret)
+		if player.sitting:   # outdoors: sit on any bench, Stand up (or just walk) to leave
+			want = true; t.show_open("Stand up")
+			if t.take_open(): player.stand_up()
+		elif not want:
+			var bo := 1.5; var bsp := Vector3.ZERO; var found := false
+			for sd in outdoor_seats:
+				var dd: float = Vector2(player.global_position.x - sd.x, player.global_position.z - sd.z).length()
+				if dd < bo: bo = dd; bsp = sd; found = true
+			if found:
+				want = true; t.show_open("Sit")
+				if t.take_open(): player.sit_on(bsp)
 	else:
 		t.hint.text = inside_kind
 		var sp: Dictionary = interior_specs[inside_kind]
@@ -273,3 +285,21 @@ func _sleep() -> void:
 	var tw2 := create_tween(); tw2.tween_property(r, "color:a", 0.0, 1.0)
 	await tw2.finished
 	cl.queue_free(); _sleeping = false
+
+# Outdoor benches: one Hotaru prop_bench beside each bus stop (sidewalk side, 2.2 m along the stop's x axis), two seats each. The player can Sit on them (sitting works outdoors too).
+var outdoor_seats: Array = []
+func _build_outdoor_benches() -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
+	if not d is Dictionary: return
+	var bs = load("res://assets/models/props/prop_bench.glb")
+	if bs == null: return
+	var body := StaticBody3D.new(); body.name = "BenchBodies"; add_child(body)
+	for r in d.props:
+		if String(r[0]) != "prop_bus_stop": continue
+		var yaw := deg_to_rad(float(r[4]))
+		var basis := Basis(Vector3.UP, yaw)
+		var pos := Vector3(float(r[1]), float(r[2]) - 0.35, float(r[3])) + basis * Vector3(2.2, 0, 0)
+		var b: Node3D = (bs as PackedScene).instantiate(); b.position = pos; b.basis = basis; add_child(b)
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.75, 0.6, 0.7); cs.shape = bx
+		cs.transform = Transform3D(basis, pos + Vector3(0, 0.3, 0)); body.add_child(cs)
+		for dx in [-0.45, 0.45]: outdoor_seats.append(pos + basis * Vector3(dx, 0, 0.0))
