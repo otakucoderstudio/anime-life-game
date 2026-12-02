@@ -54,6 +54,9 @@ func build() -> void:
 	_piece("rail_station_ug_platform_36", Vector3(xt - 1.8, rail_y, s1), -90.0, 26.0)
 	_hall_colliders(body, s1, hh)
 	track_pts.append([s1 - hh, s1 + hh, "station"])
+	# S1 kiosk stand-in (Hotaru rail_station_ug_kiosk, 532 tris): spec position (9.7, 0, -67) yaw 90, colliders from her mesh
+	_piece("rail_station_ug_kiosk", Vector3(9.7, 0.0, -67.0), 90.0, 60.0)
+	_kit_boxes(body, "rail_station_ug_kiosk", Vector3(9.7, 0.0, -67.0), 90.0)
 	_stair(body, j.stair)
 	_enclosure(s1, false)
 	if j.has("climb"): _climb(body, j.climb)
