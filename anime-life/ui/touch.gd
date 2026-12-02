@@ -1,6 +1,11 @@
 extends CanvasLayer
 # Virtual joystick (left half), drag-to-look (right half), jump button. Sizes follow the real viewport, so wide phones work.
 var _jump := false
+var sprint := false   # the Sprint button is held (Shift on desktop is read by the player)
+var sbtn: Button
+var mbtn: Button      # menu (opens the quality menu, same as the Quality button)
+var pbtn: Button      # phone (opens the map)
+const SMALL_D := 88.0
 signal quality_pressed
 var move := Vector2.ZERO
 var _look := Vector2.ZERO
@@ -40,6 +45,9 @@ func _ready() -> void:
 	base = _img("joystick_base_normal", BASE_D); knob = _img("joystick_knob_normal", KNOB_D)
 	add_child(base); add_child(knob)
 	btn = _art_button("btn_jump", BTN_D); btn.button_down.connect(func(): _jump = true); add_child(btn)
+	sbtn = _art_button("btn_sprint", 100.0); sbtn.button_down.connect(func(): sprint = true); sbtn.button_up.connect(func(): sprint = false); add_child(sbtn)
+	mbtn = _art_button("btn_menu", SMALL_D); mbtn.pressed.connect(func(): quality_pressed.emit()); add_child(mbtn)
+	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if extra != null and not extra.full: extra._open_map()); add_child(pbtn)
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -61,6 +69,9 @@ func _layout() -> void:
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
 	btn.position = Vector2(s.x - BTN_D - 30, 24)
 	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
+	sbtn.position = Vector2(s.x - 100 - 40, s.y * 0.5 - 20)
+	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
+	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)
 	hint.position = Vector2(24, 24)
 	obtn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)
 	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
@@ -82,6 +93,11 @@ func _art_button(nm: String, d: float) -> Button:
 	for k in ["normal", "hover", "focus", "disabled"]: b.add_theme_stylebox_override(k, n)
 	b.add_theme_stylebox_override("pressed", p)
 	return b
+
+func _process(_dt: float) -> void:
+	var show: bool = not (drv != null and drv.active) and not (extra != null and extra.full)
+	for b in [sbtn, mbtn, pbtn]: b.visible = show
+	if not show: sprint = false
 
 func _stick_look(on: bool) -> void:
 	base.texture = _t("joystick_base_active" if on else "joystick_base_normal")
@@ -133,7 +149,7 @@ func _input(e: InputEvent) -> void:
 				return
 			if pos.x < half and _stick_id == -1:
 				_stick_id = e.index; _stick_look(true); _stick_to(pos)
-			elif pos.x >= half and _look_id == -1 and not (btn.get_global_rect().grow(10).has_point(pos) or qbtn.get_global_rect().grow(10).has_point(pos) or (obtn.visible and obtn.get_global_rect().grow(10).has_point(pos)) or (obtn2.visible and obtn2.get_global_rect().grow(10).has_point(pos))):
+			elif pos.x >= half and _look_id == -1 and not (btn.get_global_rect().grow(10).has_point(pos) or sbtn.get_global_rect().grow(10).has_point(pos) or mbtn.get_global_rect().grow(10).has_point(pos) or pbtn.get_global_rect().grow(10).has_point(pos) or qbtn.get_global_rect().grow(10).has_point(pos) or (obtn.visible and obtn.get_global_rect().grow(10).has_point(pos)) or (obtn2.visible and obtn2.get_global_rect().grow(10).has_point(pos))):
 				_look_id = e.index
 		else:
 			if e.index == _stick_id:

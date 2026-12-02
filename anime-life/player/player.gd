@@ -4,6 +4,7 @@ extends CharacterBody3D
 const WORLD_SCALE := 1.12
 const K := 1.0 / WORLD_SCALE
 const SPEED := 5.0 * K
+const SPRINT_MUL := 1.7   # Sprint button or Shift
 const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
 const DECEL := 60.0 * K        # ground braking, m/s2
 const AIR_ACCEL := 14.0 * K    # limited steering in the air
@@ -87,7 +88,8 @@ func _physics_process(dt: float) -> void:
 	var dir := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw)
 	var on_floor := is_on_floor()
 	var h := _h
-	var want := Vector2(dir.x, dir.z) * SPEED
+	var sprinting: bool = (touch != null and touch.sprint) or Input.is_key_pressed(KEY_SHIFT)
+	var want := Vector2(dir.x, dir.z) * SPEED * (SPRINT_MUL if sprinting else 1.0)
 	var rate := (ACCEL if want.length() > 0.01 else DECEL) if on_floor else AIR_ACCEL
 	h = h.move_toward(want, rate * dt)
 	_h = h

@@ -1,6 +1,7 @@
 extends Node
 # Day/night clock. Interpolates Hotaru's half-hour keyframes (data/daynight_cycle.json) into the sun/moon light, ambient, fog and background,
-# and drives the far-field street lamps (FarField.set_lamp_hour). No sky panorama, stars or moon mesh yet: the background stays a flat colour.
+# and drives the far-field street lamps (FarField.set_lamp_hour). Night sky: a star sphere (stars_night.png) and the moon (moon_real + glow) follow the camera;
+# they are hidden by day and indoors, so daytime draw calls are unchanged (at night: +1 stars, +1 moon, +1 glow).
 # Energies are scaled to the current daytime look (sun 0.6, ambient 0.45 at noon-ish).
 const SUN_SCALE := 0.4
 const AMB_SCALE := 0.45
@@ -9,6 +10,55 @@ var hour := 9.0
 var hour_seconds := 60.0   # real seconds per game hour (24 min per day)
 var rows: Array = []
 var _last_lamp := -1.0
+const SKY_R := 450.0
+var sky: Node3D
+var stars_mi: MeshInstance3D
+var stars_mat: StandardMaterial3D
+var moon: Node3D
+var glow: MeshInstance3D
+
+func _make_sky() -> void:
+	sky = Node3D.new(); sky.name = "NightSky"; sky.top_level = true; add_child(sky)
+	var sm := SphereMesh.new(); sm.radius = SKY_R; sm.height = SKY_R * 2.0; sm.radial_segments = 32; sm.rings = 16
+	stars_mat = StandardMaterial3D.new(); stars_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	stars_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; stars_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	stars_mat.albedo_texture = load("res://assets/sky/stars_night.png"); stars_mat.fog_enabled = false; stars_mat.no_depth_test = false
+	stars_mat.disable_receive_shadows = true
+	stars_mi = MeshInstance3D.new(); stars_mi.mesh = sm; stars_mi.material_override = stars_mat; stars_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stars_mi.extra_cull_margin = 16384.0; sky.add_child(stars_mi)
+	moon = (load("res://assets/models/daynight/moon_real.glb") as PackedScene).instantiate(); sky.add_child(moon)
+	var mm := StandardMaterial3D.new(); mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mm.vertex_color_use_as_albedo = true; mm.fog_enabled = false; mm.albedo_color = Color(1.7, 1.7, 1.6)
+	for g in moon.find_children("*", "GeometryInstance3D", true, false):
+		g.material_override = mm; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.extra_cull_margin = 16384.0
+	moon.scale = Vector3.ONE * (SKY_R * 0.93 * 0.035 / 10.0)
+	var q := QuadMesh.new(); q.size = Vector2(1, 1) * SKY_R * 0.035 * 2.0 * 4.0
+	var gm := StandardMaterial3D.new(); gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; gm.albedo_texture = load("res://assets/sky/moon_glow.png"); gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	gm.fog_enabled = false; gm.no_depth_test = false; gm.render_priority = -1
+	glow = MeshInstance3D.new(); glow.mesh = q; glow.material_override = gm; glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; glow.extra_cull_margin = 16384.0; sky.add_child(glow)
+	sky.visible = false
+
+func _sky_update() -> void:
+	if sky == null: _make_sky()
+	var night := hour >= 18.0 or hour < 6.0
+	var a := 0.0
+	if hour >= 19.8 or hour < 4.5: a = 1.0
+	elif hour >= 18.5: a = (hour - 18.5) / 1.3
+	elif hour < 5.5: a = (5.5 - hour)
+	a = clampf(a, 0.0, 1.0)
+	var cam: Camera3D = main.player.cam if main.player != null else null
+	sky.visible = cam != null and main.inside_kind == "" and (a > 0.01 or night)
+	if not sky.visible: return
+	sky.global_position = cam.global_position
+	stars_mat.albedo_color = Color(1, 1, 1, a)
+	stars_mi.visible = a > 0.01 and Quality.tier >= 1
+	var dir: Vector3 = main.sun.global_transform.basis.z   # direction to the light source (the light looks along -Z)
+	var up := night and dir.y > 0.05
+	moon.visible = up and Quality.tier >= 2   # the 5k-tri moon mesh only at High and Ultra; lower tiers keep the glow disc
+	glow.visible = up
+	if up:
+		moon.position = dir * SKY_R * 0.93; glow.position = dir * SKY_R * 0.92
+		moon.look_at(moon.global_position + dir, Vector3.UP)
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/daynight_cycle.json", FileAccess.READ)
@@ -32,6 +82,7 @@ func apply() -> void:
 	var a: Array = rows[i]; var b: Array = rows[j]
 	if main.far_field != null and absf(hour - _last_lamp) > 0.02:
 		_last_lamp = hour; main.far_field.set_lamp_hour(hour)
+	_sky_update()
 	if main.inside_kind != "": return   # interiors keep their own light and fog
 	var sun: DirectionalLight3D = main.sun; var env: Environment = main.env
 	var rot := Vector3()
