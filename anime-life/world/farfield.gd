@@ -358,10 +358,17 @@ func _bake_inf3_doors(meshes: Dictionary, n: int) -> void:
 		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["inf3:%d" % i] = out
 	meshes["inf3leaf:0"] = leaf
 
+var far_enter_doors: Array = []   # enterable far shops (bookstore, barber): door entries for main.gd
+var far_leaves: Array = []        # [{node, closed, dx, t, centre}]: sliding door leaves, moved by position (no extra draws)
 func _process(dt: float) -> void:
-	if inf_leaf.is_empty(): return
 	var pl = get_parent().get("player")
 	if pl == null: return
+	for fl in far_leaves:
+		var near: bool = (pl as Node3D).global_position.distance_to(fl.centre) < 3.5
+		var t: float = move_toward(fl.t, 1.0 if near else 0.0, dt * 2.5)
+		if t != fl.t:
+			fl.t = t; (fl.node as Node3D).position = fl.closed + Vector3(fl.dx * t, 0, 0)
+	if inf_leaf.is_empty(): return
 	var pp: Vector3 = (pl as Node3D).global_position
 	for rec in inf_leaf:
 		var mm: MultiMesh = rec[0]; var bases: Array = rec[1]; var op: Array = rec[2]
@@ -620,12 +627,29 @@ func _prison(body: StaticBody3D) -> void:
 func _far_shops(body: StaticBody3D) -> void:
 	var f := FileAccess.open("res://data/shops_far.json", FileAccess.READ)
 	if f == null: return
-	for r in JSON.parse_string(f.get_as_text())["rows"]:
+	var fd: Dictionary = JSON.parse_string(f.get_as_text())
+	var ent: Dictionary = fd.get("enter", {})
+	for r in fd["rows"]:
 		var ps = load("res://assets/models/shops_far/%s.glb" % r[0])
 		if ps == null: continue
 		var inst: Node3D = (ps as PackedScene).instantiate()
 		inst.name = "Far_" + String(r[0]); inst.position = Vector3(r[1], 0.0, r[2]); inst.rotation_degrees.y = float(r[3])
 		add_child(inst)
+		if String(r[0]) == "shop_door_slide_double_240":   # phone shop front doors: the two leaves slide aside when the player is near
+			for g in inst.find_children("*", "MeshInstance3D", true, false):
+				var gn2 := String(g.name)
+				if gn2.ends_with("_leafL") or gn2.ends_with("_leafR"):
+					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.1 if gn2.ends_with("_leafL") else 1.1, "t": 0.0, "centre": inst.position})
+		if ent.has(String(r[0])):   # enterable far shop: door spot (outside the body collider), return spot, and the two leaves that slide aside when the player is near
+			var e: Dictionary = ent[String(r[0])]
+			var fr: Vector3 = inst.transform.basis * Vector3(0, 0, -1)
+			var dw: Vector3 = inst.transform * Vector3(float(e.x), 0.0, float(e.z))
+			far_enter_doors.append({"kind": e.kind, "label": e.label, "p": [dw.x, 0.0, dw.z], "side": 1 if fr.x >= 0.0 else -1, "ret": [dw.x + fr.x * 1.9, 0.0, dw.z + fr.z * 1.9]})
+			var centre: Vector3 = inst.transform * Vector3(float(e.x), 0.0, float(e.wall_z))
+			for g in inst.find_children("*", "MeshInstance3D", true, false):
+				var gn := String(g.name)
+				if gn.ends_with("_door_l") or gn.ends_with("_door_r"):
+					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.34 if gn.ends_with("_door_l") else 1.34, "t": 0.0, "centre": centre})
 		var box := AABB(); var first := true
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			var gi := g as GeometryInstance3D

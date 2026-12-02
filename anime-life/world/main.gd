@@ -74,6 +74,7 @@ func _ready():
 	var ffs: Dictionary = ff.inf_specs(); var ffc: Dictionary = ff.inf_colliders()
 	for kd in ffs: interior_specs[kd] = ffs[kd]; colliders[kd] = ffc[kd]
 	for dr in ff.inf_enter_doors: doors.append(dr)
+	for dr in ff.far_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
 	player.name = "Player"
 	add_child(player)

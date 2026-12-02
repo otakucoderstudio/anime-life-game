@@ -1,0 +1,65 @@
+{
+ "shop": "electronics (game key electronics)",
+ "hx": 9.7,
+ "hz": 6.9,
+ "inner_floor": [
+  19.4,
+  13.8
+ ],
+ "door_x": 2.1,
+ "door_opening_width": 2.74,
+ "door_opening_height": 2.8,
+ "door_x_range": [
+  0.73,
+  3.47
+ ],
+ "door_wall": "-Z",
+ "spawn": [
+  2.1,
+  0.1,
+  -6.2
+ ],
+ "spawn_facing": "+Z",
+ "origin": "floor centre, floor top y=0, no z offset",
+ "wall_thickness": 0.2,
+ "bounds": {
+  "min": [
+   -9.9,
+   -0.12,
+   -7.1
+  ],
+  "max": [
+   9.9,
+   3.4,
+   7.1
+  ]
+ },
+ "ceiling_top": 3.4,
+ "ceiling_plane": "none (builder adds it at the top of the bounds)",
+ "tris": 18000,
+ "verts": 54000,
+ "draw_calls": 1,
+ "nodes": 1,
+ "mesh": "interior_electronics_v1",
+ "material": "interior_electronics_v1_vcol",
+ "colliders": {
+  "file": "colliders_electronics.json",
+  "key": "electronics",
+  "count": 40,
+  "extent_x": 19.8,
+  "extent_z": 14.2,
+  "extent_note": "extent = GLB footprint incl. walls (same convention as the accepted bakery/pharmacy/cafe/konbini files); inner size is 19.4 x 13.8"
+ },
+ "omni_light": {
+  "count": 1,
+  "suggested_position": [
+   0.0,
+   3.0,
+   0.0
+  ],
+  "note": "one omni light per room, added by the builder; position is a suggestion"
+ },
+ "tested_in_godot": false,
+ "verify_all_pass": true,
+ "free_walkable_area_m2": 154.5
+}
