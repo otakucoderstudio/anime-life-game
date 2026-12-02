@@ -51,7 +51,7 @@ func _ready():
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
 	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
 	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
-	var nl := preload("res://world/nightlights.gd").new(); nl.name = "NightLights"; add_child(nl); nl.build(); night_lights = nl
+	var nl := preload("res://world/nightlights.gd").new(); nl.name = "NightLights"; add_child(nl); nl.build(); nl.build_lanterns(ff.lantern_xf); night_lights = nl
 	var rs := preload("res://world/rail.gd").new(); rs.name = "RailSouth"; add_child(rs); rs.build_south()
 	var rj := preload("res://world/rail.gd").new(); rj.name = "RailJog"; add_child(rj); rj.build_jog()
 	var re := preload("res://world/rail.gd").new(); re.name = "RailEast"; add_child(re); re.build_east()

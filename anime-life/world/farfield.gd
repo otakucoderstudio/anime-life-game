@@ -278,6 +278,7 @@ func _inf_v3() -> Dictionary:
 			var j = JSON.parse_string(f.get_as_text())
 			if j is Dictionary: _inf_v3_cache = j
 	return _inf_v3_cache.lots
+var lantern_xf: Array = []        # wall lanterns for NightLights (built from the house lots)
 var inf_enter_doors: Array = []   # doors of the enterable informal kits: {kind, label, p, ret}
 var inf_leaf: Array = []          # [MultiMesh, base transforms, open fraction per leaf]: door leaves slide by editing their instance transform (0 extra nodes)
 func inf_specs() -> Dictionary: _inf_v3(); return _inf_v3_cache.get("specs", {})
@@ -317,6 +318,11 @@ func _house(chunks: Dictionary, l: Array) -> void:
 		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if front0 else -0.65)
 		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
 		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
+	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
+		var half_d := 3.95 if not l[1].begins_with("East") else 4.19
+		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
+		var wall := xf.origin + lx * Vector3(2.55, 1.3, -half_d)
+		lantern_xf.append(Transform3D(lx * Basis(Vector3.UP, PI), wall))
 	if not house_xf.has(k): house_xf[k] = {}
 	if not house_xf[k].has(key): house_xf[k][key] = []
 	var t := 0.14 if informal else 0.14

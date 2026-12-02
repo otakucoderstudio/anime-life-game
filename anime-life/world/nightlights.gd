@@ -12,6 +12,9 @@ var emis_mats: Array = []
 var glow_mat: StandardMaterial3D
 var pool_nodes: Array = []
 var lamps := 0
+var lanterns := 0
+var lantern_mats: Array = []
+var lantern_nodes: Array = []
 var _on := -1.0
 
 func build() -> void:
@@ -88,3 +91,42 @@ func set_hour(h: float) -> void:
 	for m in emis_mats: (m as StandardMaterial3D).emission_energy_multiplier = 4.0 * e
 	glow_mat.albedo_color = Color(1, 1, 1, e)
 	for n in pool_nodes: (n as Node3D).visible = e > 0.01
+	for m in lantern_mats: (m as StandardMaterial3D).emission_energy_multiplier = 0.7 * e
+	for n in lantern_nodes: (n as Node3D).visible = e > 0.01
+
+# Wall lanterns (Hotaru wall_lantern_house.glb: body + EM_glow) beside the door of the small old-town/east-town houses. One body MultiMesh and one glow MultiMesh
+# per 120 m cell, visible only within 38 m, and hidden by day so they cost 0 draws until the lamps come on.
+const LAN_GLB := "res://assets/models/nightglow/wall_lantern_house.glb"
+const LAN_CELL := 60.0
+const LAN_VIS := 58.0
+func build_lanterns(xfs: Array) -> void:
+	var ps = load(LAN_GLB)
+	if ps == null: push_error("nightlights: missing " + LAN_GLB); return
+	var root_n: Node = ps.instantiate()
+	var cells := {}
+	for t in xfs:
+		var tr: Transform3D = t
+		var key := Vector2i(int(floor(tr.origin.x / LAN_CELL)), int(floor(tr.origin.z / LAN_CELL)))
+		if not cells.has(key): cells[key] = []
+		cells[key].append(tr)
+	for mi in root_n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var xf: Transform3D = m.transform
+		var emissive := String(m.name).begins_with("EM_")
+		var mesh: Mesh = m.mesh
+		if emissive:
+			var mat: StandardMaterial3D = (m.mesh.surface_get_material(0) as StandardMaterial3D).duplicate()
+			mat.emission_enabled = true; lantern_mats.append(mat)
+			mesh = m.mesh.duplicate(); mesh.surface_set_material(0, mat)
+		for key in cells:
+			var l: Array = cells[key]
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = l.size()
+			var cen := Vector3.ZERO
+			for t in l: cen += (t as Transform3D).origin
+			cen /= float(l.size())
+			for i in l.size(): mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, -cen) * (l[i] as Transform3D) * xf)
+			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.position = cen; mmi.visibility_range_end = LAN_VIS; mmi.visible = false; add_child(mmi); lantern_nodes.append(mmi)
+	root_n.free()
+	lanterns = xfs.size()
+	_on = -1.0
