@@ -307,7 +307,8 @@ func _build_outdoor_benches() -> void:
 
 # Hotaru map icons, one pin per place type. Door kinds map to an icon; the big far-field buildings are placed by hand. Houses, schools, barber and electronics have no icon yet.
 const MAP_ICON := {"cafe": "cafe", "konbini": "kiosk", "inf3_b_blue_kiosk": "kiosk", "ramen": "restaurant", "bakery": "bakery", "supermarket": "supermarket", "library": "library", "pharmacy": "pharmacy",
-	"boutique": "clothes", "clothing": "clothes", "metro": "station", "home": "home", "bookstore": "bookshop", "phone": "phoneshop"}
+	"boutique": "clothes", "clothing": "clothes", "metro": "station", "home": "home", "bookstore": "bookshop", "phone": "phoneshop",
+	"barber": "barber", "electronics": "electronics", "school": "school", "apartment_a": "apartment", "apartment_b": "apartment"}
 func _map_markers() -> void:
 	for dr in doors:
 		var k := String(dr.kind)
