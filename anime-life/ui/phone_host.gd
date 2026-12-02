@@ -507,43 +507,106 @@ func _calls(cw: float, ch: float) -> void:
 	for e in log.slice(0, 5):
 		var ll := _lbl("%s  %s  %02d:%02d" % [String(e[0]), String(e[2]), int(e[1]) / 60, int(e[1]) % 60], 12, Color(1, 1, 1, 0.85)); ll.position = Vector2(0, y); ll.size = Vector2(cw, 24 * _u); content.add_child(ll); y += 26 * _u
 
-# Music: plays the .ogg/.mp3/.wav files in res://assets/audio/music (none shipped yet, the tracks come from Hotaru). Play/pause, next, previous.
-const MUSIC_DIR := "res://assets/audio/music"
+# Music: the player picks a folder on the phone (folder browser inside the phone screen), the app lists its mp3/ogg files and plays them.
+# Android needs READ_MEDIA_AUDIO (declared in export_presets.cfg, asked when the app opens). Formats Godot 4.3 can decode at runtime: mp3 and ogg vorbis (not m4a, flac, wav, aac).
 var _mus: AudioStreamPlayer = null
 var _mus_i := 0
-func music_tracks() -> Array:
-	var out := []
-	var d := DirAccess.open(MUSIC_DIR)
-	if d == null: return out
+var _mus_dir := ""        # chosen folder, saved in user://music.cfg
+var _mus_browse := ""     # folder being browsed ("" = show the player)
+var _mus_page := 0
+var _mus_files: Array = []
+func _mus_load() -> void:
+	if _mus_dir != "": return
+	var cf := ConfigFile.new()
+	if cf.load("user://music.cfg") == OK: _mus_dir = String(cf.get_value("music", "dir", ""))
+func _mus_start_path() -> String:
+	if OS.get_name() == "Android": return "/storage/emulated/0"
+	var h := OS.get_environment("HOME")
+	return h if h != "" else "/"
+func _mus_scan() -> void:
+	_mus_files = []
+	var d := DirAccess.open(_mus_dir) if _mus_dir != "" else null
+	if d == null: return
 	for f in d.get_files():
-		var n := f.trim_suffix(".import")
-		if (n.ends_with(".ogg") or n.ends_with(".mp3") or n.ends_with(".wav")) and not out.has(n): out.append(n)
-	out.sort()
-	return out
-func music_toggle() -> void:
+		var l := f.to_lower()
+		if l.ends_with(".mp3") or l.ends_with(".ogg"): _mus_files.append(f)
+	_mus_files.sort()
+func music_tracks() -> Array:
+	_mus_load(); _mus_scan(); return _mus_files
+func _mus_stream(f: String) -> AudioStream:
+	var path := "%s/%s" % [_mus_dir, f]
+	if f.to_lower().ends_with(".ogg"): return AudioStreamOggVorbis.load_from_file(path)
+	var m := AudioStreamMP3.new(); m.data = FileAccess.get_file_as_bytes(path); return m
+func music_play() -> void:
 	var tr := music_tracks()
 	if tr.size() == 0: return
-	if _mus == null: _mus = AudioStreamPlayer.new(); add_child(_mus)
-	if _mus.playing: _mus.stop(); return
-	_mus.stream = load("%s/%s" % [MUSIC_DIR, tr[_mus_i % tr.size()]]); _mus.play()
+	if _mus == null:
+		_mus = AudioStreamPlayer.new(); add_child(_mus)
+		_mus.finished.connect(func(): music_step(1, true))
+	_mus_i = _mus_i % tr.size()
+	var st := _mus_stream(tr[_mus_i])
+	if st == null: return
+	_mus.stream = st; _mus.play()
+func music_toggle() -> void:
+	if _mus != null and _mus.playing: _mus.stop(); return
+	music_play()
+func music_step(d: int, keep: bool) -> void:
+	var tr := music_tracks()
+	if tr.size() == 0: return
+	var was: bool = keep or (_mus != null and _mus.playing)
+	if _mus != null: _mus.stop()
+	_mus_i = (_mus_i + d + tr.size()) % tr.size()
+	if was: music_play()
+	if _app == "music": open_app("music")
+func music_choose(path: String) -> void:
+	_mus_dir = path; _mus_browse = ""; _mus_i = 0
+	if _mus != null: _mus.stop()
+	var cf := ConfigFile.new(); cf.set_value("music", "dir", path); cf.save("user://music.cfg")
+	if _app == "music": open_app("music")
 func _music(cw: float, ch: float) -> void:
 	_title("الموسيقى", cw)
-	var tr := music_tracks()
-	if tr.size() == 0:
-		var e := _lbl("لا توجد أغاني بعد", 16, Color(1, 1, 1, 0.7)); e.position = Vector2(0, ch * 0.4); e.size = Vector2(cw, 40 * _u); content.add_child(e)
-		return
-	_mus_i = _mus_i % tr.size()
-	var nl := _lbl(String(tr[_mus_i]).get_basename(), 16, Color.WHITE, false); nl.position = Vector2(0, ch * 0.25); nl.size = Vector2(cw, 40 * _u); content.add_child(nl)
-	var bs := [["<", 0.1, -1], [">", 0.7, 1]]
-	for bb in bs:
-		var b := _btn(bb[0], 20, _accent, Color.WHITE, false); b.position = Vector2(cw * bb[1], ch * 0.5); b.size = Vector2(cw * 0.2, 48 * _u)
-		var dd: int = bb[2]
-		b.pressed.connect(func():
-			var was: bool = _mus != null and _mus.playing
-			if _mus != null: _mus.stop()
-			_mus_i = (_mus_i + dd + tr.size()) % tr.size(); if was: music_toggle()
-			open_app("music")); content.add_child(b)
-	var pp := _btn("تشغيل / إيقاف", 15, _accent.darkened(0.1)); pp.position = Vector2(cw * 0.3, ch * 0.5); pp.size = Vector2(cw * 0.4, 48 * _u); pp.pressed.connect(music_toggle); content.add_child(pp)
+	_mus_load()
+	if OS.get_name() == "Android" and not OS.get_granted_permissions().has("android.permission.READ_MEDIA_AUDIO"): OS.request_permissions()
+	if _mus_dir == "" and _mus_browse == "": _mus_browse = _mus_start_path()
+	if _mus_browse != "":
+		_music_browser(cw, ch); return
+	_mus_scan()
+	var fl := _lbl(_mus_dir.get_file(), 12, Color(1, 1, 1, 0.6), false); fl.position = Vector2(0, 50 * _u); fl.size = Vector2(cw, 22 * _u); content.add_child(fl)
+	if _mus_files.size() == 0:
+		var e := _lbl("لا توجد ملفات mp3 أو ogg في هذا المجلد", 14, Color(1, 1, 1, 0.75)); e.position = Vector2(8 * _u, ch * 0.3); e.size = Vector2(cw - 16 * _u, 60 * _u); e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(e)
+	else:
+		_mus_i = _mus_i % _mus_files.size()
+		var nl := _lbl(String(_mus_files[_mus_i]).get_basename(), 15, Color.WHITE, false); nl.position = Vector2(8 * _u, ch * 0.22); nl.size = Vector2(cw - 16 * _u, 60 * _u); nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(nl)
+		var cn := _lbl("%d / %d" % [_mus_i + 1, _mus_files.size()], 12, Color(1, 1, 1, 0.6), false); cn.position = Vector2(0, ch * 0.22 + 64 * _u); cn.size = Vector2(cw, 22 * _u); content.add_child(cn)
+		for bb in [["<", 0.06, -1], [">", 0.74, 1]]:
+			var b := _btn(bb[0], 20, _accent, Color.WHITE, false); b.position = Vector2(cw * bb[1], ch * 0.5); b.size = Vector2(cw * 0.2, 48 * _u)
+			var dd: int = bb[2]; b.pressed.connect(func(): music_step(dd, false)); content.add_child(b)
+		var pp := _btn("تشغيل / إيقاف", 14, _accent.darkened(0.1)); pp.position = Vector2(cw * 0.3, ch * 0.5); pp.size = Vector2(cw * 0.4, 48 * _u); pp.pressed.connect(music_toggle); content.add_child(pp)
+	var chg := _btn("تغيير المجلد", 13, Color(1, 1, 1, 0.14)); chg.position = Vector2(cw * 0.2, ch - 50 * _u); chg.size = Vector2(cw * 0.6, 40 * _u)
+	chg.pressed.connect(func(): _mus_browse = _mus_dir if _mus_dir != "" else _mus_start_path(); _mus_page = 0; open_app("music")); content.add_child(chg)
+func _music_browser(cw: float, ch: float) -> void:
+	var pl := _lbl(_mus_browse, 11, Color(1, 1, 1, 0.7), false); pl.position = Vector2(4 * _u, 48 * _u); pl.size = Vector2(cw - 8 * _u, 22 * _u); pl.clip_text = true; content.add_child(pl)
+	var dirs := []
+	var d := DirAccess.open(_mus_browse)
+	if d != null:
+		for f in d.get_directories(): if not f.begins_with("."): dirs.append(f)
+		dirs.sort()
+	var nfiles := 0
+	if d != null: for f in d.get_files(): if f.to_lower().ends_with(".mp3") or f.to_lower().ends_with(".ogg"): nfiles += 1
+	var y := 74.0 * _u; var per := 6
+	var up := _btn("..", 14, Color(1, 1, 1, 0.14), Color.WHITE, false); up.position = Vector2(8 * _u, y); up.size = Vector2(cw - 16 * _u, 34 * _u)
+	up.pressed.connect(func(): _mus_browse = _mus_browse.get_base_dir(); _mus_page = 0; open_app("music")); content.add_child(up); y += 38 * _u
+	_mus_page = clampi(_mus_page, 0, maxi(0, (dirs.size() - 1) / per))
+	for i in range(_mus_page * per, mini(dirs.size(), (_mus_page + 1) * per)):
+		var nm: String = dirs[i]
+		var b := _btn(nm, 13, Color(1, 1, 1, 0.1), Color.WHITE, false); b.position = Vector2(8 * _u, y); b.size = Vector2(cw - 16 * _u, 34 * _u); b.clip_text = true
+		b.pressed.connect(func(): _mus_browse = _mus_browse.path_join(nm); _mus_page = 0; open_app("music")); content.add_child(b); y += 38 * _u
+	if dirs.size() > per:
+		for bb in [["▲", 0.1, -1], ["▼", 0.6, 1]]:
+			var pg := _btn(bb[0], 12, Color(1, 1, 1, 0.14), Color.WHITE, false); pg.position = Vector2(cw * bb[1], 74 * _u + 38 * _u * (per + 1)); pg.size = Vector2(cw * 0.3, 28 * _u)
+			var dd: int = bb[2]; pg.pressed.connect(func(): _mus_page += dd; open_app("music")); content.add_child(pg)
+	var ok := _btn("اختيار هذا المجلد (%d أغنية)" % nfiles, 13, _accent.darkened(0.1)); ok.position = Vector2(8 * _u, ch - 46 * _u); ok.size = Vector2(cw - 16 * _u, 40 * _u)
+	var cur := _mus_browse; ok.pressed.connect(func(): music_choose(cur)); content.add_child(ok)
 
 func _shell(a: String, cw: float, ch: float) -> void:
 	var nm := ""
