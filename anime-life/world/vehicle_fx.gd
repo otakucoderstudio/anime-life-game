@@ -1,6 +1,8 @@
 extends Node3D
 # Lamps and sounds for the vehicle the player drives (Hotaru driving pack v1.2b and vehicle sounds pack, see assets/audio/vehicles/CREDITS.md).
 # Lamp meshes exist only while somebody sits in the vehicle, so a parked vehicle costs no extra draws on the phone. One SpotLight3D per vehicle, no shadows.
+# the bus idle file starts with a 1.5 s engine start ramp: loops and crossfades skip it so the start does not repeat every 12 s
+const IDLE_SKIP := 1.5
 const AUD := "res://assets/audio/vehicles/"
 const MOD := "res://assets/models/driving/"
 var key := "bus_enter"
@@ -116,7 +118,7 @@ func update(h: CanvasLayer, spd: float, dt: float) -> void:
 	if running and not one.playing and not eng.playing and not eng2.playing:
 		# the start sound ended: the loop takes over
 		eng.stream = _loop("engine_loop_car_a") if kind == "car" else _snd("bus_engine_idle_diesel")
-		eng.volume_db = -8.0; eng.play()
+		eng.volume_db = -8.0; eng.play(0.0 if kind == "car" else IDLE_SKIP)
 		_cf_len = 0.0 if kind == "car" else eng.stream.get_length()
 	if running:
 		var k: float = clampf(absf(spd) / 11.0, 0.0, 1.0)
@@ -126,7 +128,7 @@ func update(h: CanvasLayer, spd: float, dt: float) -> void:
 		if _cf_len > 0.0 and eng.playing:
 			var left: float = _cf_len / ps - eng.get_playback_position() / ps
 			if left < 0.8 and not eng2.playing:
-				eng2.stream = eng.stream; eng2.volume_db = -80.0; eng2.play()
+				eng2.stream = eng.stream; eng2.volume_db = -80.0; eng2.play(IDLE_SKIP)
 			if eng2.playing:
 				var f: float = clampf(1.0 - left / 0.8, 0.0, 1.0)
 				eng.volume_db = lerpf(-8.0, -60.0, f); eng2.volume_db = lerpf(-60.0, -8.0, f)
