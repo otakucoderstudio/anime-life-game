@@ -189,9 +189,11 @@ func _roads() -> void:
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
 
+var _stair_hole: Array = []
 func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
 	# the rail stair opening (data/rail_b2.json) cuts the walking collider of the sidewalk it overlaps
-	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole
+	if _stair_hole.is_empty(): _stair_hole = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # parsed once, not once per sidewalk fragment
+	var h: Array = _stair_hole
 	if h[1] > x0 and h[0] < x1 and h[3] > z0 and h[2] < z1:
 		var pieces := []
 		if h[2] > z0: pieces.append([x0, x1, z0, h[2]])

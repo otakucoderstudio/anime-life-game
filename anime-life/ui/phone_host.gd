@@ -155,6 +155,8 @@ func drag_phone(rel: Vector2) -> void:
 	held.position = Vector3(clampf(held.position.x + rel.x * k, -0.14, 0.14), clampf(held.position.y - rel.y * k, -0.05, 0.11), held.position.z)
 func _input(e: InputEvent) -> void:
 	if not visible or held == null or _cam == null: return
+	if not is_instance_valid(_cam) or not is_instance_valid(_quad):   # the camera was freed (vehicle/interior switch) while the phone was open
+		close(); return
 	if e is InputEventScreenTouch:
 		var ix: int = e.index
 		if e.pressed:
@@ -211,7 +213,7 @@ func close() -> void:
 		_accent = Color("#e86a92")
 	_trial = ""; _trial_p = {}
 	if _notes != null: _save_notes()
-	visible = false
+	visible = false; _photo_gen += 1
 	_hold(false); _claims.clear()
 	if touch != null: touch.visible = true; touch.set_process_input(true)
 	if mapfly != null and not mapfly.full: mapfly.thumb.visible = true; mapfly.finder.visible = true
@@ -399,16 +401,21 @@ func _show_photo(f: String) -> void:
 	if _cam_prev == null: return
 	var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
 	if im != null: _cam_prev.texture = ImageTexture.create_from_image(im)
+var _photo_gen := 0
 func take_photo() -> String:
 	DirAccess.make_dir_recursive_absolute(PHOTO_DIR)
+	var gen := _photo_gen
 	visible = false
 	if held != null: held.visible = false
 	await get_tree().process_frame; await get_tree().process_frame
 	var im := get_viewport().get_texture().get_image()
-	visible = true
-	if held != null: held.visible = true
+	if gen == _photo_gen:   # close() ran during the two frames: do not pop the phone open again
+		visible = true
+		if held != null: held.visible = true
+	if im == null: return ""
 	var dt := Time.get_datetime_dict_from_system(false)
 	var f := "photo_%04d%02d%02d_%02d%02d%02d.png" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+	f = f.trim_suffix(".png") + "_%03d.png" % (Time.get_ticks_msec() % 1000)   # two shots in the same second no longer overwrite each other
 	if im.save_png("%s/%s" % [PHOTO_DIR, f]) != OK: return ""
 	if _app == "camera": open_app("camera")
 	return f

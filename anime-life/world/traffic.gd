@@ -108,7 +108,7 @@ func _refresh_parked(pp: Vector3) -> void:
 	park_ref = pp
 	var idx := range(slots.size())
 	idx.sort_custom(func(a, b): return Vector2(slots[a][0] - pp.x, slots[a][1] - pp.z).length_squared() < Vector2(slots[b][0] - pp.x, slots[b][1] - pp.z).length_squared())
-	for i in parked.size():
+	for i in mini(parked.size(), idx.size()):
 		var s: Array = slots[idx[i]]
 		var n: Node3D = parked[i]
 		n.position = Vector3(s[0], 0.0, s[1]); n.rotation_degrees.y = s[2]; n.visible = true

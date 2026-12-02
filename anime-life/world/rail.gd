@@ -483,7 +483,7 @@ func build_crossing() -> void:
 			var pair := []
 			for ln in ["lamp_L", "lamp_R"]:
 				var l := node.find_child(ln, true, false) as MeshInstance3D
-				if l != null:
+				if l != null and l.mesh != null and l.mesh.surface_get_material(0) is StandardMaterial3D:
 					var m := (l.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 					l.material_override = m; m.emission_enabled = true; pair.append(m)
 			_x_lamps.append(pair)
