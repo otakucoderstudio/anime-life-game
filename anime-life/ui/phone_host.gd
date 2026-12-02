@@ -17,6 +17,9 @@ var _looks: Array = []
 var _li := 0
 var _accent := Color("#e86a92")
 var _trial := ""   # shop trial: "Brand Name  price" of the catalog phone being tried (free)
+var _trial_p: Dictionary = {}   # the catalog phone being tried
+var own_id := ""   # the player's own phone (catalog id), saved in user://own_phone.cfg; "" = the default phone
+var own_name := ""
 var _app := "home"
 var _font: Font
 var _u := 1.0
@@ -34,6 +37,8 @@ func _ready() -> void:
 	layer = 30; visible = false; process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load(FONT)
 	_looks = P.looks()
+	var cf := ConfigFile.new()
+	if cf.load("user://own_phone.cfg") == OK: own_id = String(cf.get_value("phone", "id", "")); own_name = String(cf.get_value("phone", "name", "")); _accent = Color(String(cf.get_value("phone", "accent", "#e86a92")))
 	if _looks.size() > 0: _apply_look()
 	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(root)
 	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.72); dim.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(dim)
@@ -70,8 +75,19 @@ func _apply_look() -> void:
 func try_catalog(p: Dictionary) -> void:
 	var u: Dictionary = p.get("ui", {})
 	if u.has("accent"): _accent = Color(String(u.accent))
+	_trial_p = p
 	_trial = "%s %s  (trial, free)" % [p.get("brand", ""), p.get("name", "")]
 	open(); open_app("home")
+
+# "Take it": the tried phone becomes the player's own phone (free for now; buying and selling come last). Its name and accent colour are kept between sessions.
+func take_trial() -> void:
+	if _trial_p.is_empty(): return
+	own_id = String(_trial_p.get("id", "")); own_name = String(_trial_p.get("name", ""))
+	var u: Dictionary = _trial_p.get("ui", {})
+	if u.has("accent"): _accent = Color(String(u.accent))
+	var cf := ConfigFile.new(); cf.set_value("phone", "id", own_id); cf.set_value("phone", "name", own_name); cf.set_value("phone", "accent", "#" + _accent.to_html(false)); cf.save("user://own_phone.cfg")
+	_trial = ""; _trial_p = {}
+	open_app("home")
 
 func open() -> void:
 	if visible: return
@@ -81,7 +97,9 @@ func open() -> void:
 	_app = "home"; _layout()
 
 func close() -> void:
-	_trial = ""
+	if _trial != "" and own_name == "":
+		_accent = Color("#e86a92")
+	_trial = ""; _trial_p = {}
 	if _notes != null: _save_notes()
 	visible = false
 	if touch != null: touch.visible = true; touch.set_process_input(true)
@@ -153,6 +171,9 @@ func _home(cw: float, ch: float) -> void:
 	_page_date = _lbl("", 15, Color(1, 1, 1, 0.8)); _page_date.position = Vector2(0, 62 * _u); _page_date.size = Vector2(cw, 24 * _u); content.add_child(_page_date)
 	if _trial != "":
 		var tl0 := _lbl(_trial, 12, Color(1, 1, 1, 0.9), false); tl0.position = Vector2(0, 86 * _u); tl0.size = Vector2(cw, 20 * _u); content.add_child(tl0)
+		var tk := _btn("Take it (free)", 13, _accent.darkened(0.2), Color.WHITE, false); tk.position = Vector2(cw * 0.25, ch - 44 * _u); tk.size = Vector2(cw * 0.5, 36 * _u); tk.pressed.connect(take_trial); content.add_child(tk)
+	elif own_name != "":
+		var tl1 := _lbl(own_name, 12, Color(1, 1, 1, 0.8), false); tl1.position = Vector2(0, 86 * _u); tl1.size = Vector2(cw, 20 * _u); content.add_child(tl1)
 	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var th := tw * 1.05
 	var top := 110.0 * _u
 	for i in APPS.size():

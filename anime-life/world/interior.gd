@@ -67,10 +67,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			if b.has("lv") and spec.has("levels"): ly = float(spec.levels[int(b.lv)])   # informal v3.1: y is up from the floor of the box's level
 			_solid(Vector3(b.center[0], b.center[1] + ly, b.center[2]), Vector3(sx, b.size[1], sz))
 			var bid := String(b.id)
-			if kind == "phone" and (bid.begins_with("island") or bid in ["counter", "wall_cabinet", "acc_cabinet"]):
-				stands.append({"id": bid, "p": global_position + Vector3(b.center[0], ly, b.center[2]), "hx": float(b.size[0]) * 0.5, "hz": float(b.size[2]) * 0.5})
 			if bid.contains("chair") or bid.contains("stool") or bid.contains("sofa") or bid.contains("couch") or bid.contains("bench") or bid.contains("seat"):
 				seats.append({"id": bid, "p": global_position + Vector3(b.center[0], ly, b.center[2])})
+	if kind == "phone": _phone_stands()
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
@@ -256,3 +255,33 @@ func _start_climb(pl: CharacterBody3D, up: bool, a: Vector3, b: Vector3) -> void
 	climb_from = global_position + a; climb_to = global_position + b
 	pl.set_physics_process(false)
 	if up: _set_upstairs(true)
+
+# Hotaru phone shop r1 stands: 20 display stands, one per slot PH01..PH20, slot i shows catalog phone i on its stand. Stand GLB nodes carry their own position (shop-local, same origin as the room).
+# stands: {id, idx, p (world), hx, hz} per slot, so the Try prompt at a stand knows which catalog phone it shows.
+func _phone_stands() -> void:
+	var sg = load("res://assets/models/interiors_v3/phoneshop_stands.glb")
+	if sg != null: add_child((sg as PackedScene).instantiate())
+	var slots = JSON.parse_string(FileAccess.get_file_as_string("res://data/phone_display_slots.json"))
+	var cat = JSON.parse_string(FileAccess.get_file_as_string("res://data/phones_catalog.json"))
+	if not (slots is Dictionary and cat is Dictionary): return
+	var phones: Array = cat.phones
+	var i := 0
+	for sl in slots.slots:
+		var pos := Vector3(sl.position_glb_godot[0], sl.position_glb_godot[1], sl.position_glb_godot[2])
+		stands.append({"id": String(sl.slot_id), "idx": i, "p": global_position + pos, "hx": 0.3, "hz": 0.3})
+		if i < phones.size():
+			var ps = load(String(phones[i].model))
+			if ps != null:
+				var ph: Node3D = (ps as PackedScene).instantiate()
+				var yaw := deg_to_rad(float(sl.yaw_deg_godot)); var tilt := deg_to_rad(float(sl.tilt_back_deg))
+				var bb := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -tilt)
+				ph.basis = bb
+				var half_h := 0.078   # phone models are centred, about 0.155 m tall; origin of the slot is the bottom centre
+				ph.position = pos + bb * Vector3(0, half_h, 0.012)
+				add_child(ph)
+		i += 1
+	var col = JSON.parse_string(FileAccess.get_file_as_string("res://data/phoneshop_stand_colliders.json"))
+	if col is Dictionary:
+		for b in col.boxes:
+			var c: Array = b.shop_local.center; var sz: Array = b.shop_local.size
+			_solid(Vector3(c[0], c[1], c[2]), Vector3(sz[0], sz[1], sz[2]))
