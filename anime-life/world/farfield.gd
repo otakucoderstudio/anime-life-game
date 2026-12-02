@@ -280,8 +280,9 @@ func _house(chunks: Dictionary, l: Array) -> void:
 		xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
 		key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
 	else:
-		# model is 9.3 m deep on an 8 m lot: front garden sticks 1.3 m into the 3 m alley, so shift back by 0.65 m
-		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + (0.65 if front0 else -0.65)))
+		# East town model is 9.3 m deep on an 8 m lot: shift back by 0.65 m. Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift.
+		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if front0 else -0.65)
+		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
 		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
 	if not house_xf.has(k): house_xf[k] = {}
 	if not house_xf[k].has(key): house_xf[k][key] = []
