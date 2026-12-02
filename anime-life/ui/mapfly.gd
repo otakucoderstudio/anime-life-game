@@ -17,6 +17,9 @@ var dnbtn: Button
 var up_held := false
 var dn_held := false
 var _t := 0.0
+var markers: Array = []   # [{icon: texture name, p: Vector2(x, z)}] place-type pins from Hotaru's map icon set
+var _icons := {}
+const ICON_PX := 30.0
 var excl: Array = []   # controls that must not start the stick or look (read by touch.gd)
 
 func _ready() -> void:
@@ -85,7 +88,18 @@ func _draw_map() -> void:
 		mini.draw_rect(Rect2(tp - Vector2(9, 9), Vector2(18, 18)), Color(1.0, 0.85, 0.1), true)
 		mini.draw_rect(Rect2(tp - Vector2(9, 9), Vector2(18, 18)), Color.BLACK, false, 2.0)
 		mini.draw_string(ThemeDB.fallback_font, tp + Vector2(12, 6), String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0.3))
+	for mk in markers:
+		var tx: Texture2D = _icon(String(mk.icon))
+		if tx == null: continue
+		var mp := _px(mk.p) * k
+		mini.draw_texture_rect(tx, Rect2(mp - Vector2(ICON_PX * 0.5, ICON_PX), Vector2(ICON_PX, ICON_PX)), false)
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.9), false, 3.0)
+
+func _icon(n: String) -> Texture2D:
+	if not _icons.has(n):
+		var path := "res://assets/ui/map_icons/map_%s.png" % n
+		_icons[n] = load(path) if ResourceLoader.exists(path) else null
+	return _icons[n]
 
 func _arrow(c: Vector2, yaw: float, r: float) -> void:
 	var f := Vector2(-sin(yaw), -cos(yaw)); var n := Vector2(-f.y, f.x)
