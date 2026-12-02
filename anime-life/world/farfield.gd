@@ -534,6 +534,7 @@ func _onsen() -> void:
 
 # Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
 const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
+const BAKE := ["prop_cone", "prop_manhole", "prop_bicycle"]   # sparse small props: baked into ONE mesh (1 draw) instead of one MultiMesh each
 const TREE_MIN := 1.2
 const TREE_MAX := 1.7
 func _props() -> void:
@@ -546,10 +547,17 @@ func _props() -> void:
 		if not by.has(r[0]): by[r[0]] = []
 		by[r[0]].append(r)
 	var body := StaticBody3D.new(); body.name = "PropColliders"
+	var bake := SurfaceTool.new(); var bake_n := 0; var bake_mat: Material = null
 	for a in by:
 		var pm := _glb_mesh("res://assets/models/props/%s.glb" % a)
 		if pm == null: continue
 		var l: Array = by[a]
+		if BAKE.has(a):
+			if bake_mat == null:
+				bake_mat = pm.mesh.surface_get_material(0); bake.begin(Mesh.PRIMITIVE_TRIANGLES); bake.set_material(bake_mat)
+			for r in l:
+				bake.append_from(pm.mesh, 0, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])), Vector3(r[1], r[2], r[3]))); bake_n += 1
+			pm.free(); continue
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
 		for i in l.size():
 			var r: Array = l[i]
@@ -562,6 +570,9 @@ func _props() -> void:
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "Props_" + a; mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi); far_nodes.append([mmi, 0.8 if PROP_R.has(a) else 0.4]); stats.models += 1
 		pm.free()
+	if bake_n > 0:
+		var bmi := MeshInstance3D.new(); bmi.name = "Props_baked_small"; bmi.mesh = bake.commit(); bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(bmi); far_nodes.append([bmi, 0.4]); stats.models += 1
 	_lights_v2(body)
 	_far_shops(body)
 	_prison(body)
