@@ -93,7 +93,7 @@ func apply() -> void:
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
 	env.ambient_light_color = _col(a[4], b[4], t)
 	var araw := lerpf(float(a[5]), float(b[5]), t)
-	env.ambient_light_energy = araw * lerpf(0.9, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
+	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
 	var fc := _col(a[6], b[6], t)
 	env.fog_light_color = fc; env.background_color = fc
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)
