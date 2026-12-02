@@ -139,10 +139,10 @@ func _raw_uv(pos: Vector2) -> Vector2:
 	var t := n.dot(xf.origin - o) / den
 	var loc := xf.affine_inverse() * (o + d * t)
 	return Vector2(loc.x / SCR_M.x + 0.5, 0.5 - loc.y / SCR_M.y)
-func _kind_at(pos: Vector2) -> String:
+func kind_at(pos: Vector2) -> String:
 	var uv := _raw_uv(pos)
 	if uv.x >= 0.0 and uv.x <= 1.0 and uv.y >= 0.0 and uv.y <= 1.0:
-		return "drag" if (uv.y < 0.045 and uv.x < 0.78) else "ui"
+		return "drag" if (uv.y < 0.075 and uv.x < 0.78) else "ui"
 	if uv.x >= -0.09 and uv.x <= 1.09 and uv.y >= -0.05 and uv.y <= 1.05: return "drag"
 	return ""
 func _push_mouse(pos: Vector2, pressed: bool, motion: bool, rel := Vector2.ZERO) -> void:
@@ -152,10 +152,26 @@ func _push_mouse(pos: Vector2, pressed: bool, motion: bool, rel := Vector2.ZERO)
 		var mm := InputEventMouseMotion.new(); mm.position = sp; mm.global_position = sp; mm.relative = rel; mm.button_mask = MOUSE_BUTTON_MASK_LEFT; sub.push_input(mm, true)
 	else:
 		var mb := InputEventMouseButton.new(); mb.button_index = MOUSE_BUTTON_LEFT; mb.pressed = pressed; mb.position = sp; mb.global_position = sp; mb.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0; sub.push_input(mb, true)
+func _phone_fits() -> bool:
+	var vs := get_viewport().get_visible_rect().size
+	var xf := _quad.global_transform; var mn := Vector2(1e9, 1e9); var mx := Vector2(-1e9, -1e9)
+	for c in [Vector3(-0.5, -0.5, 0), Vector3(0.5, 0.5, 0)]:
+		var sp := _cam.unproject_position(xf * Vector3(c.x * SCR_M.x * 1.18, c.y * SCR_M.y * 1.1, 0))
+		mn = Vector2(minf(mn.x, sp.x), minf(mn.y, sp.y)); mx = Vector2(maxf(mx.x, sp.x), maxf(mx.y, sp.y))
+	var m := vs * 0.01
+	if mn.x < m.x or mn.y < m.y or mx.x > vs.x - m.x or mx.y > vs.y - m.y: return false
+	if touch != null and "base" in touch and touch.base != null and touch.base.visible:   # keep out of the joystick
+		if touch.base.get_global_rect().grow(8).intersects(Rect2(mn, mx - mn)): return false
+	return true
 func drag_phone(rel: Vector2) -> void:
 	if held == null or _cam == null or (_hold_tw != null and _hold_tw.is_running()): return
-	var k: float = 2.0 * tan(deg_to_rad(_cam.fov) * 0.5) * absf(held.position.z) / float(get_viewport().get_visible_rect().size.y)
-	held.position = Vector3(clampf(held.position.x + rel.x * k, -0.14, 0.14), clampf(held.position.y - rel.y * k, -0.05, 0.11), held.position.z)
+	var vs := get_viewport().get_visible_rect().size
+	var k: float = 2.0 * tan(deg_to_rad(_cam.fov) * 0.5) * absf(held.position.z) / float(vs.y)
+	var old := held.position
+	for step in [Vector3(rel.x * k, -rel.y * k, 0), Vector3(rel.x * k, 0, 0), Vector3(0, -rel.y * k, 0)]:   # full move, else slide along an edge
+		held.position = old + step
+		if _phone_fits(): return
+	held.position = old
 func _input(e: InputEvent) -> void:
 	if not visible or held == null or _cam == null: return
 	if not is_instance_valid(_cam) or not is_instance_valid(_quad):   # the camera was freed (vehicle/interior switch) while the phone was open
@@ -163,7 +179,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var ix: int = e.index
 		if e.pressed:
-			var kd := _kind_at(e.position)
+			var kd := kind_at(e.position)
 			if kd == "": return
 			_claims[ix] = kd
 			if kd == "ui": _push_mouse(e.position, true, false)
@@ -182,12 +198,12 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton or e is InputEventMouseMotion:
 		var pos: Vector2 = e.position
 		if e.device == InputEvent.DEVICE_ID_EMULATION:   # emulated from a touch: the touch path above already handled it, just keep it away from the HUD under the phone
-			if _kind_at(pos) != "" or not _claims.is_empty(): get_viewport().set_input_as_handled()
+			if kind_at(pos) != "" or not _claims.is_empty(): get_viewport().set_input_as_handled()
 			return
 		if e is InputEventMouseButton:
 			if e.button_index != MOUSE_BUTTON_LEFT: return
 			if e.pressed:
-				var kd2 := _kind_at(pos)
+				var kd2 := kind_at(pos)
 				if kd2 == "": return
 				_claims[99] = kd2
 				if kd2 == "ui": _push_mouse(pos, true, false)
@@ -260,6 +276,7 @@ func _build() -> void:
 	var sw := screen.size.x; var sh := screen.size.y
 	var sbh := 34.0 * _u; var hbh := 30.0 * _u
 	var bar := Control.new(); bar.position = Vector2.ZERO; bar.size = Vector2(sw, sbh); screen.add_child(bar)
+	var grip := Panel.new(); grip.mouse_filter = Control.MOUSE_FILTER_IGNORE; grip.position = Vector2(sw * 0.5 - 18 * _u, 1.5 * _u); grip.size = Vector2(36 * _u, 3 * _u); grip.add_theme_stylebox_override("panel", _sb(Color(1, 1, 1, 0.55), 2 * _u)); bar.add_child(grip)   # grab bar: drag the top bar to move the phone
 	clock_lbl = _lbl(_hm(), 15, Color.WHITE, false); clock_lbl.position = Vector2(sw * 0.5 - 50 * _u, 4 * _u); clock_lbl.size = Vector2(100 * _u, sbh - 6 * _u); bar.add_child(clock_lbl)
 	var x := _btn("x", 14, Color(1, 1, 1, 0.12), Color.WHITE, false); x.position = Vector2(sw - 36 * _u, 5 * _u); x.size = Vector2(28 * _u, 24 * _u); x.pressed.connect(close); bar.add_child(x)
 	var batt := _lbl("100%", 11, Color(1, 1, 1, 0.8), false); batt.position = Vector2(10 * _u, 4 * _u); batt.size = Vector2(60 * _u, sbh - 6 * _u); bar.add_child(batt)

@@ -149,7 +149,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var pos: Vector2 = e.position
 		if e.pressed:
-			if phone_host != null and phone_host.visible and phone_host.has_method("_kind_at") and phone_host._kind_at(pos) != "": return
+			if phone_host != null and phone_host.visible and phone_host.has_method("kind_at") and phone_host.kind_at(pos) != "": return
 			if _on_extra(pos): return
 			if drv != null and drv.active:
 				if drv.hit(pos): return
