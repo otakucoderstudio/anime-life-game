@@ -267,6 +267,67 @@ func _play_at(kind: String, pos: Vector3) -> void:
 	add_child(p); p.global_position = pos
 	p.finished.connect(p.queue_free); p.play()
 
+# shared rides: one driver per vehicle and passengers who ride along. The vehicle is named in the world (CarDrive, BusEnter),
+# so the same protocol works for any car or bus any world adds. Seat 0 is the driver.
+var ride := {}     # vid -> {peer_id: seat}
+var cars := {}     # vid -> [position, yaw] as its driver reports it
+func ride_driver(vid: String) -> int:
+	var r: Dictionary = ride.get(vid, {})
+	for id in r:
+		if int(r[id]) == 0: return int(id)
+	return 0
+func ride_seat(vid: String, id: int) -> int: return int(ride.get(vid, {}).get(id, -1))
+
+func claim_ride(vid: String, seat: int) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	if role == "host": _claim(vid, seat, multiplayer.get_unique_id())
+	else: _claim.rpc_id(1, vid, seat, multiplayer.get_unique_id())
+
+@rpc("any_peer", "call_remote", "reliable")
+func _claim(vid: String, seat: int, who: int) -> void:
+	if role != "host": return
+	var r: Dictionary = ride.get(vid, {}).duplicate()
+	for id in r:
+		if int(r[id]) == seat and int(id) != who: return   # taken: the asker keeps walking
+	r[who] = seat; ride[vid] = r
+	_ride.rpc(vid, r)
+
+func leave_ride(vid: String) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	if role == "host": _drop(vid, multiplayer.get_unique_id())
+	else: _drop.rpc_id(1, vid, multiplayer.get_unique_id())
+
+@rpc("any_peer", "call_remote", "reliable")
+func _drop(vid: String, who: int) -> void:
+	if role != "host": return
+	var r: Dictionary = ride.get(vid, {}).duplicate()
+	r.erase(who); ride[vid] = r
+	_ride.rpc(vid, r)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ride(vid: String, r: Dictionary) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	ride[vid] = r
+	if role == "host" and from != 0:
+		for p in multiplayer.get_peers():
+			if p != from: _ride.rpc_id(p, vid, r)
+
+# the driver's transform for a vehicle, 10 times a second, relayed by the host like the player state
+func send_car(vid: String, pos: Vector3, yaw: float) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	cars[vid] = [pos, yaw]
+	if role == "host":
+		for p in multiplayer.get_peers(): _car.rpc_id(p, vid, pos, yaw)
+	else: _car.rpc_id(1, vid, pos, yaw)
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _car(vid: String, pos: Vector3, yaw: float) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	cars[vid] = [pos, yaw]
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _car.rpc_id(p, vid, pos, yaw)
+
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:

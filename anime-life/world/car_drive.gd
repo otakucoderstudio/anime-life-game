@@ -22,6 +22,8 @@ const IDLE_PCT_S := 0.02
 var hud: CanvasLayer = null
 var fx: Node = null
 var state := "out"    # out, entering, driving
+const PASS := Vector3(-0.38, 0.5, 0.5)   # passenger seat, car-local (driver sits at x 0.38)
+var riding := false   # we are a passenger in a car somebody else drives
 var st := 0.0
 var speed := 0.0
 var steer := 0.0
@@ -57,6 +59,10 @@ func _yaw() -> float:
 func door_world() -> Vector3:
 	return to_global(Vector3(1.2, 0, -0.15))
 
+func _net() -> Node:
+	var n := get_tree().root.find_child("NetPlay", true, false)
+	return n if n != null and n.on else null
+
 func _free_at(xf: Transform3D) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new(); q.shape = qshape
 	q.transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.55 + 0.5, 0))
@@ -69,6 +75,13 @@ func _lock(pl: CharacterBody3D, on: bool) -> void:
 func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 	visible = pl.get_parent().district.visible
 	cool = maxf(0.0, cool - dt)
+	var net = _net()
+	if net != null:
+		var drv: int = net.ride_driver(name)
+		if drv != 0 and drv != multiplayer.get_unique_id():
+			return _ride_along(pl, t, net)   # a friend drives: we follow their car and can ride in it
+		if riding: _stand_up(pl)             # they got out: stand next to the car again
+		if state == "driving": net.send_car(name, global_position, _yaw())
 	match state:
 		"out":
 			if not visible: return false
@@ -103,6 +116,42 @@ func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 			return true
 	return false
 
+# a friend is driving this car: follow their transform, and either ride in the passenger seat or ask for it at the door
+func _ride_along(pl: CharacterBody3D, t: Node, net) -> bool:
+	if net.cars.has(name):
+		var cs: Array = net.cars[name]
+		global_position = global_position.lerp(cs[0], 0.5)
+		rotation.y = lerp_angle(rotation.y, cs[1], 0.5)
+	var seat: int = net.ride_seat(name, multiplayer.get_unique_id())
+	if seat > 0:
+		riding = true
+		if not pl.ctl: _lock(pl, true)
+		var eye: Vector3 = to_global(PASS) + Vector3(0, 0.62, 0)
+		pl.cam.global_position = eye
+		pl.global_position = eye - Vector3(0, pl.EYE, 0)
+		pl.yaw = _yaw()
+		t.hide_open(); t._open = false
+		t.show_open("Get out")
+		if t.take_open():
+			net.leave_ride(name); _stand_up(pl)
+		return true
+	if riding: _stand_up(pl)
+	if not visible: return false
+	var p := pl.global_position
+	if absf(p.y - 0.35) > 1.2: return false
+	var dw := door_world()
+	if Vector2(p.x - dw.x, p.z - dw.z).length() < ENTER_R:
+		t.show_open("اركب")
+		if t.take_open(): net.claim_ride(name, 1)
+		return true
+	return false
+
+func _stand_up(pl: CharacterBody3D) -> void:
+	if not riding: return
+	riding = false
+	_lock(pl, false)
+	pl.teleport(to_global(Vector3(1.7, 0.1, -0.15)))
+
 # Hotaru v8.1 animations: hood_open, trunk_open, flap_open (1 s each). Stand at the front, rear or the left rear fuel flap to get a prompt; tap to open, tap again to close.
 const PARTS := {"hood_open": ["Hood", Vector3(0, 0, -2.3), 1.5], "trunk_open": ["Trunk", Vector3(0, 0, 2.5), 1.5], "flap_open": ["Fuel flap", Vector3(-1.5, 0, 1.5), 1.2]}
 var _parts_open := {}
@@ -134,6 +183,8 @@ func _close_parts() -> void:
 func _enter(pl: CharacterBody3D) -> void:
 	_close_parts()
 	state = "entering"; st = 0.0; cool = 0.5; speed = 0.0; steer = 0.0
+	var net = _net()
+	if net != null: net.claim_ride(name, 0)
 	sit_from = pl.cam.global_position; last_by = _yaw()
 	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
 	_lock(pl, true)
@@ -178,6 +229,8 @@ func _exit(pl: CharacterBody3D) -> void:
 	_hud(false)
 	speed = 0.0; steer = 0.0
 	var spot := to_global(Vector3(1.7, 0.1, -0.15))
+	var net = _net()
+	if net != null: net.leave_ride(name)
 	state = "out"; _lock(pl, false); pl.teleport(spot); cool = 0.6
 	fx.door(false)
 
