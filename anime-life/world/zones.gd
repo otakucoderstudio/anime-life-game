@@ -31,6 +31,7 @@ func build() -> void:
 	_west_tunnel()
 	_harbour()
 	_boat_ramp()
+	_forest()
 	_seam_blend()
 	_perimeter()
 
@@ -274,6 +275,25 @@ func _boat_ramp() -> void:
 	var body := StaticBody3D.new(); body.name = "WestBoatRampBody"; add_child(body)
 	for b in d.colliders: _hbox(body, xf, Vector3(b.c[0], b.c[1], b.c[2]), Vector3(b.s[0], b.s[1], b.s[2]))
 	for r in d.ramps: _ramp(body, xf, Vector3(r.from[0], r.from[1], r.from[2]), Vector3(r.to[0], r.to[1], r.to[2]), float(r.width))
+
+# Hotaru wv_forest v2 (data/west_forest.json): 60 m patches on the forest lot, mesh as trimesh so the mound and the trunks are solid as drawn.
+func _forest() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_forest.json"))
+	var ps = load("res://assets/models/forest/%s.glb" % d.model)
+	if ps == null: return
+	var ff = get_parent().get("far_field")
+	for pl in d.placements:
+		var inst: Node3D = (ps as PackedScene).instantiate()
+		inst.name = "WestForest_%d_%d" % [int(pl[0]), int(pl[1])]
+		inst.position = Vector3(pl[0], 0.0, pl[1]); inst.rotation_degrees.y = float(pl[2])
+		add_child(inst)
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if ff != null: ff.far_nodes.append([g, 3.0])
+		var mi := inst as MeshInstance3D
+		if mi == null:
+			for m2 in inst.find_children("*", "MeshInstance3D", true, false): mi = m2; break
+		if mi != null: mi.create_trimesh_collision()
 
 # Hotaru mtn_seam_blend_50 v2 (data/west_seam_blend.json): a ridge that eases the tunnel cover chain's north and south edges onto the flat green strip.
 func _seam_blend() -> void:
