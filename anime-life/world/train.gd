@@ -25,6 +25,14 @@ var _path: Array = PATH
 var _x := X
 var _stop := STOP_Z
 var _gate: Array = GATE_Z
+var doors_open := false
+var chimes := 0                # chime placeholder: counts the beats until Hotaru's door chime asset lands
+var phase := "run"             # run, arrive, doors, wait, close, depart
+var _seq: Array = []           # [[step, seconds], ...] played out by _tick_seq
+var _seq_t := 0.0
+var _board: Label3D = null
+var board_pos := Vector3.ZERO
+var board_yaw := 0.0
 
 func build() -> void:
 	crossing = get_parent().get("crossing")
@@ -33,6 +41,9 @@ func build() -> void:
 	if cfg.has("stop"): _stop = float(cfg.stop)
 	if cfg.has("gate_z"): _gate = cfg.gate_z
 	z = _path[_path.size() - 1][0]; dir = -1.0
+	if cfg.has("board_pos"): board_pos = cfg.board_pos
+	if cfg.has("board_yaw"): board_yaw = float(cfg.board_yaw)
+	if cfg.has("board_pos"): _make_board()
 	_make_car(0, Color(0.87, 0.88, 0.89), true)
 	_make_car(1, Color(0.87, 0.88, 0.89), false)
 	_place()
@@ -94,6 +105,10 @@ func _update_gates() -> void:
 
 # one tick of the service; public so tests can drive it without waiting in real time
 func step(dt: float) -> void:
+	if not _seq.is_empty():
+		_tick_seq(dt)
+		_place()
+		return
 	if dwell > 0.0:
 		dwell -= dt
 		if dwell <= 0.0: _armed = true
@@ -102,19 +117,72 @@ func step(dt: float) -> void:
 	var nz: float = z + dir * SPEED * dt
 	# platform stop: hold at S2 while the set is heading north, and again on the way back south
 	if _armed and ((dir < 0.0 and z > _stop and nz <= _stop) or (dir > 0.0 and z < _stop and nz >= _stop)):
-		z = _stop; dwell = DWELL; _armed = false
+		z = _stop; dwell = 0.0; _armed = false
+		_start_station_stop()
 		_place()
 		return
 	z = nz
+	if phase == "depart" and absf(z - _stop) > 10.0: phase = "run"
 	if dir < 0.0 and z <= _path[0][0]:
 		z = _path[0][0]; dir = 1.0
 	elif dir > 0.0 and z >= _path[_path.size() - 1][0]:
 		z = _path[_path.size() - 1][0]; dir = -1.0
 	_place()
 
-func _process(dt: float) -> void:
-	step(dt)
-
 # state for tests and reports
 func state() -> Dictionary:
 	return {"z": z, "y": position.y, "dir": dir, "dwell": dwell, "gates": crossing != null and crossing.get("_x_closed")}
+
+
+# Station stop, as Marwan asked for it: chime three times, doors open, wait, chime three times, doors close, depart.
+func _start_station_stop() -> void:
+	phase = "arrive"
+	_seq = [["chime", 0.7], ["chime", 0.7], ["chime", 0.4], ["open", 1.6], ["wait", DWELL], ["chime", 0.7], ["chime", 0.7], ["chime", 0.4], ["close", 1.6]]
+	_seq_t = 0.0
+
+func _tick_seq(dt: float) -> void:
+	_seq_t += dt
+	while not _seq.is_empty() and _seq_t >= float(_seq[0][1]):
+		_seq_t -= float(_seq[0][1])
+		var what: String = _seq[0][0]
+		_seq.pop_front()
+		match what:
+			"chime": _chime()
+			"open": doors_open = true; phase = "doors"
+			"wait": phase = "wait"
+			"close": doors_open = false; phase = "depart"
+	if _seq.is_empty():
+		phase = "depart"
+		_armed = true
+
+# Placeholder for Hotaru's door chime: no audio until the asset arrives, only a counted beat other code can hook.
+func _chime() -> void:
+	chimes += 1
+
+# Seconds until the leading end reaches the platform. Counts the station sequence too, so the board does not sit at 0 while the doors are open.
+func eta() -> float:
+	if not _seq.is_empty():
+		var left := 0.0
+		for s in _seq: left += float(s[1])
+		return left - _seq_t
+	if dwell > 0.0: return dwell
+	var d: float = absf(_stop - z)
+	var t: float = d / SPEED
+	if (dir < 0.0 and _stop > z) or (dir > 0.0 and _stop < z): t += 2.0 * (absf(_path[_path.size() - 1][0] - _path[0][0]) / SPEED)   # has to turn round at the far end first
+	return t
+
+func _make_board() -> void:
+	_board = Label3D.new(); _board.name = "B2Board"
+	_board.font_size = 96; _board.pixel_size = 0.006; _board.outline_size = 18
+	_board.modulate = Color(0.08, 0.10, 0.12); _board.outline_modulate = Color(0.95, 0.96, 0.97)
+	_board.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	_board.text = "B2   --"
+	_board.position = board_pos; _board.rotation_degrees.y = board_yaw
+	_board.no_depth_test = false
+	add_child(_board)
+
+func _process(dt: float) -> void:
+	step(dt)
+	if _board != null:
+		var e := eta()
+		_board.text = "B2  %ds" % int(ceil(e)) if e > 0.5 else "B2  NOW"
