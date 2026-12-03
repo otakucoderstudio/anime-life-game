@@ -25,6 +25,11 @@ var _sc := {}
 var _active := false
 var _sig := ""
 
+# the same sound for the other players in the session, played where the car is
+func _net_snd(n: String) -> void:
+	var net := get_tree().root.find_child("NetPlay", true, false)
+	if net != null: net.net_sound(n, global_position)
+
 func _snd(n: String) -> AudioStream:
 	if not _sc.has(n): _sc[n] = load(AUD + n + ".ogg")
 	return _sc[n]
@@ -100,17 +105,21 @@ func engine(on: bool) -> void:
 	running = on
 	if on:
 		one.stream = _snd("engine_start_b" if kind == "car" else "engine_start_a"); one.play()
+		_net_snd("engine_start_b" if kind == "car" else "engine_start_a")
 		_cf = 0.0
 	else:
 		eng.stop(); eng2.stop(); one.stream = _snd("engine_off"); one.play()
+		_net_snd("engine_off")
 
 func horn() -> void:
 	var p := AudioStreamPlayer.new(); p.stream = _snd("horn_bus" if kind == "bus" else "horn_car"); p.volume_db = -4.0; add_child(p)
 	p.finished.connect(p.queue_free); p.play()
+	_net_snd("horn_bus" if kind == "bus" else "horn_car")
 
 func door(opened: bool) -> void:
 	var p := AudioStreamPlayer.new(); p.stream = _snd(("door_open_car" if opened else "door_close_car")); p.volume_db = -6.0; add_child(p)
 	p.finished.connect(p.queue_free); p.play()
+	_net_snd("door_open_car" if opened else "door_close_car")
 
 func update(h: CanvasLayer, spd: float, dt: float) -> void:
 	speed = spd
@@ -138,6 +147,7 @@ func update(h: CanvasLayer, spd: float, dt: float) -> void:
 	if brk and not _braking:
 		var p := AudioStreamPlayer.new(); p.stream = _snd("brake_screech" if kind == "car" else "bus_pneumatic_brake_release"); p.volume_db = -8.0; add_child(p)
 		p.finished.connect(p.queue_free); p.play()
+		_net_snd("brake_screech" if kind == "car" else "bus_pneumatic_brake_release")
 	_braking = brk
 	var sig := "%s%s%s%s" % [h.brake > 0.5, h.engine_on, speed < -0.05, h.lights_on]
 	if sig != _sig: _sig = sig; lamps_update(h)

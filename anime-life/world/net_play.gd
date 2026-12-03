@@ -242,6 +242,31 @@ func release() -> void:
 		if role == "host": _rel.rpc_id(other)
 		else: _rel.rpc_id(1, other)
 
+# one-shot sounds other players should hear (horn, doors, brakes, engine start and stop): played positionally at the source.
+# The caller plays its own copy; the host relays ours so everyone else hears it where it happened.
+const SFX_DIR := "res://assets/audio/vehicles/"
+@rpc("any_peer", "call_remote", "reliable")
+func _snd(kind: String, pos: Vector3) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _snd.rpc_id(p, kind, pos)
+	_play_at(kind, pos)
+
+func net_sound(kind: String, pos: Vector3) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	if role == "host":
+		for p in multiplayer.get_peers(): _snd.rpc_id(p, kind, pos)
+	else: _snd.rpc_id(1, kind, pos)
+
+func _play_at(kind: String, pos: Vector3) -> void:
+	var path := SFX_DIR + kind + ".ogg"
+	if not ResourceLoader.exists(path): return
+	var p := AudioStreamPlayer3D.new(); p.stream = load(path)
+	p.unit_size = 7.0; p.max_distance = 55.0; p.volume_db = -3.0
+	add_child(p); p.global_position = pos
+	p.finished.connect(p.queue_free); p.play()
+
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
