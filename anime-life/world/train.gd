@@ -98,7 +98,7 @@ func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	sb.add_child(cs)
 	if i < cars.size() and ResourceLoader.exists(DIR_M + str(cars[i]) + ".glb"):
 		# Hotaru's model: body (window openings cut out), glass as its own pass, interior lining as its own mesh
-		for suffix in ["", "_glass", "_lining"]:
+		for suffix in ["", "_glass", "_lining", "_trim"]:
 			var path: String = DIR_M + str(cars[i]) + suffix + ".glb"
 			if not ResourceLoader.exists(path): continue
 			var inst: Node3D = (load(path) as PackedScene).instantiate()
