@@ -4,15 +4,19 @@ extends Node3D
 # Geometry: x 0 (data/rail_south.json), rail head y -5.55 underground and -0.05 at street level, crossing centred z 100.
 const X := 0.0
 const SPEED := 8.0
-const DWELL := 5.0
-const CAR_L := 18.0
-const CAR_GAP := 0.5
+const DWELL := 90.0            # Marwan: a 1.5 minute stand at each station, counted down on the board
+const CAR_L := 16.0            # Hotaru v7 body length; the set is built from this and the gap, so a shorter car re-lengths the whole consist
+const CAR_GAP := 0.4            # v7 pitch 16.4 m: a 16.0 m body and a 0.4 m gap
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
 const RAIL_HEAD := 0.50         # rail head above the track piece origin: Hotaru's cars have their origin at rail top
 const DIR_M := "res://assets/models/train/"
-const CARS := ["train_lead_20_v5", "train_mid_20_v5"]   # lead + mid: 2 x 20 m fits the 36.5 m platform halls
+# Consist. Hotaru v7: four 16 m cars at a 16.4 m pitch, 65.2 m overall against a 36 m platform deck.
+# The set stops flush to the deck's south edge, so the overhang goes north into the cover tunnel at S1 and
+# into the jog bore at S2, and only the cars standing at the deck open their doors.
+const CONSIST := ["train_lead_16_v8", "train_sleep_16_v8", "train_games_16_v8", "train_dance_16_v8"]
+const CONSIST_20 := CONSIST      # older name kept so nothing else has to change
 
 var cfg := {}         # optional override: {"x":, "path": [[z, y], ...], "stop":, "gate_z": [lo, hi]}
 var z := 150.5        # leading end of the set
@@ -20,6 +24,9 @@ var dir := -1.0       # -1 runs north (toward the hall), +1 runs south
 var dwell := 0.0
 var crossing: Node = null
 var _cars: Array = []
+var cars: Array = CONSIST        # override with cfg.consist
+var car_len := CAR_L             # override with cfg.car_len
+var car_gap := CAR_GAP           # override with cfg.car_gap
 var _armed := true    # false after stopping at the platform until the set clears it
 var _path: Array = PATH
 var _x := X
@@ -31,6 +38,12 @@ var phase := "run"             # run, arrive, doors, wait, close, depart
 var _seq: Array = []           # [[step, seconds], ...] played out by _tick_seq
 var _seq_t := 0.0
 var _board: Label3D = null
+var _chime_p: AudioStreamPlayer3D = null
+var _horn_p: AudioStreamPlayer3D = null
+var horns := 0                         # horn presses, for tests and the network
+var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
+var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
+var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
 var board_pos := Vector3.ZERO
 var board_yaw := 0.0
 
@@ -40,21 +53,42 @@ func build() -> void:
 	if cfg.has("x"): _x = float(cfg.x)
 	if cfg.has("stop"): _stop = float(cfg.stop)
 	if cfg.has("gate_z"): _gate = cfg.gate_z
+	if cfg.has("consist"): cars = cfg.consist
+	if cfg.has("deck"): deck = cfg.deck
+	if cfg.has("stop_bias"): stop_bias = float(cfg.stop_bias)
+	if cfg.has("car_len"): car_len = float(cfg.car_len)
+	if cfg.has("car_gap"): car_gap = float(cfg.car_gap)
 	z = _path[_path.size() - 1][0]; dir = -1.0
+	_make_audio()
 	if cfg.has("board_pos"): board_pos = cfg.board_pos
 	if cfg.has("board_yaw"): board_yaw = float(cfg.board_yaw)
 	if cfg.has("board_pos"): _make_board()
-	_make_car(0, Color(0.87, 0.88, 0.89), true)
-	_make_car(1, Color(0.87, 0.88, 0.89), false)
+	for i in cars.size():
+		_make_car(i, Color(0.87, 0.88, 0.89), i == 0)
+		car_doors.append(false)
 	_place()
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
-	if i < CARS.size() and ResourceLoader.exists(DIR_M + CARS[i] + ".glb"):
-		var inst: Node3D = (load(DIR_M + CARS[i] + ".glb") as PackedScene).instantiate()
-		for g in inst.find_children("*", "GeometryInstance3D", true, false):
-			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		car.add_child(inst)
+	if i < cars.size() and ResourceLoader.exists(DIR_M + str(cars[i]) + ".glb"):
+		# Hotaru's model: body (window openings cut out), glass as its own pass, interior lining as its own mesh
+		for suffix in ["", "_glass", "_lining"]:
+			var path: String = DIR_M + str(cars[i]) + suffix + ".glb"
+			if not ResourceLoader.exists(path): continue
+			var inst: Node3D = (load(path) as PackedScene).instantiate()
+			for g in inst.find_children("*", "GeometryInstance3D", true, false):
+				var gi := g as GeometryInstance3D
+				gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if suffix == "_glass":
+					var m: Material = gi.material_override if gi.material_override != null else gi.get_surface_override_material(0)
+					if m is BaseMaterial3D:
+						var bm := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+						bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+						bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+						bm.roughness = 0.06
+						bm.metallic = 0.0
+						gi.material_override = bm
+			car.add_child(inst)
 		return   # Hotaru's model replaces the primitive body below
 	var body_mat := StandardMaterial3D.new(); body_mat.albedo_color = body_col; body_mat.roughness = 0.45
 	var win_mat := StandardMaterial3D.new(); win_mat.albedo_color = Color(0.10, 0.14, 0.19); win_mat.roughness = 0.15; win_mat.metallic = 0.3
@@ -91,7 +125,7 @@ func _place() -> void:
 	rotation.y = 0.0 if dir < 0.0 else PI
 	for i in _cars.size():
 		var c := _cars[i] as Node3D
-		var cz: float = z - dir * (CAR_L / 2.0 + float(i) * (CAR_L + CAR_GAP))
+		var cz: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
 		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
 	position = Vector3(_x, y, z)
@@ -99,7 +133,7 @@ func _place() -> void:
 
 func _update_gates() -> void:
 	if crossing == null or _gate.is_empty(): return
-	var rear: float = z - dir * (2.0 * CAR_L + CAR_GAP)
+	var rear: float = z - dir * span()
 	var lo: float = minf(z, rear); var hi: float = maxf(z, rear)
 	crossing.set_crossing_closed(lo < _gate[1] and hi > _gate[0])
 
@@ -116,18 +150,27 @@ func step(dt: float) -> void:
 		return
 	var nz: float = z + dir * SPEED * dt
 	# platform stop: hold at S2 while the set is heading north, and again on the way back south
-	if _armed and ((dir < 0.0 and z > _stop and nz <= _stop) or (dir > 0.0 and z < _stop and nz >= _stop)):
-		z = _stop; dwell = 0.0; _armed = false
+	var sz: float = stop_z_for(dir)
+	if _armed and ((dir < 0.0 and z > sz and nz <= sz) or (dir > 0.0 and z < sz and nz >= sz)):
+		z = sz; dwell = 0.0; _armed = false
 		_start_station_stop()
 		_place()
 		return
 	z = nz
-	if phase == "depart" and absf(z - _stop) > 10.0: phase = "run"
+	if phase == "depart" and absf(z - stop_z_for(dir)) > 10.0: phase = "run"
 	if dir < 0.0 and z <= _path[0][0]:
 		z = _path[0][0]; dir = 1.0
 	elif dir > 0.0 and z >= _path[_path.size() - 1][0]:
 		z = _path[_path.size() - 1][0]; dir = -1.0
 	_place()
+
+# Total length of the set, couplers included: n cars and n-1 gaps.
+func span() -> float:
+	return float(_cars.size()) * car_len + float(maxi(_cars.size() - 1, 0)) * car_gap
+
+# Centre of car i in the same local frame _place() uses (z of the leading end is 0).
+func car_offset(i: int) -> float:
+	return -(car_len / 2.0 + float(i) * (car_len + car_gap))
 
 # state for tests and reports
 func state() -> Dictionary:
@@ -137,7 +180,7 @@ func state() -> Dictionary:
 # Station stop, as Marwan asked for it: chime three times, doors open, wait, chime three times, doors close, depart.
 func _start_station_stop() -> void:
 	phase = "arrive"
-	_seq = [["chime", 0.7], ["chime", 0.7], ["chime", 0.4], ["open", 1.6], ["wait", DWELL], ["chime", 0.7], ["chime", 0.7], ["chime", 0.4], ["close", 1.6]]
+	_seq = [["chime", 0.2], ["open", 1.6], ["wait", DWELL], ["horn", 2.2], ["horn", 2.2], ["horn", 2.2], ["close", 1.6]]
 	_seq_t = 0.0
 
 func _tick_seq(dt: float) -> void:
@@ -148,16 +191,64 @@ func _tick_seq(dt: float) -> void:
 		_seq.pop_front()
 		match what:
 			"chime": _chime()
-			"open": doors_open = true; phase = "doors"
+			"horn": horn()
+			"open": _set_doors(true); phase = "doors"
 			"wait": phase = "wait"
-			"close": doors_open = false; phase = "depart"
+			"close": _set_doors(false); phase = "depart"
 	if _seq.is_empty():
 		phase = "depart"
 		_armed = true
 
-# Placeholder for Hotaru's door chime: no audio until the asset arrives, only a counted beat other code can hook.
+# Where the leading end has to be for the set to stand at the deck. The set is longer than the deck, so it is
+# pushed flush against the deck's south edge and the overhang goes north: into the cover tunnel at S1 and into
+# the jog bore at S2. That is the only side where nothing clips, because the ramp starts at the south edge of
+# both decks. Without a deck the old behaviour holds and the leading end stops at the platform centre.
+func stop_z_for(d: float) -> float:
+	if deck.size() != 2: return _stop
+	var bias := stop_bias
+	if not cfg.has("stop_bias"):
+		bias = (float(deck[1]) - float(deck[0])) / 2.0 - span() / 2.0
+	return (float(deck[0]) + float(deck[1])) / 2.0 + bias + d * span() / 2.0
+
+# World z of car i's centre at the current position.
+func car_world_z(i: int) -> float:
+	return z + dir * car_offset(i)
+
+# Selective door operation: a car opens only when it stands at the deck, so a set longer than the platform
+# leaves its off-platform cars shut and the player walks through the gangways.
+func car_at_deck(i: int) -> bool:
+	if deck.size() != 2: return true
+	var c: float = car_world_z(i)
+	return c > float(deck[0]) and c < float(deck[1])
+
+func _set_doors(open: bool) -> void:
+	for i in car_doors.size():
+		car_doors[i] = open and car_at_deck(i)
+	doors_open = false
+	for v in car_doors:
+		if v: doors_open = true
+
+# Hotaru's door chime: one beat per call, three on arrival and three before departure.
 func _chime() -> void:
 	chimes += 1
+	if _chime_p != null: _chime_p.play()
+
+# Hotaru's horn. Called by the cab horn button and by the network when the other player presses it.
+func horn() -> void:
+	horns += 1
+	if _horn_p != null: _horn_p.play()
+
+func _make_audio() -> void:
+	_chime_p = AudioStreamPlayer3D.new(); _chime_p.name = "Chime"
+	_chime_p.unit_size = 14.0; _chime_p.max_distance = 70.0; _chime_p.volume_db = -4.0
+	var cs: AudioStream = load("res://assets/audio/vehicles/train_chime.ogg")
+	if cs != null: _chime_p.stream = cs
+	add_child(_chime_p)
+	_horn_p = AudioStreamPlayer3D.new(); _horn_p.name = "Horn"
+	_horn_p.unit_size = 24.0; _horn_p.max_distance = 140.0; _horn_p.volume_db = -2.0
+	var hs: AudioStream = load("res://assets/audio/vehicles/train_horn.ogg")
+	if hs != null: _horn_p.stream = hs
+	add_child(_horn_p)
 
 # Seconds until the leading end reaches the platform. Counts the station sequence too, so the board does not sit at 0 while the doors are open.
 func eta() -> float:
