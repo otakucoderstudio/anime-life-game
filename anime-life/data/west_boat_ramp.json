@@ -1,0 +1,99 @@
+{
+ "note": "Hotaru wv_boat_ramp, beach slipway on the west beach. Origin (-690,-0.35,-186.0), yaw 0, local -Z seaward, so the slab starts exactly on the land edge at z -186 so there is no gap to fall through and the slab runs out through the beach into the water. Pos y -0.35 puts the slab top at 0.10 at the head (flush with the land at -0.04) and lands the foot on the seabed. Akari: her ramp_slab box (12x3.4x20 at local y -1.4) is a solid block whose top sits above the slope past the first metre, so it is dropped and the stairs_runs ramp carries the walkable slope; kerbs, winch and bollards kept.",
+ "model": "wv_boat_ramp",
+ "pos": [
+  -690.0,
+  -0.35,
+  -186.0
+ ],
+ "yaw": 0.0,
+ "colliders": [
+  {
+   "c": [
+    -6.25,
+    0.2,
+    -10.0
+   ],
+   "s": [
+    0.5,
+    1.2,
+    20.0
+   ]
+  },
+  {
+   "c": [
+    6.25,
+    0.2,
+    -10.0
+   ],
+   "s": [
+    0.5,
+    1.2,
+    20.0
+   ]
+  },
+  {
+   "c": [
+    0,
+    0.62,
+    -0.5
+   ],
+   "s": [
+    5.2,
+    0.35,
+    1.8
+   ]
+  },
+  {
+   "c": [
+    0,
+    1.6,
+    -0.7
+   ],
+   "s": [
+    3.6,
+    2.1,
+    1.0
+   ]
+  },
+  {
+   "c": [
+    -5.4,
+    0.8,
+    -1.0
+   ],
+   "s": [
+    0.4,
+    0.7,
+    0.4
+   ]
+  },
+  {
+   "c": [
+    5.4,
+    0.8,
+    -1.0
+   ],
+   "s": [
+    0.4,
+    0.7,
+    0.4
+   ]
+  }
+ ],
+ "ramps": [
+  {
+   "from": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "to": [
+    0.0,
+    -2.6,
+    -20.0
+   ],
+   "width": 11.0
+  }
+ ]
+}

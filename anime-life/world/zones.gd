@@ -30,6 +30,7 @@ func build() -> void:
 		if t.get("placeholder", true): _tunnel(t)
 	_west_tunnel()
 	_harbour()
+	_boat_ramp()
 	_seam_blend()
 	_perimeter()
 
@@ -256,6 +257,21 @@ func _harbour() -> void:
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if ff != null: ff.far_nodes.append([g, 3.0])
 	var body := StaticBody3D.new(); body.name = "WestHarbourBody"; add_child(body)
+	for b in d.colliders: _hbox(body, xf, Vector3(b.c[0], b.c[1], b.c[2]), Vector3(b.s[0], b.s[1], b.s[2]))
+	for r in d.ramps: _ramp(body, xf, Vector3(r.from[0], r.from[1], r.from[2]), Vector3(r.to[0], r.to[1], r.to[2]), float(r.width))
+
+# Hotaru boat ramp (data/west_boat_ramp.json): concrete slipway on the west beach, head on the land edge, slab running out into the water.
+func _boat_ramp() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_boat_ramp.json"))
+	var ps = load("res://assets/models/harbour/%s.glb" % d.model)
+	if ps == null: return
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(d.yaw))), Vector3(d.pos[0], d.pos[1], d.pos[2]))
+	var inst: Node3D = (ps as PackedScene).instantiate(); inst.name = "WestBoatRamp"; inst.transform = xf; add_child(inst)
+	var ff = get_parent().get("far_field")
+	for g in inst.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if ff != null: ff.far_nodes.append([g, 3.0])
+	var body := StaticBody3D.new(); body.name = "WestBoatRampBody"; add_child(body)
 	for b in d.colliders: _hbox(body, xf, Vector3(b.c[0], b.c[1], b.c[2]), Vector3(b.s[0], b.s[1], b.s[2]))
 	for r in d.ramps: _ramp(body, xf, Vector3(r.from[0], r.from[1], r.from[2]), Vector3(r.to[0], r.to[1], r.to[2]), float(r.width))
 
