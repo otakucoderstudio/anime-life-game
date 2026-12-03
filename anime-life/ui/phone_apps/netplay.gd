@@ -8,18 +8,33 @@ static func build(h, cw: float, ch: float) -> void:
 	var live: bool = net != null and net.on
 	if net != null and not live: net.scan()   # listen for hosts shouting on the LAN while this panel is open
 	var st = h._lbl(net.status() if net != null else "الخدمة غير جاهزة", 13, Color(1, 1, 1, 0.85))
-	st.position = Vector2(10 * u, 40 * u); st.size = Vector2(cw - 20 * u, 44 * u); h.content.add_child(st)
-	var info = h._lbl("نفس شبكة الواي فاي أو نقطة اتصال الجوال. المضيف يضغط استضافة، والثاني يكتب عنوانه ويضغط انضمام.", 11, Color(1, 1, 1, 0.6))
-	info.position = Vector2(10 * u, 84 * u); info.size = Vector2(cw - 20 * u, 48 * u); h.content.add_child(info)
+	st.position = Vector2(10 * u, 38 * u); st.size = Vector2(cw - 20 * u, 44 * u); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(st)
+	var normal_hint := "نفس شبكة الواي فاي أو نقطة اتصال الجوال.\nالمضيف يضغط استضافة، والثاني يكتب عنوانه ويضغط انضمام."
+	var bad: bool = net != null and net.hint() != ""
+	var info = h._lbl(net.hint() if bad else normal_hint, 11 if not bad else 10.5, Color(1, 0.62, 0.5) if bad else Color(1, 1, 1, 0.6))
+	info.position = Vector2(10 * u, 84 * u); info.size = Vector2(cw - 20 * u, 68 * u); info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(info)
+	var dy: float = 46.0 if bad else 0.0   # the failure text is longer: push the field and the buttons down instead of drawing over them
+	if net != null:
+		# the panel does not rebuild while a join is running (that would drop the field), so poll the state once a second
+		var tm := Timer.new(); tm.wait_time = 1.0; tm.autostart = true
+		tm.timeout.connect(func():
+			if net.failed and not h._net_fail:
+				h._net_fail = true; h.open_app("net"); return   # redraw once so the longer failure text gets its own room
+			if is_instance_valid(st): st.text = net.status()
+			if is_instance_valid(info):
+				var b2: bool = net.hint() != ""
+				info.text = net.hint() if b2 else normal_hint
+				info.add_theme_color_override("font_color", Color(1, 0.62, 0.5) if b2 else Color(1, 1, 1, 0.6)))
+		h.content.add_child(tm)
 	# Address field. Tapping it opens the Android keyboard (DisplayServer) and an in-phone number pad, so joining never depends on the IME.
 	var ip := LineEdit.new(); ip.placeholder_text = "عنوان المضيف، مثل 192.168.43.1"; ip.text = String(h._net_ip)
 	ip.virtual_keyboard_enabled = true; ip.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
 	ip.caret_blink = true; ip.clear_button_enabled = true
-	ip.position = Vector2(10 * u, 136 * u); ip.size = Vector2(cw - 20 * u, 36 * u)
+	ip.position = Vector2(10 * u, (136 + dy) * u); ip.size = Vector2(cw - 20 * u, 36 * u)
 	ip.add_theme_font_size_override("font_size", int(13 * u)); h.content.add_child(ip)
 	ip.text_changed.connect(func(t: String): h._net_ip = t)
 	# the number pad lives in the screen and is shown by tapping the field; it never rebuilds the panel, so focus and the IME stay put
-	var pad := Control.new(); pad.position = Vector2(10 * u, 420 * u); pad.size = Vector2(cw - 20 * u, 4 * 44 * u); pad.visible = h._net_kb; h.content.add_child(pad)
+	var pad := Control.new(); pad.position = Vector2(10 * u, (420 + dy) * u); pad.size = Vector2(cw - 20 * u, 4 * 44 * u); pad.visible = h._net_kb; h.content.add_child(pad)
 	var padv = h._lbl("لوحة أرقام: اكتب عنوان المضيف ثم انضمام", 11, Color(1, 1, 1, 0.55)); padv.position = Vector2(0, 0); padv.size = Vector2(cw - 20 * u, 20 * u); pad.add_child(padv)
 	var keys := ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"]
 	var kw := (cw - 20 * u - 2 * 8 * u) / 3.0
@@ -40,18 +55,18 @@ static func build(h, cw: float, ch: float) -> void:
 			h._net_kb = true; pad.visible = true
 			DisplayServer.virtual_keyboard_show(ip.text, Rect2(ip.global_position, ip.size), DisplayServer.KEYBOARD_TYPE_NUMBER_DECIMAL, 15))
 	var bh := 40.0 * u
-	var host_b = h._btn("استضافة", 15, Color(0.20, 0.55, 0.32)); host_b.position = Vector2(10 * u, 184 * u); host_b.size = Vector2((cw - 26 * u) * 0.5, bh)
+	var host_b = h._btn("استضافة", 15, Color(0.20, 0.55, 0.32)); host_b.position = Vector2(10 * u, (184 + dy) * u); host_b.size = Vector2((cw - 26 * u) * 0.5, bh)
 	host_b.pressed.connect(func(): net.host(); h.open_app("net")); h.content.add_child(host_b)
-	var join_b = h._btn("انضمام", 15, Color(0.20, 0.42, 0.62)); join_b.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 184 * u); join_b.size = Vector2((cw - 26 * u) * 0.5, bh)
+	var join_b = h._btn("انضمام", 15, Color(0.20, 0.42, 0.62)); join_b.position = Vector2(16 * u + (cw - 26 * u) * 0.5, (184 + dy) * u); join_b.size = Vector2((cw - 26 * u) * 0.5, bh)
 	join_b.pressed.connect(func():
-		h._net_ip = ip.text; DisplayServer.virtual_keyboard_hide(); net.join(ip.text.strip_edges()); h.open_app("net")); h.content.add_child(join_b)
-	var out_b = h._btn("خروج", 14, Color(1, 1, 1, 0.14)); out_b.position = Vector2(10 * u, 232 * u); out_b.size = Vector2((cw - 26 * u) * 0.5, bh)
+		h._net_ip = ip.text; h._net_fail = false; DisplayServer.virtual_keyboard_hide(); net.join(ip.text.strip_edges()); h.open_app("net")); h.content.add_child(join_b)
+	var out_b = h._btn("خروج", 14, Color(1, 1, 1, 0.14)); out_b.position = Vector2(10 * u, (232 + dy) * u); out_b.size = Vector2((cw - 26 * u) * 0.5, bh)
 	out_b.pressed.connect(func(): net.leave(); h.open_app("net")); h.content.add_child(out_b)
-	var rf = h._btn("تحديث", 14, Color(1, 1, 1, 0.14)); rf.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 232 * u); rf.size = Vector2((cw - 26 * u) * 0.5, bh)
+	var rf = h._btn("تحديث", 14, Color(1, 1, 1, 0.14)); rf.position = Vector2(16 * u + (cw - 26 * u) * 0.5, (232 + dy) * u); rf.size = Vector2((cw - 26 * u) * 0.5, bh)
 	rf.pressed.connect(func(): if net != null and not live: net.scan(); h.open_app("net")); h.content.add_child(rf)
 	if not live:
 		# quick connect: rooms seen on this network, tap one to join
-		var hy: float = 280.0
+		var hy: float = 280.0 + dy
 		var found = h._lbl(("غرف قريبة (%d):" % net.hosts.size()) if net.hosts.size() > 0 else "لا توجد غرف قريبة بعد… (اضغط تحديث)", 12, Color(1, 1, 1, 0.7))
 		found.position = Vector2(10 * u, hy * u); found.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(found)
 		hy += 28.0
