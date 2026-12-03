@@ -24,6 +24,7 @@ func build() -> void:
 		_flat("SeaBed_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -3.0, sm)
 		_flat("Sea_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -0.35, wm)
 	_highway()
+	_west()
 	_mountains()
 	for t in cfg.tunnels: _tunnel(t)
 	_perimeter()
@@ -74,7 +75,10 @@ func _mountains() -> void:
 	var cores: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mountains.json"))["cores"]
 	var body := StaticBody3D.new(); body.name = "ZoneMountainBody"; add_child(body)
 	var ff = get_parent().get("far_field")
-	for r in cfg.mountains:
+	var rows: Array = cfg.mountains.duplicate()
+	var wz = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_zone_v3.json"))
+	for m in wz.mountains: rows.append([m.model, m.x, m.z, m.yaw])
+	for r in rows:
 		var ps = load("res://assets/models/mountains/%s.glb" % r[0])
 		if ps == null: continue
 		var inst: Node3D = (ps as PackedScene).instantiate()
@@ -116,3 +120,34 @@ func _tunnel(t: Dictionary) -> void:
 	for i in xs.size():
 		for j in 2: mm.set_instance_transform(i * 2 + j, Transform3D(Basis.IDENTITY, Vector3(xs[i], h - 0.3, z + (-5.0 if j == 0 else 5.0))))
 	var lm := MultiMeshInstance3D.new(); lm.multimesh = mm; lm.material_override = lamp; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)
+
+# West zone v3 (Hotaru provisional placement, data/west_zone_v3.json): roads with raised sidewalks and lot massing boxes, built with the far-field helpers into 80 m chunk meshes.
+func _west() -> void:
+	var wz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_zone_v3.json"))
+	var zf = preload("res://world/farfield.gd").new()
+	zf.all_roads = wz.roads
+	var chunks := {}
+	for r in wz.roads: zf._road(chunks, r, float(wz.road_w), float(wz.sidewalk))
+	for l in wz.lots: zf._lot(chunks, l)
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	var ff = get_parent().get("far_field")
+	for ck in chunks:
+		var c: Dictionary = chunks[ck]
+		var mi := MeshInstance3D.new(); mi.name = "WestChunk_%d_%d" % [ck.x, ck.y]
+		mi.mesh = c.st.commit(); mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.position = c.origin
+		add_child(mi)
+		if ff != null: ff.far_nodes.append([mi, 1.5])
+		if c.body.get_child_count() > 0:
+			c.body.position = c.origin; add_child(c.body)
+		else: c.body.free()
+	for r in wz.reserved:
+		if String(r.kind) == "Park": _flat("WestPark_" + String(r.id), r.rect[0], r.rect[1], r.rect[2], r.rect[3], 0.02, _park_mat())
+	zf.free()
+
+var _pm: StandardMaterial3D
+func _park_mat() -> StandardMaterial3D:
+	if _pm == null:
+		_pm = StandardMaterial3D.new(); _pm.albedo_color = Color(0.36, 0.62, 0.34); _pm.roughness = 1.0
+	return _pm
