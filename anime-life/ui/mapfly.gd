@@ -30,7 +30,7 @@ var _icons := {}
 const ICON_PX := 30.0
 var excl: Array = []   # controls that must not start the stick or look (read by touch.gd)
 
-const CORE := Rect2(-125.0, -142.0, 250.0, 160.0)
+const CORE := Rect2(-125.0, -190.0, 365.0, 208.0)   # x -125..240, z -190..18: covers the east extension
 const CPX := 0.3
 const LAND := Color("#a9cf8d")
 const ROAD := Color("#4b505c")

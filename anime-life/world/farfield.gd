@@ -39,7 +39,8 @@ const MODELS := [
 	["sea_pier_40m", -80.0, -205.0, 0.0, false], ["sea_pier_40m", -80.0, -245.0, 0.0, false]]
 const RoadFx = preload("res://world/roadfx.gd")
 var core: Array
-const CORE_CUT := [-112.0, 112.0, -112.0, 6.0]
+const CORE_CUT := [-112.0, 240.0, -186.0, 14.0]   # the playable town after the east extension (x 112..240, z -186..14): the far field leaves that ground, roads and lots to the district
+const PLAY_MASK := [-112.0, 240.0, -186.0, 14.0]
 var all_roads: Array = []
 
 func build() -> void:
@@ -50,7 +51,9 @@ func build() -> void:
 	var chunks := {}
 	all_roads = d.roads
 	for r in d.roads: _road(chunks, r, float(d.road_w), float(d.sidewalk))
-	for l in d.lots: _lot(chunks, l)
+	for l in d.lots:
+		if _in_play(l): continue   # the east extension takes this ground over from the far field
+		_lot(chunks, l)
 	_alleys(chunks)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
@@ -256,6 +259,9 @@ func _boxc(c: Dictionary, x0: float, x1: float, z0: float, z1: float, hgt: float
 	if collide:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(x1 - x0, hgt, z1 - z0); cs.shape = bs
 		cs.position = Vector3((x0 + x1) / 2.0, hgt / 2.0, (z0 + z1) / 2.0) - o; (c.body as StaticBody3D).add_child(cs)
+
+func _in_play(l: Array) -> bool:
+	return not (l[3] <= PLAY_MASK[0] or l[2] >= PLAY_MASK[1] or l[5] <= PLAY_MASK[2] or l[4] >= PLAY_MASK[3])
 
 func _lot(chunks: Dictionary, l: Array) -> void:
 	var dist: String = l[1]
@@ -869,6 +875,7 @@ func _restaurant_colliders() -> void:
 func _labels(d: Dictionary) -> void:
 	var cen := {}
 	for l in d.lots:
+		if _in_play(l): continue
 		var e: Array = cen.get(l[1], [0.0, 0.0, 0])
 		e[0] += (l[2] + l[3]) / 2.0; e[1] += (l[4] + l[5]) / 2.0; e[2] += 1; cen[l[1]] = e
 	for k in cen:
