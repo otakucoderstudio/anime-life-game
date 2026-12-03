@@ -1209,42 +1209,6 @@
    "x": -440.0,
    "z": 640.0,
    "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_ridge_60",
-   "x": -440.0,
-   "z": 190.0,
-   "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_shoulder_40",
-   "x": -505.0,
-   "z": 190.0,
-   "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_shoulder_40",
-   "x": -375.0,
-   "z": 190.0,
-   "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_ridge_60",
-   "x": -440.0,
-   "z": 280.0,
-   "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_shoulder_40",
-   "x": -505.0,
-   "z": 280.0,
-   "yaw": 0.0
-  },
-  {
-   "model": "mtn_massif_shoulder_40",
-   "x": -375.0,
-   "z": 280.0,
-   "yaw": 0.0
   }
  ]
 }

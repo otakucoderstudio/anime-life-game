@@ -8,7 +8,7 @@ func _initialize():
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i in 12: await process_frame
 	var ok := true
-	for spot in [["west", Vector3(-540, 0, 300)], ["east", Vector3(650, 0, 300)], ["south", Vector3(50, 0, 450)], ["west_hw", Vector3(-600, 0, 235)], ["east_hw", Vector3(650, 0, 235)], ["west_coast", Vector3(-540, 0, -180)], ["west_town", Vector3(-600, 0, -112)], ["tunnel_w", Vector3(-430, 0, 235)], ["tunnel_e", Vector3(540, 0, 235)], ["range_w", Vector3(-600, 0, 400)]]:
+	for spot in [["west", Vector3(-600, 0, 330)], ["east", Vector3(650, 0, 300)], ["south", Vector3(50, 0, 450)], ["west_hw", Vector3(-600, 0, 235)], ["east_hw", Vector3(650, 0, 235)], ["west_coast", Vector3(-540, 0, -180)], ["west_town", Vector3(-600, 0, -112)], ["tunnel_w", Vector3(-430, 0, 235)], ["tunnel_e", Vector3(540, 0, 235)], ["range_w", Vector3(-600, 0, 400)]]:
 		var f: float = _floor(m, spot[1], 5.0 if String(spot[0]).begins_with("tunnel") else 50.0); var good: bool = f > -0.2 and f < 0.3
 		print("ZN ", spot[0], " floor ", snappedf(f, 0.01), " ", "ok" if good else "BAD"); ok = ok and good
 		m.get_node("Player").teleport(spot[1] + Vector3(0, 0.3, 0))
