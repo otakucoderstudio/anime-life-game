@@ -24,6 +24,8 @@ func build() -> void:
 		_flat("SeaBed_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -3.0, sm)
 		_flat("Sea_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -0.35, wm)
 	_highway()
+	_mountains()
+	for t in cfg.tunnels: _tunnel(t)
 	_perimeter()
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
@@ -66,3 +68,51 @@ func _perimeter() -> void:
 	for s in specs:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(s[2], hh, s[3]); cs.shape = bs
 		cs.position = Vector3(s[0], hh * 0.5 - 20.0, s[1]); b.add_child(cs)
+
+# stopgap mountain ranges: Hotaru pieces (same models and core colliders as the south barrier), no shadows, far visibility range like the core ones
+func _mountains() -> void:
+	var cores: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mountains.json"))["cores"]
+	var body := StaticBody3D.new(); body.name = "ZoneMountainBody"; add_child(body)
+	var ff = get_parent().get("far_field")
+	for r in cfg.mountains:
+		var ps = load("res://assets/models/mountains/%s.glb" % r[0])
+		if ps == null: continue
+		var inst: Node3D = (ps as PackedScene).instantiate()
+		inst.name = "ZMtn_%s_%d_%d" % [r[0], int(r[1]), int(r[2])]; inst.position = Vector3(r[1], 0.0, r[2]); inst.rotation_degrees.y = float(r[3])
+		add_child(inst)
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if ff != null: ff.far_nodes.append([g, 4.0])
+		var core: Dictionary = cores[r[0]]
+		var bs := BoxShape3D.new(); bs.size = Vector3(core.size[0], core.size[1], core.size[2])
+		var cs := CollisionShape3D.new(); cs.shape = bs
+		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(core.center[0], core.center[1], core.center[2]))
+		body.add_child(cs)
+	if ff != null: ff.apply_quality()
+
+# PLACEHOLDER tunnel through a range: two rock walls and a roof slab (boxes), concrete portal frames at both ends, ceiling lamps. Replace with Hotaru's highway_tunnel_20 / portal GLBs.
+func _tunnel(t: Dictionary) -> void:
+	var x0: float = t.x0; var x1: float = t.x1; var z: float = t.z; var w: float = t.w; var h: float = t.h; var rh: float = t.rock_h
+	var rock := StandardMaterial3D.new(); rock.albedo_color = Color(0.42, 0.45, 0.40); rock.roughness = 1.0
+	var conc := StandardMaterial3D.new(); conc.albedo_color = Color(0.62, 0.62, 0.60); conc.roughness = 0.9
+	var lamp := StandardMaterial3D.new(); lamp.albedo_color = Color(1.0, 0.85, 0.5); lamp.emission_enabled = true; lamp.emission = Color(1.0, 0.8, 0.45); lamp.emission_energy_multiplier = 1.5
+	var body := StaticBody3D.new(); body.name = "TunnelBody_%d" % int(x0); add_child(body)
+	var side := 22.0   # rock block beside the road, from the road edge outward
+	var parts := [
+		[x0, x1, z - w / 2.0 - side, z - w / 2.0, 0.0, rh, rock], [x0, x1, z + w / 2.0, z + w / 2.0 + side, 0.0, rh, rock],
+		[x0, x1, z - w / 2.0, z + w / 2.0, h, rh, rock],
+		[x0, x0 + 1.5, z - w / 2.0, z + w / 2.0, h - 0.8, h, conc], [x1 - 1.5, x1, z - w / 2.0, z + w / 2.0, h - 0.8, h, conc],
+	]
+	for p in parts:
+		var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(p[1] - p[0], p[5] - p[4], p[3] - p[2]); mi.mesh = bm; mi.material_override = p[6]
+		mi.position = Vector3((p[0] + p[1]) / 2.0, (p[4] + p[5]) / 2.0, (p[2] + p[3]) / 2.0); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = bm.size; cs.shape = bs; cs.position = mi.position; body.add_child(cs)
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+	var bl := BoxMesh.new(); bl.size = Vector3(0.6, 0.15, 2.0); mm.mesh = bl
+	var xs := []; var x := x0 + 10.0
+	while x < x1 - 5.0:
+		xs.append(x); x += 20.0
+	mm.instance_count = xs.size() * 2
+	for i in xs.size():
+		for j in 2: mm.set_instance_transform(i * 2 + j, Transform3D(Basis.IDENTITY, Vector3(xs[i], h - 0.3, z + (-5.0 if j == 0 else 5.0))))
+	var lm := MultiMeshInstance3D.new(); lm.multimesh = mm; lm.material_override = lamp; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lm)

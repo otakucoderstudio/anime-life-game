@@ -155,6 +155,7 @@ func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
+	if r.has("w"): w = float(r.w)   # per-road width (highway 24 m)
 	var h := w / 2.0
 	var segs := [Vector2(minf(r.a, r.b), maxf(r.a, r.b))]
 	var along_x: bool = r.axis == "x"
