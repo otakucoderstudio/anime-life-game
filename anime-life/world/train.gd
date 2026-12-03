@@ -11,15 +11,25 @@ const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
 
+var cfg := {}         # optional override: {"x":, "path": [[z, y], ...], "stop":, "gate_z": [lo, hi]}
 var z := 150.5        # leading end of the set
 var dir := -1.0       # -1 runs north (toward the hall), +1 runs south
 var dwell := 0.0
 var crossing: Node = null
 var _cars: Array = []
 var _armed := true    # false after stopping at the platform until the set clears it
+var _path: Array = PATH
+var _x := X
+var _stop := STOP_Z
+var _gate: Array = GATE_Z
 
 func build() -> void:
 	crossing = get_parent().get("crossing")
+	if cfg.has("path"): _path = cfg.path
+	if cfg.has("x"): _x = float(cfg.x)
+	if cfg.has("stop"): _stop = float(cfg.stop)
+	if cfg.has("gate_z"): _gate = cfg.gate_z
+	z = _path[_path.size() - 1][0]; dir = -1.0
 	_make_car(0, Color(0.87, 0.88, 0.89), true)
 	_make_car(1, Color(0.87, 0.88, 0.89), false)
 	_place()
@@ -49,12 +59,12 @@ func _add(car: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
 	car.add_child(mi)
 
 func _y_at(pz: float) -> float:
-	for i in range(PATH.size() - 1):
-		var a: Array = PATH[i]; var b: Array = PATH[i + 1]
+	for i in range(_path.size() - 1):
+		var a: Array = _path[i]; var b: Array = _path[i + 1]
 		if pz >= a[0] and pz <= b[0]:
 			var t: float = (pz - a[0]) / (b[0] - a[0])
 			return lerpf(a[1], b[1], t)
-	return PATH[PATH.size() - 1][1]
+	return _path[_path.size() - 1][1]
 
 func _place() -> void:
 	var y := _y_at(z)
@@ -62,16 +72,16 @@ func _place() -> void:
 	for i in _cars.size():
 		var c := _cars[i] as Node3D
 		var cz: float = z - dir * (CAR_L / 2.0 + float(i) * (CAR_L + CAR_GAP))
-		c.position = Vector3(X, _y_at(cz) - y, cz - z)   # keep the node at the leading end so y differences stay local
+		c.position = Vector3(0.0, _y_at(cz) - y, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
-	position = Vector3(X, y, z)
+	position = Vector3(_x, y, z)
 	_update_gates()
 
 func _update_gates() -> void:
-	if crossing == null: return
+	if crossing == null or _gate.is_empty(): return
 	var rear: float = z - dir * (2.0 * CAR_L + CAR_GAP)
 	var lo: float = minf(z, rear); var hi: float = maxf(z, rear)
-	crossing.set_crossing_closed(lo < GATE_Z[1] and hi > GATE_Z[0])
+	crossing.set_crossing_closed(lo < _gate[1] and hi > _gate[0])
 
 # one tick of the service; public so tests can drive it without waiting in real time
 func step(dt: float) -> void:
@@ -82,15 +92,15 @@ func step(dt: float) -> void:
 		return
 	var nz: float = z + dir * SPEED * dt
 	# platform stop: hold at S2 while the set is heading north, and again on the way back south
-	if _armed and ((dir < 0.0 and z > STOP_Z and nz <= STOP_Z) or (dir > 0.0 and z < STOP_Z and nz >= STOP_Z)):
-		z = STOP_Z; dwell = DWELL; _armed = false
+	if _armed and ((dir < 0.0 and z > _stop and nz <= _stop) or (dir > 0.0 and z < _stop and nz >= _stop)):
+		z = _stop; dwell = DWELL; _armed = false
 		_place()
 		return
 	z = nz
-	if dir < 0.0 and z <= PATH[0][0]:
-		z = PATH[0][0]; dir = 1.0
-	elif dir > 0.0 and z >= PATH[PATH.size() - 1][0]:
-		z = PATH[PATH.size() - 1][0]; dir = -1.0
+	if dir < 0.0 and z <= _path[0][0]:
+		z = _path[0][0]; dir = 1.0
+	elif dir > 0.0 and z >= _path[_path.size() - 1][0]:
+		z = _path[_path.size() - 1][0]; dir = -1.0
 	_place()
 
 func _process(dt: float) -> void:
