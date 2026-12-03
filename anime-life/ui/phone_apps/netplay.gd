@@ -3,7 +3,7 @@ extends RefCounted
 # Holding hands and carrying live here too: a row per connected friend, and a request from a friend waits here for an answer.
 # what the panel draws from: an incoming request, who we are linked to, how many friends are on. A change means redraw.
 static func _sig(net) -> String:
-	return "%s|%d|%s|%d|%d" % [str(net.req_in), int(net.link_with), String(net.link_mode), net.avatars.size(), int(net.req_out)]
+	return "%s|%d|%s|%d|%d|%s" % [str(net.req_in), int(net.link_with), String(net.link_mode), net.avatars.size(), int(net.req_out), net.race_state()]
 
 static func build(h, cw: float, ch: float) -> void:
 	h._title("لعب محلي", cw)
