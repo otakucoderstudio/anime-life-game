@@ -29,6 +29,7 @@ func build() -> void:
 	for t in cfg.tunnels:
 		if t.get("placeholder", true): _tunnel(t)
 	_west_tunnel()
+	_harbour()
 	_perimeter()
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
@@ -210,6 +211,13 @@ func _house(hx: Dictionary, wz: Dictionary, l: Array) -> void:
 			[(-X - g) / 2.0, z0 + t / 2.0, X - g, t], [(X + g) / 2.0, z0 + t / 2.0, X - g, t]]:
 		_hbox(body, xf, Vector3(bx[0], H / 2.0, bx[1]), Vector3(bx[2], H, bx[3]))
 	_hbox(body, xf, Vector3(0.0, 0.125, (z0 + z1) / 2.0), Vector3(X * 2.0 - 0.6, 0.25, z1 - z0 - 0.6))   # interior floor (top y 0.25)
+	if k == "c" and wz.houses.has("stairs_c"):   # Hotaru stair data: one ramp up the 15 treads, second-floor slab with the stair hole left open
+		var sc: Dictionary = wz.houses.stairs_c
+		_ramp(body, xf, Vector3(sc.from[0], sc.from[1], sc.from[2]), Vector3(sc.to[0], sc.to[1], sc.to[2]), float(sc.width))
+		var st: float = sc.slab_top; var sx: float = sc.slab_x; var sz: float = sc.slab_z; var hx1: float = sc.hole_x1; var hz0: float = sc.hole_z[0]; var hz1: float = sc.hole_z[1]
+		_hbox(body, xf, Vector3((hx1 + sx) / 2.0, st - 0.1, 0.0), Vector3(sx - hx1, 0.2, sz * 2.0))
+		_hbox(body, xf, Vector3((-sx + hx1) / 2.0, st - 0.1, (-sz + hz0) / 2.0), Vector3(sx + hx1, 0.2, hz0 + sz))
+		_hbox(body, xf, Vector3((-sx + hx1) / 2.0, st - 0.1, (hz1 + sz) / 2.0), Vector3(sx + hx1, 0.2, sz - hz1))
 
 func _hbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = sz; cs.shape = bs
@@ -226,3 +234,25 @@ func _houses_end(hx: Dictionary) -> void:
 		var mmi := MultiMeshInstance3D.new(); mmi.name = "WestHouses_" + k; mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mmi)
 		if ff != null: ff.far_nodes.append([mmi, 1.5])
+
+# thin box slab along a ramp line (local from/to + width), top surface on the line
+func _ramp(body: StaticBody3D, xf: Transform3D, a: Vector3, b: Vector3, w: float) -> void:
+	var d := b - a
+	var bas := Basis.looking_at(d.normalized(), Vector3.UP)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(w, 0.12, d.length()); cs.shape = bs
+	cs.transform = xf * Transform3D(bas, (a + b) * 0.5 - bas.y * 0.06); body.add_child(cs)
+
+# Hotaru fishing harbour v2 (data/west_harbour_v2.json): quay on the shore, colliders for deck and structures only (no water colliders), land ramp and steps as ramps.
+func _harbour() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_harbour_v2.json"))
+	var ps = load("res://assets/models/harbour/%s.glb" % d.model)
+	if ps == null: return
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(d.yaw))), Vector3(d.pos[0], d.pos[1], d.pos[2]))
+	var inst: Node3D = (ps as PackedScene).instantiate(); inst.name = "WestHarbour"; inst.transform = xf; add_child(inst)
+	var ff = get_parent().get("far_field")
+	for g in inst.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if ff != null: ff.far_nodes.append([g, 3.0])
+	var body := StaticBody3D.new(); body.name = "WestHarbourBody"; add_child(body)
+	for b in d.colliders: _hbox(body, xf, Vector3(b.c[0], b.c[1], b.c[2]), Vector3(b.s[0], b.s[1], b.s[2]))
+	for r in d.ramps: _ramp(body, xf, Vector3(r.from[0], r.from[1], r.from[2]), Vector3(r.to[0], r.to[1], r.to[2]), float(r.width))
