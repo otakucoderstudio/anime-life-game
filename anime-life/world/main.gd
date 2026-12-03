@@ -10,6 +10,7 @@ var far_field: Node3D
 var daynight: Node
 var crossing: Node = null
 var train: Node3D
+var train_north: Node3D
 var night_lights: Node3D
 var env: Environment
 var sun: DirectionalLight3D
@@ -76,6 +77,10 @@ func _ready():
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
 	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
 	var rt := preload("res://world/train.gd").new(); rt.name = "Train"; add_child(rt); rt.build(); train = rt
+	# north leg service: x 18, tunnel -> S1 hall -> jog straight, stopping at the S1 platform (no level crossing up there)
+	var rt2 := preload("res://world/train.gd").new(); rt2.name = "TrainNorth"
+	rt2.cfg = {"x": 18.0, "path": [[-104.0, -5.55], [-47.0, -5.55]], "stop": -67.0, "gate_z": []}
+	add_child(rt2); rt2.build(); train_north = rt2
 	# zones.gd owns the outer perimeter (core edge is open to the W/E/S zones)
 	_build_outdoor_benches()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
