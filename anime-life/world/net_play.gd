@@ -208,12 +208,13 @@ func _follow(dt: float) -> void:
 
 func _spawn(id: int) -> void:
 	var n := Node3D.new(); n.name = "Remote_%d" % id
-	var mi := MeshInstance3D.new(); var cap := CapsuleMesh.new(); cap.radius = 0.3; cap.height = 1.7
+	var mi := MeshInstance3D.new(); mi.name = "Body"; var cap := CapsuleMesh.new(); cap.radius = 0.3; cap.height = 1.7
 	mi.mesh = cap; mi.position.y = 0.85
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.92, 0.42, 0.28) if id % 2 == 1 else Color(0.30, 0.60, 0.95)
+	var m := StandardMaterial3D.new(); m.albedo_color = player_colour(id)
 	mi.material_override = m; n.add_child(mi)
-	var lb := Label3D.new(); lb.text = "لاعب %d" % id; lb.position.y = 2.05; lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lb.font_size = 48; lb.pixel_size = 0.005; lb.no_depth_test = false; n.add_child(lb)
+	# the name plate: the name the player chose in their phone, not a number (item 1)
+	var lb := Label3D.new(); lb.name = "Name"; lb.text = player_name(id); lb.position.y = 2.05; lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.font_size = 48; lb.pixel_size = 0.005; lb.no_depth_test = false; lb.outline_size = 10; n.add_child(lb)
 	add_child(n)
 	if player != null: n.global_position = player.global_position
 	avatars[id] = n
@@ -275,9 +276,15 @@ func _play_at(kind: String, pos: Vector3) -> void:
 	add_child(p); p.global_position = pos
 	p.finished.connect(p.queue_free); p.play()
 
-# who is who: every peer tells the others the name they chose in their phone settings, so the contacts app can list them
+# who is who: every peer tells the others the name they chose in their phone settings and the colour they picked,
+# so the contacts app can list them and the other players see the right name and colour over the avatar
 var names := {}      # peer id -> name
+var cols := {}       # peer id -> Color
 var my_name := ""    # set by the phone host when the app opens
+var my_col := Color(0.30, 0.60, 0.95)
+const PALETTE := [Color(0.30, 0.60, 0.95), Color(0.92, 0.42, 0.28), Color(0.36, 0.75, 0.45), Color(0.86, 0.72, 0.25),
+	Color(0.66, 0.42, 0.85), Color(0.90, 0.45, 0.66), Color(0.35, 0.78, 0.82), Color(0.85, 0.85, 0.88)]
+const PROFILE := "user://profile.json"
 func _on_peer(_id: int) -> void: _announce()
 func _on_connected() -> void: _announce()
 
@@ -285,16 +292,48 @@ func player_name(id: int) -> String:
 	var n: String = String(names.get(id, ""))
 	return n if n != "" else "لاعب %d" % id
 
+func player_colour(id: int) -> Color:
+	return cols.get(id, PALETTE[absi(id) % PALETTE.size()])
+
+# the colour is our own choice, kept on the phone so it survives a restart
+func set_colour(c: Color) -> void:
+	my_col = c; _save_profile(); _announce()
+
+func _save_profile() -> void:
+	var f := FileAccess.open(PROFILE, FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify({"name": my_name, "col": "#" + my_col.to_html(false)})); f.close()
+
+func _load_profile() -> void:
+	if not FileAccess.file_exists(PROFILE): return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PROFILE))
+	if typeof(d) != TYPE_DICTIONARY: return
+	if String(d.get("name", "")) != "": my_name = String(d["name"])
+	var hx: String = String(d.get("col", ""))
+	if hx.length() == 6 or hx.length() == 7: my_col = Color(hx)
+
+func _ready() -> void: _load_profile()
+
 func _announce() -> void:
 	if multiplayer.multiplayer_peer == null: return
-	for p in multiplayer.get_peers(): _name.rpc_id(p, multiplayer.get_unique_id(), my_name)
+	for p in multiplayer.get_peers(): _me.rpc_id(p, multiplayer.get_unique_id(), my_name, my_col)
+
+# the avatar's name plate and colour, kept right when a name or colour arrives after the avatar was spawned
+func _apply_look(id: int) -> void:
+	if not avatars.has(id): return
+	var n: Node3D = avatars[id]
+	var lb = n.get_node_or_null("Name")
+	if lb != null: lb.text = player_name(id)
+	var mi = n.get_node_or_null("Body")
+	if mi != null and mi.material_override != null: (mi.material_override as StandardMaterial3D).albedo_color = player_colour(id)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _name(who: int, nm: String) -> void:
-	names[who] = nm
+func _me(who: int, nm: String, col: Color) -> void:
+	names[who] = nm; cols[who] = col
 	if role == "host":
 		for p in multiplayer.get_peers():
-			if p != multiplayer.get_remote_sender_id(): _name.rpc_id(p, who, nm)
+			if p != multiplayer.get_remote_sender_id(): _me.rpc_id(p, who, nm, col)
+	_apply_look(who)
 
 # in-game call: ringing a player in the session shows the call screen on both phones (no real phone call)
 var call_req := 0    # a player ringing us

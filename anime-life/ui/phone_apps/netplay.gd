@@ -100,8 +100,14 @@ static func build(h, cw: float, ch: float) -> void:
 			oth.position = Vector2(10 * u, 382 * u); oth.size = Vector2(cw - 20 * u, 30 * u); oth.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(oth)
 		var rmn = h._lbl("اسم الغرفة: %s" % net.room, 11, Color(1, 1, 1, 0.5))
 		rmn.position = Vector2(10 * u, 414 * u); rmn.size = Vector2(cw - 20 * u, 22 * u); h.content.add_child(rmn)
-	var w = h._lbl("الأصدقاء المتصلون: %d" % (net.avatars.size()), 12, Color(1, 1, 1, 0.75))
-	w.position = Vector2(10 * u, 446 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
+	# your colour: what the others see over your avatar (item 1). Tapping a swatch sends it to everyone in the session.
+	var cyc: float = 444.0 * u
+	var cl = h._lbl("لون شخصيتك", 11, Color(1, 1, 1, 0.6)); cl.position = Vector2(10 * u, cyc + 4 * u); cl.size = Vector2(62 * u, 22 * u); h.content.add_child(cl)
+	for i in net.PALETTE.size():
+		var col: Color = net.PALETTE[i]
+		var picked: bool = col.to_html(false) == net.my_col.to_html(false)
+		var sw = h._btn("✓" if picked else "", 13, col, Color.WHITE); sw.position = Vector2((76 + i * 30) * u, cyc); sw.size = Vector2(26 * u, 26 * u)
+		sw.pressed.connect(func(): net.set_colour(col); h.open_app("net")); h.content.add_child(sw)
 	# a friend asked to hold hands or to carry: only we can accept it
 	if not net.req_in.is_empty():
 		var from_id: int = int(net.req_in["from"])
