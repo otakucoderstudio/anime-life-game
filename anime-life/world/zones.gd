@@ -285,7 +285,7 @@ func _forest() -> void:
 	for pl in d.placements:
 		var inst: Node3D = (ps as PackedScene).instantiate()
 		inst.name = "WestForest_%d_%d" % [int(pl[0]), int(pl[1])]
-		inst.position = Vector3(pl[0], 0.0, pl[1]); inst.rotation_degrees.y = float(pl[2])
+		inst.position = Vector3(pl[0], float(d.get("y", 0.0)), pl[1]); inst.rotation_degrees.y = float(pl[2])
 		add_child(inst)
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
