@@ -201,6 +201,14 @@ func _physics_process(_dt: float) -> void:
 	if car != null and inside_kind == "" and bus.state == "out" and car.tick(player, t, _dt): return
 	if car != null and car.state != "out": return
 	if bus != null and inside_kind == "" and bus.tick(player, t, _dt): return
+	# carriage emergency brake: stand at one of the handles in any car and the prompt offers to pull it
+	if train != null and not player.fly:
+		var ebh: Dictionary = train.nearest_eb(player.global_position, 2.0)
+		if not ebh.is_empty():
+			t.hint.text = ""
+			t.show_open("Emergency brake")
+			if t.take_open(): train.pull_eb(int(ebh.index))
+			return
 	if inside_kind == "":
 		var near: Dictionary = {}
 		for dr in doors:

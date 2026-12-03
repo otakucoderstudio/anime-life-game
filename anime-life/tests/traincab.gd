@@ -10,7 +10,7 @@ func _initialize():
 	var cab = m.train_cab
 	var ok := true
 	print("XX buttons ", cab._btns.size(), " icons ", cab._btns.map(func(b): return b.texture_normal != null))
-	ok = ok and cab._btns.size() == 8
+	ok = ok and cab._btns.size() == 10
 	for b in cab._btns:
 		ok = ok and b.texture_normal != null and b.texture_pressed != null
 	# inside the cab
@@ -45,6 +45,8 @@ func _initialize():
 	print("XX eb=", t.eb, " z ", z0, " -> ", t.z)
 	ok = ok and t.eb and absf(t.z - z0) < 0.001
 	cab._btns[3].emit_signal("toggled", false)
+	t.dwell = 0.0
+	t._armed = false
 	t.step(1.0)
 	ok = ok and absf(t.z - z0) > 0.001
 	# outside the cab
