@@ -109,6 +109,10 @@ func _hall_colliders(body: StaticBody3D, zc: float, half: float, hole_in := [], 
 	var rr := [[x0, x1, zc - half, zc + half]] if not roof_hole else [[x0, x1, zc - half, hole[2]], [x0, x1, hole[3], zc + half], [x0, hole[0], hole[2], hole[3]], [hole[1], x1, hole[2], hole[3]]]
 	for r in rr:   # roof collider top at street level (the visual roof pokes 0.5 m above it)
 		_box(body, Vector3((r[0] + r[1]) / 2.0, rail_y + 5.3, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.5, r[3] - r[2]))   # top y 0.0 = street level (was -0.55)
+	# the south end is capped until the next rail PR continues the tunnel south: without it a player who walks
+	# past the end of the platform drops out of the hall into nothing (Marwan: "لما تنزل تحت")
+	var zs: float = zc + half - 0.125
+	_box(body, Vector3((x0 + x1) / 2.0, rail_y + 2.5, zs), Vector3(x1 - x0, 5.6, 0.25))
 	var zn: float = zc - half + 0.125
 	_box(body, Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.5, zn), Vector3(xt - 3.0 - x0, 5.0, 0.25))
 	_box(body, Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.5, zn), Vector3(x1 - xt - 3.0, 5.0, 0.25))
