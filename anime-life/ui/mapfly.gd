@@ -202,8 +202,8 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 	mapc = Control.new(); mapc.size = frame.size; mapc.mouse_filter = Control.MOUSE_FILTER_STOP; mapc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mapc.draw.connect(_draw_view.bind(mapc)); mapc.gui_input.connect(_map_input); frame.add_child(mapc)
 	_me()
-	var names := [["+", false, 0], ["-", false, 1], ["أنا", true, 2], ["الكل", true, 3], ["طيران", true, 4]]
-	var bw := (box.x - 12 * u - 4 * u * 4) / 5.0; var by := box.y - 46 * u
+	var names := [["+", false, 0], ["-", false, 1], ["أنا", true, 2], ["الكل", true, 3], ["سباق", true, 5], ["طيران", true, 4]]
+	var bw := (box.x - 12 * u - 4 * u * 5) / 6.0; var by := box.y - 46 * u
 	for i in names.size():
 		var b := _pbtn(String(names[i][0]), bool(names[i][1]), accent.darkened(0.3) if i < 4 else accent.darkened(0.05), 15 if i < 2 else 13)
 		b.position = Vector2(6 * u + i * (bw + 4 * u), by); b.size = Vector2(bw, 38 * u); parent.add_child(b)
@@ -213,6 +213,9 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 			2: b.pressed.connect(func(): _me(); mapc.queue_redraw())
 			3: b.pressed.connect(func(): _fit_view(mapc); mapc.queue_redraw())
 			4: b.pressed.connect(func(): _set_fly(true); on_fly.call())
+			5: b.pressed.connect(func():
+				var n2 := _net()
+				if n2 != null and n2.on: n2.race_start(); mapc.queue_redraw())
 	mapc.queue_redraw()
 
 func _set_fly(on: bool) -> void:
@@ -286,6 +289,7 @@ func _draw_view(c: Control) -> void:
 	c.draw_circle(pp, (13.0 + 5.0 * pulse) * _pu, Color(0.2, 0.55, 1.0, 0.22))
 	_arrow(c, pp, yaw, 9.0 * _pu)
 	_draw_players(c)
+	_draw_race(c)
 	# compass
 	var cp := Vector2(c.size.x - 22 * _pu, 22 * _pu)
 	c.draw_circle(cp, 14 * _pu, Color(1, 1, 1, 0.85)); c.draw_string(ThemeDB.fallback_font, cp + Vector2(-5, 5) * _pu, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * _pu), Color("#c0354f"))
@@ -336,6 +340,20 @@ func _draw_players(c: Control) -> void:
 		c.draw_rect(box, Color(0.09, 0.09, 0.13, 0.9), true)
 		c.draw_rect(box, Color(1, 1, 1, 0.35), false, 1.5)
 		c.draw_string(ThemeDB.fallback_font, box.position + Vector2(0, 25 * _pu), "اضغط مرة أخرى للانتقال إلى %s" % nm, HORIZONTAL_ALIGNMENT_CENTER, bw, int(12 * _pu), Color.WHITE)
+
+# the mini-game target while a race is running: the fountain, ringed, with the countdown or the winner
+func _draw_race(c: Control) -> void:
+	var net := _net()
+	if net == null or net.race.is_empty() or not bool(net.race.get("on", false)): return
+	var tgt: Vector3 = net.race["target"]
+	var sp := _w2s(Vector2(tgt.x, tgt.z), c)
+	var rr := 11.0 * _pu
+	c.draw_arc(sp, rr, 0.0, TAU, 28, Color("#ffd23f"), 3.0)
+	c.draw_circle(sp, rr * 0.35, Color("#ffd23f"))
+	var line: String = net.race_state()
+	if line != "":
+		c.draw_string_outline(ThemeDB.fallback_font, sp + Vector2(14, 5) * _pu, line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), 4, Color("#2b2b33"))
+		c.draw_string(ThemeDB.fallback_font, sp + Vector2(14, 5) * _pu, line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), Color.WHITE)
 
 func _icon(n: String) -> Texture2D:
 	if not _icons.has(n):

@@ -146,6 +146,7 @@ func status() -> String:
 func _process(dt: float) -> void:
 	_poll_discovery(dt)
 	_tick_emotes(dt)
+	_tick_race()
 	if not on or peer == null: return
 	if role == "client":
 		var el: float = Time.get_ticks_msec() / 1000.0 - _join_t0
@@ -409,6 +410,73 @@ func say_emoji(name: String) -> void:
 	if emoji_tex.has(name): say(EMOJI_MARK + name)
 static func emoji_of(text: String) -> String:
 	return text.substr(1) if text.begins_with(EMOJI_MARK) else ""
+
+# mini-game: a race to the park fountain. Anyone can start it, everyone counts down together,
+# the first player within reach of the fountain wins and everybody is told who won. Small on purpose.
+const RACE_COUNT := 3.0     # seconds of countdown before the run starts
+const RACE_REACH := 4.5     # how close counts as arrived
+var race := {}              # {on, from, target, t0, winner} while a race is running
+func race_target() -> Vector3:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/district.json"))
+	if typeof(d) == TYPE_DICTIONARY and d.has("park") and d["park"].has("fountain"):
+		var f: Array = d["park"]["fountain"]
+		return Vector3(float(f[0]), 0.0, float(f[1]))
+	return Vector3(34.5, 0.0, -10.5)
+
+func race_start() -> void:
+	if not on: return
+	var t := race_target()
+	_begin_race(multiplayer.get_unique_id(), t)
+	if multiplayer.multiplayer_peer == null: return
+	if role == "host": _race.rpc(multiplayer.get_unique_id(), t)
+	else: _race.rpc_id(1, multiplayer.get_unique_id(), t)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _race(who: int, target: Vector3) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _race.rpc_id(p, who, target)
+	_begin_race(who, target)
+
+func _begin_race(who: int, target: Vector3) -> void:
+	race = {"on": true, "from": who, "target": target, "t0": Time.get_ticks_msec() / 1000.0, "winner": 0}
+	msg = "سباق إلى النافورة!"
+	if avatars.has(who): _show_said(who, "سباق!")
+
+func race_state() -> String:
+	if race.is_empty() or not bool(race.get("on", false)): return ""
+	if int(race.get("winner", 0)) != 0: return "فاز %s" % player_name(int(race["winner"]))
+	var el: float = Time.get_ticks_msec() / 1000.0 - float(race.get("t0", 0.0))
+	if el < RACE_COUNT: return "استعد… %d" % int(ceil(RACE_COUNT - el))
+	return "انطلق! اذهب إلى النافورة"
+
+func _tick_race() -> void:
+	if race.is_empty() or not bool(race.get("on", false)) or player == null: return
+	if int(race.get("winner", 0)) != 0: return
+	var el: float = Time.get_ticks_msec() / 1000.0 - float(race.get("t0", 0.0))
+	if el < RACE_COUNT: return
+	var tgt: Vector3 = race["target"]
+	if Vector2(player.global_position.x - tgt.x, player.global_position.z - tgt.z).length() > RACE_REACH: return
+	var me: int = multiplayer.get_unique_id()
+	_win_race(me)
+	if multiplayer.multiplayer_peer == null: return
+	if role == "host": _race_win.rpc(me)
+	else: _race_win.rpc_id(1, me)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _race_win(who: int) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _race_win.rpc_id(p, who)
+	_win_race(who)
+
+func _win_race(who: int) -> void:
+	if race.is_empty() or int(race.get("winner", 0)) != 0: return
+	race["winner"] = who
+	msg = "فاز %s في السباق" % player_name(who)
+	if avatars.has(who): _show_said(who, "فزت!")
 
 # quick chat: a short phrase or an emoji, shown above the sender's head for a few seconds and kept in the panel log
 signal said(who: int, text: String)
