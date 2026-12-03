@@ -1,6 +1,8 @@
 extends Node
 # Local multiplayer over a LAN or a phone hotspot (Godot ENet, UDP 7777). The host creates the server, the friend joins by IP.
 # Nothing runs until the player opens the phone app and presses host or join, so single player is untouched when it is off.
+# Grab / carry: one link at a time. "hand" = hold hands and follow, "carry" = the other player is lifted and rides along.
+# A link only exists after the other player accepts it in their own phone, so nobody can grab somebody who did not agree.
 const PORT := 7777
 var player: CharacterBody3D
 var peer: ENetMultiplayerPeer
@@ -8,8 +10,13 @@ var on := false
 var role := ""          # "host" or "client"
 var msg := "غير مفعّل"
 var avatars := {}       # peer id -> Node3D
-var targets := {}       # peer id -> [Vector3, yaw]
+var targets := {}       # peer id -> [Vector3, yaw, link_with, link_mode]
 var _send_t := 0.0
+var link_with := 0      # peer id we are holding hands with or carrying / being carried by, 0 when free
+var link_mode := ""     # "hand" or "carry"
+var req_in := {}        # a request waiting for our answer: {"from": id, "mode": mode}
+var req_out := 0        # the peer we asked, 0 when we are not waiting
+var req_out_mode := ""
 
 func host() -> void:
 	leave()
@@ -31,6 +38,7 @@ func join(ip: String) -> void:
 
 func leave() -> void:
 	on = false; role = ""; msg = "غير مفعّل"
+	link_with = 0; link_mode = ""; req_in = {}; req_out = 0; req_out_mode = ""
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
@@ -51,15 +59,33 @@ func _process(dt: float) -> void:
 	for id in avatars.keys():
 		if not multiplayer.get_peers().has(id):
 			(avatars[id] as Node).queue_free(); avatars.erase(id); targets.erase(id)
+			if link_with == id: link_with = 0; link_mode = ""
+			if req_out == id: req_out = 0
+			if not req_in.is_empty() and int(req_in["from"]) == id: req_in = {}
+	_follow(dt)
 	_send_t += dt
 	if _send_t >= 0.1 and player != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		_send_t = 0.0
-		_state.rpc(multiplayer.get_unique_id(), player.global_position, player.yaw)
+		_state.rpc(multiplayer.get_unique_id(), player.global_position, player.yaw, link_with, link_mode)
 	for id in avatars:
 		if targets.has(id):
 			var a: Node3D = avatars[id]
 			a.global_position = a.global_position.lerp(targets[id][0], 0.35)
 			a.rotation.y = lerp_angle(a.rotation.y, targets[id][1], 0.35)
+
+# the link moves our own body: carried = lifted onto the carrier and moving with them, hand = pulled along when the gap grows
+func _follow(dt: float) -> void:
+	if player == null or link_with == 0 or not targets.has(link_with): return
+	var anchor: Vector3 = targets[link_with][0]
+	if link_mode == "carry":
+		player.global_position = anchor + Vector3(0, 1.85, 0)
+		player.velocity = Vector3.ZERO
+	elif link_mode == "hand":
+		var d: float = player.global_position.distance_to(anchor)
+		if d > 2.0:
+			var toward: Vector3 = anchor + (player.global_position - anchor).normalized() * 1.5
+			player.global_position = player.global_position.lerp(toward, 0.25)
+			player.velocity = Vector3.ZERO
 
 func _spawn(id: int) -> void:
 	var n := Node3D.new(); n.name = "Remote_%d" % id
@@ -73,11 +99,65 @@ func _spawn(id: int) -> void:
 	if player != null: n.global_position = player.global_position
 	avatars[id] = n
 
+# ask another player to hold hands or to carry them; they answer in their own phone before anything happens
+func ask(target: int, mode: String) -> void:
+	if not on or target == 0: return
+	req_out = target; req_out_mode = mode; msg = "في انتظار موافقة لاعب %d" % target
+	if role == "host": _ask.rpc_id(target, target, mode)
+	else: _ask.rpc_id(1, target, mode)
+
+func answer(ok: bool) -> void:
+	if req_in.is_empty(): return
+	var from: int = int(req_in["from"]); var mode: String = String(req_in["mode"])
+	req_in = {}
+	if ok:
+		link_with = from; link_mode = mode; msg = "ماسك لاعب %d" % from
+	else:
+		msg = "رفضت طلب لاعب %d" % from
+	if role == "host": _ans.rpc_id(from, ok, mode)
+	else: _ans.rpc_id(1, from, ok, mode)
+
+func release() -> void:
+	req_out = 0
+	if link_with == 0: return
+	var other: int = link_with
+	link_with = 0; link_mode = ""
+	if on:
+		if role == "host": _rel.rpc_id(other)
+		else: _rel.rpc_id(1, other)
+
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func _state(src: int, pos: Vector3, yaw: float) -> void:
-	targets[src] = [pos, yaw]
+func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
+	targets[src] = [pos, yaw, lw, lm]
 	if role == "host":
 		var from := multiplayer.get_remote_sender_id()
 		for p in multiplayer.get_peers():
-			if p != from: _state.rpc_id(p, src, pos, yaw)
+			if p != from: _state.rpc_id(p, src, pos, yaw, lw, lm)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask(target: int, mode: String) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host" and target != multiplayer.get_unique_id():
+		_ask.rpc_id(target, target, mode); return
+	req_in = {"from": from, "mode": mode}
+	msg = "طلب من لاعب %d" % from
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ans(peer_id: int, ok: bool, mode: String) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host" and peer_id != multiplayer.get_unique_id():
+		_ans.rpc_id(peer_id, from, ok, mode); return
+	if ok and req_out == from:
+		link_with = from; link_mode = mode; msg = "ماسك لاعب %d" % from
+	elif req_out == from:
+		msg = "رفض لاعب %d" % from
+	req_out = 0
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rel(target: int) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host" and target != multiplayer.get_unique_id():
+		_rel.rpc_id(target, from); return
+	if link_with == from:
+		link_with = 0; link_mode = ""
