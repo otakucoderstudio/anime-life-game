@@ -1,5 +1,5 @@
 {
- "note": "Hotaru west tunnel pack v2 (re-import of her tunnel pack v2: cover 104 m wide, new colliders) (software-built, not Blender/Godot-tested by her). Placement: portal faces outward, cover x -540..-340 over the 24 m road, checkpoint just west of the west mouth (it is 25.6 m wide so it cannot sit inside the 24 m tunnel). Colliders are her v3 boxes. Checkpoint boom_arm colliders dropped so the barriers are passable (the arms are still drawn closed until Hotaru ships an open variant).",
+ "note": "Hotaru west tunnel pack v2 (re-import of her tunnel pack v2: cover 104 m wide, new colliders) (software-built, not Blender/Godot-tested by her). Placement: portal faces outward, cover x -540..-340 over the 24 m road, checkpoint just west of the west mouth (it is 25.6 m wide so it cannot sit inside the 24 m tunnel). Colliders are her v3 boxes. Checkpoint boom_arm colliders dropped so the barriers are passable (the arms are still drawn closed until Hotaru ships an open variant). Cover colliders: the height-field column over the bore (core_-12.56_12.56) ran from y 0 to the mass top and filled the tunnel. Its base is lifted to 6.5, the underside of highway_tunnel_20's ceiling box (6.506..7.202), per Hotaru's cover fix. Same box count, same widths and tops, nothing else changed.",
  "placements": [
   [
    "highway_tunnel_portal",
@@ -1050,12 +1050,12 @@
    {
     "c": [
      0.0,
-     6.16,
+     9.41,
      0.0
     ],
     "s": [
      25.12,
-     12.32,
+     5.82,
      50
     ],
     "id": "core_-12.56_12.56"
@@ -1221,12 +1221,12 @@
    {
     "c": [
      0.0,
-     3.77,
+     7.02,
      0.0
     ],
     "s": [
      25.12,
-     7.54,
+     1.04,
      50
     ],
     "id": "core_-12.56_12.56"
