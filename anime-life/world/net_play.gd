@@ -26,6 +26,7 @@ var _disc_t := 0.0
 var failed := false     # the last join attempt timed out or was refused
 var _join_addr := ""    # the address of that attempt, for the message
 var _join_t0 := 0.0
+var _carry_fly := false   # we turned the player's fly mode on to be carried, so turn it off again on release
 
 func host() -> void:
 	leave()
@@ -51,7 +52,7 @@ func join(ip: String) -> void:
 	_stop_discovery()
 
 func leave() -> void:
-	on = false; role = ""; msg = "غير مفعّل"; failed = false
+	on = false; role = ""; msg = "غير مفعّل"; failed = false; _unfly()
 	link_with = 0; link_mode = ""; req_in = {}; req_out = 0; req_out_mode = ""
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
@@ -154,7 +155,7 @@ func _process(dt: float) -> void:
 	for id in avatars.keys():
 		if not multiplayer.get_peers().has(id):
 			(avatars[id] as Node).queue_free(); avatars.erase(id); targets.erase(id)
-			if link_with == id: link_with = 0; link_mode = ""
+			if link_with == id: link_with = 0; link_mode = ""; _unfly()
 			if req_out == id: req_out = 0
 			if not req_in.is_empty() and int(req_in["from"]) == id: req_in = {}
 	_follow(dt)
@@ -162,7 +163,17 @@ func _process(dt: float) -> void:
 	if _send_t >= 0.1 and player != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		_send_t = 0.0
 		_state.rpc(multiplayer.get_unique_id(), player.global_position, player.yaw, link_with, link_mode)
+	_place_avatars()
+
+# where the other players are drawn: their own reported position, except the body we are carrying, which we place ourselves
+func _place_avatars() -> void:
 	for id in avatars:
+		if link_mode == "carry" and int(id) == link_with and player != null:
+			var a2: Node3D = avatars[id]
+			var fwd := Vector3(-sin(player.yaw), 0.0, -cos(player.yaw))
+			a2.global_position = a2.global_position.lerp(player.global_position + fwd * 0.8 + Vector3(0, 1.2, 0), 0.5)
+			a2.rotation.y = player.yaw + PI
+			continue
 		if targets.has(id):
 			var a: Node3D = avatars[id]
 			a.global_position = a.global_position.lerp(targets[id][0], 0.35)
@@ -173,7 +184,12 @@ func _follow(dt: float) -> void:
 	if player == null or link_with == 0 or not targets.has(link_with): return
 	var anchor: Vector3 = targets[link_with][0]
 	if link_mode == "carry":
-		player.global_position = anchor + Vector3(0, 1.85, 0)
+		# carried: in front of the carrier and a little high, so the carrier can see us and it reads as being carried.
+		# fly mode only turns off gravity and our own collision, so the body holds the pose instead of sagging
+		if player.has_method("set_fly") and not player.fly:
+			player.set_fly(true); _carry_fly = true
+		var yaw: float = targets[link_with][1]
+		player.global_position = anchor + Vector3(-sin(yaw), 0.0, -cos(yaw)) * 0.8 + Vector3(0, 1.2, 0)
 		player.velocity = Vector3.ZERO
 	elif link_mode == "hand":
 		var d: float = player.global_position.distance_to(anchor)
@@ -212,11 +228,16 @@ func answer(ok: bool) -> void:
 	if role == "host": _ans.rpc_id(from, ok, mode)
 	else: _ans.rpc_id(1, from, ok, mode)
 
+func _unfly() -> void:
+	if _carry_fly and player != null and player.has_method("set_fly"):
+		player.set_fly(false)
+	_carry_fly = false
+
 func release() -> void:
 	req_out = 0
 	if link_with == 0: return
 	var other: int = link_with
-	link_with = 0; link_mode = ""
+	link_with = 0; link_mode = ""; _unfly()
 	if on:
 		if role == "host": _rel.rpc_id(other)
 		else: _rel.rpc_id(1, other)
@@ -255,4 +276,4 @@ func _rel(target: int) -> void:
 	if role == "host" and target != multiplayer.get_unique_id():
 		_rel.rpc_id(target, from); return
 	if link_with == from:
-		link_with = 0; link_mode = ""
+		link_with = 0; link_mode = ""; _unfly()
