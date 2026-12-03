@@ -335,6 +335,21 @@ func _me(who: int, nm: String, col: Color) -> void:
 			if p != multiplayer.get_remote_sender_id(): _me.rpc_id(p, who, nm, col)
 	_apply_look(who)
 
+# footsteps: the walker sends the surface, everyone else plays it at that player's avatar (world/footsteps.gd)
+signal stepped(who: int, surf: String)
+func step(surf: String) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	if role == "host": _step.rpc(multiplayer.get_unique_id(), surf)
+	else: _step.rpc_id(1, multiplayer.get_unique_id(), surf)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _step(who: int, surf: String) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _step.rpc_id(p, who, surf)
+	stepped.emit(who, surf)
+
 # in-game call: ringing a player in the session shows the call screen on both phones (no real phone call)
 var call_req := 0    # a player ringing us
 var call_with := 0   # who we are on a call with

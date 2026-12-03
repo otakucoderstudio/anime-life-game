@@ -105,6 +105,7 @@ func _ready():
 	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
 	player.name = "Player"
 	add_child(player)
+	var fst = load("res://world/footsteps.gd").new(); fst.name = "Footsteps"; fst.player = player; fst.net = np; add_child(fst)
 	district.player_ref = player
 	player.global_position = Vector3(0, 0.1, 0)
 	var TouchScript = load("res://ui/touch.gd")
