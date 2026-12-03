@@ -572,39 +572,15 @@ var _call_with := ""
 var _call_t := 0.0
 var _call_t0 := 0
 var _call_lbl: Label = null
-func _call_log() -> Array:
-	if FileAccess.file_exists("user://calls.json"):
-		var d = JSON.parse_string(FileAccess.get_file_as_string("user://calls.json"))
-		if d is Array: return d
-	return []
-func end_call() -> void:
-	if _call_with == "": return
-	var log := _call_log(); log.append([_call_with, int(_call_t), _hm()])
-	var f := FileAccess.open("user://calls.json", FileAccess.WRITE)
-	if f != null: f.store_string(JSON.stringify(log.slice(maxi(0, log.size() - 20))))
-	_call_with = ""; _call_lbl = null
-	if _app == "calls": open_app("calls")
-func _calls(cw: float, ch: float) -> void:
-	_title("الاتصال", cw)
-	if _call_with != "":
-		var nl := _lbl(_call_with, 24, Color.WHITE); nl.position = Vector2(0, ch * 0.22); nl.size = Vector2(cw, 44 * _u); content.add_child(nl)
-		_call_lbl = _lbl("00:00", 18, Color(1, 1, 1, 0.8), false); _call_lbl.position = Vector2(0, ch * 0.22 + 52 * _u); _call_lbl.size = Vector2(cw, 30 * _u); content.add_child(_call_lbl)
-		var en := _btn("إنهاء", 16, Color(0.8, 0.2, 0.25)); en.position = Vector2(cw * 0.2, ch - 90 * _u); en.size = Vector2(cw * 0.6, 48 * _u); en.pressed.connect(end_call); content.add_child(en)
-		return
-	var y := 52.0 * _u
-	for t in THREADS["messages"]:
-		var nm: String = t[1]
-		var b := _btn(nm, 15, Color(1, 1, 1, 0.1)); b.position = Vector2(10 * _u, y); b.size = Vector2(cw - 20 * _u, 44 * _u)
-		b.pressed.connect(func(): _call_with = nm; _call_t = 0.0; _call_t0 = Time.get_ticks_msec(); open_app("calls")); content.add_child(b); y += 50 * _u
-	var rl := _lbl("آخر المكالمات", 13, Color(1, 1, 1, 0.7)); rl.position = Vector2(0, y + 6 * _u); rl.size = Vector2(cw, 24 * _u); content.add_child(rl); y += 34 * _u
-	var log := _call_log(); log.reverse()
-	for e in log.slice(0, 5):
-		var ll := _lbl("%s  %s  %02d:%02d" % [String(e[0]), String(e[2]), int(e[1]) / 60, int(e[1]) % 60], 12, Color(1, 1, 1, 0.85)); ll.position = Vector2(0, y); ll.size = Vector2(cw, 24 * _u); content.add_child(ll); y += 26 * _u
+func _call_log() -> Array: return CALLS.call_log(self)
+func end_call() -> void: CALLS.end(self)
+func _calls(cw: float, ch: float) -> void: CALLS.build(self, cw, ch, THREADS["messages"])
 
 # Music: the player picks a folder on the phone (folder browser inside the phone screen), the app lists its mp3/ogg files and plays them.
 # Android needs READ_MEDIA_AUDIO (declared in export_presets.cfg, asked when the app opens). Formats Godot 4.3 can decode at runtime: mp3 and ogg vorbis (not m4a, flac, wav, aac).
 const MUSIC := preload("res://ui/phone_apps/music.gd")
 const NET := preload("res://ui/phone_apps/netplay.gd")
+const CALLS := preload("res://ui/phone_apps/calls.gd")
 var mus := MUSIC.new()   # music app module (ui/phone_apps/music.gd)
 func music_tracks() -> Array: return mus.music_tracks()
 func music_play() -> void: mus.music_play()
