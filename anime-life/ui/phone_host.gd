@@ -4,7 +4,7 @@ extends CanvasLayer
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"]]
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"], ["net", "لعب محلي"]]
 const WALL := preload("res://ui/phone_apps/wallpaper.gd")
 var _fs := 1.0          # font scale (Settings)
 var _wp_browse := ""
@@ -312,6 +312,7 @@ func open_app(a: String) -> void:
 	elif a == "weather": EXTRA.weather(self, cw, ch)
 	elif a == "calendar": EXTRA.calendar(self, cw, ch)
 	elif a == "contacts": EXTRA.contacts(self, cw, ch)
+	elif a == "net": NET.build(self, cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
@@ -602,6 +603,7 @@ func _calls(cw: float, ch: float) -> void:
 # Music: the player picks a folder on the phone (folder browser inside the phone screen), the app lists its mp3/ogg files and plays them.
 # Android needs READ_MEDIA_AUDIO (declared in export_presets.cfg, asked when the app opens). Formats Godot 4.3 can decode at runtime: mp3 and ogg vorbis (not m4a, flac, wav, aac).
 const MUSIC := preload("res://ui/phone_apps/music.gd")
+const NET := preload("res://ui/phone_apps/netplay.gd")
 var mus := MUSIC.new()   # music app module (ui/phone_apps/music.gd)
 func music_tracks() -> Array: return mus.music_tracks()
 func music_play() -> void: mus.music_play()
