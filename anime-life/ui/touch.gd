@@ -9,8 +9,10 @@ const SMALL_D := 88.0
 signal quality_pressed
 signal sit_pressed
 signal sleep_pressed
+signal dance_pressed
 var sitbtn: Button   # HUD: Sit (anywhere) / Stand
 var slpbtn: Button   # HUD: Sleep (anywhere)
+var dncbtn: Button   # HUD: Dance, shown only while standing in the dance car
 var move := Vector2.ZERO
 var _look := Vector2.ZERO
 var _stick_id := -1
@@ -57,6 +59,10 @@ func _ready() -> void:
 	pbtn = _art_button("btn_phone", SMALL_D); pbtn.pressed.connect(func(): if phone_host != null: phone_host.open() elif extra != null and not extra.full: extra._open_map()); add_child(pbtn)   # opens the phone host (ui/phone_host.gd); its map shell opens the real map
 	qbtn = Button.new(); qbtn.custom_minimum_size = Vector2(240, 70)
 	qbtn.add_theme_font_size_override("font_size", 22); qbtn.pressed.connect(func(): quality_pressed.emit()); add_child(qbtn)
+	dncbtn = Button.new(); dncbtn.text = "Dance"; dncbtn.focus_mode = Control.FOCUS_NONE
+	dncbtn.custom_minimum_size = Vector2(112, 60); dncbtn.size = Vector2(112, 60); dncbtn.add_theme_font_size_override("font_size", 22)
+	dncbtn.visible = false
+	dncbtn.pressed.connect(func(): dance_pressed.emit()); add_child(dncbtn)
 	for spec in [["Sit", "sit"], ["Sleep", "sleep"]]:
 		var hb := Button.new(); hb.text = spec[0]; hb.focus_mode = Control.FOCUS_NONE; hb.custom_minimum_size = Vector2(112, 60); hb.size = Vector2(112, 60); hb.add_theme_font_size_override("font_size", 22)
 		var sg: String = spec[1]; hb.pressed.connect(func(): (sit_pressed if sg == "sit" else sleep_pressed).emit()); add_child(hb)
@@ -87,7 +93,7 @@ func _layout() -> void:
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
 	btn.position = Vector2(s.x - BTN_D - 30, 24)
 	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
-	sitbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90)
+	sitbtn.position = Vector2(s.x - 380, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); dncbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90)
 	sbtn.position = Vector2(s.x - 100 - 40, s.y * 0.5 - 20)
 	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
 	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)

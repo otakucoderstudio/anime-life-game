@@ -120,6 +120,7 @@ func _ready():
 	player.global_position = Vector3(0, 0.1, 0)
 	var TouchScript = load("res://ui/touch.gd")
 	var tc = TouchScript.new()
+	tc.dance_pressed.connect(dance_pressed)
 	tc.name = "Touch"
 	add_child(tc)
 	player.touch = tc
@@ -158,11 +159,33 @@ func _stats():
 	get_tree().quit()
 
 const OPEN_R := 1.6   # an Open button appears this close to a door; nothing opens until it is tapped
+
+# Dance car: the Dance button appears while the player stands in the dance car. The first tap starts the default
+# track (techno_128, Marwan's pick) with the first dance loop; each tap after that moves to the next track, and
+# walking out of the car stops the music and the dance.
+var _dancing := false
+func _tick_dance() -> void:
+	var t = player.touch
+	var near: bool = train != null and not player.fly and train.in_dance_car(player.global_position)
+	t.dncbtn.visible = near
+	if _dancing and (not near or train == null):
+		_dancing = false
+		train.stop_music()
+		player.dancing = ""
+func dance_pressed() -> void:
+	if train == null: return
+	if _dancing:
+		train.next_song()
+		return
+	_dancing = true
+	train.play_song(0)
+	player.dancing = str(train.DANCE_CLIPS[train.dance_clip])   # the local player is first person: this is what the other player sees, sent by the net layer
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	var t = player.touch
 	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
 	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere (first person only)
+	_tick_dance()
 	t.sitbtn.text = "Stand" if player.sitting else "Sit"
 	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
 	var want := false

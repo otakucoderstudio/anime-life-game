@@ -4,11 +4,12 @@ extends Node3D
 const FEMALE := "res://assets/models/chars/player_female_v2.glb"
 const MALE := "res://assets/models/chars/player_male_v3.glb"
 const MALE_V5 := "res://assets/models/chars/player_male_v5.glb"
-const HERO := "res://assets/models/chars/player_hero_v3.glb"   # Hotaru hero v3, textured face (albedo x COLOR_0 works in Godot import)
+const HERO := "res://assets/models/chars/player_hero_v3_dance.glb"   # Hotaru hero v3 plus the three dance clips (same 18-bone rig), textured face
 const USE_MALE := true
 var ap: AnimationPlayer
 var current := ""
 var wave_left := 0.0
+var dancing := ""      # dance clip playing, empty when not dancing
 
 func setup(_scale_factor: float = 1.0) -> bool:
 	var which := OS.get_environment("AL_PLAYER")   # default hero v3; v5 and v3 stay selectable for tests
@@ -19,9 +20,10 @@ func setup(_scale_factor: float = 1.0) -> bool:
 	var inst: Node3D = ps.instantiate(); hold.add_child(inst)
 	ap = inst.find_child("AnimationPlayer", true, false)
 	if ap == null: return false
+	for n in ["idle", "walk", "run", "dance_bounce", "dance_sway", "dance_spin"]:
+		if ap.has_animation(n): ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for n in ["idle", "walk", "run"]:
 		if not ap.has_animation(n): return false
-		ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_play("idle")
@@ -33,8 +35,20 @@ func _play(n: String) -> void:
 	ap.play(n, 0.15)
 
 # speed in m/s, called every physics frame by the player
+# Dance clips: Hotaru dance loops v1, keyed on the same rig, looped here. Walking out of the floor stops them.
+func dance(clip: String) -> void:
+	if ap == null or not ap.has_animation(clip): return
+	dancing = clip
+	ap.play(clip, 0.2)
+
+func stop_dance() -> void:
+	if dancing == "": return
+	dancing = ""
+	_play("idle")
+
 func animate(speed: float, _dt: float) -> void:
 	if ap == null: return
+	if dancing != "": return
 	if speed > 5.5: _play("run")
 	elif speed > 0.3: _play("walk")
 	else: _play("idle")
