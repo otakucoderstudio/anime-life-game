@@ -23,5 +23,11 @@ func _initialize():
 		for hy in [0.6, 1.1, 1.7]:
 			var hit2: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-580, hy, 235 + lz), Vector3(-550, hy, 235 + lz)))
 			if not hit2.is_empty(): print("ZN checkpoint lane blocked z ", 235 + lz, " y ", hy, " at x ", hit2.position.x); ok = false
+	# harbour: deck top 1.0, ramp reaches the land at y 0; sea-side edge keeps the deck at 1.0
+	var dk: float = _floor(m, Vector3(-600, 0, -185)); print("ZN harbour deck y ", dk); ok = ok and absf(dk - 1.0) < 0.1
+	var rp: float = _floor(m, Vector3(-572, 0, -166), 5.0); print("ZN harbour ramp mid y ", rp); ok = ok and rp > 0.25 and rp < 0.45
+	var sp: float = _floor(m, Vector3(-577.2, 0, -164.5), 5.0); print("ZN harbour steps mid y ", sp); ok = ok and sp > 0.35 and sp < 0.65
+	var rf: float = _floor(m, Vector3(-572, 0, -162.5), 5.0); print("ZN harbour ramp foot y ", rf); ok = ok and rf > -0.1 and rf < 0.2
+	var dq: float = _floor(m, Vector3(-588, 0, -180)); print("ZN harbour deck mid y ", dq); ok = ok and absf(dq - 1.0) < 0.1
 	print("ZN ", "PASS" if ok else "FAIL")
 	quit()
