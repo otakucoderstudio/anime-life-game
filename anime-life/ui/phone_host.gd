@@ -325,11 +325,15 @@ func _home(cw: float, ch: float) -> void:
 		var tk := _btn("Take it (free)", 13, _accent.darkened(0.2), Color.WHITE, false); tk.position = Vector2(cw * 0.25, ch - 44 * _u); tk.size = Vector2(cw * 0.5, 36 * _u); tk.pressed.connect(take_trial); content.add_child(tk)
 	elif own_name != "":
 		var tl1 := _lbl(own_name, 12, Color(1, 1, 1, 0.8), false); tl1.position = Vector2(0, 86 * _u); tl1.size = Vector2(cw, 20 * _u); content.add_child(tl1)
+	var np := get_tree().root.find_child("NetPlay", true, false)
+	var pend: bool = np != null and np.on and not np.req_in.is_empty()
 	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var th := tw * 1.05
 	var top := 110.0 * _u
 	for i in APPS.size():
 		var r := i / cols; var c := i % cols
-		var b := _btn(APPS[i][1], 12, _accent.darkened(0.45))
+		var lbl_txt: String = APPS[i][1]
+		if String(APPS[i][0]) == "net" and pend: lbl_txt = "لعب محلي (طلب)"
+		var b := _btn(lbl_txt, 12, _accent.darkened(0.45))
 		b.add_theme_stylebox_override("normal", _sb(_accent.darkened(0.45), 18 * _u, 2 * _u, _accent)); b.add_theme_stylebox_override("hover", _sb(_accent.darkened(0.35), 18 * _u, 2 * _u, _accent)); b.add_theme_stylebox_override("pressed", _sb(_accent, 18 * _u, 2 * _u, Color.WHITE))
 		b.position = Vector2(m + c * (tw + m), top + r * (th + m)); b.size = Vector2(tw, th)
 		var id: String = APPS[i][0]; b.pressed.connect(func(): open_app(id)); content.add_child(b)
@@ -338,7 +342,7 @@ func _home(cw: float, ch: float) -> void:
 			b.text = ""; b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0), 18 * _u)); b.add_theme_stylebox_override("hover", _sb(Color(1, 1, 1, 0.08), 18 * _u)); b.add_theme_stylebox_override("pressed", _sb(Color(1, 1, 1, 0.18), 18 * _u))
 			var tr := TextureRect.new(); tr.texture = load(ip); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var isz := minf(tw - 4 * _u, tw * 0.8 * _icon_scale); tr.position = Vector2((tw - isz) * 0.5, 2 * _u); tr.size = Vector2(isz, isz); b.add_child(tr)
-			var tl := _lbl(APPS[i][1], 12, Color.WHITE); tl.mouse_filter = Control.MOUSE_FILTER_IGNORE; tl.position = Vector2(0, isz + 2 * _u); tl.size = Vector2(tw, th - isz - 2 * _u); tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(tl)
+			var tl := _lbl(lbl_txt, 12, Color.WHITE); tl.mouse_filter = Control.MOUSE_FILTER_IGNORE; tl.position = Vector2(0, isz + 2 * _u); tl.size = Vector2(tw, th - isz - 2 * _u); tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(tl)
 
 func _title(t: String, cw: float) -> void:
 	var l := _lbl(t, 20, Color.WHITE); l.position = Vector2(0, 4 * _u); l.size = Vector2(cw, 34 * _u); content.add_child(l)
@@ -443,6 +447,7 @@ var _th_view := ""
 var _net_ip := ""     # address typed in the local play panel; the panel rebuilds, the text stays
 var _net_kb := false  # the in-phone number pad is open
 var _net_fail := false # the panel was already redrawn once for the join failure
+var _net_sig := ""     # what the local play panel last drew, so a request from a friend can redraw it
 func _th_file(a: String) -> String: return "user://chat_%s.json" % a
 func _th_load(a: String) -> Dictionary:
 	if FileAccess.file_exists(_th_file(a)):

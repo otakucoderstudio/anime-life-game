@@ -21,6 +21,7 @@ var path: Array = []    # global points for a scripted walk
 var yaw_from := 0.0
 var yaw_to := 0.0
 var seat_i := -2        # -1 = driver, >= 0 index in d.seats
+var rider: CharacterBody3D = null   # the player sitting in a seat, pinned after physics so a moving bus cannot leave them behind
 var cool := 0.0
 var close_in := -1.0
 var sit_from := Vector3.ZERO
@@ -88,6 +89,20 @@ func _doors(open: bool) -> void:
 	if ap == null or not ap.has_animation("doors_open"): return
 	if open: ap.play("doors_open", -1, 1.0, false)
 	else: ap.play("doors_open", -1, -1.0, true)
+
+func _process(_dt: float) -> void:
+	if state != "seated" or rider == null or not is_instance_valid(rider) or st < SIT_T: return
+	var net = _net()
+	if net != null:
+		var drv: int = net.ride_driver(name)
+		if drv != 0 and drv != multiplayer.get_unique_id() and net.cars.has(name):
+			var cs: Array = net.cars[name]
+			global_position = global_position.lerp(cs[0], 0.6)
+			rotation.y = lerp_angle(rotation.y, cs[1], 0.6)
+	sit_to = to_global(sit_loc)
+	rider.cam.global_position = sit_to
+	rider.global_position = sit_to - Vector3(0, rider.EYE, 0)
+	rider.velocity = Vector3.ZERO
 
 func _net() -> Node:
 	var n := get_tree().root.find_child("NetPlay", true, false)
@@ -222,6 +237,7 @@ func _start_board(pl: CharacterBody3D, di: int) -> void:
 	_set_inside(true)
 
 func _start_alight(pl: CharacterBody3D, di: int) -> void:
+	rider = null
 	var c: Array = d.door_zones[di].center
 	var p0 := pl.global_position
 	path = [p0, to_global(Vector3(c[0], FLOOR_Y, c[2])), to_global(Vector3(c[0] + 1.1, 0.35, c[2])), to_global(Vector3(c[0] + 1.6, 0.35, c[2]))]
@@ -255,7 +271,7 @@ func _start_sit(pl: CharacterBody3D, si: int) -> void:
 	var n0 = _net()
 	if si == -1 and n0 != null and n0.ride_driver(name) not in [0, multiplayer.get_unique_id()]:
 		return   # a friend is already driving: the cab is theirs, sit as a passenger instead
-	seat_i = si; st = 0.0; cool = 0.5
+	seat_i = si; st = 0.0; cool = 0.5; rider = pl
 	var sp: Array = _seat_pos(si)
 	sit_from = pl.cam.global_position
 	sit_loc = Vector3(sp[1][0], sp[1][1], sp[1][2]); last_by = _yaw(); speed = 0.0; steer = 0.0
@@ -283,6 +299,7 @@ func _stand(pl: CharacterBody3D) -> void:
 	if hud != null and hud.active: _hud_on(false)
 	var net = _net()
 	if net != null: net.leave_ride(name)
+	rider = null
 	state = "in"; _lock(pl, false); pl.teleport(to_global(spot)); cool = 0.5
 
 func _hud_on(on: bool) -> void:

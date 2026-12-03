@@ -24,6 +24,7 @@ var fx: Node = null
 var state := "out"    # out, entering, driving
 const PASS := Vector3(-0.38, 0.5, 0.5)   # passenger seat, car-local (driver sits at x 0.38)
 var riding := false   # we are a passenger in a car somebody else drives
+var rider: CharacterBody3D = null   # the player sitting in our passenger seat
 var st := 0.0
 var speed := 0.0
 var steer := 0.0
@@ -58,6 +59,22 @@ func _yaw() -> float:
 
 func door_world() -> Vector3:
 	return to_global(Vector3(1.2, 0, -0.15))
+
+# The passenger is pinned here, after physics, from the car's current transform. Doing it only in tick() let the seat
+# outrun them at speed (the transform arrives 10 times a second and the car moves up to 1.6 m between packets).
+func _process(_dt: float) -> void:
+	if not riding or rider == null or not is_instance_valid(rider): return
+	var net = _net()
+	if net == null: return
+	if net.cars.has(name):
+		var cs: Array = net.cars[name]
+		global_position = global_position.lerp(cs[0], 0.6)
+		rotation.y = lerp_angle(rotation.y, cs[1], 0.6)
+	var eye: Vector3 = to_global(PASS) + Vector3(0, 0.62, 0)
+	rider.cam.global_position = eye
+	rider.global_position = eye - Vector3(0, rider.EYE, 0)
+	rider.velocity = Vector3.ZERO
+	rider.yaw = _yaw()
 
 func _net() -> Node:
 	var n := get_tree().root.find_child("NetPlay", true, false)
@@ -124,7 +141,7 @@ func _ride_along(pl: CharacterBody3D, t: Node, net) -> bool:
 		rotation.y = lerp_angle(rotation.y, cs[1], 0.5)
 	var seat: int = net.ride_seat(name, multiplayer.get_unique_id())
 	if seat > 0:
-		riding = true
+		riding = true; rider = pl
 		if not pl.ctl: _lock(pl, true)
 		var eye: Vector3 = to_global(PASS) + Vector3(0, 0.62, 0)
 		pl.cam.global_position = eye
@@ -148,7 +165,7 @@ func _ride_along(pl: CharacterBody3D, t: Node, net) -> bool:
 
 func _stand_up(pl: CharacterBody3D) -> void:
 	if not riding: return
-	riding = false
+	riding = false; rider = null
 	_lock(pl, false)
 	pl.teleport(to_global(Vector3(1.7, 0.1, -0.15)))
 
