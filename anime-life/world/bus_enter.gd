@@ -89,6 +89,10 @@ func _doors(open: bool) -> void:
 	if open: ap.play("doors_open", -1, 1.0, false)
 	else: ap.play("doors_open", -1, -1.0, true)
 
+func _net() -> Node:
+	var n := get_tree().root.find_child("NetPlay", true, false)
+	return n if n != null and n.on else null
+
 func _yaw() -> float:
 	return deg_to_rad(rotation_degrees.y)
 
@@ -111,6 +115,16 @@ func _seat_pos(i: int) -> Array:
 func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 	visible = pl.get_parent().district.visible
 	cool = maxf(0.0, cool - dt)
+	var net = _net()
+	if net != null:
+		var drv: int = net.ride_driver(name)
+		if drv != 0 and drv != multiplayer.get_unique_id() and net.cars.has(name):
+			# a friend drives the bus: follow their transform, our passengers ride along because the seats are bus-local
+			var cs: Array = net.cars[name]
+			global_position = global_position.lerp(cs[0], 0.5)
+			rotation.y = lerp_angle(rotation.y, cs[1], 0.5)
+		elif state == "seated" and seat_i == -1:
+			net.send_car(name, global_position, _yaw())   # we drive: tell the others where the bus is
 	if close_in > 0.0:
 		close_in -= dt
 		if close_in <= 0.0: _doors(false); close_in = -1.0
@@ -238,6 +252,9 @@ func _advance(pl: CharacterBody3D, dt: float) -> void:
 		cool = 0.5
 
 func _start_sit(pl: CharacterBody3D, si: int) -> void:
+	var n0 = _net()
+	if si == -1 and n0 != null and n0.ride_driver(name) not in [0, multiplayer.get_unique_id()]:
+		return   # a friend is already driving: the cab is theirs, sit as a passenger instead
 	seat_i = si; st = 0.0; cool = 0.5
 	var sp: Array = _seat_pos(si)
 	sit_from = pl.cam.global_position
@@ -246,6 +263,8 @@ func _start_sit(pl: CharacterBody3D, si: int) -> void:
 	yaw_from = pl.yaw; yaw_to = yaw_from + wrapf(_yaw() - yaw_from, -PI, PI)
 	_lock(pl, true); state = "seated"
 	close_in = -1.0
+	var net = _net()
+	if net != null: net.claim_ride(name, 0 if si == -1 else si + 1)   # seat 0 is the driver, passengers follow after
 	if si == -1 and hud != null: _hud_on(true)
 
 func _sit_move(pl: CharacterBody3D) -> void:
@@ -262,6 +281,8 @@ func _stand(pl: CharacterBody3D) -> void:
 	var spot := Vector3(0.0, FLOOR_Y + 0.05, sp[0][2]) if seat_i >= 0 else Vector3(0.0, FLOOR_Y + 0.05, -2.55)
 	speed = 0.0; steer = 0.0
 	if hud != null and hud.active: _hud_on(false)
+	var net = _net()
+	if net != null: net.leave_ride(name)
 	state = "in"; _lock(pl, false); pl.teleport(to_global(spot)); cool = 0.5
 
 func _hud_on(on: bool) -> void:
