@@ -440,6 +440,8 @@ const THREADS := {
 	"chat": [["class", "شلة المدرسة", ["يوكي: من سيذاكر معنا اليوم؟", "أنا معكم", "اليوم لا أستطيع", "من يريد الذهاب إلى الملعب؟"], ["هاروكا: ممتاز، نبدأ بعد الحصة.", "ريو: خسارة، غدا إن شاء الله.", "يوكي: الملعب! سأحضر الكرة."]]]
 }
 var _th_view := ""
+var _net_ip := ""     # address typed in the local play panel; the panel rebuilds, the text stays
+var _net_kb := false  # the in-phone number pad is open
 func _th_file(a: String) -> String: return "user://chat_%s.json" % a
 func _th_load(a: String) -> Dictionary:
 	if FileAccess.file_exists(_th_file(a)):
