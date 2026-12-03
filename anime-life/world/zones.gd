@@ -26,7 +26,9 @@ func build() -> void:
 	_highway()
 	_west()
 	_mountains()
-	for t in cfg.tunnels: _tunnel(t)
+	for t in cfg.tunnels:
+		if t.get("placeholder", true): _tunnel(t)
+	_west_tunnel()
 	_perimeter()
 
 func _flat(nm: String, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> void:
@@ -151,3 +153,24 @@ func _park_mat() -> StandardMaterial3D:
 	if _pm == null:
 		_pm = StandardMaterial3D.new(); _pm.albedo_color = Color(0.36, 0.62, 0.34); _pm.roughness = 1.0
 	return _pm
+
+# Hotaru west tunnel pack v1 (data/west_tunnel_v1.json): portals, 8 modules, 4 mountain cover pieces and the checkpoint, with her v3 box colliders.
+func _west_tunnel() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_tunnel_v1.json"))
+	var body := StaticBody3D.new(); body.name = "WestTunnelBody"; add_child(body)
+	var ff = get_parent().get("far_field")
+	for pl in d.placements:
+		var ps = load("res://assets/models/highway/%s.glb" % pl[0])
+		if ps == null: continue
+		var inst: Node3D = (ps as PackedScene).instantiate()
+		inst.name = "WT_%s_%d" % [pl[0], int(pl[1])]
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(pl[3]))), Vector3(pl[1], 0.0, pl[2]))
+		inst.transform = xf; add_child(inst)
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if ff != null: ff.far_nodes.append([g, 4.0 if String(pl[0]).begins_with("mtn") else 2.0])
+		for b in d.colliders.get(pl[0], []):
+			var bs := BoxShape3D.new(); bs.size = Vector3(b.s[0], b.s[1], b.s[2])
+			var cs := CollisionShape3D.new(); cs.shape = bs
+			cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.c[0], b.c[1], b.c[2])); body.add_child(cs)
+	if ff != null: ff.apply_quality()
