@@ -54,6 +54,10 @@ var dance_clip := 0                    # index into DANCE_CLIPS
 # demand, so they follow the set wherever it is.
 var _seats: Array = []                 # [{car: int, local: Vector3, yaw: float, kind: String}]
 var _berths: Array = []                # same, from sleep_anchors
+var _ebs: Array = []                   # per-car emergency brake handles, same idea
+var _gangways: Array = []              # per-car gangway doorways, closed while coupled and open while uncoupled
+var detached: Array = []               # cars cut off from the set, kept on the rails with their own collider
+var gangway_open := false              # gangway doors follow the coupling: shut while coupled
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
 var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
 var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
@@ -296,10 +300,100 @@ func _load_anchors() -> void:
 			var sp: Array = s2.get("sit_point", [])
 			if sp.size() == 3:
 				_seats.append({"car": i, "local": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "yaw": float(s2.get("yaw", 0.0)), "kind": str(s2.get("kind", ""))})
+		for s2 in c.get("emergency_brakes", []):
+			var ep: Array = s2.get("pos", [])
+			if ep.size() == 3:
+				_ebs.append({"car": i, "local": Vector3(float(ep[0]), float(ep[1]), float(ep[2])), "radius": float(s2.get("radius", 0.4)), "pulled": false})
 		for s2 in c.get("sleep_anchors", []):
 			var sp: Array = s2.get("sleep_point", s2.get("sit_point", []))
 			if sp.size() == 3:
 				_berths.append({"car": i, "local": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "yaw": float(s2.get("yaw", 0.0)), "kind": str(s2.get("kind", ""))})
+
+# Nearest emergency brake handle in a car, in world space.
+func nearest_eb(p: Vector3, reach := 2.0) -> Dictionary:
+	var best := {}
+	var bd := reach
+	for a2 in _ebs:
+		var i: int = int(a2.car)
+		if i >= _cars.size(): continue
+		var wp: Vector3 = (_cars[i] as Node3D).to_global(a2.local)
+		var d: float = Vector2(wp.x - p.x, wp.z - p.z).length()
+		if d < bd:
+			bd = d
+			best = {"pos": wp, "car": i, "index": _ebs.find(a2), "dist": d}
+	return best
+
+func eb_count() -> int:
+	return _ebs.size()
+
+# Pull a carriage emergency brake: the set stops, exactly like the cab handle, and the handle stays pulled until
+# the driver resets it from the cab.
+func pull_eb(index: int) -> void:
+	if index < 0 or index >= _ebs.size(): return
+	_ebs[index].pulled = true
+	set_emergency_brake(true)
+
+func any_eb_pulled() -> bool:
+	for a2 in _ebs:
+		if bool(a2.pulled): return true
+	return false
+
+func reset_ebs() -> void:
+	for a2 in _ebs:
+		a2.pulled = false
+	set_emergency_brake(false)
+
+# ---- coupling ----
+# Cut the rear car off. It keeps its own transform, its own collider and stays where it was left on the rails,
+# and the set carries on with one car fewer.
+func uncouple() -> bool:
+	if _cars.size() < 2: return false
+	var car: Node3D = _cars.pop_back()
+	var gt: Transform3D = car.global_transform
+	car.get_parent().remove_child(car)
+	get_parent().add_child(car)
+	car.global_transform = gt
+	car.owner = null
+	detached.append(car)
+	car_doors.pop_back()
+	gangway_open = true
+	_armed = true
+	_place()
+	return true
+
+# Couple the nearest detached car back on, if it is standing within a metre of the rear of the set.
+func couple() -> bool:
+	if detached.is_empty() or _cars.is_empty(): return false
+	var back_z: float = z - dir * span()      # coupling face behind the set
+	var front_z: float = z + dir * span()     # coupling face in front of the set
+	var best: Node3D = null
+	var at_front := false
+	var bd := 1.5
+	for c in detached:
+		var cz: float = (c as Node3D).global_position.z
+		for face in [back_z, front_z]:
+			var near_end: float = cz - (car_len / 2.0) * (1.0 if cz > face else -1.0)
+			var d: float = absf(near_end - face)
+			if d < bd: bd = d; best = c; at_front = (face == front_z)
+	if best == null: return false
+	var gt: Transform3D = best.global_transform
+	best.get_parent().remove_child(best)
+	add_child(best)
+	best.global_transform = gt
+	if at_front:
+		_cars.insert(0, best)
+		z -= dir * car_len          # keep the old leading car where it stands
+	else:
+		_cars.append(best)
+	detached.erase(best)
+	car_doors.append(false)
+	gangway_open = false
+	_armed = true
+	_place()
+	return true
+
+func car_count() -> int:
+	return _cars.size()
 
 func seat_count() -> int:
 	return _seats.size()

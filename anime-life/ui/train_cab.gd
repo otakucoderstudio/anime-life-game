@@ -22,6 +22,8 @@ func _ready() -> void:
 	_add("throttle_up", "throttle_up", false, func(): if train != null: train.nudge_speed(1))
 	_add("throttle_down", "throttle_down", false, func(): if train != null: train.nudge_speed(-1))
 	_add("brake", "brake", true, func(): if train != null: train.set_service_brake(_held_brake))
+	_add("uncouple", "door_unlock", false, func(): if train != null: train.uncouple())
+	_add("couple", "door_lock", false, func(): if train != null: train.couple())
 	_add("map", "map", false, func():
 		if touch != null and touch.extra != null and not touch.extra.full: touch.extra._open_map())
 	panel.visible = false
