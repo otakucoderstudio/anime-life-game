@@ -266,9 +266,43 @@ func _draw_view(c: Control) -> void:
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	c.draw_circle(pp, (13.0 + 5.0 * pulse) * _pu, Color(0.2, 0.55, 1.0, 0.22))
 	_arrow(c, pp, yaw, 9.0 * _pu)
+	_draw_players(c)
 	# compass
 	var cp := Vector2(c.size.x - 22 * _pu, 22 * _pu)
 	c.draw_circle(cp, 14 * _pu, Color(1, 1, 1, 0.85)); c.draw_string(ThemeDB.fallback_font, cp + Vector2(-5, 5) * _pu, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * _pu), Color("#c0354f"))
+
+# the other players in the same session, drawn where they are: colour and number match the capsules in the world
+var _np: Node = null
+func _net() -> Node:
+	if _np != null and is_instance_valid(_np): return _np
+	_np = get_tree().root.find_child("NetPlay", true, false) if is_inside_tree() else null
+	return _np
+
+func map_players() -> Array:   # [id, world position] of everyone else in the session, empty when single player
+	var out: Array = []
+	var net := _net()
+	if net == null or not net.on: return out
+	for id in net.avatars:
+		var a: Node3D = net.avatars[id]
+		if a == null or not is_instance_valid(a): continue
+		out.append([int(id), a.global_position])
+	return out
+
+func _draw_players(c: Control) -> void:
+	var ps: Array = map_players()
+	if ps.is_empty(): return
+	var rr := 7.0 * _pu
+	for p in ps:
+		var wp: Vector3 = p[1]
+		var sp := _w2s(Vector2(wp.x, wp.z), c)
+		if sp.x < -rr or sp.y < -rr or sp.x > c.size.x + rr or sp.y > c.size.y + rr: continue
+		var col := Color(0.92, 0.42, 0.28) if int(p[0]) % 2 == 1 else Color(0.30, 0.60, 0.95)
+		c.draw_circle(sp, rr + 2.0, Color(0.10, 0.10, 0.14, 0.85))
+		c.draw_circle(sp, rr, col)
+		c.draw_circle(sp, rr * 0.35, Color.WHITE)
+		var lb := "لاعب %d" % int(p[0])
+		c.draw_string_outline(ThemeDB.fallback_font, sp + Vector2(11, 5) * _pu, lb, HORIZONTAL_ALIGNMENT_LEFT, -1, int(12 * _pu), 4, Color("#2b2b33"))
+		c.draw_string(ThemeDB.fallback_font, sp + Vector2(11, 5) * _pu, lb, HORIZONTAL_ALIGNMENT_LEFT, -1, int(12 * _pu), Color.WHITE)
 
 func _icon(n: String) -> Texture2D:
 	if not _icons.has(n):
