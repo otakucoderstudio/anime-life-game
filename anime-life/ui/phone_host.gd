@@ -7,6 +7,7 @@ const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
 const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"], ["net", "لعب محلي"]]
 const WALL := preload("res://ui/phone_apps/wallpaper.gd")
 var _fs := 1.0          # font scale (Settings)
+var _icon_scale := 1.15 # app tile icon size (Settings); 1.15 is the bigger default Marwan asked for
 var _wp_browse := ""
 var _wp_page := 0
 const EXTRA := preload("res://ui/phone_apps/extra_apps.gd")
@@ -336,7 +337,7 @@ func _home(cw: float, ch: float) -> void:
 		if ResourceLoader.exists(ip):   # Hotaru icon set: the icon is the tile art, the Arabic label stays under it
 			b.text = ""; b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0), 18 * _u)); b.add_theme_stylebox_override("hover", _sb(Color(1, 1, 1, 0.08), 18 * _u)); b.add_theme_stylebox_override("pressed", _sb(Color(1, 1, 1, 0.18), 18 * _u))
 			var tr := TextureRect.new(); tr.texture = load(ip); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var isz := tw * 0.8; tr.position = Vector2((tw - isz) * 0.5, 2 * _u); tr.size = Vector2(isz, isz); b.add_child(tr)
+			var isz := minf(tw - 4 * _u, tw * 0.8 * _icon_scale); tr.position = Vector2((tw - isz) * 0.5, 2 * _u); tr.size = Vector2(isz, isz); b.add_child(tr)
 			var tl := _lbl(APPS[i][1], 12, Color.WHITE); tl.mouse_filter = Control.MOUSE_FILTER_IGNORE; tl.position = Vector2(0, isz + 2 * _u); tl.size = Vector2(tw, th - isz - 2 * _u); tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(tl)
 
 func _title(t: String, cw: float) -> void:

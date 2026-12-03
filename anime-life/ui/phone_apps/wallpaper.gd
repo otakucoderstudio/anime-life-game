@@ -3,12 +3,16 @@ extends RefCounted
 # the chosen image is copied to user://wallpaper.png (downscaled), so the permission is only needed while browsing. Needs READ_MEDIA_IMAGES (Android 13+) / READ_EXTERNAL_STORAGE.
 const CFG := "user://phone_look.cfg"
 const SCALES := [0.85, 1.0, 1.15, 1.3]
+const ISCALES := [0.85, 1.0, 1.15, 1.3]
+const INAMES := ["صغير", "عادي", "كبير", "كبير جدا"]
 const NAMES := ["صغير", "عادي", "كبير", "كبير جدا"]
 static func load_cfg(h) -> void:
 	var cf = ConfigFile.new()
-	if cf.load(CFG) == OK: h._fs = float(cf.get_value("look", "font_scale", 1.0))
+	if cf.load(CFG) == OK:
+		h._fs = float(cf.get_value("look", "font_scale", 1.0))
+		h._icon_scale = float(cf.get_value("look", "icon_scale", 1.15))
 static func save_cfg(h) -> void:
-	var cf = ConfigFile.new(); cf.set_value("look", "font_scale", h._fs); cf.save(CFG)
+	var cf = ConfigFile.new(); cf.set_value("look", "font_scale", h._fs); cf.set_value("look", "icon_scale", h._icon_scale); cf.save(CFG)
 static func has_wall() -> bool: return FileAccess.file_exists("user://wallpaper.png")
 static func is_img(f: String) -> bool:
 	var l = f.to_lower(); return l.ends_with(".jpg") or l.ends_with(".jpeg") or l.ends_with(".png") or l.ends_with(".webp")
@@ -47,6 +51,15 @@ static func rows(h, cw: float, y0: float) -> void:
 		h._wp_browse = h._mus_start_path(); h._wp_page = 0; h.open_app("settings")); h.content.add_child(pick)
 	var rs = h._btn("افتراضي", 13, Color(1, 1, 1, 0.14)); rs.position = Vector2(cw * 0.6, y0 + 106 * h._u); rs.size = Vector2(cw * 0.34, 38 * h._u)
 	rs.pressed.connect(func(): reset(h)); h.content.add_child(rs)
+	# app tile icon size (Marwan: make the icons bigger, and let the player set it here)
+	var il = h._lbl("حجم أيقونات التطبيقات", 14, Color(1, 1, 1, 0.8)); il.position = Vector2(0, y0 + 158 * h._u); il.size = Vector2(cw, 24 * h._u); h.content.add_child(il)
+	var iidx = 2
+	for i in ISCALES.size(): if absf(ISCALES[i] - h._icon_scale) < 0.01: iidx = i
+	var inm = h._lbl(INAMES[iidx], 15, Color.WHITE); inm.position = Vector2(0, y0 + 188 * h._u); inm.size = Vector2(cw, 28 * h._u); h.content.add_child(inm)
+	for d in [-1, 1]:
+		var ib = h._btn(">" if d > 0 else "<", 20, h._accent, Color.WHITE, false); ib.position = Vector2(cw * (0.7 if d > 0 else 0.1), y0 + 182 * h._u); ib.size = Vector2(cw * 0.2, 40 * h._u)
+		var di: int = d; ib.pressed.connect(func():
+			h._icon_scale = ISCALES[clampi(iidx + di, 0, ISCALES.size() - 1)]; save_cfg(h); h._layout(); h.open_app("settings")); h.content.add_child(ib)
 static func browser(h, cw: float, ch: float) -> void:
 	h._title("اختر صورة", cw)
 	var pl = h._lbl(h._wp_browse, 11, Color(1, 1, 1, 0.7), false); pl.position = Vector2(4 * h._u, 48 * h._u); pl.size = Vector2(cw - 8 * h._u, 22 * h._u); pl.clip_text = true; h.content.add_child(pl)
