@@ -57,6 +57,7 @@ func music_choose(path: String) -> void:
 	if h._app == "music": h.open_app("music")
 # Bundled tracks (Hotaru's three) are the ones other players can hear: a personal mp3 from this phone's folder does not exist on their phone.
 const SHARED := ["rooftop_dusk", "konbini_night", "paper_lanterns"]
+const ML := preload("res://world/music_loop.gd")
 var _shared := ""    # the bundled track we are sharing, "" when none
 func _net() -> Node:
 	var n := h.get_tree().root.find_child("NetPlay", true, false)
@@ -66,8 +67,8 @@ func play_shared(nm: String) -> void:
 		_mus = AudioStreamPlayer.new(); h.add_child(_mus)
 		_mus.finished.connect(func(): music_step(1, true))
 	var st = load("res://assets/audio/music/%s.ogg" % nm)
-	if st != null and st is AudioStreamOggVorbis: st = st.duplicate(); st.loop = true
-	if st != null: _mus.stream = st; _mus.play()
+	if st != null and st is AudioStreamOggVorbis: st = st.duplicate()
+	if st != null: ML.play_looped(_mus, st)   # fades at the seam: the delivered tracks do not loop cleanly
 	_shared = nm
 	var net = _net()
 	if net != null: net.music_play(nm, true, 0.0)
