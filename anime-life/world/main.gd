@@ -60,6 +60,8 @@ func _ready():
 	sun.rotation_degrees = Vector3(-55, 30, 0)
 	sun.light_energy = 0.6
 	sun.shadow_enabled = Quality.cfg().shadows
+	sun.shadow_bias = 16.0            # high bias on purpose: the train's lining and cab partition are nearly edge-on to the
+	sun.shadow_normal_bias = 20.0    # sun and pick up shadow acne at the default 0.1 / 2.0 (a white sawtooth fringe)
 	sun.directional_shadow_max_distance = 40.0
 	add_child(sun)
 	var d := Builder.new()
