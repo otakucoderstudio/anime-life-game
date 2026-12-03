@@ -41,6 +41,15 @@ var _board: Label3D = null
 var _chime_p: AudioStreamPlayer3D = null
 var _horn_p: AudioStreamPlayer3D = null
 var horns := 0                         # horn presses, for tests and the network
+# Dance car music (Hotaru music loops v1). techno_128 is Marwan's pick, so it is the default and the picker
+# cycles through the rest in this order.
+const DANCE_SONGS := ["techno_128", "house_124", "lofi_84", "pop_132"]
+const DANCE_CLIPS := ["dance_bounce", "dance_sway", "dance_spin"]
+const DANCE_DIR := "res://assets/audio/music/dance/"
+var _music: AudioStreamPlayer3D = null
+var song := 0                          # index into DANCE_SONGS
+var music_on := false
+var dance_clip := 0                    # index into DANCE_CLIPS
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
 var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
 var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
@@ -267,12 +276,53 @@ func horn() -> void:
 	horns += 1
 	if _horn_p != null: _horn_p.play()
 
+# ---- dance car ----
+# World position of the dance car floor, used by the dance prompt and by the network.
+func dance_spot() -> Vector3:
+	if _cars.is_empty(): return global_position
+	var i: int = mini(3, _cars.size() - 1)
+	return (_cars[i] as Node3D).to_global(Vector3(0.0, 1.10, 0.0))
+
+# True when the player stands inside the dance car.
+func in_dance_car(p: Vector3) -> bool:
+	if _cars.size() < 4: return false
+	var car: Node3D = _cars[3]
+	var lp: Vector3 = car.to_local(p)
+	return absf(lp.x) <= 1.44 and absf(lp.z) <= car_len / 2.0 - 0.3 and lp.y >= 0.9 and lp.y <= 2.5
+
+func play_song(i := -1) -> void:
+	if _music == null: return
+	if i >= 0: song = posmod(i, DANCE_SONGS.size())
+	var path: String = DANCE_DIR + str(DANCE_SONGS[song]) + ".ogg"
+	if not ResourceLoader.exists(path): return
+	var st: AudioStream = load(path)
+	if st is AudioStreamOggVorbis: (st as AudioStreamOggVorbis).loop = true
+	_music.stream = st
+	_music.play()
+	music_on = true
+
+func next_song() -> void:
+	song = posmod(song + 1, DANCE_SONGS.size())
+	play_song(song)
+
+func stop_music() -> void:
+	if _music != null: _music.stop()
+	music_on = false
+
+# Cycle the dance clip, so a player can pick the move as well as the track.
+func next_dance() -> String:
+	dance_clip = posmod(dance_clip + 1, DANCE_CLIPS.size())
+	return str(DANCE_CLIPS[dance_clip])
+
 func _make_audio() -> void:
 	_chime_p = AudioStreamPlayer3D.new(); _chime_p.name = "Chime"
 	_chime_p.unit_size = 14.0; _chime_p.max_distance = 70.0; _chime_p.volume_db = -4.0
 	var cs: AudioStream = load("res://assets/audio/vehicles/train_chime.ogg")
 	if cs != null: _chime_p.stream = cs
 	add_child(_chime_p)
+	_music = AudioStreamPlayer3D.new(); _music.name = "DanceMusic"
+	_music.unit_size = 12.0; _music.max_distance = 60.0; _music.volume_db = -6.0
+	add_child(_music)
 	_horn_p = AudioStreamPlayer3D.new(); _horn_p.name = "Horn"
 	_horn_p.unit_size = 24.0; _horn_p.max_distance = 140.0; _horn_p.volume_db = -2.0
 	var hs: AudioStream = load("res://assets/audio/vehicles/train_horn.ogg")

@@ -36,6 +36,7 @@ var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s old
 var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
 var fly_vert := 0.0
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
+var dancing := ""          # dance clip the player is performing, empty when not dancing (sent to the other player)
 var _stand_pos := Vector3.ZERO
 const SIT_EYE := 1.15
 const GROUND_EYE := 0.8   # sitting on the ground: eye height
