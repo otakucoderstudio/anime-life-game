@@ -214,10 +214,11 @@ func _house(hx: Dictionary, wz: Dictionary, l: Array) -> void:
 	if k == "c" and wz.houses.has("stairs_c"):   # Hotaru stair data: one ramp up the 15 treads, second-floor slab with the stair hole left open
 		var sc: Dictionary = wz.houses.stairs_c
 		_ramp(body, xf, Vector3(sc.from[0], sc.from[1], sc.from[2]), Vector3(sc.to[0], sc.to[1], sc.to[2]), float(sc.width))
-		var st: float = sc.slab_top; var sx: float = sc.slab_x; var sz: float = sc.slab_z; var hx1: float = sc.hole_x1; var hz0: float = sc.hole_z[0]; var hz1: float = sc.hole_z[1]
-		_hbox(body, xf, Vector3((hx1 + sx) / 2.0, st - 0.1, 0.0), Vector3(sx - hx1, 0.2, sz * 2.0))
-		_hbox(body, xf, Vector3((-sx + hx1) / 2.0, st - 0.1, (-sz + hz0) / 2.0), Vector3(sx + hx1, 0.2, hz0 + sz))
-		_hbox(body, xf, Vector3((-sx + hx1) / 2.0, st - 0.1, (hz1 + sz) / 2.0), Vector3(sx + hx1, 0.2, sz - hz1))
+		var st: float = sc.slab_top; var hx1: float = sc.hole_x1; var hz0: float = sc.hole_z[0]; var hz1: float = sc.hole_z[1]
+		var sx: float = X - 0.3; var xa: float = -X + 0.3; var za: float = z0 + 0.3; var zb: float = z1 - 0.3
+		_hbox(body, xf, Vector3((hx1 + sx) / 2.0, st - 0.1, (za + zb) / 2.0), Vector3(sx - hx1, 0.2, zb - za))   # slab east of the stair head
+		_hbox(body, xf, Vector3((xa + hx1) / 2.0, st - 0.1, (za + hz0) / 2.0), Vector3(hx1 - xa, 0.2, hz0 - za))  # slab west of the well, north of it
+		_hbox(body, xf, Vector3((xa + hx1) / 2.0, st - 0.1, (hz1 + zb) / 2.0), Vector3(hx1 - xa, 0.2, zb - hz1))  # and south of it
 
 func _hbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = sz; cs.shape = bs
