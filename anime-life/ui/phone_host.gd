@@ -423,60 +423,15 @@ func _settings(cw: float, ch: float) -> void:
 			Quality.set_tier((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
 	WALL.rows(self, cw, 372 * _u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
 
-# Camera app: the shutter hides the phone for two frames, grabs the game view and saves a PNG in user://photos.
-const PHOTO_DIR := "user://photos"
+# Camera + Gallery apps live in ui/phone_apps/camera.gd; the state they read stays here.
 var _cam_prev: TextureRect = null
-func photo_files() -> Array:
-	var out := []
-	var d := DirAccess.open(PHOTO_DIR)
-	if d == null: return out
-	for f in d.get_files(): if f.ends_with(".png"): out.append(f)
-	out.sort()
-	return out
-func _show_photo(f: String) -> void:
-	if _cam_prev == null: return
-	var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
-	if im != null: _cam_prev.texture = ImageTexture.create_from_image(im)
 var _photo_gen := 0
-func take_photo() -> String:
-	DirAccess.make_dir_recursive_absolute(PHOTO_DIR)
-	var gen := _photo_gen
-	visible = false
-	if held != null: held.visible = false
-	await get_tree().process_frame; await get_tree().process_frame
-	var im := get_viewport().get_texture().get_image()
-	if gen == _photo_gen:   # close() ran during the two frames: do not pop the phone open again
-		visible = true
-		if held != null: held.visible = true
-	if im == null: return ""
-	var dt := Time.get_datetime_dict_from_system(false)
-	var f := "photo_%04d%02d%02d_%02d%02d%02d.png" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
-	f = f.trim_suffix(".png") + "_%03d.png" % (Time.get_ticks_msec() % 1000)   # two shots in the same second no longer overwrite each other
-	if im.save_png("%s/%s" % [PHOTO_DIR, f]) != OK: return ""
-	if _app == "camera": open_app("camera")
-	return f
-func _camera(cw: float, ch: float) -> void:
-	_title("الكاميرا", cw)
-	var files := photo_files()
-	var ph := ch * 0.5
-	var fr := Panel.new(); fr.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0.55), 8 * _u)); fr.position = Vector2(8 * _u, 52 * _u); fr.size = Vector2(cw - 16 * _u, ph); content.add_child(fr)
-	_cam_prev = TextureRect.new(); _cam_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _cam_prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cam_prev.position = Vector2(8 * _u, 52 * _u); _cam_prev.size = fr.size; content.add_child(_cam_prev)
-	if files.size() > 0: _show_photo(files[files.size() - 1])
-	else:
-		var e := _lbl("لا توجد صور بعد", 14, Color(1, 1, 1, 0.7)); e.position = Vector2(0, 52 * _u + ph * 0.45); e.size = Vector2(cw, 30 * _u); content.add_child(e)
-	var sh := _btn("التقاط", 18, _accent, Color.WHITE); sh.position = Vector2(cw * 0.25, 52 * _u + ph + 10 * _u); sh.size = Vector2(cw * 0.5, 44 * _u)
-	sh.pressed.connect(func(): take_photo()); content.add_child(sh)
-	var n := files.size()
-	var tw := (cw - 16 * _u) / 4.0
-	for i in range(maxi(0, n - 4), n):
-		var f: String = files[i]
-		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE
-		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
-		if im != null: im.resize(96, 54); b.icon = ImageTexture.create_from_image(im); b.expand_icon = true
-		b.position = Vector2(8 * _u + (i - maxi(0, n - 4)) * tw, 52 * _u + ph + 64 * _u); b.size = Vector2(tw - 4 * _u, tw * 0.6)
-		b.pressed.connect(func(): _show_photo(f)); content.add_child(b)
-
+var _gal_view := ""
+func photo_files() -> Array: return CAM.files()
+func _show_photo(f: String) -> void: CAM.show(self, f)
+func take_photo() -> String: return await CAM.take(self)
+func _camera(cw: float, ch: float) -> void: CAM.build(self, cw, ch)
+func _gallery(cw: float, ch: float) -> void: CAM.gallery(self, cw, ch)
 # Messages (private threads) and Chat (group). Offline: tap a quick reply, the contact answers, everything is saved in user://chat_<app>.json.
 const THREADS := {
 	"messages": [["mama", "ماما", ["مرحبا يا حبيبي، لا تتأخر الليلة.", "حاضر يا ماما", "أنا في الطريق", "هل أحتاج شيئا من السوق؟"], ["تمام، انتبه لنفسك.", "حسنا، سأحضّر العشاء.", "أحضر خبزا من المخبز من فضلك."]],
@@ -538,35 +493,6 @@ func _threads(a: String, cw: float, ch: float) -> void:
 			var oi := i; var tt: String = t[0]
 			q.pressed.connect(func(): reply_thread(a, tt, oi)); content.add_child(q)
 
-# Gallery: the photos the Camera app saved (user://photos). Tap one to see it big, delete it from there.
-var _gal_view := ""
-func _gallery(cw: float, ch: float) -> void:
-	_title("المعرض", cw)
-	var files := photo_files()
-	if _gal_view != "" and not files.has(_gal_view): _gal_view = ""
-	if _gal_view != "":
-		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, _gal_view])
-		var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if im != null: tr.texture = ImageTexture.create_from_image(im)
-		tr.position = Vector2(6 * _u, 52 * _u); tr.size = Vector2(cw - 12 * _u, ch * 0.55); content.add_child(tr)
-		var bk := _btn("رجوع", 14, Color(1, 1, 1, 0.14)); bk.position = Vector2(10 * _u, ch - 50 * _u); bk.size = Vector2(cw * 0.42, 40 * _u); bk.pressed.connect(func(): _gal_view = ""; open_app("gallery")); content.add_child(bk)
-		var dl := _btn("حذف", 14, Color(0.7, 0.2, 0.25)); dl.position = Vector2(cw * 0.5 + 4 * _u, ch - 50 * _u); dl.size = Vector2(cw * 0.42, 40 * _u)
-		var fn := _gal_view
-		dl.pressed.connect(func(): DirAccess.remove_absolute("%s/%s" % [PHOTO_DIR, fn]); _gal_view = ""; open_app("gallery")); content.add_child(dl)
-		return
-	if files.size() == 0:
-		var e := _lbl("لا توجد صور بعد. التقط صورة من الكاميرا.", 14, Color(1, 1, 1, 0.7)); e.position = Vector2(8 * _u, ch * 0.4); e.size = Vector2(cw - 16 * _u, 60 * _u); e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(e)
-		return
-	var cols := 3; var m := 6.0 * _u; var tw := (cw - m * (cols + 1)) / cols
-	var shown := files.duplicate(); shown.reverse(); shown = shown.slice(0, 15)
-	for i in shown.size():
-		var f: String = shown[i]
-		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE
-		var im := Image.load_from_file("%s/%s" % [PHOTO_DIR, f])
-		if im != null: im.resize(160, 90); b.icon = ImageTexture.create_from_image(im); b.expand_icon = true
-		b.position = Vector2(m + (i % cols) * (tw + m), 52 * _u + (i / cols) * (tw * 0.62 + m)); b.size = Vector2(tw, tw * 0.56)
-		b.pressed.connect(func(): _gal_view = f; open_app("gallery")); content.add_child(b)
-
 # Calls: contacts (same people as Messages), a fake call screen with a running timer, a saved call log (user://calls.json). Offline, no real calls.
 var _call_with := ""
 var _call_t := 0.0
@@ -581,6 +507,7 @@ func _calls(cw: float, ch: float) -> void: CALLS.build(self, cw, ch, THREADS["me
 const MUSIC := preload("res://ui/phone_apps/music.gd")
 const NET := preload("res://ui/phone_apps/netplay.gd")
 const CALLS := preload("res://ui/phone_apps/calls.gd")
+const CAM := preload("res://ui/phone_apps/camera.gd")
 var mus := MUSIC.new()   # music app module (ui/phone_apps/music.gd)
 func music_tracks() -> Array: return mus.music_tracks()
 func music_play() -> void: mus.music_play()
