@@ -30,8 +30,8 @@ func _initialize():
 	var sp: float = _floor(m, Vector3(-577.2, 0, -164.5), 5.0); print("ZN harbour steps mid y ", sp); ok = ok and sp > 0.35 and sp < 0.65
 	var rf: float = _floor(m, Vector3(-572, 0, -162.5), 5.0); print("ZN harbour ramp foot y ", rf); ok = ok and rf > -0.1 and rf < 0.2
 	var dq: float = _floor(m, Vector3(-588, 0, -180)); print("ZN harbour deck mid y ", dq); ok = ok and absf(dq - 1.0) < 0.1
-	var sb: float = _floor(m, Vector3(-465, 0, 284)); print("ZN seam blend north crest y ", sb); ok = ok and sb > 10.0
-	var sa: float = _floor(m, Vector3(-465, 0, 301)); print("ZN seam blend north apron y ", sa); ok = ok and sa > -0.2 and sa < 0.2
-	var sc2: float = _floor(m, Vector3(-465, 0, 186)); print("ZN seam blend south crest y ", sc2); ok = ok and sc2 > 10.0
+	var sb: float = _floor(m, Vector3(-465, 0, 287)); print("ZN seam blend north crest y ", sb); ok = ok and sb > 10.0
+	var sa: float = _floor(m, Vector3(-465, 0, 306)); print("ZN seam blend north apron y ", sa); ok = ok and sa > -0.2 and sa < 0.2
+	var sc2: float = _floor(m, Vector3(-465, 0, 183)); print("ZN seam blend south crest y ", sc2); ok = ok and sc2 > 10.0
 	print("ZN ", "PASS" if ok else "FAIL")
 	quit()
