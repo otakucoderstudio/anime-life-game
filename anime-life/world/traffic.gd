@@ -9,6 +9,7 @@ const MODELS := ["car_taxi", "bus_city", "car_hatch", "car_suv", "car_kei_van", 
 const FRONT_PLUS_Z := []
 const LANE_OFF := 2.15  # Hotaru lanes_v1.json: lane centre 2.15 m from the road centre (was 4.6, which sat in the parking lane)
 const SPEED := 7.0
+const SB := preload("res://world/speed_bumps.gd")
 const BRAKE_DIST := 9.0
 # axis z: the car moves along Z at x = at + LANE_OFF*dir, from z0 to z1 (dir = sign of travel). axis x mirrors it.
 const ROUTES := [
@@ -144,6 +145,9 @@ func _process(dt: float) -> void:
 		c.t += c.v * dt
 		if c.t > absf(float(r.b) - float(r.a)): c.t = 0.0
 		var n: Node3D = c.n
+		pos.y = n.position.y   # keep the bump ride height from the last frame
 		n.position = pos
 		# Hotaru vehicles face -Z at yaw 0
 		n.rotation.y = (0.0 if c.dir < 0.0 else PI) if r.axis == "z" else (-PI / 2.0 if c.dir > 0.0 else PI / 2.0)
+		if SB.instance != null and (n.visible):
+			c.v = SB.instance.vehicle_step(n, c.v, dt, 0.0)   # NPC cars slow down and ride over speed bumps like the player's
