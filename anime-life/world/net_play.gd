@@ -155,6 +155,10 @@ func _process(dt: float) -> void:
 	for id in avatars.keys():
 		if not multiplayer.get_peers().has(id):
 			(avatars[id] as Node).queue_free(); avatars.erase(id); targets.erase(id)
+			if _mplayers.has(id):
+				var mp = _mplayers[id]
+				if mp != null and is_instance_valid(mp): mp.queue_free()
+				_mplayers.erase(id); music.erase(id)
 			if link_with == id: link_with = 0; link_mode = ""; _unfly()
 			if req_out == id: req_out = 0
 			if not req_in.is_empty() and int(req_in["from"]) == id: req_in = {}
@@ -327,6 +331,47 @@ func _car(vid: String, pos: Vector3, yaw: float) -> void:
 	if role == "host":
 		for p in multiplayer.get_peers():
 			if p != from: _car.rpc_id(p, vid, pos, yaw)
+
+# shared music: a bundled track one player starts is heard by everyone near them. Positional, so it fades with distance.
+const MUSIC_DIR := "res://assets/audio/music/"
+var music := {}        # peer -> {"track", "playing", "pos"}
+var _mplayers := {}    # peer -> AudioStreamPlayer3D riding on their avatar
+func music_play(track: String, playing: bool, pos: float) -> void:
+	if not on or multiplayer.multiplayer_peer == null: return
+	if role == "host":
+		_apply_music(multiplayer.get_unique_id(), track, playing, pos)
+		for p in multiplayer.get_peers(): _music.rpc_id(p, multiplayer.get_unique_id(), track, playing, pos)
+	else: _music.rpc_id(1, multiplayer.get_unique_id(), track, playing, pos)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _music(who: int, track: String, playing: bool, pos: float) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _music.rpc_id(p, who, track, playing, pos)
+	_apply_music(who, track, playing, pos)
+
+func _apply_music(who: int, track: String, playing: bool, pos: float) -> void:
+	music[who] = {"track": track, "playing": playing, "pos": pos}
+	var pl: AudioStreamPlayer3D = _mplayers.get(who, null)
+	if not playing or track == "":
+		if pl != null and is_instance_valid(pl): pl.queue_free()
+		_mplayers.erase(who)
+		return
+	if pl == null or not is_instance_valid(pl):
+		pl = AudioStreamPlayer3D.new(); pl.unit_size = 6.0; pl.max_distance = 30.0; pl.volume_db = -6.0
+		var an: Node3D = avatars.get(who, null)
+		if an != null and is_instance_valid(an):
+			an.add_child(pl); pl.position = Vector3(0, 1.2, 0)
+		else:
+			add_child(pl)
+			pl.global_position = (player.global_position if player != null else Vector3.ZERO) + Vector3(0, 1.2, 0)
+		_mplayers[who] = pl
+	var path := MUSIC_DIR + track + ".ogg"
+	if not ResourceLoader.exists(path): return
+	var st = load(path)
+	if st != null and st is AudioStreamOggVorbis: st = st.duplicate(); st.loop = true
+	pl.stream = st; pl.play(maxf(0.0, pos))
 
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
