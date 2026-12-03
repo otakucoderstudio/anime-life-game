@@ -65,6 +65,11 @@ var eb := false                # emergency brake latched from the cab or a carri
 var service_brake := false     # service brake held: the set stands still until released
 var speed_mul := 1.0           # throttle position, 0.3 to 1.5 of the line speed
 var net_driven := false        # true on a client: the host owns the movement, this set only plays it back
+var player: Node3D = null
+var _riding := false
+var _ride_car := 0
+var _ride_off := Vector3.ZERO
+var _prev_pos := Vector3.ZERO
 var board_pos := Vector3.ZERO
 var board_yaw := 0.0
 
@@ -155,8 +160,38 @@ func _place() -> void:
 		var cz: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
 		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
+	var prev := _prev_pos
 	position = Vector3(_x, y, z)
+	_prev_pos = position
+	_carry_player(prev)
 	_update_gates()
+
+# A rider is held on the car floor: the floor is a static collider that is teleported every frame, so gravity
+# would slide a body off it. While riding, the player is placed on the floor each frame through the player's own
+# teleport (which also moves its safe position and camera, so the anti-fall rescue does not fight it).
+func _carry_player(prev: Vector3) -> void:
+	if player == null: return
+	var p: Vector3 = player.global_position
+	if not _riding:
+		# boarding: the player stands in one of the cars
+		for i in _cars.size():
+			var c := _cars[i] as Node3D
+			var cp := c.global_position
+			if absf(p.x - cp.x) <= 1.42 and absf(p.z - cp.z) <= car_len * 0.5 + 0.8 and p.y > cp.y + 0.3 and p.y < cp.y + 3.2:
+				_riding = true
+				_ride_car = i
+				_ride_off = Vector3(p.x - cp.x, 1.05, p.z - cp.z)
+				break
+		if not _riding: return
+	var car := _cars[_ride_car] as Node3D
+	var cp2: Vector3 = car.global_position
+	var want: Vector3 = cp2 + Vector3(_ride_off.x, 1.05, _ride_off.z)
+	# leaving: jumped clear above the car, or walked out through a door past the car side or end
+	if p.y > cp2.y + 4.2 or absf(p.x - cp2.x) > 1.75 or absf(p.z - cp2.z) > car_len * 0.5 + 1.6:
+		_riding = false
+		return
+	if player.has_method("teleport"): player.teleport(want)
+	else: player.global_position = want
 
 func _update_gates() -> void:
 	if crossing == null or _gate.is_empty(): return
