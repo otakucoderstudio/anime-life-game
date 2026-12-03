@@ -113,6 +113,7 @@ func _ready():
 	for dr in ff.far_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
 	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
+	np.train = train; np.train_north = train_north
 	player.name = "Player"
 	add_child(player)
 	var fst = load("res://world/footsteps.gd").new(); fst.name = "Footsteps"; fst.player = player; fst.net = np; add_child(fst)
