@@ -79,6 +79,7 @@ func _mountains() -> void:
 	var ff = get_parent().get("far_field")
 	var rows: Array = cfg.mountains.duplicate()
 	var wz = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_zone_v3.json"))
+	var wcores: Dictionary = wz.get("cores", {})
 	for m in wz.mountains: rows.append([m.model, m.x, m.z, m.yaw])
 	for r in rows:
 		var ps = load("res://assets/models/mountains/%s.glb" % r[0])
@@ -89,11 +90,15 @@ func _mountains() -> void:
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if ff != null: ff.far_nodes.append([g, 4.0])
-		var core: Dictionary = cores[r[0]]
-		var bs := BoxShape3D.new(); bs.size = Vector3(core.size[0], core.size[1], core.size[2])
-		var cs := CollisionShape3D.new(); cs.shape = bs
-		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(core.center[0], core.center[1], core.center[2]))
-		body.add_child(cs)
+		var xf0 := Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position)
+		var boxes: Array = []
+		if cores.has(r[0]): boxes = [{"c": cores[r[0]].center, "s": cores[r[0]].size}]
+		elif wcores.has(r[0]): boxes = wcores[r[0]]
+		for b in boxes:
+			var bs := BoxShape3D.new(); bs.size = Vector3(b.s[0], b.s[1], b.s[2])
+			var cs := CollisionShape3D.new(); cs.shape = bs
+			cs.transform = xf0 * Transform3D(Basis.IDENTITY, Vector3(b.c[0], b.c[1], b.c[2]))
+			body.add_child(cs)
 	if ff != null: ff.apply_quality()
 
 # PLACEHOLDER tunnel through a range: two rock walls and a roof slab (boxes), concrete portal frames at both ends, ceiling lamps. Replace with Hotaru's highway_tunnel_20 / portal GLBs.
@@ -130,7 +135,11 @@ func _west() -> void:
 	zf.all_roads = wz.roads
 	var chunks := {}
 	for r in wz.roads: zf._road(chunks, r, float(wz.road_w), float(wz.sidewalk))
-	for l in wz.lots: zf._lot(chunks, l)
+	var hx := _houses_begin(wz)
+	for l in wz.lots:
+		if not hx.is_empty() and String(l[1]).begins_with("West homes"): _house(hx, wz, l)
+		else: zf._lot(chunks, l)
+	_houses_end(hx)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	var ff = get_parent().get("far_field")
@@ -174,3 +183,46 @@ func _west_tunnel() -> void:
 			var cs := CollisionShape3D.new(); cs.shape = bs
 			cs.transform = xf * Transform3D(Basis.IDENTITY, Vector3(b.c[0], b.c[1], b.c[2])); body.add_child(cs)
 	if ff != null: ff.apply_quality()
+
+# Hotaru west houses v1 (a, b, c + interiors, one mesh each): one MultiMesh per file, yaw from the lot (0 = door faces -Z). Shell boxes with the 1.6 m door gap left open and a raised
+# floor slab so you can walk in; the interior mesh sits inside the shell at the same origin. The sliding door GLB is not placed yet and the upstairs of house c has no stair collider.
+func _houses_begin(wz: Dictionary) -> Dictionary:
+	var out := {"mm": {}, "xf": {}, "body": StaticBody3D.new(), "i": 0}
+	for k in ["a", "b", "c"]:
+		for sfx in ["", "_int"]:
+			var ps = load("res://assets/models/westhomes/wv_house_%s%s.glb" % [k, sfx])
+			if ps == null: return {}
+			var found: Array = ((ps as PackedScene).instantiate() as Node3D).find_children("*", "MeshInstance3D", true, false)
+			if found.is_empty(): return {}
+			out.mm[k + sfx] = (found[0] as MeshInstance3D); out.xf[k + sfx] = []
+	(out.body as StaticBody3D).name = "WestHouseBody"; add_child(out.body)
+	return out
+
+func _house(hx: Dictionary, wz: Dictionary, l: Array) -> void:
+	var cyc: Array = wz.houses.cycle; var k: String = cyc[int(hx.i) % cyc.size()]; hx.i = int(hx.i) + 1
+	var hm: Dictionary = wz.houses.models[k]
+	var cx: float = (l[2] + l[3]) / 2.0; var cz: float = (l[4] + l[5]) / 2.0
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(l[7]))), Vector3(cx, 0.0, cz))
+	hx.xf[k].append(xf); hx.xf[k + "_int"].append(xf)
+	var X: float = hm.x; var z0: float = hm.z0; var z1: float = hm.z1; var H: float = hm.h; var t := 0.3; var g: float = float(wz.houses.door_w) * 0.5
+	var body: StaticBody3D = hx.body
+	for bx in [[0.0, z1 - t / 2.0, X * 2.0, t], [-X + t / 2.0, (z0 + z1) / 2.0, t, z1 - z0], [X - t / 2.0, (z0 + z1) / 2.0, t, z1 - z0],
+			[(-X - g) / 2.0, z0 + t / 2.0, X - g, t], [(X + g) / 2.0, z0 + t / 2.0, X - g, t]]:
+		_hbox(body, xf, Vector3(bx[0], H / 2.0, bx[1]), Vector3(bx[2], H, bx[3]))
+	_hbox(body, xf, Vector3(0.0, 0.125, (z0 + z1) / 2.0), Vector3(X * 2.0 - 0.6, 0.25, z1 - z0 - 0.6))   # interior floor (top y 0.25)
+
+func _hbox(body: StaticBody3D, xf: Transform3D, c: Vector3, sz: Vector3) -> void:
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = sz; cs.shape = bs
+	cs.transform = xf * Transform3D(Basis.IDENTITY, c); body.add_child(cs)
+
+func _houses_end(hx: Dictionary) -> void:
+	if hx.is_empty(): return
+	var ff = get_parent().get("far_field")
+	for k in hx.mm:
+		var src: MeshInstance3D = hx.mm[k]; var arr: Array = hx.xf[k]
+		if arr.is_empty(): continue
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = src.mesh; mm.instance_count = arr.size()
+		for i in arr.size(): mm.set_instance_transform(i, arr[i])
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "WestHouses_" + k; mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mmi)
+		if ff != null: ff.far_nodes.append([mmi, 1.5])
