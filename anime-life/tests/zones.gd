@@ -19,15 +19,19 @@ func _initialize():
 	for tx in [-515.0, -430.0, -345.0, 455.0, 540.0, 625.0]:
 		var hit: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(tx, 1.2, 225), Vector3(tx, 1.2, 245)))
 		print("ZN tunnel clear x ", tx, " ", hit.is_empty()); ok = ok and hit.is_empty()
-	for lz in [-10.4, -5.2, 5.2, 10.4]:   # the checkpoint (x -565) lanes must be open at body height and chest height
+	for lz in [-10.4, -5.2, 5.2, 10.4]:   # the checkpoint (x -565) lanes: the raised boom arm stands vertical at each lane centre, so walk beside the post
 		for hy in [0.6, 1.1, 1.7]:
-			var hit2: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-580, hy, 235 + lz), Vector3(-550, hy, 235 + lz)))
-			if not hit2.is_empty(): print("ZN checkpoint lane blocked z ", 235 + lz, " y ", hy, " at x ", hit2.position.x); ok = false
+			for off in [-0.85, 0.85]:
+				var hit2: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-580, hy, 235 + lz + off), Vector3(-550, hy, 235 + lz + off)))
+				if not hit2.is_empty(): print("ZN checkpoint lane blocked z ", 235 + lz + off, " y ", hy, " at x ", hit2.position.x); ok = false
 	# harbour: deck top 1.0, ramp reaches the land at y 0; sea-side edge keeps the deck at 1.0
 	var dk: float = _floor(m, Vector3(-600, 0, -185)); print("ZN harbour deck y ", dk); ok = ok and absf(dk - 1.0) < 0.1
 	var rp: float = _floor(m, Vector3(-572, 0, -166), 5.0); print("ZN harbour ramp mid y ", rp); ok = ok and rp > 0.25 and rp < 0.45
 	var sp: float = _floor(m, Vector3(-577.2, 0, -164.5), 5.0); print("ZN harbour steps mid y ", sp); ok = ok and sp > 0.35 and sp < 0.65
 	var rf: float = _floor(m, Vector3(-572, 0, -162.5), 5.0); print("ZN harbour ramp foot y ", rf); ok = ok and rf > -0.1 and rf < 0.2
 	var dq: float = _floor(m, Vector3(-588, 0, -180)); print("ZN harbour deck mid y ", dq); ok = ok and absf(dq - 1.0) < 0.1
+	var sb: float = _floor(m, Vector3(-465, 0, 284)); print("ZN seam blend north crest y ", sb); ok = ok and sb > 10.0
+	var sa: float = _floor(m, Vector3(-465, 0, 301)); print("ZN seam blend north apron y ", sa); ok = ok and sa > -0.2 and sa < 0.2
+	var sc2: float = _floor(m, Vector3(-465, 0, 186)); print("ZN seam blend south crest y ", sc2); ok = ok and sc2 > 10.0
 	print("ZN ", "PASS" if ok else "FAIL")
 	quit()
