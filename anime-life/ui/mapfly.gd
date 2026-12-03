@@ -279,10 +279,22 @@ func _draw_view(c: Control) -> void:
 	for t in targets:
 		var n: Node3D = t.node
 		var tp := _w2s(Vector2(n.global_position.x, n.global_position.z), c)
-		c.draw_rect(Rect2(tp - Vector2(8, 8) * _pu, Vector2(16, 16) * _pu), Color("#ffd23f"), true)
-		c.draw_rect(Rect2(tp - Vector2(8, 8) * _pu, Vector2(16, 16) * _pu), Color("#2b2b33"), false, 2.0)
-		c.draw_string_outline(ThemeDB.fallback_font, tp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), 4, Color("#2b2b33"))
-		c.draw_string(ThemeDB.fallback_font, tp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), Color.WHITE)
+		var tl: float = float(t.get("len", 0.0))     # long vehicles: the marker runs the whole set, not one point
+		var lp := tp
+		if tl > 0.0:
+			var tdir: float = float(n.get("dir")) if n.get("dir") != null else float(t.get("dir", 1.0))
+			if n.has_method("span"): tl = n.span()
+			var te := _w2s(Vector2(n.global_position.x, n.global_position.z - tdir * tl), c)
+			c.draw_line(tp, te, Color("#2b2b33"), 7.0 * _pu)
+			c.draw_line(tp, te, Color("#ffd23f"), 4.0 * _pu)
+			c.draw_circle(tp, 3.4 * _pu, Color("#2b2b33"))
+			c.draw_circle(te, 3.4 * _pu, Color("#2b2b33"))
+			lp = (tp + te) * 0.5
+		else:
+			c.draw_rect(Rect2(tp - Vector2(8, 8) * _pu, Vector2(16, 16) * _pu), Color("#ffd23f"), true)
+			c.draw_rect(Rect2(tp - Vector2(8, 8) * _pu, Vector2(16, 16) * _pu), Color("#2b2b33"), false, 2.0)
+		c.draw_string_outline(ThemeDB.fallback_font, lp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), 4, Color("#2b2b33"))
+		c.draw_string(ThemeDB.fallback_font, lp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), Color.WHITE)
 	var pp := _w2s(Vector2(player.global_position.x, player.global_position.z), c)
 	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
@@ -377,7 +389,10 @@ func _finder_text() -> void:
 	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
 	for t in targets:
 		var n: Node3D = t.node
-		var d := Vector2(n.global_position.x - player.global_position.x, n.global_position.z - player.global_position.z)
+		var tl: float = float(t.get("len", 0.0))
+		if tl > 0.0 and n.has_method("span"): tl = n.span()
+		var tdir: float = float(n.get("dir")) if n.get("dir") != null else float(t.get("dir", 1.0))
+		var d := Vector2(n.global_position.x - player.global_position.x, n.global_position.z - tdir * tl * 0.5 - player.global_position.z)
 		var dist := d.length()
 		if dist < bd and dist > 14.0:
 			bd = dist
