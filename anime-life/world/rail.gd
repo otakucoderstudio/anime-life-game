@@ -62,7 +62,7 @@ func build() -> void:
 	_stair(body, j.stair)
 	_enclosure(s1, false)
 	if j.has("climb"): _climb(body, j.climb)
-	# plug the open south end of the hall until the next rail PR continues the tunnel
+	_south_cap(body, s1, hh)
 
 func _piece(nm: String, pos: Vector3, yaw: float, vis: float, scl := Vector3.ONE) -> void:
 	var ps = load(DIR + nm + ".glb")
@@ -113,6 +113,23 @@ func _hall_colliders(body: StaticBody3D, zc: float, half: float, hole_in := [], 
 	_box(body, Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.5, zn), Vector3(xt - 3.0 - x0, 5.0, 0.25))
 	_box(body, Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.5, zn), Vector3(x1 - xt - 3.0, 5.0, 0.25))
 	_box(body, Vector3(xt, rail_y + 4.8, zn), Vector3(6.0, 0.4, 0.25))
+
+# South end of the S1 hall, mirrored from the north end: wall panels either side of the 6 m jog bore, plus the lintel over it.
+# The platform deck runs x 11.2..16.3 but the jog tunnel is only x 15.1..20.9, so the west 4 m of the deck ended in an
+# open pit 5.5 m under the street: a player walking off the south edge there fell out of the world.
+func _south_cap(body: StaticBody3D, zc: float, half: float) -> void:
+	var x0 := xt - 1.8 - 5.5; var x1 := xt - 1.8 + 5.5
+	var zs: float = zc + half - 0.125
+	var parts := [[Vector3((x0 + xt - 3.0) / 2.0, rail_y + 2.5, zs), Vector3(xt - 3.0 - x0, 5.0, 0.25)],
+		[Vector3((xt + 3.0 + x1) / 2.0, rail_y + 2.5, zs), Vector3(x1 - xt - 3.0, 5.0, 0.25)],
+		[Vector3(xt, rail_y + 4.8, zs), Vector3(6.0, 0.4, 0.25)]]
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.17, 0.17, 0.18); mat.roughness = 0.95
+	for p in parts:
+		_box(body, p[0], p[1])
+		var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = p[1]; mi.mesh = bm
+		mi.material_override = mat; mi.position = p[0]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 func _ramp_colliders(body: StaticBody3D, zt: float, zb: float) -> void:
 	var dz: float = zb - zt; var dy: float = -rail_y   # drop, positive
