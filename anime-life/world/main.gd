@@ -102,6 +102,7 @@ func _ready():
 	for dr in ff.inf_enter_doors: doors.append(dr)
 	for dr in ff.far_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
+	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
 	player.name = "Player"
 	add_child(player)
 	district.player_ref = player
