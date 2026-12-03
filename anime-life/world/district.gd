@@ -85,7 +85,7 @@ func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 
 func _ground() -> void:
 	# core ground: one slab, split into rectangles around the rail corridor hole (data/rail_b2.json)
-	var rects: Array = preload("res://world/rail.gd").slab_rects([-140.0, 140.0, -140.0, 40.0])
+	var rects: Array = preload("res://world/rail.gd").slab_rects([-140.0, 250.0, -186.0, 40.0])
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var body := StaticBody3D.new(); body.name = "GroundBody"; add_child(body)
 	for r in rects:
