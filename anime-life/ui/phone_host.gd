@@ -525,7 +525,7 @@ const AR_ROWS := [["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "
 	["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
 	["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"]]
 var _say_txt := ""
-const NET_EMOJI := ["😀", "😂", "❤️", "👍", "😮", "😢"]
+const NET_EMOJI := ["grin", "laugh", "heart", "thumbs", "wow", "sad", "wave"]   # Hotaru's coloured set
 func _net_chat(cw: float, ch: float) -> void:
 	var net = get_tree().root.find_child("NetPlay", true, false)
 	_title("لاعبون في الجلسة", cw)
@@ -541,12 +541,19 @@ func _net_chat(cw: float, ch: float) -> void:
 		var hint := _lbl("لا رسائل بعد. اضغط سلام أو إيموجي، ويظهر فوق رأسك للاعبين.", 12, Color(1, 1, 1, 0.6)); hint.position = Vector2(10 * _u, yy); hint.size = Vector2(cw - 20 * _u, 60 * _u); hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(hint)
 	for e in log:
 		var me: bool = int(e["who"]) == multiplayer.get_unique_id()
-		var line: String = String(e["text"]) if me else "%s: %s" % [net.player_name(int(e["who"])), String(e["text"])]
+		var txt: String = String(e["text"])
+		var em: String = net.emoji_of(txt)
+		var line: String = txt if me else "%s: %s" % [net.player_name(int(e["who"])), txt]
+		if em != "": line = "" if me else "%s:" % net.player_name(int(e["who"]))
 		var bl := _lbl(line, 12, Color.WHITE if me else Color(1, 1, 1, 0.92)); bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var bw := cw * 0.72
 		var pn := Panel.new(); pn.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.2) if me else Color(1, 1, 1, 0.14), 12 * _u))
 		pn.size = Vector2(bw, 42 * _u); pn.position = Vector2(cw - bw - 8 * _u if me else 8 * _u, yy); content.add_child(pn)
-		bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl); yy += 48 * _u
+		bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl)
+		if em != "" and net.emoji_tex.has(em):   # the coloured emoji picture, at text height inside the bubble
+			var tr := TextureRect.new(); tr.texture = net.emoji_tex[em]; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.size = Vector2(34 * _u, 34 * _u); tr.position = pn.position + Vector2(6 * _u, 4 * _u); content.add_child(tr)
+		yy += 48 * _u
 	for i in NET_PHRASES.size():
 		var ph: String = NET_PHRASES[i]
 		var q := _btn(ph, 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u + (i % 2) * ((cw - 20 * _u) * 0.5 + 2 * _u), ry + (i / 2) * 40 * _u); q.size = Vector2((cw - 24 * _u) * 0.5, 34 * _u)
@@ -562,8 +569,10 @@ func _net_chat(cw: float, ch: float) -> void:
 	var ey: float = ry + 3 * 40 * _u + 4 * _u
 	for i in NET_EMOJI.size():
 		var em: String = NET_EMOJI[i]
-		var eb := _btn(em, 20, Color(1, 1, 1, 0.12), Color.WHITE, false); eb.position = Vector2(10 * _u + i * ((cw - 20 * _u) / 6.0), ey); eb.size = Vector2((cw - 20 * _u) / 6.0 - 4 * _u, 38 * _u)
-		eb.pressed.connect(func(): net.say(em); open_app("chat")); content.add_child(eb)
+		var eb := _btn("", 20, Color(1, 1, 1, 0.12), Color.WHITE, false); eb.position = Vector2(10 * _u + i * ((cw - 20 * _u) / 7.0), ey); eb.size = Vector2((cw - 20 * _u) / 7.0 - 4 * _u, 38 * _u)
+		if net.emoji_tex.has(em):
+			eb.icon = net.emoji_tex[em]; eb.expand_icon = true; eb.add_theme_constant_override("icon_max_width", int(30 * _u))
+		eb.pressed.connect(func(): net.say_emoji(em); open_app("chat")); content.add_child(eb)
 
 # Free typing: the message is written on the phone's own keyboard and sent when the player taps إرسال.
 func _net_type(cw: float, ch: float) -> void:
