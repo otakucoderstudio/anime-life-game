@@ -472,11 +472,20 @@ func reply_thread(a: String, tid: String, opt: int) -> void:
 		d[tid] = m; _th_save(a, d)
 	open_app(a)
 func _threads(a: String, cw: float, ch: float) -> void:
-	_title("الرسائل" if a == "messages" else "الدردشة", cw)
+	if _th_view != "chat:net": _title("الرسائل" if a == "messages" else "الدردشة", cw)
 	var d := _th_load(a)
 	var y := 52.0 * _u
 	if _th_view != "" and not _th_view.begins_with(a + ":"): _th_view = ""
 	if _th_view == "":
+		# players in the session: a quick chat with phrases and emoji, the emoji showing over the sender's head
+		var npr = get_tree().root.find_child("NetPlay", true, false)
+		if a == "chat" and npr != null and npr.on:
+			var last: String = "قل سلام أو إيموجي"
+			if npr.chat_log.size() > 0:
+				var e: Dictionary = npr.chat_log[npr.chat_log.size() - 1]
+				last = "%s: %s" % [npr.player_name(int(e["who"])), String(e["text"])]
+			var sb := _btn("لاعبون في الجلسة (%d)\n%s" % [npr.avatars.size(), last], 13, Color(0.20, 0.42, 0.62)); sb.position = Vector2(10 * _u, y); sb.size = Vector2(cw - 20 * _u, 62 * _u)
+			sb.pressed.connect(func(): _th_view = "chat:net"; open_app("chat")); content.add_child(sb); y += 70 * _u
 		for t in THREADS[a]:
 			var m: Array = _th_msgs(a, t, d)
 			var b := _btn(String(t[1]) + "\n" + String(m[m.size() - 1][1]), 13, Color(1, 1, 1, 0.1)); b.position = Vector2(10 * _u, y); b.size = Vector2(cw - 20 * _u, 62 * _u)
@@ -484,6 +493,7 @@ func _threads(a: String, cw: float, ch: float) -> void:
 			b.pressed.connect(func(): _th_view = a + ":" + tid; open_app(a)); content.add_child(b); y += 70 * _u
 		return
 	var tid2 := _th_view.get_slice(":", 1)
+	if tid2 == "net": _net_chat(cw, ch); return
 	for t in THREADS[a]:
 		if t[0] != tid2: continue
 		var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
@@ -504,6 +514,41 @@ func _threads(a: String, cw: float, ch: float) -> void:
 			var q := _btn(String(t[2][1 + i]), 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u, ry + i * 40 * _u); q.size = Vector2(cw - 20 * _u, 34 * _u)
 			var oi := i; var tt: String = t[0]
 			q.pressed.connect(func(): reply_thread(a, tt, oi)); content.add_child(q)
+
+# Session chat: the players connected right now. Quick phrases and emoji, nothing typed with a keyboard,
+# so it works with one hand. Each line also appears over the sender's head in the world for a few seconds.
+const NET_PHRASES := ["سلام", "تعال هنا", "استنى شوية", "شكرا", "هههه", "يلا نمشي"]
+const NET_EMOJI := ["😀", "😂", "❤️", "👍", "😮", "😢"]
+func _net_chat(cw: float, ch: float) -> void:
+	var net = get_tree().root.find_child("NetPlay", true, false)
+	_title("لاعبون في الجلسة", cw)
+	var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
+	back.pressed.connect(func(): _th_view = ""; open_app("chat")); content.add_child(back)
+	if net == null or not net.on:
+		var off := _lbl("لست في جلسة. افتح لعب محلي واستضف أو انضم.", 12, Color(1, 1, 1, 0.7)); off.position = Vector2(10 * _u, 52 * _u); off.size = Vector2(cw - 20 * _u, 60 * _u); off.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(off)
+		return
+	var ry: float = ch - 4 * 40 * _u - 6 * _u
+	var log: Array = net.chat_log.slice(maxi(0, net.chat_log.size() - 6))
+	var yy := 52.0 * _u
+	if log.is_empty():
+		var hint := _lbl("لا رسائل بعد. اضغط سلام أو إيموجي، ويظهر فوق رأسك للاعبين.", 12, Color(1, 1, 1, 0.6)); hint.position = Vector2(10 * _u, yy); hint.size = Vector2(cw - 20 * _u, 60 * _u); hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(hint)
+	for e in log:
+		var me: bool = int(e["who"]) == multiplayer.get_unique_id()
+		var line: String = String(e["text"]) if me else "%s: %s" % [net.player_name(int(e["who"])), String(e["text"])]
+		var bl := _lbl(line, 12, Color.WHITE if me else Color(1, 1, 1, 0.92)); bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var bw := cw * 0.72
+		var pn := Panel.new(); pn.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.2) if me else Color(1, 1, 1, 0.14), 12 * _u))
+		pn.size = Vector2(bw, 42 * _u); pn.position = Vector2(cw - bw - 8 * _u if me else 8 * _u, yy); content.add_child(pn)
+		bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl); yy += 48 * _u
+	for i in NET_PHRASES.size():
+		var ph: String = NET_PHRASES[i]
+		var q := _btn(ph, 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u + (i % 2) * ((cw - 20 * _u) * 0.5 + 2 * _u), ry + (i / 2) * 40 * _u); q.size = Vector2((cw - 24 * _u) * 0.5, 34 * _u)
+		q.pressed.connect(func(): net.say(ph); open_app("chat")); content.add_child(q)
+	var ey: float = ry + 3 * 40 * _u + 4 * _u
+	for i in NET_EMOJI.size():
+		var em: String = NET_EMOJI[i]
+		var eb := _btn(em, 20, Color(1, 1, 1, 0.12), Color.WHITE, false); eb.position = Vector2(10 * _u + i * ((cw - 20 * _u) / 6.0), ey); eb.size = Vector2((cw - 20 * _u) / 6.0 - 4 * _u, 38 * _u)
+		eb.pressed.connect(func(): net.say(em); open_app("chat")); content.add_child(eb)
 
 # Calls: contacts (same people as Messages), a fake call screen with a running timer, a saved call log (user://calls.json). Offline, no real calls.
 var _call_with := ""

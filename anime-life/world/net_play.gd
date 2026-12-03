@@ -215,6 +215,9 @@ func _spawn(id: int) -> void:
 	# the name plate: the name the player chose in their phone, not a number (item 1)
 	var lb := Label3D.new(); lb.name = "Name"; lb.text = player_name(id); lb.position.y = 2.05; lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lb.font_size = 48; lb.pixel_size = 0.005; lb.no_depth_test = false; lb.outline_size = 10; n.add_child(lb)
+	# what the player says or the emoji they pick, over their head for a few seconds
+	var sy := Label3D.new(); sy.name = "Say"; sy.position.y = 2.95; sy.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sy.font_size = 96; sy.pixel_size = 0.006; sy.outline_size = 14; sy.visible = false; n.add_child(sy)
 	add_child(n)
 	if player != null: n.global_position = player.global_position
 	avatars[id] = n
@@ -349,6 +352,38 @@ func _step(who: int, surf: String) -> void:
 		for p in multiplayer.get_peers():
 			if p != from: _step.rpc_id(p, who, surf)
 	stepped.emit(who, surf)
+
+# quick chat: a short phrase or an emoji, shown above the sender's head for a few seconds and kept in the panel log
+signal said(who: int, text: String)
+var chat_log: Array = []      # [{who, text, t}] newest last, 30 kept
+const SAY_HOLD := 5.0
+func say(text: String) -> void:
+	var t := text.strip_edges()
+	if t == "" or not on: return
+	_show_said(multiplayer.get_unique_id(), t)   # our own line goes in our log at once
+	if multiplayer.multiplayer_peer == null: return
+	if role == "host": _say.rpc(multiplayer.get_unique_id(), t)
+	else: _say.rpc_id(1, multiplayer.get_unique_id(), t)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _say(who: int, text: String) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _say.rpc_id(p, who, text)
+	_show_said(who, text)
+
+func _show_said(who: int, text: String) -> void:
+	chat_log.append({"who": who, "text": text, "t": Time.get_ticks_msec()})
+	if chat_log.size() > 30: chat_log.pop_front()
+	said.emit(who, text)
+	if not avatars.has(who): return        # our own line: no own body to draw over
+	var lb = (avatars[who] as Node).get_node_or_null("Say")
+	if lb == null: return
+	lb.text = text; lb.visible = true
+	var mine: String = text
+	await get_tree().create_timer(SAY_HOLD).timeout
+	if is_instance_valid(lb) and lb.text == mine: lb.visible = false
 
 # in-game call: ringing a player in the session shows the call screen on both phones (no real phone call)
 var call_req := 0    # a player ringing us
