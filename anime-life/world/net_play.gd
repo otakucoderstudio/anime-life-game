@@ -219,6 +219,9 @@ func _spawn(id: int) -> void:
 	# what the player says or the emoji they pick, over their head for a few seconds
 	var sy := Label3D.new(); sy.name = "Say"; sy.position.y = 2.95; sy.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sy.font_size = 96; sy.pixel_size = 0.006; sy.outline_size = 14; sy.visible = false; n.add_child(sy)
+	# a coloured emoji picture goes in the same place as the text bubble
+	var si := Sprite3D.new(); si.name = "SayImg"; si.position.y = 2.95; si.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	si.pixel_size = 0.0055; si.no_depth_test = false; si.visible = false; n.add_child(si)
 	add_child(n)
 	if player != null: n.global_position = player.global_position
 	avatars[id] = n
@@ -316,7 +319,8 @@ func _load_profile() -> void:
 	var hx: String = String(d.get("col", ""))
 	if hx.length() == 6 or hx.length() == 7: my_col = Color(hx)
 
-func _ready() -> void: _load_profile()
+func _ready() -> void:
+	_load_profile(); _load_emoji()
 
 func _announce() -> void:
 	if multiplayer.multiplayer_peer == null: return
@@ -390,6 +394,22 @@ func _tick_emotes(dt: float) -> void:
 		if String(e[0]) == "wave": b.rotation.z = sin(t * 9.0) * 0.22
 		else: b.position.y = 0.85 + absf(sin(t * 7.0)) * 0.3
 
+# Hotaru's coloured emoji (128x128 PNG): the chat buttons use the images, and an emoji sent as a picture is shown
+# as a picture over the head instead of a text glyph, because the game font only has monochrome outlines
+const EMOJI_NAMES := ["grin", "laugh", "heart", "thumbs", "wow", "sad", "wave"]
+var emoji_tex := {}
+func _load_emoji() -> void:
+	for n in EMOJI_NAMES:
+		var p: String = "res://assets/ui/emoji/emoji_%s.png" % n
+		if ResourceLoader.exists(p): emoji_tex[n] = load(p)
+
+# an emoji is sent as a marked message so both the log and the head bubble know to draw the picture
+const EMOJI_MARK := "\u241F"
+func say_emoji(name: String) -> void:
+	if emoji_tex.has(name): say(EMOJI_MARK + name)
+static func emoji_of(text: String) -> String:
+	return text.substr(1) if text.begins_with(EMOJI_MARK) else ""
+
 # quick chat: a short phrase or an emoji, shown above the sender's head for a few seconds and kept in the panel log
 signal said(who: int, text: String)
 var chat_log: Array = []      # [{who, text, t}] newest last, 30 kept
@@ -416,7 +436,16 @@ func _show_said(who: int, text: String) -> void:
 	said.emit(who, text)
 	if not avatars.has(who): return        # our own line: no own body to draw over
 	var lb = (avatars[who] as Node).get_node_or_null("Say")
+	var im = (avatars[who] as Node).get_node_or_null("SayImg")
 	if lb == null: return
+	var em: String = emoji_of(text)
+	if em != "" and emoji_tex.has(em) and im != null:   # a coloured emoji picture, not a text glyph
+		lb.visible = false; im.texture = emoji_tex[em]; im.visible = true
+		var mine_em: String = text
+		await get_tree().create_timer(SAY_HOLD).timeout
+		if is_instance_valid(im) and String(chat_log[chat_log.size() - 1].get("text", "")) == mine_em: im.visible = false
+		return
+	if im != null: im.visible = false
 	lb.text = text; lb.visible = true
 	var mine: String = text
 	await get_tree().create_timer(SAY_HOLD).timeout
