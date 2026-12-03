@@ -227,6 +227,25 @@ func _map_input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: _zoom(1.25)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _zoom(0.8)
+		elif e.button_index == MOUSE_BUTTON_LEFT:
+			# tap a friend's dot: the first tap picks them, the second one moves us to their side (Marwan: go to a friend from the map)
+			var hit := 0
+			for h in _pl_hits:
+				if (Vector2(h[1]) - e.position).length() <= 26.0 * _pu: hit = int(h[0]); break
+			if hit == 0: _pl_pick = 0
+			elif _pl_pick == hit: _teleport_to(hit)
+			else: _pl_pick = hit
+			if mapc != null: mapc.queue_redraw()
+
+# move next to a friend in the session: two taps on their dot, so a stray tap never throws the player across the map
+func _teleport_to(id: int) -> void:
+	var net := _net()
+	if net == null or not net.avatars.has(id) or player == null: return
+	var a: Node3D = net.avatars[id]
+	if a == null or not is_instance_valid(a): return
+	var p: Vector3 = a.global_position + Vector3(1.4, 0.1, 1.4)
+	player.teleport(p)
+	_pl_pick = 0
 
 func _pin(c: Control, at: Vector2, tx: Texture2D, r: float) -> void:
 	var cc := at - Vector2(0, r * 1.55)
@@ -273,6 +292,8 @@ func _draw_view(c: Control) -> void:
 
 # the other players in the same session, drawn where they are: colour and number match the capsules in the world
 var _np: Node = null
+var _pl_hits: Array = []   # [id, screen point] of the friend dots, filled while drawing
+var _pl_pick := 0          # the friend picked on the map, waiting for the second tap
 func _net() -> Node:
 	if _np != null and is_instance_valid(_np): return _np
 	_np = get_tree().root.find_child("NetPlay", true, false) if is_inside_tree() else null
@@ -290,19 +311,31 @@ func map_players() -> Array:   # [id, world position] of everyone else in the se
 
 func _draw_players(c: Control) -> void:
 	var ps: Array = map_players()
+	_pl_hits.clear()
 	if ps.is_empty(): return
+	var net := _net()
 	var rr := 7.0 * _pu
 	for p in ps:
 		var wp: Vector3 = p[1]
 		var sp := _w2s(Vector2(wp.x, wp.z), c)
 		if sp.x < -rr or sp.y < -rr or sp.x > c.size.x + rr or sp.y > c.size.y + rr: continue
-		var col := Color(0.92, 0.42, 0.28) if int(p[0]) % 2 == 1 else Color(0.30, 0.60, 0.95)
+		var col: Color = net.player_colour(int(p[0])) if net != null else Color(0.30, 0.60, 0.95)
+		var lb: String = net.player_name(int(p[0])) if net != null else "لاعب %d" % int(p[0])
+		_pl_hits.append([int(p[0]), sp])
+		if _pl_pick == int(p[0]):   # picked: a ring, so the second tap is clearly the one that moves us
+			c.draw_arc(sp, rr + 5.0, 0.0, TAU, 24, Color(1, 1, 1, 0.95), 2.5)
 		c.draw_circle(sp, rr + 2.0, Color(0.10, 0.10, 0.14, 0.85))
 		c.draw_circle(sp, rr, col)
 		c.draw_circle(sp, rr * 0.35, Color.WHITE)
-		var lb := "لاعب %d" % int(p[0])
 		c.draw_string_outline(ThemeDB.fallback_font, sp + Vector2(11, 5) * _pu, lb, HORIZONTAL_ALIGNMENT_LEFT, -1, int(12 * _pu), 4, Color("#2b2b33"))
 		c.draw_string(ThemeDB.fallback_font, sp + Vector2(11, 5) * _pu, lb, HORIZONTAL_ALIGNMENT_LEFT, -1, int(12 * _pu), Color.WHITE)
+	if _pl_pick != 0:   # say what the next tap does, so nobody teleports by accident
+		var nm: String = net.player_name(_pl_pick) if net != null else "لاعب"
+		var bw := c.size.x * 0.86
+		var box := Rect2(Vector2((c.size.x - bw) * 0.5, c.size.y - 50 * _pu), Vector2(bw, 38 * _pu))
+		c.draw_rect(box, Color(0.09, 0.09, 0.13, 0.9), true)
+		c.draw_rect(box, Color(1, 1, 1, 0.35), false, 1.5)
+		c.draw_string(ThemeDB.fallback_font, box.position + Vector2(0, 25 * _pu), "اضغط مرة أخرى للانتقال إلى %s" % nm, HORIZONTAL_ALIGNMENT_CENTER, bw, int(12 * _pu), Color.WHITE)
 
 func _icon(n: String) -> Texture2D:
 	if not _icons.has(n):
