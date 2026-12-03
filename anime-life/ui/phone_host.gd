@@ -494,6 +494,7 @@ func _threads(a: String, cw: float, ch: float) -> void:
 		return
 	var tid2 := _th_view.get_slice(":", 1)
 	if tid2 == "net": _net_chat(cw, ch); return
+	if tid2 == "type": _net_type(cw, ch); return
 	for t in THREADS[a]:
 		if t[0] != tid2: continue
 		var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
@@ -518,6 +519,12 @@ func _threads(a: String, cw: float, ch: float) -> void:
 # Session chat: the players connected right now. Quick phrases and emoji, nothing typed with a keyboard,
 # so it works with one hand. Each line also appears over the sender's head in the world for a few seconds.
 const NET_PHRASES := ["سلام", "تعال هنا", "استنى شوية", "شكرا", "هههه", "يلا نمشي"]
+# free typing on the phone's own keyboard, the same idea as the number pad for the host address:
+# no dependence on the Android IME, which has not been tested on Marwan's phone. Arabic layout, RTL.
+const AR_ROWS := [["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
+	["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
+	["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"]]
+var _say_txt := ""
 const NET_EMOJI := ["😀", "😂", "❤️", "👍", "😮", "😢"]
 func _net_chat(cw: float, ch: float) -> void:
 	var net = get_tree().root.find_child("NetPlay", true, false)
@@ -544,11 +551,58 @@ func _net_chat(cw: float, ch: float) -> void:
 		var ph: String = NET_PHRASES[i]
 		var q := _btn(ph, 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u + (i % 2) * ((cw - 20 * _u) * 0.5 + 2 * _u), ry + (i / 2) * 40 * _u); q.size = Vector2((cw - 24 * _u) * 0.5, 34 * _u)
 		q.pressed.connect(func(): net.say(ph); open_app("chat")); content.add_child(q)
+	# free typing: the on-screen keyboard, no system IME needed
+	var tw := _btn("كتابة حرة", 12, Color(1, 1, 1, 0.16)); tw.position = Vector2(cw * 0.5 - (cw * 0.3) * 0.5, ry - 36 * _u); tw.size = Vector2(cw * 0.3, 30 * _u)
+	tw.pressed.connect(func(): _th_view = "chat:type"; open_app("chat")); content.add_child(tw)
 	var ey: float = ry + 3 * 40 * _u + 4 * _u
 	for i in NET_EMOJI.size():
 		var em: String = NET_EMOJI[i]
 		var eb := _btn(em, 20, Color(1, 1, 1, 0.12), Color.WHITE, false); eb.position = Vector2(10 * _u + i * ((cw - 20 * _u) / 6.0), ey); eb.size = Vector2((cw - 20 * _u) / 6.0 - 4 * _u, 38 * _u)
 		eb.pressed.connect(func(): net.say(em); open_app("chat")); content.add_child(eb)
+
+# Free typing: the message is written on the phone's own keyboard and sent when the player taps إرسال.
+func _net_type(cw: float, ch: float) -> void:
+	var net = get_tree().root.find_child("NetPlay", true, false)
+	_title("اكتب رسالة", cw)
+	var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
+	back.pressed.connect(func(): _th_view = "chat:net"; open_app("chat")); content.add_child(back)
+	# what has been typed so far
+	var box := Panel.new(); box.position = Vector2(10 * _u, 52 * _u); box.size = Vector2(cw - 20 * _u, 56 * _u); box.add_theme_stylebox_override("panel", _sb(Color(1, 1, 1, 0.1), 12 * _u)); content.add_child(box)
+	var shown: String = _say_txt if _say_txt != "" else "اكتب هنا…"
+	var tl := _lbl(shown, 15, Color.WHITE if _say_txt != "" else Color(1, 1, 1, 0.45)); tl.position = Vector2(8 * _u, 4 * _u); tl.size = Vector2(cw - 36 * _u, 48 * _u)
+	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.text_direction = Control.TEXT_DIRECTION_RTL; box.add_child(tl)
+	# the keys: rows right to left, like an Arabic keyboard
+	var kw := (cw - 12 * _u) / 12.0
+	var kh := 34.0 * _u
+	var ky := 122.0 * _u
+	for row in AR_ROWS:
+		var n: int = (row as Array).size()
+		for i in n:
+			var ch2: String = String(row[i])
+			var kb := _btn(ch2, 15, Color(1, 1, 1, 0.12), Color.WHITE, false)
+			kb.position = Vector2(6 * _u + (cw - 12 * _u) - (i + 1) * kw, ky); kb.size = Vector2(kw - 3, kh)
+			kb.pressed.connect(func(): _type_key(ch2)); content.add_child(kb)
+		ky += kh + 5 * _u
+	# bottom row: hamza forms, space, backspace, send
+	var extra := ["أ", "إ", "آ", "؟", "،", "!", "⌫"]
+	for i in extra.size():
+		var ch3: String = extra[i]
+		var eb := _btn(ch3, 15, Color(0.8, 0.2, 0.25) if ch3 == "⌫" else Color(1, 1, 1, 0.12), Color.WHITE, false)
+		eb.position = Vector2(6 * _u + (cw - 12 * _u) - (i + 1) * kw, ky); eb.size = Vector2(kw - 3, kh)
+		eb.pressed.connect(func(): _type_key(ch3)); content.add_child(eb)
+	var sp := _btn("مسافة", 13, Color(1, 1, 1, 0.12)); sp.position = Vector2(6 * _u + (cw - 12 * _u) - 8 * kw - 8 * _u, ky); sp.size = Vector2(8 * kw - 3, kh)
+	sp.pressed.connect(func(): _type_key(" ")); content.add_child(sp)
+	var sd := _btn("إرسال", 14, Color(0.20, 0.55, 0.32)); sd.position = Vector2(6 * _u, ky); sd.size = Vector2((cw - 12 * _u) - 8 * kw - 14 * _u, kh)
+	sd.pressed.connect(func():
+		var t: String = _say_txt.strip_edges()
+		_say_txt = ""
+		if t != "" and net != null: net.say(t)
+		_th_view = "chat:net"; open_app("chat")); content.add_child(sd)
+
+func _type_key(k: String) -> void:
+	if k == "⌫": _say_txt = _say_txt.substr(0, maxi(0, _say_txt.length() - 1))
+	elif _say_txt.length() < 90: _say_txt += k
+	open_app("chat")
 
 # Calls: contacts (same people as Messages), a fake call screen with a running timer, a saved call log (user://calls.json). Offline, no real calls.
 var _call_with := ""
