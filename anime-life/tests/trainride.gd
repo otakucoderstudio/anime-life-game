@@ -32,5 +32,14 @@ func _initialize():
 	var moved: float = absf(t.z - z0)
 	var still_in: bool = absf(p.global_position.x - t._x) < 1.42 and absf(off1.z) < 8.5
 	print("XX train moved %.2f m, offset drift worst %.3f m, end dx %.3f dz %.3f dy %.3f, inside=%s" % [moved, worst, off1.x - off0.x, off1.z - off0.z, off1.y - off0.y, str(still_in)])
+	# get off at an open door
+	t._set_doors(true)
+	for i in 4: await physics_frame
+	var riding_before: bool = t.is_riding()
+	t.get_off()
+	for i in 6: await physics_frame
+	var off_ok: bool = (not t.is_riding()) and absf(p.global_position.x - t._x) > 1.5
+	print("XX getoff riding_before=", riding_before, " riding_after=", t.is_riding(), " player_x=", p.global_position.x, " ok=", off_ok)
+	if not off_ok: worst = 99.0
 	print("XX RESULT ", "PASS" if (moved > 5.0 and worst < 0.35 and still_in) else "FAIL")
 	quit()

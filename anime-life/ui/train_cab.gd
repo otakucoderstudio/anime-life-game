@@ -4,6 +4,7 @@ extends CanvasLayer
 const UI := "res://assets/ui/train_cab/"
 var player: Node = null
 var touch: Node = null
+var _off_shown := false   # the Get off prompt is on screen
 var train: Node = null
 var active := false
 var _btns: Array = []
@@ -74,6 +75,19 @@ func _process(_dt: float) -> void:
 	if on and train != null:
 		var b: Node = _btns[3]
 		if b.button_pressed != train.eb: b.set_pressed_no_signal(train.eb)
+	# Get off: a rider steps out while the doors are open. The prompt is ours only while we show it.
+	if train != null and touch != null and train.has_method("is_riding"):
+		var riding: bool = train.is_riding() and train.doors_open
+		if riding:
+			touch.show_open("Get off")
+			_off_shown = true
+			if touch.take_open():
+				train.get_off()
+				touch.hide_open()
+				_off_shown = false
+		elif _off_shown:
+			touch.hide_open()
+			_off_shown = false
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size

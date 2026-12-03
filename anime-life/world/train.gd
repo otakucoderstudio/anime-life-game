@@ -196,6 +196,18 @@ func _carry_player(prev: Vector3) -> void:
 	if player.has_method("teleport"): player.teleport(want)
 	else: player.global_position = want
 
+# A rider can step out at an open door: place them on the platform side of the car they are in.
+func is_riding() -> bool:
+	return _riding
+
+func get_off() -> void:
+	if not _riding: return
+	var car := _cars[_ride_car] as Node3D
+	var cp: Vector3 = car.global_position
+	_riding = false
+	if player != null and player.has_method("teleport"):
+		player.teleport(Vector3(cp.x - 2.4, cp.y + 1.05, cp.z))
+
 func _update_gates() -> void:
 	if crossing == null or _gate.is_empty(): return
 	var rear: float = z - dir * span()
