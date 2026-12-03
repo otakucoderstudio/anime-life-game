@@ -23,6 +23,9 @@ var hosts := {}         # ip -> {"name": String, "players": int, "t": float} see
 var _bc: PacketPeerUDP
 var _lis: PacketPeerUDP
 var _disc_t := 0.0
+var failed := false     # the last join attempt timed out or was refused
+var _join_addr := ""    # the address of that attempt, for the message
+var _join_t0 := 0.0
 
 func host() -> void:
 	leave()
@@ -43,11 +46,12 @@ func join(ip: String) -> void:
 	if p.create_client(a, PORT) != OK:
 		msg = "عنوان غير صالح: %s" % a; return
 	peer = p; multiplayer.multiplayer_peer = peer
-	on = true; role = "client"; msg = "جارٍ الاتصال بـ %s…" % a
+	on = true; role = "client"; failed = false; _join_addr = a; _join_t0 = Time.get_ticks_msec() / 1000.0
+	msg = "جارٍ الاتصال بـ %s…" % a
 	_stop_discovery()
 
 func leave() -> void:
-	on = false; role = ""; msg = "غير مفعّل"
+	on = false; role = ""; msg = "غير مفعّل"; failed = false
 	link_with = 0; link_mode = ""; req_in = {}; req_out = 0; req_out_mode = ""
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
@@ -116,7 +120,20 @@ func host_ip() -> String:
 	var l: Array = local_ips()
 	return "" if l.is_empty() else String(l[0])
 
+# a failed join keeps its own line and explanation, because leave() clears the rest
+func _fail_join() -> void:
+	var a := _join_addr
+	leave()
+	failed = true; _join_addr = a
+	msg = "تعذر الاتصال بـ %s" % a
+
+func hint() -> String:
+	if not failed: return ""
+	# short lines on purpose: the phone labels do not wrap reliably, so the breaks are explicit
+	return "تأكد من صحة العنوان (خذه من شاشة المضيف).\nوأن الجهازين على نفس شبكة الواي فاي أو نقطة الاتصال.\nوأن نقطة الاتصال تسمح للأجهزة برؤية بعضها.\nاضغط انضمام للمحاولة مرة أخرى."
+
 func status() -> String:
+	if failed: return msg
 	if not on: return "غير مفعّل"
 	var n: int = multiplayer.get_peers().size() + 1
 	return "%s — %d لاعب" % [msg, n]
@@ -124,8 +141,14 @@ func status() -> String:
 func _process(dt: float) -> void:
 	_poll_discovery(dt)
 	if not on or peer == null: return
-	if role == "client" and msg.begins_with("جارٍ") and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-		msg = "متصل"
+	if role == "client":
+		var el: float = Time.get_ticks_msec() / 1000.0 - _join_t0
+		if peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+			msg = "متصل"
+		elif el > 8.0:
+			_fail_join()   # a wrong address or a network that hides the two phones: say so instead of spinning forever
+		elif msg.begins_with("جارٍ"):
+			msg = "جارٍ الاتصال بـ %s… (%d ث)" % [_join_addr, int(el)]
 	for id in multiplayer.get_peers():
 		if not avatars.has(id): _spawn(id)
 	for id in avatars.keys():
