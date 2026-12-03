@@ -160,6 +160,9 @@ func _place() -> void:
 		var cz: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
 		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
+		# pitch the car along the rail profile: a 16 m car that stays level cuts into the tunnel on a slope
+		var dy: float = _y_at(cz + car_len * 0.5) - _y_at(cz - car_len * 0.5)
+		c.rotation.x = -atan2(dy, car_len)
 	var prev := _prev_pos
 	position = Vector3(_x, y, z)
 	_prev_pos = position
@@ -192,6 +195,18 @@ func _carry_player(prev: Vector3) -> void:
 		return
 	if player.has_method("teleport"): player.teleport(want)
 	else: player.global_position = want
+
+# A rider can step out at an open door: place them on the platform side of the car they are in.
+func is_riding() -> bool:
+	return _riding
+
+func get_off() -> void:
+	if not _riding: return
+	var car := _cars[_ride_car] as Node3D
+	var cp: Vector3 = car.global_position
+	_riding = false
+	if player != null and player.has_method("teleport"):
+		player.teleport(Vector3(cp.x - 2.4, cp.y + 1.05, cp.z))
 
 func _update_gates() -> void:
 	if crossing == null or _gate.is_empty(): return
