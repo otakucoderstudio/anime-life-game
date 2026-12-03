@@ -1,5 +1,5 @@
 {
- "note": "Hotaru mtn_seam_blend_50 v2 (software-built ridge, 4986 tris): eases the north and south edges of the tunnel cover chain onto the flat green strip. 50 m long in local z to match the cover pitch, 28 m deep in local x, crest 16 m at local x -7, ground at x -14 on the back and the apron at x +10 on the open side. One GLB, rotated 90 deg steps: yaw 270 puts the crest inside the cover on the north edge, yaw 90 the same on the south edge.",
+ "note": "Hotaru mtn_seam_blend_50 v2 (software-built ridge, 4986 tris): eases the north and south edges of the tunnel cover chain onto the flat green strip. 50 m long in local z to match the cover pitch, 28 m deep in local x, crest 16 m at local x -7, ground at x -14 on the back and the apron at x +10 on the open side. One GLB, rotated 90 deg steps: yaw 270 puts the crest inside the cover on the north edge, yaw 90 the same on the south edge. Crest pushed 3 m further out (north origin z 294, south 176) so the crest sits on the cover edge and the ridge reads from the road.",
  "model": "mtn_seam_blend_50",
  "colliders": [
   {
@@ -71,42 +71,42 @@
  "placements": [
   [
    -515.0,
-   291.0,
+   294.0,
    270.0
   ],
   [
    -515.0,
-   179.0,
+   176.0,
    90.0
   ],
   [
    -465.0,
-   291.0,
+   294.0,
    270.0
   ],
   [
    -465.0,
-   179.0,
+   176.0,
    90.0
   ],
   [
    -415.0,
-   291.0,
+   294.0,
    270.0
   ],
   [
    -415.0,
-   179.0,
+   176.0,
    90.0
   ],
   [
    -365.0,
-   291.0,
+   294.0,
    270.0
   ],
   [
    -365.0,
-   179.0,
+   176.0,
    90.0
   ]
  ]
