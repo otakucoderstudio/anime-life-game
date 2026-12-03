@@ -33,6 +33,7 @@ var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so cur
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
 var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s older, so it is not the ledge the player was sliding off
+var riding := false       # inside a moving vehicle (the train): it owns the vertical, so gravity and the fall rescue stay out of it
 var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
 var fly_vert := 0.0
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
@@ -69,6 +70,16 @@ func _ready():
 	cam.current = true
 func teleport(p: Vector3) -> void:
 	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0
+# Carried by the vehicle the player rides in (the train adds its own motion every frame). The body is moved
+# without clearing the walk state: teleport() zeroes the input and skips two physics steps, which froze the
+# player in the train doorway when the ride carry called it each frame.
+func carry(d: Vector3) -> void:
+	global_position += d
+	_cam_y += d.y
+	cam.global_position += d
+	_safe = global_position
+	_safe_old = global_position
+
 func set_fly(on: bool) -> void:
 	fly = on
 	_cs.set_deferred("disabled", on)
@@ -117,6 +128,7 @@ func _physics_process(dt: float) -> void:
 	v = v.limit_length(1.0)
 	var dir := Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw)
 	var on_floor := is_on_floor()
+	if riding: on_floor = true      # ground rates and ground braking inside the car; the train sets the height
 	var h := _h
 	var sprinting: bool = (touch != null and touch.sprint) or Input.is_key_pressed(KEY_SHIFT)
 	var want := Vector2(dir.x, dir.z) * SPEED * (SPRINT_MUL if sprinting else 1.0)
@@ -129,7 +141,9 @@ func _physics_process(dt: float) -> void:
 	_buffer = JUMP_BUFFER if jump_queued else maxf(0.0, _buffer - dt)
 	jump_queued = false
 	var jumped := false
-	if _buffer > 0.0 and _coyote > 0.0:
+	if riding:
+		velocity.y = 0.0            # no gravity: the car floor is teleported under the player and the train pins him to it
+	elif _buffer > 0.0 and _coyote > 0.0:
 		velocity.y = JUMP_V; _buffer = 0.0; _coyote = 0.0; jumped = true
 	elif on_floor:
 		velocity.y = -2.0
@@ -139,7 +153,7 @@ func _physics_process(dt: float) -> void:
 	# step-up so the player can climb curbs and seams without stopping. Lift by the smallest height that clears the obstacle (not a fixed 0.4 m),
 	# so a 5 cm seam moves the player 5 cm and the camera eases the same amount; a fixed lift made him pop up and drop back (a hop / shake).
 	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
-	if on_floor and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
+	if on_floor and not riding and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
 		var lift := 0.0
 		# probe a capsule radius ahead, not one frame of travel: the rounded bottom slips past a ledge edge over 7 cm and then slides back off it (stuck at 0.4 m curbs)
 		var hprobe := hmove.normalized() * maxf(hmove.length(), 0.3 * K)
@@ -153,7 +167,7 @@ func _physics_process(dt: float) -> void:
 	if is_on_floor():
 		_safe_t += dt
 		if _safe_t > 0.5: _safe_old = _safe; _safe = global_position; _safe_t = 0.0
-	if global_position.y < FALL_LIMIT: teleport(_safe_old)
+	if global_position.y < FALL_LIMIT and not riding: teleport(_safe_old)
 	# camera height follows the body with a short smoothing while walking (curbs, seams, steps never pop the view); direct while airborne
 	if jumped: _jumping = true
 	elif is_on_floor(): _jumping = false
