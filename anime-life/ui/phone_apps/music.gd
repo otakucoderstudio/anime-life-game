@@ -55,6 +55,30 @@ func music_choose(path: String) -> void:
 	if _mus != null: _mus.stop()
 	var cf := ConfigFile.new(); cf.set_value("music", "dir", path); cf.save("user://music.cfg")
 	if h._app == "music": h.open_app("music")
+# Bundled tracks (Hotaru's three) are the ones other players can hear: a personal mp3 from this phone's folder does not exist on their phone.
+const SHARED := ["rooftop_dusk", "konbini_night", "paper_lanterns"]
+var _shared := ""    # the bundled track we are sharing, "" when none
+func _net() -> Node:
+	var n := h.get_tree().root.find_child("NetPlay", true, false)
+	return n if n != null and n.on else null
+func play_shared(nm: String) -> void:
+	if _mus == null:
+		_mus = AudioStreamPlayer.new(); h.add_child(_mus)
+		_mus.finished.connect(func(): music_step(1, true))
+	var st = load("res://assets/audio/music/%s.ogg" % nm)
+	if st != null and st is AudioStreamOggVorbis: st = st.duplicate(); st.loop = true
+	if st != null: _mus.stream = st; _mus.play()
+	_shared = nm
+	var net = _net()
+	if net != null: net.music_play(nm, true, 0.0)
+	if h._app == "music": h.open_app("music")
+func stop_shared() -> void:
+	_shared = ""
+	if _mus != null: _mus.stop()
+	var net = _net()
+	if net != null: net.music_play("", false, 0.0)
+	if h._app == "music": h.open_app("music")
+
 func build(cw: float, ch: float) -> void:
 	h._title("الموسيقى", cw)
 	_mus_load()
@@ -74,6 +98,15 @@ func build(cw: float, ch: float) -> void:
 			var b: Button = h._btn(bb[0], 20, h._accent, Color.WHITE, false); b.position = Vector2(cw * bb[1], ch * 0.5); b.size = Vector2(cw * 0.2, 48 * h._u)
 			var dd: int = bb[2]; b.pressed.connect(func(): music_step(dd, false)); h.content.add_child(b)
 		var pp: Button = h._btn("تشغيل / إيقاف", 14, h._accent.darkened(0.1)); pp.position = Vector2(cw * 0.3, ch * 0.5); pp.size = Vector2(cw * 0.4, 48 * h._u); pp.pressed.connect(music_toggle); h.content.add_child(pp)
+	# bundled tracks: these are the ones nearby players hear (positional, so they fade with distance)
+	var sttl: Label = h._lbl("موسيقى يسمعها من حولك", 13, Color(1, 1, 1, 0.8)); sttl.position = Vector2(0, ch - 236 * h._u); sttl.size = Vector2(cw, 22 * h._u); h.content.add_child(sttl)
+	for i in SHARED.size():
+		var nm2: String = SHARED[i]
+		var sb: Button = h._btn(nm2 + ("  ▶" if nm2 == _shared else ""), 12, h._accent if nm2 == _shared else Color(1, 1, 1, 0.12), Color.WHITE, false)
+		sb.position = Vector2(8 * h._u, ch - 208 * h._u + i * 38 * h._u); sb.size = Vector2(cw - 16 * h._u, 32 * h._u)
+		sb.pressed.connect(func(): play_shared(nm2)); h.content.add_child(sb)
+	var stp: Button = h._btn("إيقاف المشاركة", 12, Color(1, 1, 1, 0.14)); stp.position = Vector2(8 * h._u, ch - 208 * h._u + 3 * 38 * h._u); stp.size = Vector2(cw - 16 * h._u, 32 * h._u)
+	stp.pressed.connect(stop_shared); h.content.add_child(stp)
 	var chg: Button = h._btn("تغيير المجلد", 13, Color(1, 1, 1, 0.14)); chg.position = Vector2(cw * 0.2, ch - 50 * h._u); chg.size = Vector2(cw * 0.6, 40 * h._u)
 	chg.pressed.connect(func(): _mus_browse = _mus_dir if _mus_dir != "" else _mus_start_path(); _mus_page = 0; h.open_app("music")); h.content.add_child(chg)
 func _browser(cw: float, ch: float) -> void:
