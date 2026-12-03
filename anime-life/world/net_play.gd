@@ -4,6 +4,7 @@ extends Node
 # Grab / carry: one link at a time. "hand" = hold hands and follow, "carry" = the other player is lifted and rides along.
 # A link only exists after the other player accepts it in their own phone, so nobody can grab somebody who did not agree.
 const PORT := 7777
+const DISCOVERY_PORT := 7778   # hosts shout their name and port here once a second; the joiner listens and shows a list
 var player: CharacterBody3D
 var peer: ENetMultiplayerPeer
 var on := false
@@ -17,6 +18,11 @@ var link_mode := ""     # "hand" or "carry"
 var req_in := {}        # a request waiting for our answer: {"from": id, "mode": mode}
 var req_out := 0        # the peer we asked, 0 when we are not waiting
 var req_out_mode := ""
+var room := ""          # host name shown in the discovery list
+var hosts := {}         # ip -> {"name": String, "players": int, "t": float} seen on the LAN in the last few seconds
+var _bc: PacketPeerUDP
+var _lis: PacketPeerUDP
+var _disc_t := 0.0
 
 func host() -> void:
 	leave()
@@ -25,6 +31,8 @@ func host() -> void:
 		msg = "تعذر بدء الاستضافة على المنفذ %d" % PORT; return
 	peer = p; multiplayer.multiplayer_peer = peer
 	on = true; role = "host"; msg = "أنت المضيف على المنفذ %d" % PORT
+	room = "غرفة %d" % (multiplayer.get_unique_id() % 1000)
+	_start_discovery()
 
 func join(ip: String) -> void:
 	leave()
@@ -35,6 +43,7 @@ func join(ip: String) -> void:
 		msg = "عنوان غير صالح: %s" % a; return
 	peer = p; multiplayer.multiplayer_peer = peer
 	on = true; role = "client"; msg = "جارٍ الاتصال بـ %s…" % a
+	_stop_discovery()
 
 func leave() -> void:
 	on = false; role = ""; msg = "غير مفعّل"
@@ -44,6 +53,45 @@ func leave() -> void:
 	multiplayer.multiplayer_peer = null
 	for id in avatars: (avatars[id] as Node).queue_free()
 	avatars.clear(); targets.clear()
+	_stop_discovery()
+
+# joiner side: listen for host shouts so the panel can show a tappable list instead of typing an IP
+func scan() -> void:
+	if on: return
+	if _lis == null:
+		_lis = PacketPeerUDP.new()
+		if _lis.bind(DISCOVERY_PORT) != OK:
+			_lis = null
+			msg = "تعذر البحث في الشبكة"
+
+func _start_discovery() -> void:
+	_stop_discovery()
+	_bc = PacketPeerUDP.new()
+	_bc.set_broadcast_enabled(true)
+	_disc_t = 0.0
+
+func _stop_discovery() -> void:
+	if _bc != null: _bc.close(); _bc = null
+	if _lis != null: _lis.close(); _lis = null
+	hosts.clear()
+
+func _poll_discovery(dt: float) -> void:
+	if _bc != null:
+		_disc_t += dt
+		if _disc_t >= 1.0:
+			_disc_t = 0.0
+			_bc.set_dest_address("255.255.255.255", DISCOVERY_PORT)
+			_bc.put_packet(("ANIMELIFE|%s|%d|%d" % [room, PORT, multiplayer.get_peers().size() + 1]).to_utf8_buffer())
+	if _lis != null:
+		while _lis.get_available_packet_count() > 0:
+			var pkt: PackedByteArray = _lis.get_packet()
+			var ip: String = _lis.get_packet_ip()
+			var parts: PackedStringArray = pkt.get_string_from_utf8().split("|")
+			if parts.size() >= 4 and parts[0] == "ANIMELIFE":
+				hosts[ip] = {"name": parts[1], "port": int(parts[2]), "players": int(parts[3]), "t": Time.get_ticks_msec() / 1000.0}
+	var now: float = Time.get_ticks_msec() / 1000.0
+	for ip in hosts.keys():
+		if now - float(hosts[ip]["t"]) > 6.0: hosts.erase(ip)
 
 func status() -> String:
 	if not on: return "غير مفعّل"
@@ -51,6 +99,7 @@ func status() -> String:
 	return "%s — %d لاعب" % [msg, n]
 
 func _process(dt: float) -> void:
+	_poll_discovery(dt)
 	if not on or peer == null: return
 	if role == "client" and msg.begins_with("جارٍ") and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		msg = "متصل"

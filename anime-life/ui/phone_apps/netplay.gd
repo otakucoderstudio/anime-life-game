@@ -6,6 +6,7 @@ static func build(h, cw: float, ch: float) -> void:
 	var u: float = h._u
 	var net = h.get_tree().root.find_child("NetPlay", true, false)
 	var live: bool = net != null and net.on
+	if net != null and not live: net.scan()   # listen for hosts shouting on the LAN while this panel is open
 	var st = h._lbl(net.status() if net != null else "الخدمة غير جاهزة", 13, Color(1, 1, 1, 0.85))
 	st.position = Vector2(10 * u, 40 * u); st.size = Vector2(cw - 20 * u, 44 * u); h.content.add_child(st)
 	var info = h._lbl("نفس شبكة الواي فاي أو نقطة اتصال الجوال. المضيف يضغط استضافة، والثاني يكتب عنوانه ويضغط انضمام.", 11, Color(1, 1, 1, 0.6))
@@ -22,7 +23,20 @@ static func build(h, cw: float, ch: float) -> void:
 	out_b.pressed.connect(func(): net.leave(); h.open_app("net")); h.content.add_child(out_b)
 	var rf = h._btn("تحديث", 14, Color(1, 1, 1, 0.14)); rf.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 232 * u); rf.size = Vector2((cw - 26 * u) * 0.5, bh)
 	rf.pressed.connect(func(): h.open_app("net")); h.content.add_child(rf)
-	if not live: return
+	if not live:
+		# quick connect: rooms seen on this network, tap one to join
+		var hy: float = 280.0
+		var found = h._lbl("غرف قريبة:" if net.hosts.size() > 0 else "لا توجد غرف قريبة بعد…", 12, Color(1, 1, 1, 0.7))
+		found.position = Vector2(10 * u, hy * u); found.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(found)
+		hy += 28.0
+		for hip in net.hosts.keys():
+			var hh: Dictionary = net.hosts[hip]
+			var b = h._btn("%s — %d لاعب" % [String(hh["name"]), int(hh["players"])], 13, Color(0.20, 0.42, 0.62))
+			b.position = Vector2(10 * u, hy * u); b.size = Vector2(cw - 20 * u, 36 * u)
+			var addr: String = String(hip)
+			b.pressed.connect(func(): net.join(addr); h.open_app("net")); h.content.add_child(b)
+			hy += 42.0
+		return
 	var w = h._lbl("الأصدقاء المتصلون: %d" % (net.avatars.size()), 12, Color(1, 1, 1, 0.75))
 	w.position = Vector2(10 * u, 280 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
 	# a friend asked to hold hands or to carry: only we can accept it
