@@ -23,7 +23,7 @@ const MODELS := [
 	["hotel_b_resort", -99.0, -164.0, 9.75, true], ["hotel_a_tower", -46.0, -164.0, 9.0, true], ["hotel_c_ryokan", -23.0, -164.0, 9.55, true],
 	["hotel_c_ryokan", 23.0, -164.0, 9.55, true], ["hotel_c_ryokan", 47.0, -164.0, 9.55, true],
 	["corp_c_round", 199.0, -125.0, 0.0, true, "corporate"],
-	["corp_a_slab", 141.0, -69.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],
+	["corp_b_stepped", 199.0, -69.0, 0.0, true, "corporate"],   # corp_a_slab at (141,-69) stood inside the east mall footprint and is replaced by the mall (world/mall.gd)
 	["corp_c_round", 141.0, -5.0, 0.0, true, "corporate"], ["corp_b_stepped", 199.0, -5.0, 0.0, true, "corporate"],
 	["mil_barracks_a", -201.0, 131.0, 0.0, true, "military"], ["mil_barracks_b", -175.0, 131.0, 0.0, true, "military"], ["mil_barracks_c", -149.0, 131.0, 0.0, true, "military"],
 	["mil_hq", -194.0, 161.0, 0.0, true, "military"], ["mil_depot", -152.0, 167.0, 0.0, true, "military"],
