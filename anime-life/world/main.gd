@@ -32,6 +32,12 @@ func _apply_look() -> void:
 	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
 	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
+	# Forward Mobile (Vulkan) only: SSAO, real HDR glow and a filmic tonemap on the top tier. GL Compatibility (the default) skips all of this: no SSAO there and its glow whitens the sky.
+	var mob: bool = RenderingServer.get_rendering_device() != null
+	var top: bool = bool(c.get("grade", false)) and mob
+	env.ssao_enabled = top; env.ssao_radius = 1.6; env.ssao_intensity = 2.2; env.ssao_power = 1.6
+	env.glow_enabled = top; env.glow_intensity = 0.6; env.glow_strength = 0.9; env.glow_bloom = 0.06; env.glow_hdr_threshold = 1.1; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	if top: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 6.0
 	env.adjustment_enabled = bool(c.get("grade", false)); env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.06; env.adjustment_brightness = 1.0
 func _ready():
 	var wenv := WorldEnvironment.new()
