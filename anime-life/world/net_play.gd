@@ -218,8 +218,8 @@ func _spawn(id: int) -> void:
 func ask(target: int, mode: String) -> void:
 	if not on or target == 0: return
 	req_out = target; req_out_mode = mode; msg = "في انتظار موافقة لاعب %d" % target
-	if role == "host": _ask.rpc_id(target, target, mode)
-	else: _ask.rpc_id(1, target, mode)
+	if role == "host": _ask.rpc_id(target, multiplayer.get_unique_id(), target, mode)
+	else: _ask.rpc_id(1, multiplayer.get_unique_id(), target, mode)
 
 func answer(ok: bool) -> void:
 	if req_in.is_empty(): return
@@ -384,12 +384,12 @@ func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
 			if p != from: _state.rpc_id(p, src, pos, yaw, lw, lm)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _ask(target: int, mode: String) -> void:
-	var from := multiplayer.get_remote_sender_id()
+func _ask(who: int, target: int, mode: String) -> void:
+	# `who` travels with the request: the host relays it, so a request between two clients still names the player who asked
 	if role == "host" and target != multiplayer.get_unique_id():
-		_ask.rpc_id(target, target, mode); return
-	req_in = {"from": from, "mode": mode}
-	msg = "طلب من لاعب %d" % from
+		_ask.rpc_id(target, who, target, mode); return
+	req_in = {"from": who, "mode": mode}
+	msg = "طلب من لاعب %d" % who
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ans(peer_id: int, ok: bool, mode: String) -> void:

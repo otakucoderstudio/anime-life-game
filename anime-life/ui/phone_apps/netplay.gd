@@ -1,6 +1,10 @@
 extends RefCounted
 # Local multiplayer panel: host or join a friend over a Wi-Fi hotspot. The network node lives in the world (world/net_play.gd).
 # Holding hands and carrying live here too: a row per connected friend, and a request from a friend waits here for an answer.
+# what the panel draws from: an incoming request, who we are linked to, how many friends are on. A change means redraw.
+static func _sig(net) -> String:
+	return "%s|%d|%s|%d|%d" % [str(net.req_in), int(net.link_with), String(net.link_mode), net.avatars.size(), int(net.req_out)]
+
 static func build(h, cw: float, ch: float) -> void:
 	h._title("لعب محلي", cw)
 	var u: float = h._u
@@ -16,10 +20,13 @@ static func build(h, cw: float, ch: float) -> void:
 	var dy: float = 46.0 if bad else 0.0   # the failure text is longer: push the field and the buttons down instead of drawing over them
 	if net != null:
 		# the panel does not rebuild while a join is running (that would drop the field), so poll the state once a second
+		h._net_sig = _sig(net)
 		var tm := Timer.new(); tm.wait_time = 1.0; tm.autostart = true
 		tm.timeout.connect(func():
 			if net.failed and not h._net_fail:
 				h._net_fail = true; h.open_app("net"); return   # redraw once so the longer failure text gets its own room
+			if _sig(net) != h._net_sig:
+				h.open_app("net"); return   # a request arrived, was answered, or the friend list changed: redraw the panel
 			if is_instance_valid(st): st.text = net.status()
 			if is_instance_valid(info):
 				var b2: bool = net.hint() != ""
