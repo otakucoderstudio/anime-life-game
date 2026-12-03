@@ -65,6 +65,7 @@ func _ready():
 	add_child(d)
 	d.build()
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
+	var zn := preload("res://world/zones.gd").new(); zn.name = "Zones"; add_child(zn); zn.build()
 	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
 	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
 	var nl := preload("res://world/nightlights.gd").new(); nl.name = "NightLights"; add_child(nl); nl.build(); nl.build_lanterns(ff.lantern_xf); night_lights = nl
@@ -73,7 +74,7 @@ func _ready():
 	var re := preload("res://world/rail.gd").new(); re.name = "RailEast"; add_child(re); re.build_east()
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
 	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
-	_build_perimeter()
+	# zones.gd owns the outer perimeter (core edge is open to the W/E/S zones)
 	_build_outdoor_benches()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
@@ -279,7 +280,7 @@ func exit_interior() -> void:
 
 
 # invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
-const EDGE_X0 := -340.0; const EDGE_X1 := 451.0; const EDGE_Z0 := -190.0; const EDGE_Z1 := 261.0
+const EDGE_X0 := -340.0; const EDGE_X1 := 451.0; const EDGE_Z0 := -190.0; const EDGE_Z1 := 261.0   # core edge, only used for the zone-less build
 func _build_perimeter() -> void:
 	var body := StaticBody3D.new(); body.name = "Perimeter"; add_child(body)
 	var t := 4.0; var h := 60.0; var w := EDGE_X1 - EDGE_X0 + 2.0 * t; var d := EDGE_Z1 - EDGE_Z0 + 2.0 * t

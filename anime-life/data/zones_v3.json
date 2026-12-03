@@ -1,0 +1,11 @@
+{
+ "note": "Zones v3 (Marwan's map, agreed Dec 1). Core is map_v7 (x -340..450, z -270..260). Rects are [x0, x1, z0, z1]. Highway z 235 comes from the map_v7 'highway' road; zones extend it at the same width.",
+ "world": [-740, 850, -190, 660],
+ "zones": {
+  "west": [-740, -340, -186, 660],
+  "east": [450, 850, -186, 660],
+  "south": [-340, 450, 260, 660]
+ },
+ "highway": {"z": 235.0, "width": 13.0, "spans": [[-740.0, -340.0], [450.0, 850.0]]},
+ "sea_z": -186.0
+}
