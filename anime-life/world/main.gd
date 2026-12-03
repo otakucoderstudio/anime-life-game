@@ -35,6 +35,10 @@ const InteriorScript := preload("res://world/interior.gd")
 # it for the whole map costs +26 draw calls and +29% primitives downtown. Set SHADOW_EAST_DIST to 0 to switch off.
 const SHADOW_EAST_X := 100.0
 const SHADOW_EAST_DIST := 120.0
+# The second consist runs the S1 service down in the dip tunnel and is out of sight from most of the map, but GL
+# Compatibility has no occlusion culling, so it was still drawing 22 calls from the south alleys 144 m away. Hide it
+# past this distance, measured to the nearest point of the set. 0 = off.
+const SECOND_CONSIST_CULL_M := 140.0
 # Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
 func _apply_look() -> void:
 	var c: Dictionary = Quality.cfg()
@@ -215,6 +219,19 @@ func _tick_view_distance() -> void:
 	if not is_equal_approx(want, _shadow_now):
 		_shadow_now = want
 		sun.directional_shadow_max_distance = want
+	if train_north != null and SECOND_CONSIST_CULL_M > 0.0:
+		train_north.visible = _dist_to_consist(train_north) < SECOND_CONSIST_CULL_M
+
+# Horizontal distance from the player to the nearest point of a set. A set's node sits at its leading end and the cars
+# run backwards along -dir, so the distance to the set is the distance to that segment, not to its origin.
+func _dist_to_consist(t: Node3D) -> float:
+	var a: Vector3 = t.global_position
+	var b: Vector3 = a + Vector3(0.0, 0.0, -float(t.dir) * t.span())
+	var ab := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var ap := Vector3(player.global_position.x - a.x, 0.0, player.global_position.z - a.z)
+	var l2: float = ab.length_squared()
+	var u: float = 0.0 if l2 < 0.0001 else clampf(ap.dot(ab) / l2, 0.0, 1.0)
+	return (a + ab * u).distance_to(player.global_position)
 
 func _physics_process(_dt: float) -> void:
 	if player == null: return
