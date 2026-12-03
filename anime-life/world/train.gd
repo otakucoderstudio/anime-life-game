@@ -56,6 +56,7 @@ var _seats: Array = []                 # [{car: int, local: Vector3, yaw: float,
 var _berths: Array = []                # same, from sleep_anchors
 var _ebs: Array = []                   # per-car emergency brake handles, same idea
 var _gangways: Array = []              # per-car gangway doorways, closed while coupled and open while uncoupled
+var _bays: Array = []                  # per car: [{z0, z1, side}] doorway openings in car-local z, from the anchors file
 var detached: Array = []               # cars cut off from the set, kept on the rails with their own collider
 var gangway_open := false              # gangway doors follow the coupling: shut while coupled
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
@@ -68,7 +69,8 @@ var net_driven := false        # true on a client: the host owns the movement, t
 var player: Node3D = null
 var _riding := false
 var _ride_car := 0
-var _ride_off := Vector3.ZERO
+var _ride_local := Vector3.ZERO   # where the rider stands, in the riding car's own space
+var _ride_world := Vector3.ZERO   # where that spot was in world space at the last carry
 var _prev_pos := Vector3.ZERO
 var board_pos := Vector3.ZERO
 var board_yaw := 0.0
@@ -95,6 +97,51 @@ func build() -> void:
 		car_doors.append(false)
 	_place()
 
+# Doorway openings from Hotaru's anchors: the two leaves of a bay are 0.512 m wide and meet when shut, so the
+# opening runs from the outer edge of one leaf to the outer edge of the other. The car shell is built around them.
+func _door_bays(doors: Array) -> Array:
+	var spans := {}
+	for dr in doors:
+		var key: String = str(dr.get("side", "")) + "/" + str(int(dr.get("bay", 0)))
+		var co: Array = dr.get("closed_origin", [])
+		if co.size() != 3: continue
+		var cz: float = float(co[2])
+		var sp: Array = spans.get(key, [1e9, -1e9])
+		sp[0] = minf(sp[0], cz); sp[1] = maxf(sp[1], cz)
+		spans[key] = sp
+	var out: Array = []
+	for key in spans:
+		var sp: Array = spans[key]
+		out.append({"z0": sp[0] - 0.256, "z1": sp[1] + 0.256, "side": str(key).split("/")[0]})
+	out.sort_custom(func(a, b): return float(a.z0) < float(b.z0))
+	return out
+
+# Side and end walls, so the body is solid and the only way in is through a doorway. Without them the player
+# walked straight through the car side and could end up standing in a car he never boarded.
+func _make_shell(car: Node3D, i: int) -> void:
+	var sb := StaticBody3D.new(); sb.name = "Shell"; car.add_child(sb)
+	var yc := 2.05; var h := 1.90                  # floor 1.10 to roof 3.00
+	var zs: float = -car_len * 0.5 + 0.06; var ze: float = car_len * 0.5 - 0.06
+	for side in [-1.0, 1.0]:
+		var x: float = side * 1.40
+		var gaps: Array = []
+		for b in _bays[i]:
+			var bx: float = -1.0 if str(b.side) == "left" else 1.0
+			if bx == side: gaps.append(Vector2(float(b.z0), float(b.z1)))
+		gaps.sort_custom(func(a, b): return a.x < b.x)
+		var cursor := zs
+		for g in gaps:
+			if g.x > cursor: _shell_box(sb, Vector3(x, yc, (cursor + g.x) * 0.5), Vector3(0.10, h, g.x - cursor))
+			cursor = maxf(cursor, g.y)
+		if cursor < ze: _shell_box(sb, Vector3(x, yc, (cursor + ze) * 0.5), Vector3(0.10, h, ze - cursor))
+	for s in [-1.0, 1.0]:
+		_shell_box(sb, Vector3(0.0, yc, s * (car_len * 0.5 - 0.05)), Vector3(2.80, h, 0.10))
+
+func _shell_box(body: StaticBody3D, pos: Vector3, size: Vector3) -> void:
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = size; cs.shape = bs; cs.position = pos
+	body.add_child(cs)
+
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
 	# walkable floor: the cars have no colliders of their own yet, so the player would fall through the saloon
@@ -102,6 +149,7 @@ func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(2.80, 0.12, car_len); cs.shape = bs; cs.position = Vector3(0.0, 1.04, 0.0)
 	sb.add_child(cs)
+	if i < _bays.size() and not _bays[i].is_empty(): _make_shell(car, i)
 	if i < cars.size() and ResourceLoader.exists(DIR_M + str(cars[i]) + ".glb"):
 		# Hotaru's model: body (window openings cut out), glass as its own pass, interior lining as its own mesh
 		for suffix in ["", "_glass", "_lining", "_trim"]:
@@ -169,42 +217,64 @@ func _place() -> void:
 	_carry_player(prev)
 	_update_gates()
 
-# A rider is held on the car floor: the floor is a static collider that is teleported every frame, so gravity
-# would slide a body off it. While riding, the player is placed on the floor each frame through the player's own
-# teleport (which also moves its safe position and camera, so the anti-fall rescue does not fight it).
-func _carry_player(prev: Vector3) -> void:
+# A rider is carried by the car it stands in: every frame the car's own motion is added to the player's
+# position, so walking inside the saloon still works, and the body is kept inside the car and on its floor.
+# The floor is a static collider that is teleported with the car, so a body left standing on it is not carried.
+func _carry_player(_prev: Vector3) -> void:
 	if player == null: return
 	var p: Vector3 = player.global_position
 	if not _riding:
-		# boarding: the player stands in one of the cars
+		# boarding: the player is inside a car, on its floor. The car side is solid, so the only way in is a doorway.
 		for i in _cars.size():
 			var c := _cars[i] as Node3D
 			var cp := c.global_position
-			if absf(p.x - cp.x) <= 1.42 and absf(p.z - cp.z) <= car_len * 0.5 + 0.8 and p.y > cp.y + 0.3 and p.y < cp.y + 3.2:
+			if absf(p.x - cp.x) <= 1.06 and absf(p.z - cp.z) <= car_len * 0.5 - 0.2 and p.y > cp.y + 0.6 and p.y < cp.y + 2.4:
 				_riding = true
 				_ride_car = i
-				_ride_off = Vector3(p.x - cp.x, 1.05, p.z - cp.z)
+				_ride_local = c.to_local(p)
+				_ride_world = c.to_global(_ride_local)
+				if player.get("riding") != null: player.riding = true
 				break
 		if not _riding: return
 	var car := _cars[_ride_car] as Node3D
-	var cp2: Vector3 = car.global_position
-	var want: Vector3 = cp2 + Vector3(_ride_off.x, 1.05, _ride_off.z)
-	# leaving: jumped clear above the car, or walked out through a door past the car side or end
-	if p.y > cp2.y + 4.2 or absf(p.x - cp2.x) > 1.75 or absf(p.z - cp2.z) > car_len * 0.5 + 1.6:
+	# 1. the car's rigid motion, added to the body: his own walking is left alone
+	var want: Vector3 = car.to_global(_ride_local)
+	var delta: Vector3 = want - _ride_world
+	if delta.length_squared() > 0.0: _carry(delta)
+	# 2. keep the rider inside the saloon and on its floor (the cars carry no wall colliders)
+	var lp: Vector3 = car.to_local(player.global_position)
+	if lp.y > 4.2:                      # lifted clear above the car (a teleport, an uncoupling): no longer riding
 		_riding = false
+		_release()
 		return
-	if player.has_method("teleport"): player.teleport(want)
-	else: player.global_position = want
+	lp.x = clampf(lp.x, -1.06, 1.06)                     # inside the side walls (capsule radius 0.27, wall inner face 1.35)
+	lp.z = clampf(lp.z, -car_len * 0.5 + 0.42, car_len * 0.5 - 0.42)
+	lp.y = 1.10                         # the car floor surface, 1.10 m above the car origin
+	var fixed: Vector3 = car.to_global(lp)
+	var corr: Vector3 = fixed - player.global_position
+	if corr.length_squared() > 0.0000001: _carry(corr)
+	_ride_local = lp
+	_ride_world = fixed
+
+# Move the rider with the car without touching the walk state: teleport() clears the input and skips two
+# physics steps, and doing that every frame froze the player in the doorway.
+func _carry(d: Vector3) -> void:
+	if player.has_method("carry"): player.carry(d)
+	else: player.global_position += d
 
 # A rider can step out at an open door: place them on the platform side of the car they are in.
 func is_riding() -> bool:
 	return _riding
+
+func _release() -> void:
+	if player != null and player.get("riding") != null: player.riding = false
 
 func get_off() -> void:
 	if not _riding: return
 	var car := _cars[_ride_car] as Node3D
 	var cp: Vector3 = car.global_position
 	_riding = false
+	_release()
 	if player != null and player.has_method("teleport"):
 		player.teleport(Vector3(cp.x - 2.4, cp.y + 1.05, cp.z))
 
@@ -358,7 +428,8 @@ func horn() -> void:
 
 # ---- seat and berth anchors ----
 func _load_anchors() -> void:
-	_seats.clear(); _berths.clear()
+	_seats.clear(); _berths.clear(); _bays.clear()
+	for i in cars.size(): _bays.append([])
 	var path := "res://data/train_b2_anchors.json"
 	if not FileAccess.file_exists(path): return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -367,6 +438,7 @@ func _load_anchors() -> void:
 		var nm: String = str(cars[i])
 		if not d.cars.has(nm): continue
 		var c: Dictionary = d.cars[nm]
+		_bays[i] = _door_bays(c.get("doors", []))
 		for s2 in c.get("seats", []):
 			var sp: Array = s2.get("sit_point", [])
 			if sp.size() == 3:
