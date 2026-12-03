@@ -154,9 +154,9 @@ func _park_mat() -> StandardMaterial3D:
 		_pm = StandardMaterial3D.new(); _pm.albedo_color = Color(0.36, 0.62, 0.34); _pm.roughness = 1.0
 	return _pm
 
-# Hotaru west tunnel pack v1 (data/west_tunnel_v1.json): portals, 8 modules, 4 mountain cover pieces and the checkpoint, with her v3 box colliders.
+# Hotaru west tunnel pack v1 (data/west_tunnel_v2.json): portals, 8 modules, 4 mountain cover pieces and the checkpoint, with her v3 box colliders.
 func _west_tunnel() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_tunnel_v1.json"))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/west_tunnel_v2.json"))
 	var body := StaticBody3D.new(); body.name = "WestTunnelBody"; add_child(body)
 	var ff = get_parent().get("far_field")
 	for pl in d.placements:
