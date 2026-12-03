@@ -334,6 +334,7 @@ func _car(vid: String, pos: Vector3, yaw: float) -> void:
 
 # shared music: a bundled track one player starts is heard by everyone near them. Positional, so it fades with distance.
 const MUSIC_DIR := "res://assets/audio/music/"
+const ML := preload("res://world/music_loop.gd")
 var music := {}        # peer -> {"track", "playing", "pos"}
 var _mplayers := {}    # peer -> AudioStreamPlayer3D riding on their avatar
 func music_play(track: String, playing: bool, pos: float) -> void:
@@ -370,8 +371,8 @@ func _apply_music(who: int, track: String, playing: bool, pos: float) -> void:
 	var path := MUSIC_DIR + track + ".ogg"
 	if not ResourceLoader.exists(path): return
 	var st = load(path)
-	if st != null and st is AudioStreamOggVorbis: st = st.duplicate(); st.loop = true
-	pl.stream = st; pl.play(maxf(0.0, pos))
+	if st != null and st is AudioStreamOggVorbis: st = st.duplicate()
+	ML.play_looped(pl, st)
 
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
