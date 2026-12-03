@@ -64,6 +64,7 @@ var car_doors: Array = []      # per car: selective door operation, only the car
 var eb := false                # emergency brake latched from the cab or a carriage: the set does not move
 var service_brake := false     # service brake held: the set stands still until released
 var speed_mul := 1.0           # throttle position, 0.3 to 1.5 of the line speed
+var net_driven := false        # true on a client: the host owns the movement, this set only plays it back
 var board_pos := Vector3.ZERO
 var board_yaw := 0.0
 
@@ -279,6 +280,26 @@ func _set_doors(open: bool) -> void:
 func _chime() -> void:
 	chimes += 1
 	if _chime_p != null: _chime_p.play()
+
+# The set's state as the host sends it: position, heading, doors, brake and the two sound counters.
+func net_state() -> Dictionary:
+	return {"z": z, "dir": dir, "dwell": dwell, "doors": doors_open, "eb": eb,
+		"horns": horns, "chimes": chimes, "cars": _cars.size(), "phase": phase}
+
+# Play the host's state on a client: the same movement, doors and sounds, without running the local simulation.
+func apply_net(s: Dictionary) -> void:
+	z = float(s.get("z", z))
+	dir = float(s.get("dir", dir))
+	dwell = float(s.get("dwell", dwell))
+	eb = bool(s.get("eb", eb))
+	var h: int = int(s.get("horns", horns))
+	var c: int = int(s.get("chimes", chimes))
+	if h > horns and _horn_p != null: _horn_p.play()
+	if c > chimes and _chime_p != null: _chime_p.play()
+	horns = h; chimes = c
+	_set_doors(bool(s.get("doors", doors_open)))
+	phase = str(s.get("phase", phase))
+	_place()
 
 # Hotaru's horn. Called by the cab horn button and by the network when the other player presses it.
 func horn() -> void:
@@ -497,6 +518,7 @@ func _make_board() -> void:
 	add_child(_board)
 
 func _process(dt: float) -> void:
+	if net_driven: return          # a client: the host's state arrives through apply_net()
 	step(dt)
 	if _board != null:
 		var e := eta()

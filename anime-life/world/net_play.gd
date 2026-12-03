@@ -6,6 +6,9 @@ extends Node
 const PORT := 7777
 const DISCOVERY_PORT := 7778   # hosts shout their name and port here once a second; the joiner listens and shows a list
 var player: CharacterBody3D
+var train: Node = null          # the B2 set: the host owns its movement, every client plays it back
+var train_north: Node = null
+var _tr_t := 0.0
 var peer: ENetMultiplayerPeer
 var on := false
 var role := ""          # "host" or "client"
@@ -174,6 +177,33 @@ func _process(dt: float) -> void:
 		_send_t = 0.0
 		_state.rpc(multiplayer.get_unique_id(), player.global_position, player.yaw, link_with, link_mode)
 	_place_avatars()
+	_sync_train(dt)
+
+# The train is a shared object: one host runs it, everyone else copies the state so the same stop, the same chime and
+# the same doors happen for both players. LAN and online use the same path, the transport is ENet in both cases.
+func _sync_train(dt: float) -> void:
+	if not on or train == null or peer == null: return
+	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return
+	if role == "client":
+		if not bool(train.get("net_driven")): train.set("net_driven", true)
+		if train_north != null and not bool(train_north.get("net_driven")): train_north.set("net_driven", true)
+		return
+	_tr_t += dt
+	if _tr_t < 0.15: return
+	_tr_t = 0.0
+	var s: Dictionary = train.call("net_state")
+	_train_state.rpc(multiplayer.get_unique_id(), s)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _train_state(who: int, s: Dictionary) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _train_state.rpc_id(p, who, s)
+	elif from != 1:
+		return                     # only the host drives the set
+	if train != null: train.call("apply_net", s)
+	if train_north != null: train_north.call("apply_net", s)
 
 # where the other players are drawn: their own reported position, except the body we are carrying, which we place ourselves
 func _place_avatars() -> void:
