@@ -44,6 +44,9 @@ var horns := 0                         # horn presses, for tests and the network
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
 var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
 var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
+var eb := false                # emergency brake latched from the cab or a carriage: the set does not move
+var service_brake := false     # service brake held: the set stands still until released
+var speed_mul := 1.0           # throttle position, 0.3 to 1.5 of the line speed
 var board_pos := Vector3.ZERO
 var board_yaw := 0.0
 
@@ -70,6 +73,11 @@ func build() -> void:
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
+	# walkable floor: the cars have no colliders of their own yet, so the player would fall through the saloon
+	var sb := StaticBody3D.new(); sb.name = "Solid"; car.add_child(sb)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = Vector3(2.80, 0.12, car_len); cs.shape = bs; cs.position = Vector3(0.0, 1.04, 0.0)
+	sb.add_child(cs)
 	if i < cars.size() and ResourceLoader.exists(DIR_M + str(cars[i]) + ".glb"):
 		# Hotaru's model: body (window openings cut out), glass as its own pass, interior lining as its own mesh
 		for suffix in ["", "_glass", "_lining"]:
@@ -139,6 +147,9 @@ func _update_gates() -> void:
 
 # one tick of the service; public so tests can drive it without waiting in real time
 func step(dt: float) -> void:
+	if eb or service_brake:
+		_place()
+		return
 	if not _seq.is_empty():
 		_tick_seq(dt)
 		_place()
@@ -148,7 +159,7 @@ func step(dt: float) -> void:
 		if dwell <= 0.0: _armed = true
 		_place()
 		return
-	var nz: float = z + dir * SPEED * dt
+	var nz: float = z + dir * SPEED * speed_mul * dt
 	# platform stop: hold at S2 while the set is heading north, and again on the way back south
 	var sz: float = stop_z_for(dir)
 	if _armed and ((dir < 0.0 and z > sz and nz <= sz) or (dir > 0.0 and z < sz and nz >= sz)):
@@ -163,6 +174,24 @@ func step(dt: float) -> void:
 	elif dir > 0.0 and z >= _path[_path.size() - 1][0]:
 		z = _path[_path.size() - 1][0]; dir = -1.0
 	_place()
+
+# ---- cab controls ----
+func set_emergency_brake(on: bool) -> void:
+	eb = on
+	if on:
+		_set_doors(false)
+		_armed = true
+
+func set_service_brake(on: bool) -> void:
+	service_brake = on
+
+# Manual door control from the cab: the station sequence still owns the stop, this just lets the driver open or
+# close the doors while the set stands there.
+func set_doors_manual(open: bool) -> void:
+	_set_doors(open)
+
+func nudge_speed(step_dir: int) -> void:
+	speed_mul = clampf(speed_mul + 0.15 * float(step_dir), 0.3, 1.5)
 
 # Total length of the set, couplers included: n cars and n-1 gaps.
 func span() -> float:

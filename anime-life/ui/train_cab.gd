@@ -1,0 +1,87 @@
+extends CanvasLayer
+# B2 cab controls (Hotaru HUD icons v2). Shown only while the player stands in the cab zone of the lead car.
+# Every button here has real behaviour behind it: nothing is a placeholder. Buttons not yet wired are not shown.
+const UI := "res://assets/ui/train_cab/"
+var player: Node = null
+var touch: Node = null
+var train: Node = null
+var active := false
+var _btns: Array = []
+var panel: Control
+var _tex := {}
+var _held_brake := false
+
+func _ready() -> void:
+	layer = 3
+	panel = Control.new(); panel.name = "CabPanel"; panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	_add("horn", "horn", false, func(): if train != null: train.horn())
+	_add("door_open", "door_open", false, func(): if train != null: train.set_doors_manual(true))
+	_add("door_close", "door_close", false, func(): if train != null: train.set_doors_manual(false))
+	_add("emergency_brake", "emergency_brake", true, func(): if train != null: train.set_emergency_brake(not train.eb))
+	_add("throttle_up", "throttle_up", false, func(): if train != null: train.nudge_speed(1))
+	_add("throttle_down", "throttle_down", false, func(): if train != null: train.nudge_speed(-1))
+	_add("brake", "brake", true, func(): if train != null: train.set_service_brake(_held_brake))
+	_add("map", "map", false, func():
+		if touch != null and touch.extra != null and not touch.extra.full: touch.extra._open_map())
+	panel.visible = false
+	if touch != null and touch.get("extra") != null:
+		for b in _btns:
+			if not touch.extra.excl.has(b): touch.extra.excl.append(b)
+
+func _t(nm: String) -> Texture2D:
+	if not _tex.has(nm):
+		var p := UI + nm + ".png"
+		_tex[nm] = load(p) if ResourceLoader.exists(p) else null
+	return _tex[nm]
+
+func _add(id: String, icon: String, toggle: bool, act: Callable) -> void:
+	var b := TextureButton.new()
+	b.name = id
+	b.texture_normal = _t("hud_" + icon)
+	b.texture_pressed = _t("hud_" + icon + "_pressed")
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	b.custom_minimum_size = Vector2(72, 72); b.size = Vector2(72, 72)
+	b.toggle_mode = toggle
+	b.focus_mode = Control.FOCUS_NONE
+	if toggle:
+		b.toggled.connect(func(on: bool):
+			if id == "brake": _held_brake = on
+			act.call())
+	else:
+		b.pressed.connect(func(): act.call())
+	panel.add_child(b)
+	_btns.append(b)
+
+# The cab zone: a box on the lead car, from the floor up to head height, from the cab front to just behind the desk.
+# Kept here rather than in train.gd so the controls own the trigger and the car model can change without touching it.
+func in_cab() -> bool:
+	if train == null or player == null or train._cars.is_empty(): return false
+	var lead: Node3D = train._cars[0]
+	var lp: Vector3 = lead.to_local(player.global_position)
+	return absf(lp.x) <= 1.44 and lp.z >= -9.9 and lp.z <= -6.3 and lp.y >= 0.9 and lp.y <= 2.5
+
+func _process(_dt: float) -> void:
+	var on: bool = in_cab()
+	if on != active:
+		active = on
+		panel.visible = on
+		if on:
+			_layout()
+	if on and train != null:
+		var b: Node = _btns[3]
+		if b.button_pressed != train.eb: b.set_pressed_no_signal(train.eb)
+
+func _layout() -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var d := 72.0
+	var gap := 8.0
+	var n: int = _btns.size()
+	var w: float = float(n) * d + float(n - 1) * gap
+	var x0: float = vp.x - w - 24.0
+	var y: float = vp.y - d - 24.0
+	for i in n:
+		var b: Control = _btns[i]
+		b.size = Vector2(d, d)
+		b.position = Vector2(x0 + float(i) * (d + gap), y)
