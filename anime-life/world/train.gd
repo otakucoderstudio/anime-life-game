@@ -160,6 +160,9 @@ func _place() -> void:
 		var cz: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
 		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
+		# pitch the car along the rail profile: a 16 m car that stays level cuts into the tunnel on a slope
+		var dy: float = _y_at(cz + car_len * 0.5) - _y_at(cz - car_len * 0.5)
+		c.rotation.x = -atan2(dy, car_len)
 	var prev := _prev_pos
 	position = Vector3(_x, y, z)
 	_prev_pos = position
