@@ -10,6 +10,9 @@ const CAR_GAP := 0.5
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
+const RAIL_HEAD := 0.50         # rail head above the track piece origin: Hotaru's cars have their origin at rail top
+const DIR_M := "res://assets/models/train/"
+const CARS := ["train_lead_20_v5", "train_mid_20_v5"]   # lead + mid: 2 x 20 m fits the 36.5 m platform halls
 
 var cfg := {}         # optional override: {"x":, "path": [[z, y], ...], "stop":, "gate_z": [lo, hi]}
 var z := 150.5        # leading end of the set
@@ -36,6 +39,12 @@ func build() -> void:
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
+	if i < CARS.size() and ResourceLoader.exists(DIR_M + CARS[i] + ".glb"):
+		var inst: Node3D = (load(DIR_M + CARS[i] + ".glb") as PackedScene).instantiate()
+		for g in inst.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		car.add_child(inst)
+		return   # Hotaru's model replaces the primitive body below
 	var body_mat := StandardMaterial3D.new(); body_mat.albedo_color = body_col; body_mat.roughness = 0.45
 	var win_mat := StandardMaterial3D.new(); win_mat.albedo_color = Color(0.10, 0.14, 0.19); win_mat.roughness = 0.15; win_mat.metallic = 0.3
 	var dark := StandardMaterial3D.new(); dark.albedo_color = Color(0.16, 0.17, 0.18); dark.roughness = 0.9
@@ -72,7 +81,7 @@ func _place() -> void:
 	for i in _cars.size():
 		var c := _cars[i] as Node3D
 		var cz: float = z - dir * (CAR_L / 2.0 + float(i) * (CAR_L + CAR_GAP))
-		c.position = Vector3(0.0, _y_at(cz) - y, cz - z)   # keep the node at the leading end so y differences stay local
+		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
 		c.rotation.y = 0.0
 	position = Vector3(_x, y, z)
 	_update_gates()
