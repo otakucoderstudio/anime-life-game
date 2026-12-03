@@ -31,6 +31,7 @@ func host() -> void:
 		msg = "تعذر بدء الاستضافة على المنفذ %d" % PORT; return
 	peer = p; multiplayer.multiplayer_peer = peer
 	on = true; role = "host"; msg = "أنت المضيف على المنفذ %d" % PORT
+	if host_ip() == "": msg = "أنت المضيف على المنفذ %d (لا يوجد عنوان شبكة)" % PORT
 	room = "غرفة %d" % (multiplayer.get_unique_id() % 1000)
 	_start_discovery()
 
@@ -92,6 +93,28 @@ func _poll_discovery(dt: float) -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	for ip in hosts.keys():
 		if now - float(hosts[ip]["t"]) > 6.0: hosts.erase(ip)
+
+# Addresses a friend can type to reach this phone. Hotspot ranges first (Android 192.168.43.x, iOS 172.20.10.x, Windows 192.168.137.x), then the rest.
+const HOTSPOT := ["192.168.43.", "192.168.42.", "172.20.10.", "192.168.137.", "192.168.232."]
+func _ip_rank(a: String) -> int:
+	for i in HOTSPOT.size():
+		if a.begins_with(HOTSPOT[i]): return i
+	if a.begins_with("192.168."): return 10
+	if a.begins_with("10."): return 11
+	if a.begins_with("172."): return 12
+	if a.begins_with("169.254."): return 30   # link local, almost never the right one
+	return 20
+func local_ips() -> Array:
+	var out := []
+	for a in IP.get_local_addresses():
+		var s := String(a)
+		if s.contains(":") or s.begins_with("127.") or s == "0.0.0.0" or out.has(s): continue
+		out.append(s)
+	out.sort_custom(func(x, y): return _ip_rank(String(x)) < _ip_rank(String(y)))
+	return out
+func host_ip() -> String:
+	var l: Array = local_ips()
+	return "" if l.is_empty() else String(l[0])
 
 func status() -> String:
 	if not on: return "غير مفعّل"
