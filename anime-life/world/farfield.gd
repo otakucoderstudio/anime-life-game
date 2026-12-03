@@ -11,6 +11,7 @@ var far_nodes: Array = []   # [node, multiplier]
 var stats := {"chunks": 0, "lots": 0, "models": 0}
 
 const DCOL := {
+	"West homes (old village)": Color(0.80, 0.62, 0.45),
 	"Informal village": Color(0.62, 0.55, 0.47), "Old town (houses + alleys)": Color(0.72, 0.62, 0.50),
 	"East town (houses + alleys)": Color(0.70, 0.66, 0.58), "Military facility": Color(0.45, 0.50, 0.42),
 	"Prison": Color(0.55, 0.55, 0.58), "Airport": Color(0.70, 0.72, 0.76), "Seafront attractions": Color(0.85, 0.70, 0.55),

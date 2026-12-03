@@ -1,0 +1,1250 @@
+{
+ "note": "West zone v3 PROVISIONAL (Hotaru, about +-10 m, not approved). Roads/lots from her draft; wz_ave3_ext is the core avenue_3 (z -150) continued west so the grid joins the core. Lot kind has no GLB yet, so lots are massing boxes.",
+ "road_w": 13.0,
+ "sidewalk": 5.4,
+ "roads": [
+  {
+   "name": "wz_x_m700",
+   "axis": "z",
+   "c": -700.0,
+   "a": -125.0,
+   "b": 89.0
+  },
+  {
+   "name": "wz_main_ns",
+   "axis": "z",
+   "c": -641.0,
+   "a": -125.0,
+   "b": 540.0
+  },
+  {
+   "name": "wz_x_m560",
+   "axis": "z",
+   "c": -560.0,
+   "a": -125.0,
+   "b": 89.0
+  },
+  {
+   "name": "wz_x_m480",
+   "axis": "z",
+   "c": -480.0,
+   "a": -125.0,
+   "b": 89.0
+  },
+  {
+   "name": "wz_x_m400",
+   "axis": "z",
+   "c": -400.0,
+   "a": -125.0,
+   "b": 89.0
+  },
+  {
+   "name": "wz_ring_n",
+   "axis": "x",
+   "c": -125.0,
+   "a": -723.0,
+   "b": -340.0
+  },
+  {
+   "name": "wz_z_m100",
+   "axis": "x",
+   "c": -100.0,
+   "a": -723.0,
+   "b": -340.0
+  },
+  {
+   "name": "wz_z_m36",
+   "axis": "x",
+   "c": -36.0,
+   "a": -723.0,
+   "b": -340.0
+  },
+  {
+   "name": "wz_z_p29",
+   "axis": "x",
+   "c": 29.0,
+   "a": -723.0,
+   "b": -340.0
+  },
+  {
+   "name": "wz_z_p89",
+   "axis": "x",
+   "c": 89.0,
+   "a": -723.0,
+   "b": -340.0
+  },
+  {
+   "name": "wz_ave3_ext",
+   "axis": "x",
+   "c": -150.0,
+   "a": -723.0,
+   "b": -340.0
+  }
+ ],
+ "lots": [
+  [
+   "WH001",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH002",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH003",
+   "West homes (old village)",
+   -688.1,
+   -674.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH004",
+   "West homes (old village)",
+   -674.1,
+   -660.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH005",
+   "West homes (old village)",
+   -629.1,
+   -615.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH006",
+   "West homes (old village)",
+   -615.1,
+   -601.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH007",
+   "West homes (old village)",
+   -601.1,
+   -587.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH008",
+   "West homes (old village)",
+   -587.1,
+   -573.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH009",
+   "West homes (old village)",
+   -629.1,
+   -615.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH010",
+   "West homes (old village)",
+   -615.1,
+   -601.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH011",
+   "West homes (old village)",
+   -601.1,
+   -587.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH012",
+   "West homes (old village)",
+   -587.1,
+   -573.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH013",
+   "West homes (old village)",
+   -548.1,
+   -534.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH014",
+   "West homes (old village)",
+   -534.1,
+   -520.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH015",
+   "West homes (old village)",
+   -520.1,
+   -506.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH016",
+   "West homes (old village)",
+   -506.1,
+   -492.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH017",
+   "West homes (old village)",
+   -548.1,
+   -534.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH018",
+   "West homes (old village)",
+   -534.1,
+   -520.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH019",
+   "West homes (old village)",
+   -520.1,
+   -506.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH020",
+   "West homes (old village)",
+   -506.1,
+   -492.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH021",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH022",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH023",
+   "West homes (old village)",
+   -468.1,
+   -454.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH024",
+   "West homes (old village)",
+   -454.1,
+   -440.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH025",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH026",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH027",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH028",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH029",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   -88.1,
+   -70.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH030",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH031",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH032",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   -65.9,
+   -47.9,
+   0.0,
+   180.0
+  ],
+  [
+   "WH033",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH034",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH035",
+   "West homes (old village)",
+   -688.1,
+   -674.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH036",
+   "West homes (old village)",
+   -674.1,
+   -660.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH037",
+   "West homes (old village)",
+   -688.1,
+   -674.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH038",
+   "West homes (old village)",
+   -674.1,
+   -660.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH039",
+   "West homes (old village)",
+   -629.1,
+   -615.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH040",
+   "West homes (old village)",
+   -615.1,
+   -601.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH041",
+   "West homes (old village)",
+   -601.1,
+   -587.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH042",
+   "West homes (old village)",
+   -587.1,
+   -573.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH043",
+   "West homes (old village)",
+   -629.1,
+   -615.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH044",
+   "West homes (old village)",
+   -615.1,
+   -601.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH045",
+   "West homes (old village)",
+   -601.1,
+   -587.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH046",
+   "West homes (old village)",
+   -587.1,
+   -573.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH047",
+   "West homes (old village)",
+   -468.1,
+   -454.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH048",
+   "West homes (old village)",
+   -454.1,
+   -440.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH049",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH050",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH051",
+   "West homes (old village)",
+   -468.1,
+   -454.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH052",
+   "West homes (old village)",
+   -454.1,
+   -440.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH053",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH054",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH055",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH056",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH057",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   -24.1,
+   -6.1,
+   0.0,
+   0.0
+  ],
+  [
+   "WH058",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH059",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH060",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   -0.9,
+   17.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH061",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH062",
+   "West homes (old village)",
+   -725.9,
+   -711.9,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH063",
+   "West homes (old village)",
+   -688.1,
+   -674.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH064",
+   "West homes (old village)",
+   -674.1,
+   -660.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH065",
+   "West homes (old village)",
+   -688.1,
+   -674.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH066",
+   "West homes (old village)",
+   -674.1,
+   -660.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH067",
+   "West homes (old village)",
+   -548.1,
+   -534.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH068",
+   "West homes (old village)",
+   -534.1,
+   -520.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH069",
+   "West homes (old village)",
+   -520.1,
+   -506.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH070",
+   "West homes (old village)",
+   -506.1,
+   -492.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH071",
+   "West homes (old village)",
+   -548.1,
+   -534.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH072",
+   "West homes (old village)",
+   -534.1,
+   -520.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH073",
+   "West homes (old village)",
+   -520.1,
+   -506.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH074",
+   "West homes (old village)",
+   -506.1,
+   -492.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH075",
+   "West homes (old village)",
+   -468.1,
+   -454.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH076",
+   "West homes (old village)",
+   -454.1,
+   -440.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH077",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH078",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH079",
+   "West homes (old village)",
+   -468.1,
+   -454.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH080",
+   "West homes (old village)",
+   -454.1,
+   -440.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH081",
+   "West homes (old village)",
+   -440.1,
+   -426.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH082",
+   "West homes (old village)",
+   -426.1,
+   -412.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH083",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH084",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH085",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   40.9,
+   58.9,
+   0.0,
+   0.0
+  ],
+  [
+   "WH086",
+   "West homes (old village)",
+   -388.1,
+   -374.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH087",
+   "West homes (old village)",
+   -374.1,
+   -360.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ],
+  [
+   "WH088",
+   "West homes (old village)",
+   -360.1,
+   -346.1,
+   58.9,
+   77.1,
+   0.0,
+   180.0
+  ]
+ ],
+ "reserved": [
+  {
+   "id": "WZ_PARK1",
+   "kind": "Park",
+   "rect": [
+    -548.1,
+    -492.1,
+    -24.1,
+    17.1
+   ]
+  },
+  {
+   "id": "WZ_PARK2",
+   "kind": "Park",
+   "rect": [
+    -628.0,
+    -585.0,
+    40.9,
+    77.1
+   ]
+  },
+  {
+   "id": "WZ_SCHOOL",
+   "kind": "School (reserved, no model)",
+   "rect": [
+    -697.0,
+    -665.0,
+    -59.0,
+    -41.0
+   ]
+  },
+  {
+   "id": "WZ_SHRINE",
+   "kind": "Shrine (reserved, no model)",
+   "rect": [
+    -477.0,
+    -448.0,
+    -91.0,
+    -72.0
+   ]
+  },
+  {
+   "id": "WZ_HARBOUR",
+   "kind": "Fishing harbour (reserved, item 4)",
+   "rect": [
+    -640,
+    -560,
+    -182,
+    -140
+   ]
+  },
+  {
+   "id": "WZ_AIRPORT",
+   "kind": "West airport regional ~290 m runway (reserved, item 4)",
+   "rect": [
+    -715,
+    -425,
+    500,
+    610
+   ]
+  },
+  {
+   "id": "WZ_FOREST",
+   "kind": "West forest (reserved)",
+   "rect": [
+    -740,
+    -570,
+    100,
+    480
+   ]
+  }
+ ],
+ "mountains": [
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 160.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 160.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 160.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -500.0,
+   "z": 175.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -380.0,
+   "z": 175.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 340.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 340.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 340.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -500.0,
+   "z": 355.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -380.0,
+   "z": 355.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_peak_60",
+   "x": -440.0,
+   "z": 400.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 400.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 400.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -500.0,
+   "z": 415.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -380.0,
+   "z": 415.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 460.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 460.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 460.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -500.0,
+   "z": 475.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -380.0,
+   "z": 475.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 520.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 520.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 520.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -500.0,
+   "z": 535.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -380.0,
+   "z": 535.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_peak_60",
+   "x": -440.0,
+   "z": 580.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 580.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 580.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 640.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 190.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 190.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 190.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_ridge_60",
+   "x": -440.0,
+   "z": 280.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -505.0,
+   "z": 280.0,
+   "yaw": 0.0
+  },
+  {
+   "model": "mtn_massif_shoulder_40",
+   "x": -375.0,
+   "z": 280.0,
+   "yaw": 0.0
+  }
+ ]
+}
