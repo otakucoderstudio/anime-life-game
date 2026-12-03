@@ -27,6 +27,7 @@ func _initialize():
 		["south", Vector3(0.0, y, cz - 5.0), Vector3(0.0, y - 0.15, box.end.z - 0.4)],
 		["wall", Vector3(1.0, y, cz - 3.0), Vector3(-0.6, y - 0.3, box.end.z - 0.6)],
 		["cabclose", Vector3(0.0, y, box.position.z + 5.0), Vector3(0.0, y - 0.25, box.position.z + 0.8)],
+		["topjunction", Vector3(0.0, y - 0.55, box.position.z + 2.6), Vector3(0.0, y + 0.45, box.position.z + 1.0)],
 		["cabside", Vector3(-1.1, y, box.position.z + 3.4), Vector3(0.5, y - 0.4, box.position.z + 0.9)],
 	]
 	for s in shots:
