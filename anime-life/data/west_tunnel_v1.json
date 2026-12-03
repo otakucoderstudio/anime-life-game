@@ -1,5 +1,5 @@
 {
- "note": "Hotaru west tunnel pack v1 (software-built, not Blender/Godot-tested by her). Placement: portal faces outward, cover x -540..-340 over the 24 m road, checkpoint just west of the west mouth (it is 25.6 m wide so it cannot sit inside the 24 m tunnel). Colliders are her v3 boxes.",
+ "note": "Hotaru west tunnel pack v1 (software-built, not Blender/Godot-tested by her). Placement: portal faces outward, cover x -540..-340 over the 24 m road, checkpoint just west of the west mouth (it is 25.6 m wide so it cannot sit inside the 24 m tunnel). Colliders are her v3 boxes. Checkpoint boom_arm colliders dropped so the barriers are passable (the arms are still drawn closed until Hotaru ships an open variant).",
  "placements": [
   [
    "highway_tunnel_portal",
@@ -929,58 +929,6 @@
      8.7
     ],
     "id": "rc_jersey_r"
-   },
-   {
-    "c": [
-     -10.4,
-     1.08,
-     -1.9
-    ],
-    "s": [
-     3.2,
-     0.18,
-     0.12
-    ],
-    "id": "boom_arm_1"
-   },
-   {
-    "c": [
-     -5.2,
-     1.08,
-     -1.9
-    ],
-    "s": [
-     3.2,
-     0.18,
-     0.12
-    ],
-    "id": "boom_arm_2"
-   },
-   {
-    "c": [
-     5.2,
-     1.08,
-     -1.9
-    ],
-    "s": [
-     3.2,
-     0.18,
-     0.12
-    ],
-    "id": "boom_arm_3"
-   },
-   {
-    "c": [
-     10.4,
-     1.08,
-     -1.9
-    ],
-    "s": [
-     3.2,
-     0.18,
-     0.12
-    ],
-    "id": "boom_arm_4"
    }
   ],
   "mtn_tunnel_cover_50": [
