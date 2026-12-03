@@ -247,6 +247,10 @@ func close() -> void:
 
 func _process(dt: float) -> void:
 	if not visible: return
+	# an in-game call from another player opens the phone on the call screen, like a phone that rings
+	var npr := get_tree().root.find_child("NetPlay", true, false)
+	if npr != null and npr.on and int(npr.call_req) != 0 and _app != "calls":
+		open_app("calls")
 	_t += dt
 	if _sw_run: _sw_t += dt
 	if _t >= 0.25:

@@ -35,6 +35,8 @@ func host() -> void:
 		msg = "تعذر بدء الاستضافة على المنفذ %d" % PORT; return
 	peer = p; multiplayer.multiplayer_peer = peer
 	on = true; role = "host"; msg = "أنت المضيف على المنفذ %d" % PORT
+	if not multiplayer.peer_connected.is_connected(_on_peer):
+		multiplayer.peer_connected.connect(_on_peer)
 	if host_ip() == "": msg = "أنت المضيف على المنفذ %d (لا يوجد عنوان شبكة)" % PORT
 	room = "غرفة %d" % (multiplayer.get_unique_id() % 1000)
 	_start_discovery()
@@ -49,6 +51,8 @@ func join(ip: String) -> void:
 	peer = p; multiplayer.multiplayer_peer = peer
 	on = true; role = "client"; failed = false; _join_addr = a; _join_t0 = Time.get_ticks_msec() / 1000.0
 	msg = "جارٍ الاتصال بـ %s…" % a
+	if not multiplayer.connected_to_server.is_connected(_on_connected):
+		multiplayer.connected_to_server.connect(_on_connected)
 	_stop_discovery()
 
 func leave() -> void:
@@ -270,6 +274,74 @@ func _play_at(kind: String, pos: Vector3) -> void:
 	p.unit_size = 7.0; p.max_distance = 55.0; p.volume_db = -3.0
 	add_child(p); p.global_position = pos
 	p.finished.connect(p.queue_free); p.play()
+
+# who is who: every peer tells the others the name they chose in their phone settings, so the contacts app can list them
+var names := {}      # peer id -> name
+var my_name := ""    # set by the phone host when the app opens
+func _on_peer(_id: int) -> void: _announce()
+func _on_connected() -> void: _announce()
+
+func player_name(id: int) -> String:
+	var n: String = String(names.get(id, ""))
+	return n if n != "" else "لاعب %d" % id
+
+func _announce() -> void:
+	if multiplayer.multiplayer_peer == null: return
+	for p in multiplayer.get_peers(): _name.rpc_id(p, multiplayer.get_unique_id(), my_name)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _name(who: int, nm: String) -> void:
+	names[who] = nm
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != multiplayer.get_remote_sender_id(): _name.rpc_id(p, who, nm)
+
+# in-game call: ringing a player in the session shows the call screen on both phones (no real phone call)
+var call_req := 0    # a player ringing us
+var call_with := 0   # who we are on a call with
+func ring(target: int) -> void:
+	if not on or target == 0: return
+	if role == "host": _ring.rpc_id(target, multiplayer.get_unique_id(), target)
+	else: _ring.rpc_id(1, multiplayer.get_unique_id(), target)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ring(who: int, target: int) -> void:
+	if role == "host" and target != multiplayer.get_unique_id():
+		_ring.rpc_id(target, who, target); return
+	call_req = who
+
+func answer_call(ok: bool) -> void:
+	var who: int = call_req; call_req = 0
+	if not ok or who == 0: return
+	call_with = who
+	if role == "host": _picked.rpc_id(who, multiplayer.get_unique_id(), who)
+	else: _picked.rpc_id(1, multiplayer.get_unique_id(), who)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _picked(who: int, target: int) -> void:
+	if role == "host" and target != multiplayer.get_unique_id():
+		_picked.rpc_id(target, who, target); return
+	call_with = who
+
+func hang_up() -> void:
+	call_with = 0; call_req = 0
+
+# friends: names added from the contacts app, kept on this phone only (a peer id is per session, a name is not)
+const FRIENDS := "user://friends.json"
+func friends() -> Array:
+	if FileAccess.file_exists(FRIENDS):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(FRIENDS))
+		if d is Array: return d
+	return []
+func is_friend(nm: String) -> bool:
+	for f in friends():
+		if String(f) == nm: return true
+	return false
+func add_friend(nm: String) -> void:
+	if nm == "" or is_friend(nm): return
+	var f := friends(); f.append(nm)
+	var fp := FileAccess.open(FRIENDS, FileAccess.WRITE)
+	if fp != null: fp.store_string(JSON.stringify(f))
 
 # shared rides: one driver per vehicle and passengers who ride along. The vehicle is named in the world (CarDrive, BusEnter),
 # so the same protocol works for any car or bus any world adds. Seat 0 is the driver.
