@@ -18,11 +18,16 @@ const PLACES := [   # clear of the zebra stripes (district.gd puts them at about
 const VMAX := {"hump": 4.0, "table": 6.0, "rumble": 9.0, "cushion": 6.0}
 const HALF_W := 6.5
 static var instance: Node3D = null
+var _st := SurfaceTool.new()   # every bump goes into one mesh: 16 bumps as 16 draws was the biggest single cost at the alley spots
 var bumps: Array = []   # {type, xf (local x = across the road, local z = along it), len}
 
 func _ready() -> void:
 	instance = self
+	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for p in PLACES: add_bump(p[0], float(p[1]), float(p[2]), p[3])
+	var mi := MeshInstance3D.new(); mi.name = "Bumps"; mi.mesh = _st.commit()
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.9; mi.material_override = m
+	add_child(mi)
 
 static func _len(t: String) -> float:
 	return {"hump": 3.6, "table": 9.0, "rumble": 4.2, "cushion": 3.6}[t]
@@ -52,7 +57,7 @@ func add_bump(t: String, x: float, z: float, axis: String) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0.05, z))   # asphalt is drawn at y 0.05 (district.gd)
 	bumps.append({"type": t, "xf": xf, "inv": xf.affine_inverse(), "len": _len(t)})
 	var root := Node3D.new(); root.transform = xf; root.name = "Bump_" + t; add_child(root)
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st := _st
 	var us: Array = []   # lateral spans to draw: [u0, u1]
 	match t:
 		"cushion": us = [[1.15, 2.75], [-2.75, -1.15], [3.75, 5.35], [-5.35, -3.75]]
@@ -76,7 +81,7 @@ func add_bump(t: String, x: float, z: float, axis: String) -> void:
 				_: col = YEL if int(floor((sm + 1.8) / 0.45)) % 2 == 0 else INK
 			if h0 <= 0.0 and h1 <= 0.0 and hm <= 0.0: continue
 			var A := Vector3(u0, h0 + 0.004, s0); var B := Vector3(u1, h0 + 0.004, s0); var C := Vector3(u1, h1 + 0.004, s1); var D := Vector3(u0, h1 + 0.004, s1)
-			for v in [A, B, C, A, C, D]: st.set_color(col); st.set_normal(Vector3.UP); st.add_vertex(v)
+			for v in [A, B, C, A, C, D]: st.set_color(col); st.set_normal(xf.basis * Vector3.UP); st.add_vertex(xf * v)
 			if t == "rumble": pts.append_array([Vector3(u0, 0, s0), Vector3(u1, 0, s0), Vector3(u0, hm, s0), Vector3(u1, hm, s0), Vector3(u0, hm, s1), Vector3(u1, hm, s1)])
 		if t != "rumble":
 			var ph: Array = []
@@ -90,9 +95,7 @@ func add_bump(t: String, x: float, z: float, axis: String) -> void:
 		var sb2 := StaticBody3D.new(); var cs2 := CollisionShape3D.new(); var sh2 := ConvexPolygonShape3D.new()
 		sh2.points = PackedVector3Array([Vector3(-HALF_W + 0.2, 0, -2.1), Vector3(HALF_W - 0.2, 0, -2.1), Vector3(-HALF_W + 0.2, 0.025, -2.1), Vector3(HALF_W - 0.2, 0.025, 2.1), Vector3(-HALF_W + 0.2, 0.025, 2.1), Vector3(HALF_W - 0.2, 0, 2.1)])
 		cs2.shape = sh2; sb2.add_child(cs2); root.add_child(sb2)
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit()
-	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.9; mi.material_override = m
-	root.add_child(mi)
+
 
 # Vehicle effect: returns the new speed; rides the vehicle up the profile. Call after the vehicle has moved. wheel = half track (m). The ground y of the vehicle is 'base_y'.
 func vehicle_step(n: Node3D, speed: float, dt: float, base_y: float, wheel := 0.8) -> float:
