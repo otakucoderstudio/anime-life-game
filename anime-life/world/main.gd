@@ -23,14 +23,23 @@ var doors: Array = []
 var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
+var _shadow_core := 40.0     # the quality tier's shadow distance, used outside the east zone
+var _shadow_now := -1.0
 var traffic: Node3D
 var bus: Node3D
 var car: Node3D
 const InteriorScript := preload("res://world/interior.gd")
+# Shadow reach follows the player's zone. The east zone (the mall lot and the far towers) needs a longer reach to
+# cast anything; measured at the mall viewpoint, 120 m costs +2 draw calls and +8% primitives there, while raising
+# it for the whole map costs +26 draw calls and +29% primitives downtown. Set SHADOW_EAST_DIST to 0 to switch off.
+const SHADOW_EAST_X := 100.0
+const SHADOW_EAST_DIST := 120.0
 # Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
 func _apply_look() -> void:
 	var c: Dictionary = Quality.cfg()
-	sun.directional_shadow_max_distance = float(c.get("shadow_dist", 40.0))
+	_shadow_core = float(c.get("shadow_dist", 40.0))
+	sun.directional_shadow_max_distance = _shadow_core
+	_shadow_now = -1.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
 	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
@@ -195,8 +204,19 @@ func dance_pressed() -> void:
 	_dancing = true
 	train.play_song(0)
 	player.dancing = str(train.DANCE_CLIPS[train.dance_clip])   # the local player is first person: this is what the other player sees, sent by the net layer
+# Zone shadow reach: one comparison a frame, and the sun only changes when the player crosses the zone line.
+func _tick_view_distance() -> void:
+	if sun == null or player == null: return
+	var want: float = _shadow_core
+	if SHADOW_EAST_DIST > 0.0 and player.global_position.x > SHADOW_EAST_X:
+		want = maxf(_shadow_core, SHADOW_EAST_DIST)
+	if not is_equal_approx(want, _shadow_now):
+		_shadow_now = want
+		sun.directional_shadow_max_distance = want
+
 func _physics_process(_dt: float) -> void:
 	if player == null: return
+	_tick_view_distance()
 	var t = player.touch
 	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
 	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere (first person only)
