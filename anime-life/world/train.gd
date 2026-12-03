@@ -50,6 +50,10 @@ var _music: AudioStreamPlayer3D = null
 var song := 0                          # index into DANCE_SONGS
 var music_on := false
 var dance_clip := 0                    # index into DANCE_CLIPS
+# Seat and berth anchors from data/train_b2_anchors.json, kept in car-local space and turned into world space on
+# demand, so they follow the set wherever it is.
+var _seats: Array = []                 # [{car: int, local: Vector3, yaw: float, kind: String}]
+var _berths: Array = []                # same, from sleep_anchors
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
 var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
 var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
@@ -75,6 +79,7 @@ func build() -> void:
 	if cfg.has("board_pos"): board_pos = cfg.board_pos
 	if cfg.has("board_yaw"): board_yaw = float(cfg.board_yaw)
 	if cfg.has("board_pos"): _make_board()
+	_load_anchors()
 	for i in cars.size():
 		_make_car(i, Color(0.87, 0.88, 0.89), i == 0)
 		car_doors.append(false)
@@ -275,6 +280,52 @@ func _chime() -> void:
 func horn() -> void:
 	horns += 1
 	if _horn_p != null: _horn_p.play()
+
+# ---- seat and berth anchors ----
+func _load_anchors() -> void:
+	_seats.clear(); _berths.clear()
+	var path := "res://data/train_b2_anchors.json"
+	if not FileAccess.file_exists(path): return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if d == null or not d.has("cars"): return
+	for i in cars.size():
+		var nm: String = str(cars[i])
+		if not d.cars.has(nm): continue
+		var c: Dictionary = d.cars[nm]
+		for s2 in c.get("seats", []):
+			var sp: Array = s2.get("sit_point", [])
+			if sp.size() == 3:
+				_seats.append({"car": i, "local": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "yaw": float(s2.get("yaw", 0.0)), "kind": str(s2.get("kind", ""))})
+		for s2 in c.get("sleep_anchors", []):
+			var sp: Array = s2.get("sleep_point", s2.get("sit_point", []))
+			if sp.size() == 3:
+				_berths.append({"car": i, "local": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "yaw": float(s2.get("yaw", 0.0)), "kind": str(s2.get("kind", ""))})
+
+func seat_count() -> int:
+	return _seats.size()
+
+func berth_count() -> int:
+	return _berths.size()
+
+# Nearest seat or berth to a world point, within reach. Empty when there is none.
+func nearest_seat(p: Vector3, reach := 2.2) -> Dictionary:
+	return _nearest(_seats, p, reach)
+
+func nearest_berth(p: Vector3, reach := 2.2) -> Dictionary:
+	return _nearest(_berths, p, reach)
+
+func _nearest(list: Array, p: Vector3, reach: float) -> Dictionary:
+	var best := {}
+	var bd := reach
+	for a2 in list:
+		var i: int = int(a2.car)
+		if i >= _cars.size(): continue
+		var wp: Vector3 = (_cars[i] as Node3D).to_global(a2.local)
+		var d: float = Vector2(wp.x - p.x, wp.z - p.z).length()
+		if d < bd:
+			bd = d
+			best = {"pos": wp, "yaw": float(a2.yaw), "kind": str(a2.kind), "car": i, "dist": d}
+	return best
 
 # ---- dance car ----
 # World position of the dance car floor, used by the dance prompt and by the network.

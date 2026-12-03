@@ -140,10 +140,19 @@ func _ready():
 	mapfly.targets.append({"node": bus, "label": "Bus"})
 	_map_markers()
 	tc.sit_pressed.connect(func():
-		if player.sitting: player.stand_up()
-		elif not player.fly: player.sit_here())
+		if player.sitting: player.stand_up(); return
+		if player.fly: return
+		var seat: Dictionary = train.nearest_seat(player.global_position) if train != null else {}
+		if not seat.is_empty():
+			player.sit_on(seat.pos)     # a real seat in a car: the anchor from Hotaru's file, not the floor
+		else:
+			player.sit_here())
 	tc.sleep_pressed.connect(func():
-		if not _sleeping and not player.fly: _sleep())
+		if _sleeping or player.fly: return
+		var berth: Dictionary = train.nearest_berth(player.global_position) if train != null else {}
+		if not berth.is_empty():
+			player.sit_on(berth.pos)
+		_sleep())
 	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
