@@ -67,6 +67,27 @@ static func calendar(h, cw: float, ch: float) -> void:
 static func contacts(h, cw: float, ch: float) -> void:
 	h._title("جهات الاتصال", cw)
 	var y = 52.0 * h._u
+	# players in this session first: add one as a friend, or call them. The real address book is never read.
+	var net = h.get_tree().root.find_child("NetPlay", true, false)
+	if net != null and net.on:
+		if net.my_name == "": net.my_name = h.own_name
+		var ttl = h._lbl("لاعبون في الجلسة", 12, Color(1, 1, 1, 0.7))
+		ttl.position = Vector2(0, y); ttl.size = Vector2(cw, 22 * h._u); h.content.add_child(ttl); y += 26 * h._u
+		for id in net.avatars:
+			var nm: String = net.player_name(int(id))
+			var row := Panel.new(); row.position = Vector2(10 * h._u, y); row.size = Vector2(cw - 20 * h._u, 52 * h._u); row.add_theme_stylebox_override("panel", h._sb(Color(1, 1, 1, 0.1), 12 * h._u)); h.content.add_child(row)
+			var av = h._lbl(nm.substr(0, 1), 18, Color.WHITE); av.position = Vector2(cw - 20 * h._u - 46 * h._u, 6 * h._u); av.size = Vector2(40 * h._u, 40 * h._u); av.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			av.add_theme_stylebox_override("normal", h._sb(h._accent.darkened(0.2), 20 * h._u)); row.add_child(av)
+			var nl = h._lbl(nm, 16, Color.WHITE); nl.position = Vector2(cw * 0.34, 0); nl.size = Vector2(cw * 0.44 - 20 * h._u, 52 * h._u); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; row.add_child(nl)
+			var fr: bool = net.is_friend(nm)
+			var fb = h._btn("صديق ✓" if fr else "إضافة", 11, Color(1, 1, 1, 0.16) if fr else h._accent.darkened(0.2)); fb.position = Vector2(6 * h._u, 10 * h._u); fb.size = Vector2(58 * h._u, 32 * h._u)
+			fb.disabled = fr
+			var nm2: String = nm
+			fb.pressed.connect(func(): net.add_friend(nm2); h.open_app("contacts")); row.add_child(fb)
+			var cb2 = h._btn("اتصال", 11, h._accent.darkened(0.2)); cb2.position = Vector2(68 * h._u, 10 * h._u); cb2.size = Vector2(52 * h._u, 32 * h._u)
+			var pid: int = int(id)
+			cb2.pressed.connect(func(): net.ring(pid); h._call_with = nm2; h._call_t = 0.0; h._call_t0 = Time.get_ticks_msec(); h.open_app("calls")); row.add_child(cb2)
+			y += 60 * h._u
 	for t in h.THREADS["messages"]:
 		var nm: String = t[1]; var tid: String = t[0]
 		var row = Panel.new(); row.position = Vector2(10 * h._u, y); row.size = Vector2(cw - 20 * h._u, 52 * h._u); row.add_theme_stylebox_override("panel", h._sb(Color(1, 1, 1, 0.1), 12 * h._u)); h.content.add_child(row)
