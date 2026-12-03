@@ -1,5 +1,6 @@
 extends RefCounted
 # Local multiplayer panel: host or join a friend over a Wi-Fi hotspot. The network node lives in the world (world/net_play.gd).
+# Holding hands and carrying live here too: a row per connected friend, and a request from a friend waits here for an answer.
 static func build(h, cw: float, ch: float) -> void:
 	h._title("لعب محلي", cw)
 	var u: float = h._u
@@ -21,6 +22,37 @@ static func build(h, cw: float, ch: float) -> void:
 	out_b.pressed.connect(func(): net.leave(); h.open_app("net")); h.content.add_child(out_b)
 	var rf = h._btn("تحديث", 14, Color(1, 1, 1, 0.14)); rf.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 232 * u); rf.size = Vector2((cw - 26 * u) * 0.5, bh)
 	rf.pressed.connect(func(): h.open_app("net")); h.content.add_child(rf)
-	if live:
-		var w = h._lbl("الأصدقاء المتصلون: %d" % (net.avatars.size()), 12, Color(1, 1, 1, 0.75))
-		w.position = Vector2(10 * u, 280 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
+	if not live: return
+	var w = h._lbl("الأصدقاء المتصلون: %d" % (net.avatars.size()), 12, Color(1, 1, 1, 0.75))
+	w.position = Vector2(10 * u, 280 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
+	# a friend asked to hold hands or to carry: only we can accept it
+	if not net.req_in.is_empty():
+		var from_id: int = int(net.req_in["from"])
+		var what: String = "يمسك يدك" if String(net.req_in["mode"]) == "hand" else "يحملک"
+		var rq = h._lbl("لاعب %d %s" % [from_id, what], 13, Color(1, 0.92, 0.55))
+		rq.position = Vector2(10 * u, 306 * u); rq.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(rq)
+		var yes = h._btn("قبول", 14, Color(0.20, 0.55, 0.32)); yes.position = Vector2(10 * u, 338 * u); yes.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
+		yes.pressed.connect(func(): net.answer(true); h.open_app("net")); h.content.add_child(yes)
+		var no = h._btn("رفض", 14, Color(1, 1, 1, 0.14)); no.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 338 * u); no.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
+		no.pressed.connect(func(): net.answer(false); h.open_app("net")); h.content.add_child(no)
+		return
+	# we are linked: say with whom and offer to let go
+	if net.link_with != 0:
+		var other: int = int(net.link_with)
+		var line: String = ("تحمل لاعب %d" % other) if net.link_mode == "carry" else ("ماسك يد لاعب %d" % other)
+		var lk = h._lbl(line, 13, Color(1, 1, 1, 0.9))
+		lk.position = Vector2(10 * u, 306 * u); lk.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(lk)
+		var rl = h._btn("إفلات", 14, Color(0.55, 0.30, 0.30)); rl.position = Vector2(10 * u, 338 * u); rl.size = Vector2(cw - 20 * u, 38 * u)
+		rl.pressed.connect(func(): net.release(); h.open_app("net")); h.content.add_child(rl)
+		return
+	# free: one row per friend, hold hands or carry
+	var y: float = 306.0
+	for id in net.avatars.keys():
+		var who: int = int(id)
+		var nm = h._lbl("لاعب %d" % who, 12, Color(1, 1, 1, 0.8))
+		nm.position = Vector2(10 * u, y * u); nm.size = Vector2((cw - 20 * u) * 0.42, 32 * u); h.content.add_child(nm)
+		var hd = h._btn("يد", 13, Color(0.20, 0.42, 0.62)); hd.position = Vector2(10 * u + (cw - 20 * u) * 0.44, y * u); hd.size = Vector2((cw - 20 * u) * 0.26, 32 * u)
+		hd.pressed.connect(func(): net.ask(who, "hand"); h.open_app("net")); h.content.add_child(hd)
+		var cy = h._btn("حمل", 13, Color(0.48, 0.36, 0.62)); cy.position = Vector2(10 * u + (cw - 20 * u) * 0.72, y * u); cy.size = Vector2((cw - 20 * u) * 0.26, 32 * u)
+		cy.pressed.connect(func(): net.ask(who, "carry"); h.open_app("net")); h.content.add_child(cy)
+		y += 40.0
