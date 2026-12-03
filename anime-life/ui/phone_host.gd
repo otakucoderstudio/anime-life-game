@@ -576,36 +576,35 @@ func _net_type(cw: float, ch: float) -> void:
 	var shown: String = _say_txt if _say_txt != "" else "اكتب هنا…"
 	var tl := _lbl(shown, 15, Color.WHITE if _say_txt != "" else Color(1, 1, 1, 0.45)); tl.position = Vector2(8 * _u, 4 * _u); tl.size = Vector2(cw - 36 * _u, 48 * _u)
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.text_direction = Control.TEXT_DIRECTION_RTL; box.add_child(tl)
-	# the keys: rows right to left, like an Arabic keyboard
+	# the keys: laid out from the bottom up like a real keyboard, so they fit whatever the phone screen height is
 	var kw := (cw - 12 * _u) / 12.0
-	var kh := 34.0 * _u
-	var ky := 122.0 * _u
-	for row in AR_ROWS:
-		var n: int = (row as Array).size()
-		for i in n:
-			var ch2: String = String(row[i])
-			var kb := _btn(ch2, 15, Color(1, 1, 1, 0.12), Color.WHITE, false)
-			kb.position = Vector2(6 * _u + i * kw, ky); kb.size = Vector2(kw - 3, kh)
-			kb.pressed.connect(func(): _type_key(ch2)); content.add_child(kb)
-		ky += kh + 5 * _u
-	# hamza forms and punctuation, right to left like the letters
-	var extra := ["أ", "إ", "آ", "؟", "،", "!", "حذف"]
-	for i in extra.size():
-		var ch3: String = extra[i]
-		var eb := _btn(ch3, 14 if ch3 == "حذف" else 15, Color(0.8, 0.2, 0.25) if ch3 == "حذف" else Color(1, 1, 1, 0.12), Color.WHITE, false)
-		eb.position = Vector2(6 * _u + i * kw, ky); eb.size = Vector2(kw - 3, kh)
-		eb.pressed.connect(func(): _type_key(ch3)); content.add_child(eb)
-	# space and send get a full row each: no squeezing, and both are easy to hit with a thumb
-	ky += kh + 8 * _u
-	var sp := _btn("مسافة", 14, Color(1, 1, 1, 0.12)); sp.position = Vector2(cw * 0.12, ky); sp.size = Vector2(cw * 0.76, kh + 4 * _u)
-	sp.pressed.connect(func(): _type_key(" ")); content.add_child(sp)
-	ky += kh + 12 * _u
-	var sd := _btn("إرسال", 15, Color(0.20, 0.55, 0.32)); sd.position = Vector2(cw * 0.12, ky); sd.size = Vector2(cw * 0.76, kh + 6 * _u)
+	var kh := 44.0 * _u
+	var gap := 6.0 * _u
+	var y := ch - 22 * _u - kh
+	var sd := _btn("إرسال", 16, Color(0.20, 0.55, 0.32)); sd.position = Vector2(cw * 0.12, y); sd.size = Vector2(cw * 0.76, kh + 4 * _u)
 	sd.pressed.connect(func():
 		var t: String = _say_txt.strip_edges()
 		_say_txt = ""
 		if t != "" and net != null: net.say(t)
 		_th_view = "chat:net"; open_app("chat")); content.add_child(sd)
+	y -= kh + gap
+	var sp := _btn("مسافة", 15, Color(1, 1, 1, 0.12)); sp.position = Vector2(cw * 0.12, y); sp.size = Vector2(cw * 0.76, kh)
+	sp.pressed.connect(func(): _type_key(" ")); content.add_child(sp)
+	y -= kh + gap
+	var extra := ["أ", "إ", "آ", "؟", "،", "!", "حذف"]
+	for i in extra.size():
+		var ch3: String = extra[i]
+		var eb := _btn(ch3, 15 if ch3 != "حذف" else 14, Color(0.8, 0.2, 0.25) if ch3 == "حذف" else Color(1, 1, 1, 0.12), Color.WHITE, false)
+		eb.position = Vector2(6 * _u + i * kw, y); eb.size = Vector2(kw - 3, kh)
+		eb.pressed.connect(func(): _type_key(ch3)); content.add_child(eb)
+	for r in range(AR_ROWS.size() - 1, -1, -1):
+		var row: Array = AR_ROWS[r]
+		y -= kh + gap
+		for i in row.size():
+			var ch2: String = String(row[i])
+			var kb := _btn(ch2, 17, Color(1, 1, 1, 0.12), Color.WHITE, false)
+			kb.position = Vector2(6 * _u + i * kw, y); kb.size = Vector2(kw - 3, kh)
+			kb.pressed.connect(func(): _type_key(ch2)); content.add_child(kb)
 
 func _type_key(k: String) -> void:
 	if k == "حذف": _say_txt = _say_txt.substr(0, maxi(0, _say_txt.length() - 1))
