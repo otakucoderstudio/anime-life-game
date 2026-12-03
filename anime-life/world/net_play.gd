@@ -145,6 +145,7 @@ func status() -> String:
 
 func _process(dt: float) -> void:
 	_poll_discovery(dt)
+	_tick_emotes(dt)
 	if not on or peer == null: return
 	if role == "client":
 		var el: float = Time.get_ticks_msec() / 1000.0 - _join_t0
@@ -352,6 +353,42 @@ func _step(who: int, surf: String) -> void:
 		for p in multiplayer.get_peers():
 			if p != from: _step.rpc_id(p, who, surf)
 	stepped.emit(who, surf)
+
+# emotes: a wave or a dance, played on the avatar so the other players see it too (shared, both sides)
+var emotes := {}     # peer id -> [kind, seconds left]
+func emote(kind: String) -> void:
+	if not on: return
+	_show_emote(multiplayer.get_unique_id(), kind)
+	if multiplayer.multiplayer_peer == null: return
+	if role == "host": _emote.rpc(multiplayer.get_unique_id(), kind)
+	else: _emote.rpc_id(1, multiplayer.get_unique_id(), kind)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _emote(who: int, kind: String) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p in multiplayer.get_peers():
+			if p != from: _emote.rpc_id(p, who, kind)
+	_show_emote(who, kind)
+
+func _show_emote(who: int, kind: String) -> void:
+	emotes[who] = [kind, 3.0 if kind == "dance" else 2.0]
+	if avatars.has(who): _show_said(who, "♪" if kind == "dance" else "أهلا")
+
+# the body moves, not the avatar root: the root is driven by the network lerp, the mesh is free
+func _tick_emotes(dt: float) -> void:
+	for id in emotes.keys():
+		var e: Array = emotes[id]
+		e[1] = float(e[1]) - dt
+		var n = avatars.get(id, null)
+		var b = n.get_node_or_null("Body") if n != null and is_instance_valid(n) else null
+		if b == null:
+			emotes.erase(id); continue
+		if float(e[1]) <= 0.0:
+			b.rotation.z = 0.0; b.position.y = 0.85; emotes.erase(id); continue
+		var t: float = Time.get_ticks_msec() / 1000.0
+		if String(e[0]) == "wave": b.rotation.z = sin(t * 9.0) * 0.22
+		else: b.position.y = 0.85 + absf(sin(t * 7.0)) * 0.3
 
 # quick chat: a short phrase or an emoji, shown above the sender's head for a few seconds and kept in the panel log
 signal said(who: int, text: String)
