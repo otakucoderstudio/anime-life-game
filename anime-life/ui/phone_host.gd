@@ -472,7 +472,7 @@ func reply_thread(a: String, tid: String, opt: int) -> void:
 		d[tid] = m; _th_save(a, d)
 	open_app(a)
 func _threads(a: String, cw: float, ch: float) -> void:
-	if _th_view != "chat:net": _title("الرسائل" if a == "messages" else "الدردشة", cw)
+	if not _th_view.begins_with("chat:"): _title("الرسائل" if a == "messages" else "الدردشة", cw)   # the session views draw their own title
 	var d := _th_load(a)
 	var y := 52.0 * _u
 	if _th_view != "" and not _th_view.begins_with(a + ":"): _th_view = ""
@@ -552,8 +552,13 @@ func _net_chat(cw: float, ch: float) -> void:
 		var q := _btn(ph, 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u + (i % 2) * ((cw - 20 * _u) * 0.5 + 2 * _u), ry + (i / 2) * 40 * _u); q.size = Vector2((cw - 24 * _u) * 0.5, 34 * _u)
 		q.pressed.connect(func(): net.say(ph); open_app("chat")); content.add_child(q)
 	# free typing: the on-screen keyboard, no system IME needed
-	var tw := _btn("كتابة حرة", 12, Color(1, 1, 1, 0.16)); tw.position = Vector2(cw * 0.5 - (cw * 0.3) * 0.5, ry - 36 * _u); tw.size = Vector2(cw * 0.3, 30 * _u)
+	var tw := _btn("كتابة حرة", 12, Color(1, 1, 1, 0.16)); tw.position = Vector2(cw * 0.5 - (cw * 0.26) * 0.5, ry - 36 * _u); tw.size = Vector2(cw * 0.26, 30 * _u)
 	tw.pressed.connect(func(): _th_view = "chat:type"; open_app("chat")); content.add_child(tw)
+	# shared emotes: both phones see the wave or the dance, so a friend can answer one back
+	var wv := _btn("تلويح", 12, Color(0.48, 0.36, 0.62)); wv.position = Vector2(10 * _u, ry - 36 * _u); wv.size = Vector2(cw * 0.22, 30 * _u)
+	wv.pressed.connect(func(): if net != null: net.emote("wave"); open_app("chat")); content.add_child(wv)
+	var dn := _btn("رقص", 12, Color(0.48, 0.36, 0.62)); dn.position = Vector2(cw - 10 * _u - cw * 0.22, ry - 36 * _u); dn.size = Vector2(cw * 0.22, 30 * _u)
+	dn.pressed.connect(func(): if net != null: net.emote("dance"); open_app("chat")); content.add_child(dn)
 	var ey: float = ry + 3 * 40 * _u + 4 * _u
 	for i in NET_EMOJI.size():
 		var em: String = NET_EMOJI[i]
@@ -580,19 +585,22 @@ func _net_type(cw: float, ch: float) -> void:
 		for i in n:
 			var ch2: String = String(row[i])
 			var kb := _btn(ch2, 15, Color(1, 1, 1, 0.12), Color.WHITE, false)
-			kb.position = Vector2(6 * _u + (cw - 12 * _u) - (i + 1) * kw, ky); kb.size = Vector2(kw - 3, kh)
+			kb.position = Vector2(6 * _u + i * kw, ky); kb.size = Vector2(kw - 3, kh)
 			kb.pressed.connect(func(): _type_key(ch2)); content.add_child(kb)
 		ky += kh + 5 * _u
-	# bottom row: hamza forms, space, backspace, send
-	var extra := ["أ", "إ", "آ", "؟", "،", "!", "⌫"]
+	# hamza forms and punctuation, right to left like the letters
+	var extra := ["أ", "إ", "آ", "؟", "،", "!", "حذف"]
 	for i in extra.size():
 		var ch3: String = extra[i]
-		var eb := _btn(ch3, 15, Color(0.8, 0.2, 0.25) if ch3 == "⌫" else Color(1, 1, 1, 0.12), Color.WHITE, false)
-		eb.position = Vector2(6 * _u + (cw - 12 * _u) - (i + 1) * kw, ky); eb.size = Vector2(kw - 3, kh)
+		var eb := _btn(ch3, 14 if ch3 == "حذف" else 15, Color(0.8, 0.2, 0.25) if ch3 == "حذف" else Color(1, 1, 1, 0.12), Color.WHITE, false)
+		eb.position = Vector2(6 * _u + i * kw, ky); eb.size = Vector2(kw - 3, kh)
 		eb.pressed.connect(func(): _type_key(ch3)); content.add_child(eb)
-	var sp := _btn("مسافة", 13, Color(1, 1, 1, 0.12)); sp.position = Vector2(6 * _u + (cw - 12 * _u) - 8 * kw - 8 * _u, ky); sp.size = Vector2(8 * kw - 3, kh)
+	# space and send get a full row each: no squeezing, and both are easy to hit with a thumb
+	ky += kh + 8 * _u
+	var sp := _btn("مسافة", 14, Color(1, 1, 1, 0.12)); sp.position = Vector2(cw * 0.12, ky); sp.size = Vector2(cw * 0.76, kh + 4 * _u)
 	sp.pressed.connect(func(): _type_key(" ")); content.add_child(sp)
-	var sd := _btn("إرسال", 14, Color(0.20, 0.55, 0.32)); sd.position = Vector2(6 * _u, ky); sd.size = Vector2((cw - 12 * _u) - 8 * kw - 14 * _u, kh)
+	ky += kh + 12 * _u
+	var sd := _btn("إرسال", 15, Color(0.20, 0.55, 0.32)); sd.position = Vector2(cw * 0.12, ky); sd.size = Vector2(cw * 0.76, kh + 6 * _u)
 	sd.pressed.connect(func():
 		var t: String = _say_txt.strip_edges()
 		_say_txt = ""
@@ -600,7 +608,7 @@ func _net_type(cw: float, ch: float) -> void:
 		_th_view = "chat:net"; open_app("chat")); content.add_child(sd)
 
 func _type_key(k: String) -> void:
-	if k == "⌫": _say_txt = _say_txt.substr(0, maxi(0, _say_txt.length() - 1))
+	if k == "حذف": _say_txt = _say_txt.substr(0, maxi(0, _say_txt.length() - 1))
 	elif _say_txt.length() < 90: _say_txt += k
 	open_app("chat")
 
