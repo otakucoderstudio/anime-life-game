@@ -138,6 +138,7 @@ func _ready():
 	car = preload("res://world/car_drive.gd").new(); car.name = "CarDrive"; add_child(car)
 	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), 90.0)   # parked on the road a few metres behind the bus, nose to -X (away from it)
 	mapfly.targets.append({"node": bus, "label": "Bus"})
+	if train != null: mapfly.targets.append({"node": train, "label": "Train", "len": train.span(), "dir": train.dir})
 	_map_markers()
 	tc.sit_pressed.connect(func():
 		if player.sitting: player.stand_up(); return
