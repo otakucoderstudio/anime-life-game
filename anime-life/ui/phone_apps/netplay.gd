@@ -63,17 +63,32 @@ static func build(h, cw: float, ch: float) -> void:
 			b.pressed.connect(func(): net.join(addr); h.open_app("net")); h.content.add_child(b)
 			hy += 42.0
 		return
+	# hosting: the address the friend types, big, with every local IPv4 so a wrong network is obvious
+	if net.role == "host":
+		var ip0: String = net.host_ip()
+		var ips: Array = net.local_ips()
+		var ttl = h._lbl("عنوان الاستضافة", 12, Color(1, 1, 1, 0.6))
+		ttl.position = Vector2(10 * u, 278 * u); ttl.size = Vector2(cw - 20 * u, 20 * u); h.content.add_child(ttl)
+		var big = h._lbl(ip0 if ip0 != "" else "لا يوجد عنوان شبكة", 30, Color(1, 0.92, 0.55), false)
+		big.position = Vector2(10 * u, 300 * u); big.size = Vector2(cw - 20 * u, 44 * u); h.content.add_child(big)
+		var hint = h._lbl("اكتب هذا العنوان في جهاز صديقك ثم اضغط انضمام. المنفذ %d" % net.PORT, 11, Color(1, 1, 1, 0.7))
+		hint.position = Vector2(10 * u, 346 * u); hint.size = Vector2(cw - 20 * u, 34 * u); hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(hint)
+		if ips.size() > 1:
+			var oth = h._lbl("عناوين أخرى على هذا الجهاز: " + ", ".join(PackedStringArray(ips.slice(1))), 11, Color(1, 1, 1, 0.5))
+			oth.position = Vector2(10 * u, 382 * u); oth.size = Vector2(cw - 20 * u, 30 * u); oth.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(oth)
+		var rmn = h._lbl("اسم الغرفة: %s" % net.room, 11, Color(1, 1, 1, 0.5))
+		rmn.position = Vector2(10 * u, 414 * u); rmn.size = Vector2(cw - 20 * u, 22 * u); h.content.add_child(rmn)
 	var w = h._lbl("الأصدقاء المتصلون: %d" % (net.avatars.size()), 12, Color(1, 1, 1, 0.75))
-	w.position = Vector2(10 * u, 280 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
+	w.position = Vector2(10 * u, 446 * u); w.size = Vector2(cw - 20 * u, 24 * u); h.content.add_child(w)
 	# a friend asked to hold hands or to carry: only we can accept it
 	if not net.req_in.is_empty():
 		var from_id: int = int(net.req_in["from"])
 		var what: String = "يمسك يدك" if String(net.req_in["mode"]) == "hand" else "يحملک"
 		var rq = h._lbl("لاعب %d %s" % [from_id, what], 13, Color(1, 0.92, 0.55))
-		rq.position = Vector2(10 * u, 306 * u); rq.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(rq)
-		var yes = h._btn("قبول", 14, Color(0.20, 0.55, 0.32)); yes.position = Vector2(10 * u, 338 * u); yes.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
+		rq.position = Vector2(10 * u, 472 * u); rq.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(rq)
+		var yes = h._btn("قبول", 14, Color(0.20, 0.55, 0.32)); yes.position = Vector2(10 * u, 504 * u); yes.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
 		yes.pressed.connect(func(): net.answer(true); h.open_app("net")); h.content.add_child(yes)
-		var no = h._btn("رفض", 14, Color(1, 1, 1, 0.14)); no.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 338 * u); no.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
+		var no = h._btn("رفض", 14, Color(1, 1, 1, 0.14)); no.position = Vector2(16 * u + (cw - 26 * u) * 0.5, 504 * u); no.size = Vector2((cw - 26 * u) * 0.5, 38 * u)
 		no.pressed.connect(func(): net.answer(false); h.open_app("net")); h.content.add_child(no)
 		return
 	# we are linked: say with whom and offer to let go
@@ -81,12 +96,12 @@ static func build(h, cw: float, ch: float) -> void:
 		var other: int = int(net.link_with)
 		var line: String = ("تحمل لاعب %d" % other) if net.link_mode == "carry" else ("ماسك يد لاعب %d" % other)
 		var lk = h._lbl(line, 13, Color(1, 1, 1, 0.9))
-		lk.position = Vector2(10 * u, 306 * u); lk.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(lk)
-		var rl = h._btn("إفلات", 14, Color(0.55, 0.30, 0.30)); rl.position = Vector2(10 * u, 338 * u); rl.size = Vector2(cw - 20 * u, 38 * u)
+		lk.position = Vector2(10 * u, 472 * u); lk.size = Vector2(cw - 20 * u, 28 * u); h.content.add_child(lk)
+		var rl = h._btn("إفلات", 14, Color(0.55, 0.30, 0.30)); rl.position = Vector2(10 * u, 504 * u); rl.size = Vector2(cw - 20 * u, 38 * u)
 		rl.pressed.connect(func(): net.release(); h.open_app("net")); h.content.add_child(rl)
 		return
 	# free: one row per friend, hold hands or carry
-	var y: float = 306.0
+	var y: float = 472.0
 	for id in net.avatars.keys():
 		var who: int = int(id)
 		var nm = h._lbl("لاعب %d" % who, 12, Color(1, 1, 1, 0.8))
