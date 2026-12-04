@@ -99,3 +99,25 @@ static func contacts(h, cw: float, ch: float) -> void:
 		var mb = h._btn("رسالة", 11, Color(1, 1, 1, 0.18)); mb.position = Vector2(62 * h._u, 10 * h._u); mb.size = Vector2(52 * h._u, 32 * h._u)
 		mb.pressed.connect(func(): h._th_view = "messages:" + tid; h.open_app("messages")); row.add_child(mb)
 		y += 60 * h._u
+
+# Credits (المطورون): developer, company and the game rights line. Both names are Marwan's own, per his request
+# (2:45 PM Dec 4): developer and company are his name. The rights year follows the device clock, so it stays current.
+const DEV_AR := "مروان محمد فتحي يونس"
+const DEV_LATIN := "Marwan Muhammad Fathi Younes"
+static func credits(h, cw: float, ch: float) -> void:
+	h._title("المطورون", cw)
+	var y: float = 64.0 * h._u
+	var cap1 = h._lbl("المطور", 13, Color(1, 1, 1, 0.6)); cap1.position = Vector2(0, y); cap1.size = Vector2(cw, 22 * h._u); h.content.add_child(cap1)
+	y += 24 * h._u
+	var n1 = h._lbl(DEV_AR, 22, Color.WHITE); n1.position = Vector2(0, y); n1.size = Vector2(cw, 36 * h._u); h.content.add_child(n1)
+	y += 52 * h._u
+	var cap2 = h._lbl("الشركة", 13, Color(1, 1, 1, 0.6)); cap2.position = Vector2(0, y); cap2.size = Vector2(cw, 22 * h._u); h.content.add_child(cap2)
+	y += 24 * h._u
+	var n2 = h._lbl(DEV_AR, 22, Color.WHITE); n2.position = Vector2(0, y); n2.size = Vector2(cw, 36 * h._u); h.content.add_child(n2)
+	y += 48 * h._u
+	var nl = h._lbl(DEV_LATIN, 15, Color(1, 1, 1, 0.85), false); nl.position = Vector2(0, y); nl.size = Vector2(cw, 26 * h._u); h.content.add_child(nl)
+	y += 44 * h._u
+	var year: int = (h._now() as Dictionary).year
+	var r1 = h._lbl("© %d %s، جميع الحقوق محفوظة" % [year, DEV_AR], 14, Color(1, 1, 1, 0.9)); r1.position = Vector2(10 * h._u, y); r1.size = Vector2(cw - 20 * h._u, 44 * h._u); r1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r1)
+	y += 52 * h._u
+	var r2 = h._lbl("© %d %s. All rights reserved." % [year, DEV_LATIN], 12, Color(1, 1, 1, 0.7), false); r2.position = Vector2(10 * h._u, y); r2.size = Vector2(cw - 20 * h._u, 44 * h._u); r2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r2)
