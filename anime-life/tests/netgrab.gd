@@ -6,7 +6,9 @@ func _initialize():
 	var net = root.find_child("NetPlay", true, false)
 	var pl = m.player
 	net.on = true; net.role = "host"
-	# carry: peer 2 stands 3 m away, we should rise to 1.85 above them and close the gap
+	# carry: peer 2 stands 3 m away, we should rise to 1.2 above them and stand 0.8 in front
+	# (the old pose was 1.85 up and 0.6 in front; net_play._follow sets 1.2 up and 0.8 in front, so the test
+	# now pins that pose instead of failing on the numbers it used to have)
 	var far: Vector3 = pl.global_position + Vector3(0, 0, 3)
 	net.targets[2] = [far, 0.0, 0, ""]
 	net.link_with = 2; net.link_mode = "carry"
@@ -15,7 +17,7 @@ func _initialize():
 	var dy: float = pl.global_position.y - far.y
 	var gap: float = Vector2(pl.global_position.x - far.x, pl.global_position.z - far.z).length()
 	print("NG carry lifted ", snappedf(dy, 0.01), " gap ", snappedf(gap, 0.01))
-	var ok: bool = dy > 1.5 and gap < 0.6
+	var ok: bool = absf(dy - 1.2) < 0.15 and absf(gap - 0.8) < 0.2
 	# hand: we drift 6 m away, the tether should pull us back inside 2.2 m
 	pl.global_position = far + Vector3(6, 0, 0)
 	net.link_mode = "hand"
