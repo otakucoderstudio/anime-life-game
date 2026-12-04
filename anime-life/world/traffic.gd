@@ -58,7 +58,7 @@ func build(count: int, player_node: Node3D) -> void:
 		for lv in [[0.0, 52.0, "_lod1"], [52.0, 1000.0, "_lod2"]]:
 			var ps = load(DIR + ("car_hatch_sky_v8low_1" if (pm == "car_hatch" and lv[2] == "_lod1") else pm + lv[2]) + ".glb")
 			if ps == null: continue
-			var inst: Node3D = ps.instantiate(); pn.add_child(inst)
+			var inst: Node3D = ps.instantiate(); pn.add_child(inst); _merge_parts(inst)
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
 				g.visibility_range_begin = lv[0]; g.set_meta("vr0", lv[1]); g.visibility_range_end = minf(lv[1], far)
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -76,7 +76,7 @@ func build(count: int, player_node: Node3D) -> void:
 				elif model == "bus_city" and bool(Quality.cfg().get("bus_v11", false)): mp = DIR + "bus_city_v11.glb"
 			var ps = load(mp)
 			if ps == null: continue
-			var inst: Node3D = ps.instantiate(); n.add_child(inst); ok = true
+			var inst: Node3D = ps.instantiate(); n.add_child(inst); _merge_parts(inst); ok = true
 			if model in FRONT_PLUS_Z: inst.rotation_degrees.y = 180.0
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
 				g.visibility_range_begin = lv[0]
@@ -89,6 +89,36 @@ func build(count: int, player_node: Node3D) -> void:
 		var car := {"n": n, "r": r, "dir": dir, "t": fmod(float(i) * 37.0 + 13.0, span), "v": SPEED, "model": model}
 		if BAR.has(model): _emergency(n, model, car)
 		cars.append(car)
+
+# Hotaru's car models come as about 34 separate parts (body, glass, wheels, interior), and every part is a draw call:
+# one traffic car cost 34 draws, and the alley views carried two of them at once. NPC cars animate nothing per part, so
+# each car is merged into one mesh per material on spawn. The player's own car keeps its parts (doors, wheels, needles).
+func _merge_parts(inst: Node3D) -> void:
+	var parts := inst.find_children("*", "MeshInstance3D", true, false)
+	if parts.size() < 2: return
+	var inv: Transform3D = inst.global_transform.affine_inverse()
+	var tools := {}
+	var mats := {}
+	for p in parts:
+		var mi := p as MeshInstance3D
+		if mi.mesh == null: continue
+		for si in mi.mesh.get_surface_count():
+			var m = mi.mesh.surface_get_material(si)
+			var key: String = String(m.resource_name) if m != null else "none"
+			var st = tools.get(key)
+			if st == null:
+				st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if m != null: st.set_material(m)
+				tools[key] = st; mats[key] = m
+			st.append_from(mi.mesh, si, inv * mi.global_transform)
+		mi.get_parent().remove_child(mi); mi.queue_free()
+	for key in tools:
+		var mesh: ArrayMesh = tools[key].commit()
+		if mesh == null or mesh.get_surface_count() == 0: continue
+		var out := MeshInstance3D.new(); out.name = "merged_" + key
+		out.mesh = mesh
+		if mats[key] != null: out.material_override = null
+		inst.add_child(out)
 
 func _emergency(n: Node3D, model: String, car: Dictionary) -> void:
 	if lamp_mounts.is_empty(): lamp_mounts = JSON.parse_string(FileAccess.get_file_as_string("res://data/vehicle_lamp_mounts.json"))
