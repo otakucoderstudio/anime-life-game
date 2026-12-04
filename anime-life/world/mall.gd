@@ -1,5 +1,5 @@
 extends Node3D
-# East mall (Hotaru v11) at (146, 0, -69.5) yaw 0: the entrance frontage faces +Z onto avenue_1 at z -38.75.
+# East mall (Hotaru v12) at (146, 0, -69.5) yaw 0: the entrance frontage faces +Z onto avenue_1 at z -38.75.
 # Detail model near, light model as the LOD. The GLB carries no collision, so the body is boxed here: three outer
 # walls, the front wall with the canopy frontage left open as the way in, and the ground floor slab.
 # Measured off the detail mesh: x 118.02..173.98, z -93.44..-45.53, y 0..16.24; the front glazing plane is z -49.2
@@ -7,8 +7,8 @@ extends Node3D
 # threshold is a 5 cm step.
 const POS := Vector3(146.0, 0.0, -69.5)
 const DIR := "res://assets/models/mall/"
-const DETAIL := "mall_v11_detail"
-const LIGHT := "mall_v11_light"
+const DETAIL := "mall_v12_detail"
+const LIGHT := "mall_v12_light"
 const LOD_R := 70.0            # detail inside this radius, the light model beyond it
 const X0 := 118.02
 const X1 := 173.98
