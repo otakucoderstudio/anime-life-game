@@ -4,10 +4,10 @@ extends Node
 const TIERS := [
 	{"name":"Economy","render_h":720,"shadows":false,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4,"water":"lite"},
 	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8,"water":"lite"},
-	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true,"grade_lite":true},
+	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true,"grade_lite":true,"cel":true},
 	# Ultra: the top tier (in the Quality cycle since v6). No phone budget, size is no limit. Extra knobs: msaa (0,2,4,8), shadow_size (directional atlas px), shadow_dist (m),
 	# splits (1..4), soft (soft shadow filter 0..5), glow, filmic tonemap, colour grade. GL Compatibility has no SSAO/SSR/SDFGI; those are not used.
-	{"name":"Ultra","render_h":0,"shadows":true,"draw_dist":240.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":14,"parked":0,"npcs":20,"water":"full","bus_v11":true,"water_foam2":true,
+	{"name":"Ultra","render_h":0,"shadows":true,"draw_dist":240.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":14,"parked":0,"npcs":20,"water":"full","bus_v11":true,"water_foam2":true,"cel":true,
 		"msaa":4,"shadow_size":4096,"shadow_dist":110.0,"splits":4,"soft":4,"glow":false,"filmic":false,"grade":true},
 ]
 const CYCLE := 4 # tiers the Quality button cycles through
