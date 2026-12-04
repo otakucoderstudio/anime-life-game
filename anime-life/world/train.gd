@@ -10,6 +10,11 @@ const CAR_GAP := 0.4            # v7 pitch 16.4 m: a 16.0 m body and a 0.4 m gap
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
+# The south line does not stop at a wall: past the dip it follows the left curve and runs on into the east tunnel.
+# Curve numbers are data/rail_south.json curve.track: a 14 m radius quarter turn from (x 0, z 150.9) to (14, 164.9).
+const CURVE_Z := 150.9
+const CURVE_R := 14.0
+const CURVE_EXT := 40.0         # metres of east tunnel the set runs into after the curve, so it turns round out of sight
 const RAIL_HEAD := 0.50         # rail head above the track piece origin: Hotaru's cars have their origin at rail top
 const DIR_M := "res://assets/models/train/"
 # Consist. Hotaru v7: four 16 m cars at a 16.4 m pitch, 65.2 m overall against a 36 m platform deck.
@@ -30,6 +35,8 @@ var car_gap := CAR_GAP           # override with cfg.car_gap
 var _armed := true    # false after stopping at the platform until the set clears it
 var _path: Array = PATH
 var _x := X
+var _curve_r := 0.0             # 0 keeps the old straight shuttle; set from cfg "curve_r"
+var _curve_ext := 0.0           # east tunnel run past the curve exit, cfg "curve_ext"
 var _stop := STOP_Z
 var _gate: Array = GATE_Z
 var doors_open := false
@@ -85,6 +92,8 @@ func build() -> void:
 	if cfg.has("deck"): deck = cfg.deck
 	if cfg.has("stop_bias"): stop_bias = float(cfg.stop_bias)
 	if cfg.has("car_len"): car_len = float(cfg.car_len)
+	if cfg.has("curve_r"): _curve_r = float(cfg.curve_r)
+	if cfg.has("curve_ext"): _curve_ext = float(cfg.curve_ext)
 	if cfg.has("car_gap"): car_gap = float(cfg.car_gap)
 	z = _path[_path.size() - 1][0]; dir = -1.0
 	_make_audio()
@@ -169,6 +178,7 @@ func _make_car(i: int, body_col: Color, cab: bool) -> void:
 						bm.metallic = 0.0
 						gi.material_override = bm
 			car.add_child(inst)
+		_make_end(car, i, cars.size())
 		return   # Hotaru's model replaces the primitive body below
 	var body_mat := StandardMaterial3D.new(); body_mat.albedo_color = body_col; body_mat.roughness = 0.45
 	var win_mat := StandardMaterial3D.new(); win_mat.albedo_color = Color(0.10, 0.14, 0.19); win_mat.roughness = 0.15; win_mat.metallic = 0.3
@@ -185,6 +195,79 @@ func _make_car(i: int, body_col: Color, cab: bool) -> void:
 		_add(car, Vector3(0, 2.10, -CAR_L / 2.0 - 0.15), Vector3(2.40, 1.60, 0.30), dark)     # cab face at the leading end (-Z)
 		for sx in [-0.85, 0.85]:
 			_add(car, Vector3(sx, 1.35, -CAR_L / 2.0 - 0.32), Vector3(0.42, 0.26, 0.10), lamp)   # headlights
+	_make_end(car, i, cars.size())
+
+# Hotaru's cars carry no end detail: the outer face of a set was a blank panel, and in the dip tunnel on the Economy
+# tier (no shadows, no glow) it read as a flat grey box. Tail lamps, a number plate and the coupler are built here
+# from primitives, one mesh for the lamps and one for the plate and coupler, so a set costs four draws in total and
+# nothing per car in between.
+const END_LAMP_RED := Color(0.92, 0.13, 0.11)
+const END_LAMP_WHITE := Color(1.0, 0.96, 0.86)
+
+func _make_end(car: Node3D, i: int, count: int) -> void:
+	var front: bool = i == 0
+	var rear: bool = i == count - 1
+	if not front and not rear: return
+	# the model's own end plane and width, measured off the car's meshes: the body reaches further out than car_len / 2
+	var lo := Vector3(INF, INF, INF); var hi := Vector3(-INF, -INF, -INF)
+	for g in car.find_children("*", "MeshInstance3D", true, false):
+		var mi := g as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0: continue
+		var a: AABB = mi.global_transform * mi.mesh.get_aabb()
+		for cx in [a.position.x, a.end.x]:
+			for cy in [a.position.y, a.end.y]:
+				for cz in [a.position.z, a.end.z]:
+					var l: Vector3 = car.to_local(Vector3(cx, cy, cz))
+					lo = Vector3(minf(lo.x, l.x), minf(lo.y, l.y), minf(lo.z, l.z))
+					hi = Vector3(maxf(hi.x, l.x), maxf(hi.y, l.y), maxf(hi.z, l.z))
+	if lo.x == INF: return
+	var s: float = -1.0 if front else 1.0
+	var face: float = (lo.z if front else hi.z)
+	var half_w: float = minf(maxf(-lo.x, hi.x), 1.45)
+	var lamps := SurfaceTool.new(); lamps.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sx in [-half_w + 0.26, half_w - 0.26]:
+		_box_into(lamps, Vector3(sx, 1.32, face + s * 0.07), Vector3(0.26, 0.20, 0.12))
+	var lamp_mat := StandardMaterial3D.new()
+	lamp_mat.albedo_color = END_LAMP_WHITE if front else END_LAMP_RED
+	lamp_mat.emission_enabled = true
+	lamp_mat.emission = END_LAMP_WHITE if front else END_LAMP_RED
+	lamp_mat.emission_energy_multiplier = 2.4
+	lamp_mat.roughness = 0.3
+	var lm := MeshInstance3D.new(); lm.name = "EndLamps"; lm.mesh = lamps.commit()
+	lm.material_override = lamp_mat; lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	car.add_child(lm)
+	var det := SurfaceTool.new(); det.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box_into(det, Vector3(0.0, 0.60, face + s * 0.22), Vector3(0.40, 0.36, 0.44), Color(0.15, 0.15, 0.17))          # coupler
+	_box_into(det, Vector3(0.0, 2.34, face + s * 0.05), Vector3(0.50, 0.16, 0.04), Color(0.90, 0.90, 0.86))          # number plate on the end door
+	var det_mat := StandardMaterial3D.new()
+	det_mat.vertex_color_use_as_albedo = true; det_mat.roughness = 0.7
+	var dm := MeshInstance3D.new(); dm.name = "EndDetail"; dm.mesh = det.commit()
+	dm.material_override = det_mat; dm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	car.add_child(dm)
+
+# One box into a SurfaceTool, flat shaded, optional vertex colour.
+func _box_into(st: SurfaceTool, c: Vector3, sz: Vector3, col := Color.WHITE) -> void:
+	var h := sz * 0.5
+	var faces := [
+		[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)],
+		[Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)],
+		[Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)],
+		[Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)],
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)],
+		[Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)],
+	]
+	for f in faces:
+		var n: Vector3 = f[0]; var u: Vector3 = f[1]; var v: Vector3 = f[2]
+		var hu: float = absf(u.x) * h.x + absf(u.y) * h.y + absf(u.z) * h.z
+		var hv: float = absf(v.x) * h.x + absf(v.y) * h.y + absf(v.z) * h.z
+		var hn: float = absf(n.x) * h.x + absf(n.y) * h.y + absf(n.z) * h.z
+		var base: Vector3 = c + n * hn
+		var p0: Vector3 = base - u * hu - v * hv
+		var p1: Vector3 = base + u * hu - v * hv
+		var p2: Vector3 = base + u * hu + v * hv
+		var p3: Vector3 = base - u * hu + v * hv
+		for q in [p0, p1, p2, p0, p2, p3]:
+			st.set_color(col); st.set_normal(n); st.add_vertex(q)
 
 func _add(car: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = size; mi.mesh = bm
@@ -200,19 +283,39 @@ func _y_at(pz: float) -> float:
 			return lerpf(a[1], b[1], t)
 	return _path[_path.size() - 1][1]
 
+# Pose at arc coordinate u. On the straight leg u is the world z, and it keeps counting along the left curve and
+# the east tunnel, so every z-based rule (the deck, the gates, the station stop) still reads the same there.
+func _pose(u: float) -> Dictionary:
+	var y0: float = _y_at(u)
+	if _curve_r <= 0.0 or u <= CURVE_Z:
+		var dy: float = _y_at(u + car_len * 0.5) - _y_at(u - car_len * 0.5)
+		return {"p": Vector3(_x, y0, u), "turn": 0.0, "slope": dy / car_len}
+	var s: float = u - CURVE_Z
+	var arc: float = _curve_r * PI * 0.5
+	if s <= arc:
+		var a: float = s / _curve_r
+		return {"p": Vector3(_x + _curve_r * (1.0 - cos(a)), y0, CURVE_Z + _curve_r * sin(a)), "turn": a, "slope": 0.0}
+	return {"p": Vector3(_x + _curve_r + (s - arc), y0, CURVE_Z + _curve_r), "turn": PI * 0.5, "slope": 0.0}
+
+# Far end of the line, in the same coordinate: the path end plus the curve and the stretch of east tunnel.
+func _u_max() -> float:
+	if _curve_r <= 0.0: return _path[_path.size() - 1][0]
+	return CURVE_Z + _curve_r * PI * 0.5 + _curve_ext
+
 func _place() -> void:
-	var y := _y_at(z)
-	rotation.y = 0.0 if dir < 0.0 else PI
+	var base: float = 0.0 if dir < 0.0 else PI
+	var lead: Dictionary = _pose(z)
+	position = lead.p
+	rotation = Vector3(0.0, base + float(lead.turn), 0.0)
 	for i in _cars.size():
 		var c := _cars[i] as Node3D
-		var cz: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
-		c.position = Vector3(0.0, _y_at(cz) - y + RAIL_HEAD, cz - z)   # keep the node at the leading end so y differences stay local
-		c.rotation.y = 0.0
-		# pitch the car along the rail profile: a 16 m car that stays level cuts into the tunnel on a slope
-		var dy: float = _y_at(cz + car_len * 0.5) - _y_at(cz - car_len * 0.5)
-		c.rotation.x = -atan2(dy, car_len)
+		var cu: float = z - dir * (car_len / 2.0 + float(i) * (car_len + car_gap))
+		var po: Dictionary = _pose(cu)
+		# every car carries its own heading and pitch: on the curve the set bends, so the lead car's yaw alone
+		# cannot describe the cars behind it
+		var b := Basis.from_euler(Vector3(atan(float(po.slope) * dir), base + float(po.turn), 0.0))
+		c.global_transform = Transform3D(b, (po.p as Vector3) + Vector3(0.0, RAIL_HEAD, 0.0))
 	var prev := _prev_pos
-	position = Vector3(_x, y, z)
 	_prev_pos = position
 	_carry_player(prev)
 	_update_gates()
@@ -235,6 +338,27 @@ func _carry_player(_prev: Vector3) -> void:
 				_ride_world = c.to_global(_ride_local)
 				if player.get("riding") != null: player.riding = true
 				break
+		if not _riding and doors_open:
+			# Marwan's phone report: he stood at the platform and could not get in. Walking up to an open doorway
+			# of a car at the deck is enough now: he is put on the floor just inside the nearest bay instead of
+			# having to thread the 1 m opening with a touchscreen joystick.
+			for i in _cars.size():
+				if not bool(car_doors[i]): continue
+				var c2 := _cars[i] as Node3D
+				var lp2: Vector3 = c2.to_local(p)
+				if absf(lp2.x) > 2.0 or lp2.y < 0.6 or lp2.y > 2.4: continue
+				var bays: Array = _bays[i] if i < _bays.size() else []
+				for by in bays:
+					if lp2.z < float(by.z0) - 0.30 or lp2.z > float(by.z1) + 0.30: continue
+					_riding = true
+					_ride_car = i
+					_ride_local = Vector3(-signf(lp2.x) * 0.75, 1.10, clampf(lp2.z, float(by.z0) + 0.30, float(by.z1) - 0.30))
+					_ride_world = c2.to_global(_ride_local)
+					if player.has_method("teleport"): player.teleport(_ride_world)
+					else: player.global_position = _ride_world
+					if player.get("riding") != null: player.riding = true
+					break
+				if _riding: break
 		if not _riding: return
 	var car := _cars[_ride_car] as Node3D
 	# 1. the car's rigid motion, added to the body: his own walking is left alone
@@ -310,8 +434,8 @@ func step(dt: float) -> void:
 	if phase == "depart" and absf(z - stop_z_for(dir)) > 10.0: phase = "run"
 	if dir < 0.0 and z <= _path[0][0]:
 		z = _path[0][0]; dir = 1.0
-	elif dir > 0.0 and z >= _path[_path.size() - 1][0]:
-		z = _path[_path.size() - 1][0]; dir = -1.0
+	elif dir > 0.0 and z >= _u_max():
+		z = _u_max(); dir = -1.0
 	_place()
 
 # ---- cab controls ----
@@ -626,7 +750,7 @@ func eta() -> float:
 	if dwell > 0.0: return dwell
 	var d: float = absf(_stop - z)
 	var t: float = d / SPEED
-	if (dir < 0.0 and _stop > z) or (dir > 0.0 and _stop < z): t += 2.0 * (absf(_path[_path.size() - 1][0] - _path[0][0]) / SPEED)   # has to turn round at the far end first
+	if (dir < 0.0 and _stop > z) or (dir > 0.0 and _stop < z): t += 2.0 * (absf(_u_max() - _path[0][0]) / SPEED)   # has to turn round at the far end first
 	return t
 
 func _make_board() -> void:
