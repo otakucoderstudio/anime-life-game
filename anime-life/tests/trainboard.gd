@@ -58,9 +58,10 @@ func _initialize():
 	Input.action_release("ui_right")
 	var dx_inside: float = p.global_position.x - x0
 	var z0: float = p.global_position.z
-	Input.action_press("ui_down")
+	p.yaw = 0.0            # forward is -z, down the car: the saloon is 2.9 m wide, so a walk across it stops at the far wall
+	Input.action_press("ui_up")
 	for i in 45: await physics_frame
-	Input.action_release("ui_down")
+	Input.action_release("ui_up")
 	var dz_inside: float = p.global_position.z - z0
 	print("XX inside walk dx %.2f dz %.2f ride=%s pos=%s" % [dx_inside, dz_inside, str(t.is_riding()), str(p.global_position)])
 	# 4. carried while the set runs (moved up the line first, so it does not reach the end and turn round)
@@ -100,6 +101,6 @@ func _initialize():
 	var jumped: float = peak - y_before
 	var free_ok: bool = walked > 0.5 and jumped > 0.3
 	print("XX after getoff walked %.2f m, jump rise %.2f m, ok=%s" % [walked, jumped, str(free_ok)])
-	var ok: bool = wall_blocked and got_in and riding and absf(dx_inside) > 0.4 and worst < 0.35 and off_ok and free_ok
+	var ok: bool = wall_blocked and got_in and riding and absf(dz_inside) > 0.4 and worst < 0.35 and off_ok and free_ok
 	print("XX RESULT ", "PASS" if ok else "FAIL")
 	quit()
