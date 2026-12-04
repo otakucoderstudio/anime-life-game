@@ -172,9 +172,10 @@ func _placeholder(k: String) -> void:
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit()
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = m; add_child(mi)
-	var l := Label3D.new(); l.text = "PLACEHOLDER\n" + k; l.font_size = 96; l.pixel_size = 0.01
-	l.position = Vector3(0, 1.6, hz - 0.05); l.rotation_degrees.y = 180; l.modulate = Color(0.2, 0.2, 0.25)
-	add_child(l)
+	if Quality.debug_labels():     # never in a release build: see quality.gd debug_labels()
+		var l := Label3D.new(); l.text = "PLACEHOLDER\n" + k; l.font_size = 96; l.pixel_size = 0.01
+		l.position = Vector3(0, 1.6, hz - 0.05); l.rotation_degrees.y = 180; l.modulate = Color(0.2, 0.2, 0.25)
+		add_child(l)
 
 # ---- Home v3: ground floor + upper floor + bedroom, scripted stair climb (Hotaru INTEGRATION.md, home v3) ----
 const HOME_UPPER := "res://assets/models/interiors_v3/interior_home_upper_v3.glb"

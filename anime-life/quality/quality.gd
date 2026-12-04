@@ -31,3 +31,9 @@ func set_tier(t:int):
 	changed.emit()
 func cfg() -> Dictionary:
 	return TIERS[tier]
+
+# Debug labels: the red "PLACEHOLDER: <area>" signs the far field and the generated interiors put in the world while
+# the real content is missing. They are for my own desktop passes only. Nothing sets AL_PLACEHOLDERS on a phone, so a
+# release APK never shows one.
+func debug_labels() -> bool:
+	return OS.has_environment("AL_PLACEHOLDERS")
