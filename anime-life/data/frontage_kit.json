@@ -1,0 +1,361 @@
+[
+  {
+    "piece": "lamp",
+    "x": 122,
+    "y": 0.35,
+    "z": -46.0,
+    "yaw": 0,
+    "w": 0.72,
+    "h": 6.05,
+    "d": 2.8,
+    "note": "plinth + collar + 2 shaft rings + 3-segment curved arm + housing, head emissive"
+  },
+  {
+    "piece": "lamp",
+    "x": 138,
+    "y": 0.35,
+    "z": -46.0,
+    "yaw": 0,
+    "w": 0.72,
+    "h": 6.05,
+    "d": 2.8,
+    "note": "plinth + collar + 2 shaft rings + 3-segment curved arm + housing, head emissive"
+  },
+  {
+    "piece": "lamp",
+    "x": 154,
+    "y": 0.35,
+    "z": -46.0,
+    "yaw": 0,
+    "w": 0.72,
+    "h": 6.05,
+    "d": 2.8,
+    "note": "plinth + collar + 2 shaft rings + 3-segment curved arm + housing, head emissive"
+  },
+  {
+    "piece": "lamp",
+    "x": 170,
+    "y": 0.35,
+    "z": -46.0,
+    "yaw": 0,
+    "w": 0.72,
+    "h": 6.05,
+    "d": 2.8,
+    "note": "plinth + collar + 2 shaft rings + 3-segment curved arm + housing, head emissive"
+  },
+  {
+    "piece": "tree",
+    "x": 126,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0.0,
+    "w": 3.58,
+    "h": 6.0,
+    "d": 3.58,
+    "note": "broadleaf: 2-stage trunk, 4 angled branches, 5 irregular canopy blobs, flat dark underside"
+  },
+  {
+    "piece": "tree",
+    "x": 134,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 63.0,
+    "w": 2.94,
+    "h": 5.0,
+    "d": 2.94,
+    "note": "broadleaf: 2-stage trunk, 4 angled branches, 5 irregular canopy blobs, flat dark underside"
+  },
+  {
+    "piece": "tree",
+    "x": 158,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 126.1,
+    "w": 3.36,
+    "h": 5.65,
+    "d": 3.36,
+    "note": "broadleaf: 2-stage trunk, 4 angled branches, 5 irregular canopy blobs, flat dark underside"
+  },
+  {
+    "piece": "tree",
+    "x": 166,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 171.9,
+    "w": 2.82,
+    "h": 4.8,
+    "d": 2.82,
+    "note": "broadleaf: 2-stage trunk, 4 angled branches, 5 irregular canopy blobs, flat dark underside"
+  },
+  {
+    "piece": "planter",
+    "x": 124.5,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.88,
+    "h": 1.05,
+    "d": 1.88,
+    "note": "stone body + raised rim + soil + 4 plants with 5 leaves each"
+  },
+  {
+    "piece": "planter",
+    "x": 130,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.88,
+    "h": 1.05,
+    "d": 1.88,
+    "note": "stone body + raised rim + soil + 4 plants with 5 leaves each"
+  },
+  {
+    "piece": "planter",
+    "x": 162,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.88,
+    "h": 1.05,
+    "d": 1.88,
+    "note": "stone body + raised rim + soil + 4 plants with 5 leaves each"
+  },
+  {
+    "piece": "planter",
+    "x": 167.5,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.88,
+    "h": 1.05,
+    "d": 1.88,
+    "note": "stone body + raised rim + soil + 4 plants with 5 leaves each"
+  },
+  {
+    "piece": "bench",
+    "x": 128,
+    "y": 0.35,
+    "z": -48.0,
+    "yaw": 0,
+    "w": 1.8,
+    "h": 0.95,
+    "d": 0.6,
+    "note": "4 seat slats, 4 back slats, 2 legs, 2 arm rests; seat faces +Z (street)",
+    "seat_1": [
+      127.58,
+      0.84,
+      -47.98
+    ],
+    "seat_2": [
+      128.42,
+      0.84,
+      -47.98
+    ]
+  },
+  {
+    "piece": "bench",
+    "x": 140,
+    "y": 0.35,
+    "z": -48.0,
+    "yaw": 0,
+    "w": 1.8,
+    "h": 0.95,
+    "d": 0.6,
+    "note": "4 seat slats, 4 back slats, 2 legs, 2 arm rests; seat faces +Z (street)",
+    "seat_1": [
+      139.58,
+      0.84,
+      -47.98
+    ],
+    "seat_2": [
+      140.42,
+      0.84,
+      -47.98
+    ]
+  },
+  {
+    "piece": "bench",
+    "x": 152,
+    "y": 0.35,
+    "z": -48.0,
+    "yaw": 0,
+    "w": 1.8,
+    "h": 0.95,
+    "d": 0.6,
+    "note": "4 seat slats, 4 back slats, 2 legs, 2 arm rests; seat faces +Z (street)",
+    "seat_1": [
+      151.58,
+      0.84,
+      -47.98
+    ],
+    "seat_2": [
+      152.42,
+      0.84,
+      -47.98
+    ]
+  },
+  {
+    "piece": "bench",
+    "x": 164,
+    "y": 0.35,
+    "z": -48.0,
+    "yaw": 0,
+    "w": 1.8,
+    "h": 0.95,
+    "d": 0.6,
+    "note": "4 seat slats, 4 back slats, 2 legs, 2 arm rests; seat faces +Z (street)",
+    "seat_1": [
+      163.58,
+      0.84,
+      -47.98
+    ],
+    "seat_2": [
+      164.42,
+      0.84,
+      -47.98
+    ]
+  },
+  {
+    "piece": "bin",
+    "x": 137,
+    "y": 0.35,
+    "z": -47.2,
+    "yaw": 0,
+    "w": 0.62,
+    "h": 1.01,
+    "d": 0.62,
+    "note": "body + fixing ring + lid + opening"
+  },
+  {
+    "piece": "bin",
+    "x": 155,
+    "y": 0.35,
+    "z": -47.2,
+    "yaw": 0,
+    "w": 0.62,
+    "h": 1.01,
+    "d": 0.62,
+    "note": "body + fixing ring + lid + opening"
+  },
+  {
+    "piece": "flag",
+    "x": 131,
+    "y": 0.35,
+    "z": -48.1,
+    "yaw": 0,
+    "w": 1.3,
+    "h": 5.22,
+    "d": 0.2,
+    "note": "base + pole + finial + 3 folded banner panels"
+  },
+  {
+    "piece": "flag",
+    "x": 137.5,
+    "y": 0.35,
+    "z": -48.1,
+    "yaw": 0,
+    "w": 1.3,
+    "h": 5.22,
+    "d": 0.2,
+    "note": "base + pole + finial + 3 folded banner panels"
+  },
+  {
+    "piece": "flag",
+    "x": 154.5,
+    "y": 0.35,
+    "z": -48.1,
+    "yaw": 0,
+    "w": 1.3,
+    "h": 5.22,
+    "d": 0.2,
+    "note": "base + pole + finial + 3 folded banner panels"
+  },
+  {
+    "piece": "flag",
+    "x": 161,
+    "y": 0.35,
+    "z": -48.1,
+    "yaw": 0,
+    "w": 1.3,
+    "h": 5.22,
+    "d": 0.2,
+    "note": "base + pole + finial + 3 folded banner panels"
+  },
+  {
+    "piece": "bollard",
+    "x": 133.0,
+    "y": 0.35,
+    "z": -46.2,
+    "yaw": 0,
+    "w": 0.26,
+    "h": 0.96,
+    "d": 0.26,
+    "note": "post + cap"
+  },
+  {
+    "piece": "bollard",
+    "x": 141.0,
+    "y": 0.35,
+    "z": -46.2,
+    "yaw": 0,
+    "w": 0.26,
+    "h": 0.96,
+    "d": 0.26,
+    "note": "post + cap"
+  },
+  {
+    "piece": "bollard",
+    "x": 151.0,
+    "y": 0.35,
+    "z": -46.2,
+    "yaw": 0,
+    "w": 0.26,
+    "h": 0.96,
+    "d": 0.26,
+    "note": "post + cap"
+  },
+  {
+    "piece": "bollard",
+    "x": 159.0,
+    "y": 0.35,
+    "z": -46.2,
+    "yaw": 0,
+    "w": 0.26,
+    "h": 0.96,
+    "d": 0.26,
+    "note": "post + cap"
+  },
+  {
+    "piece": "portal_pier",
+    "x": 139.3,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.04,
+    "h": 7.1,
+    "d": 1.04,
+    "note": "plinth + shaft + 4 recessed bands + cap"
+  },
+  {
+    "piece": "portal_pier",
+    "x": 152.1,
+    "y": 0.35,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 1.04,
+    "h": 7.1,
+    "d": 1.04,
+    "note": "plinth + shaft + 4 recessed bands + cap"
+  },
+  {
+    "piece": "portal_sign",
+    "x": 145.7,
+    "y": 6.6499999999999995,
+    "z": -46.6,
+    "yaw": 0,
+    "w": 12.8,
+    "h": 0.7,
+    "d": 0.76,
+    "note": "sign band + 6 ribs, emissive face +Z, above walking height"
+  }
+]

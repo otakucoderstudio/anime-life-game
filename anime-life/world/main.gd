@@ -104,6 +104,7 @@ func _ready():
 	add_child(rt2); rt2.build(); train_north = rt2
 	# zones.gd owns the outer perimeter (core edge is open to the W/E/S zones)
 	_build_outdoor_benches()
+	_build_frontage()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
@@ -429,6 +430,40 @@ func _sleep() -> void:
 	cl.queue_free(); _sleeping = false
 
 # Outdoor benches: one Hotaru prop_bench beside each bus stop (sidewalk side, 2.2 m along the stop's x axis), two seats each. The player can Sit on them (sitting works outdoors too).
+# Hotaru frontage kit v5 (29 pieces, world coordinates, identity): lamps, trees, planters, benches, bins, flags,
+# bollards, portal piers and a sign band on the avenue_1 sidewalk in front of the mall. It replaces the old
+# streetlight at x 136 and the zelkova at x 160, both removed from props.json. The kit carries no collision, so each
+# piece gets a box; the four benches join the outdoor seat list with the seat points from her table.
+func _build_frontage() -> void:
+	var ps = load("res://assets/models/mall/facade_kit_v5.glb")
+	if ps == null: return
+	var n: Node3D = ps.instantiate(); n.name = "Frontage"; add_child(n)
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/frontage_kit.json"))
+	if not d is Array: return
+	var body := StaticBody3D.new(); body.name = "FrontageBodies"; add_child(body)
+	for r in d:
+		var piece := String(r["piece"])
+		if piece == "portal_sign": continue
+		var w := float(r["w"]); var h := float(r["h"]); var dep := float(r["d"])
+		if piece == "lamp":                          # collide the post, not the arm over the road
+			w = minf(w, 0.72); dep = minf(dep, 0.72)
+		elif piece == "tree":
+			w = 0.5; dep = 0.5                       # trunk only, the canopy is overhead
+		elif piece == "flag":
+			w = 0.4; dep = 0.4                       # base only, the banner hangs over the seat line
+		var ch: float = minf(h, 1.3)
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+		bx.size = Vector3(w, ch, dep); cs.shape = bx
+		cs.position = Vector3(float(r["x"]), float(r["y"]) + ch * 0.5, float(r["z"]))
+		body.add_child(cs)
+		if piece == "bench":
+			for k in ["seat_1", "seat_2"]:
+				if r.has(k):
+					var sp = r[k]
+					outdoor_seats.append(Vector3(float(sp[0]), float(sp[1]), float(sp[2])))
+
 var outdoor_seats: Array = []
 func _build_outdoor_benches() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
