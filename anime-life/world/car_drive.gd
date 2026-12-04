@@ -39,6 +39,9 @@ var qshape: BoxShape3D
 var body: StaticBody3D
 var cab: Node3D   # v8 steer_wheel node, turns with the steer angle
 var mesh: Node3D   # the whole car is one closed mesh: it is hidden while the player sits inside (the camera would see its inner roof and floor)
+var far_lod: Node3D = null   # merged proxy for the parked car seen from far away (35 parts = 35 draws for a few pixels)
+var _far_on := false
+const LOD_FAR := 26.0        # metres; inside this the detailed car with its doors and steering wheel is drawn
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
@@ -53,6 +56,47 @@ func build(pos: Vector3, yaw_deg: float) -> void:
 	own_rids = [body.get_rid()]
 	qshape = BoxShape3D.new(); qshape.size = Vector3(1.7, 1.0, 3.7)
 	fx = load("res://world/vehicle_fx.gd").new(); fx.name = "Fx"; add_child(fx); fx.setup("car_hatch", "car")
+	_build_far_lod()
+
+# Hotaru's car is 35 mesh nodes over 2 materials. Parked and far away that is 35 draw calls for a car a few pixels
+# tall, so the far copy is the same geometry merged into one mesh per material (2 draws). The detailed car keeps its
+# parts, animations and prompts; the proxy is only shown while the player is out of the car and well away from it.
+func _build_far_lod() -> void:
+	if mesh == null: return
+	var parts := mesh.find_children("*", "MeshInstance3D", true, false)
+	if parts.size() < 2: return
+	var inv: Transform3D = mesh.global_transform.affine_inverse()
+	var tools := {}
+	for p in parts:
+		var mi := p as MeshInstance3D
+		if mi.mesh == null: continue
+		for si in mi.mesh.get_surface_count():
+			var mt = mi.mesh.surface_get_material(si)
+			var key: String = String(mt.resource_name) if mt != null else "none"
+			var st = tools.get(key)
+			if st == null:
+				st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mt != null: st.set_material(mt)
+				tools[key] = st
+			st.append_from(mi.mesh, si, inv * mi.global_transform)
+	var root := Node3D.new(); root.name = "FarLOD"
+	var far: float = float(Quality.cfg().draw_dist)
+	for key in tools:
+		var am: ArrayMesh = tools[key].commit()
+		if am == null or am.get_surface_count() == 0: continue
+		var out := MeshInstance3D.new(); out.name = "far_" + key
+		out.mesh = am; out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		out.visibility_range_end = minf(110.0, far)
+		root.add_child(out)
+	if root.get_child_count() == 0: root.queue_free(); return
+	root.visible = false
+	add_child(root); far_lod = root
+
+func _set_far_lod(on: bool) -> void:
+	if far_lod == null or on == _far_on: return
+	_far_on = on
+	far_lod.visible = on
+	if mesh != null: mesh.visible = not on
 
 func _yaw() -> float:
 	return rotation.y   # player yaw is radians, the car faces local -Z like the player at yaw 0
@@ -92,6 +136,9 @@ func _lock(pl: CharacterBody3D, on: bool) -> void:
 func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 	visible = pl.get_parent().district.visible
 	cool = maxf(0.0, cool - dt)
+	# far LOD: only while nobody is in or at the car, so prompts and the open-door animations always see the real mesh
+	var away := Vector2(pl.global_position.x - global_position.x, pl.global_position.z - global_position.z).length()
+	_set_far_lod(state == "out" and not riding and away > LOD_FAR)
 	var net = _net()
 	if net != null:
 		var drv: int = net.ride_driver(name)
