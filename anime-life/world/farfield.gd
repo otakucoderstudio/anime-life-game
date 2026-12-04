@@ -873,6 +873,7 @@ func _restaurant_colliders() -> void:
 		body.add_child(cs)
 
 func _labels(d: Dictionary) -> void:
+	if not Quality.debug_labels(): return     # never in a release build: see quality.gd debug_labels()
 	var cen := {}
 	for l in d.lots:
 		if _in_play(l): continue
