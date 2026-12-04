@@ -9,6 +9,7 @@ var player: CharacterBody3D
 var district: Node3D
 var far_field: Node3D
 var mall: Node3D
+var streaming: Node = null   # district streaming manager (world/streaming.gd)
 var daynight: Node
 var crossing: Node = null
 var train: Node3D
@@ -148,6 +149,14 @@ func _ready():
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
 	var grb := preload("res://world/grab.gd").new(); grb.name = "Grab"; grb.player = player; grb.net = np; grb.touch = tc
 	add_child(grb)
+	# V2.0 section 5: districts are registered with their world rectangle and stop being drawn when the player is far
+	# away. Nothing is freed, so the trains and the traffic keep their state.
+	var stg := preload("res://world/streaming.gd").new(); stg.name = "Streaming"; add_child(stg); streaming = stg
+	stg.player = player
+	stg.add("mall", ml, 118.0, -180.0, 234.0, -45.0)
+	stg.add("rail_east", re, 10.0, 155.0, 200.0, 175.0)
+	stg.add("rail_south", rs, -10.0, 10.0, 10.0, 152.0)
+	stg.add("rail_jog", rj, 6.0, -52.0, 22.0, -14.0)
 	train.player = player
 	if train_north != null: train_north.player = player
 	traffic = load("res://world/traffic.gd").new()
