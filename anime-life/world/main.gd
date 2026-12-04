@@ -146,6 +146,8 @@ func _ready():
 	var phost = load("res://ui/phone_host.gd").new(); phost.name = "PhoneHost"; phost.touch = tc; phost.mapfly = mapfly; mapfly.phone = phost; add_child(phost); tc.phone_host = phost
 	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
+	var grb := preload("res://world/grab.gd").new(); grb.name = "Grab"; grb.player = player; grb.net = np; grb.touch = tc
+	add_child(grb)
 	train.player = player
 	if train_north != null: train_north.player = player
 	traffic = load("res://world/traffic.gd").new()

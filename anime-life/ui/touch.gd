@@ -45,6 +45,12 @@ func _on_extra(pos: Vector2) -> bool:
 		if c.visible and c.get_global_rect().grow(8).has_point(pos): return true
 	return false
 
+# true when a screen point lands on one of our controls: the grab layer must not steal a button press
+func ui_hit(pos: Vector2) -> bool:
+	for c in [base, knob, btn, sbtn, mbtn, pbtn, qbtn, sitbtn, slpbtn, dncbtn, obtn, obtn2]:
+		if c != null and c.visible and c.get_global_rect().grow(10).has_point(pos): return true
+	return _on_extra(pos)
+
 func _origin() -> Vector2:
 	var s := get_viewport().get_visible_rect().size
 	return Vector2(190, s.y - 170)
