@@ -7,17 +7,15 @@ extends Node3D
 # threshold is a 5 cm step.
 const POS := Vector3(146.0, 0.0, -69.5)
 const DIR := "res://assets/models/mall/"
-const DETAIL := "mall_v13_detail"
-const LIGHT := "mall_v12_light"
+const DETAIL := "mall_v19_detail"
+const LIGHT := "mall_v19_light"
 const LOD_R := 70.0            # detail inside this radius, the light model beyond it
 const X0 := 118.02
 const X1 := 173.98
 const Z_FRONT := -49.2         # front glazing plane
 const Z_BACK := -93.44
-const OPEN0 := 136.0           # canopy frontage: the open way in
-const OPEN1 := 160.0
-const GLASS_W := 141.25   # west edge of the door bay, measured off the detail mesh (her doors start at 141.30)
-const GLASS_E := 150.75   # east edge of the door bay (her doors end at 150.70)
+const OPEN0 := 142.22           # canopy frontage: the open way in
+const OPEN1 := 149.78
 const FLOOR_TOP := 0.40
 const H := 16.24
 const WALL := 0.6
@@ -55,15 +53,11 @@ func build() -> void:
 	# front wall in two runs around the canopy frontage
 	_box(Vector3((X0 + OPEN0) * 0.5, H * 0.5, Z_FRONT - WALL * 0.5), Vector3(OPEN0 - X0, H, WALL))
 	_box(Vector3((OPEN1 + X1) * 0.5, H * 0.5, Z_FRONT - WALL * 0.5), Vector3(X1 - OPEN1, H, WALL))
-	# The 24 m canopy frontage is mostly fixed glass; only her centre bay is the automatic door. Her GLB carries no
-	# collision, so the fixed panes get their own full-height colliders and the door bay stays open. Bay frames measured
-	# off the detail mesh: world 141.25 and 150.75 (her doors 141.30..150.70).
-	_box(Vector3((OPEN0 + GLASS_W) * 0.5, H * 0.5, Z_FRONT - 0.12), Vector3(GLASS_W - OPEN0, H, 0.24))
-	_box(Vector3((GLASS_E + OPEN1) * 0.5, H * 0.5, Z_FRONT - 0.12), Vector3(OPEN1 - GLASS_E, H, 0.24))
 	# back and side walls
 	_box(Vector3((X0 + X1) * 0.5, H * 0.5, Z_BACK + WALL * 0.5), Vector3(X1 - X0, H, WALL))
 	_box(Vector3(X0 + WALL * 0.5, H * 0.5, (Z_FRONT + Z_BACK) * 0.5), Vector3(WALL, H, Z_FRONT - Z_BACK))
 	_box(Vector3(X1 - WALL * 0.5, H * 0.5, (Z_FRONT + Z_BACK) * 0.5), Vector3(WALL, H, Z_FRONT - Z_BACK))
+	_doors_v19()
 	_escalators()
 	# the model carries no interior lighting: three shadowless omnis keep the atrium readable without a light per level
 	for l in [Vector3(146.0, 7.5, -54.0), Vector3(146.0, 8.5, -66.0), Vector3(146.0, 8.5, -82.0)]:
@@ -130,6 +124,16 @@ func _physics_process(dt: float) -> void:
 			var slope: float = (float(r[3]) - float(r[2])) / (ESC_X1 - ESC_X0)
 			player.global_position += Vector3(ESC_SPEED * dt, slope * ESC_SPEED * dt, 0.0)
 			return
+
+# Hotaru v19 doors: six static leaves, stacked open three deep on each side of the opening, on three z planes
+# (mall-local 20.2 / 20.1 / 20.0). They carry no animation, so they are always open; each stack is solid.
+func _doors_v19() -> void:
+	var d := _load("doors_v19")
+	if d == null: return
+	for g in _geos(d): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for xs in [[140.92, 142.18], [149.82, 151.08]]:
+		var cx: float = (float(xs[0]) + float(xs[1])) * 0.5
+		_box(Vector3(cx, 1.90, -49.40), Vector3(float(xs[1]) - float(xs[0]), 3.0, 0.28))
 
 func _load(nm: String) -> Node3D:
 	var ps = load(DIR + nm + ".glb")

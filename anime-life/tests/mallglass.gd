@@ -5,12 +5,12 @@ func _initialize():
 	for i in 12: await process_frame
 	var space: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
 	var ok := true
-	for x in [137.0, 139.0, 140.5, 141.0, 141.4, 146.0, 150.6, 151.0, 153.0, 157.0, 159.5]:
+	for x in [139.0, 141.0, 141.6, 142.0, 142.6, 146.0, 149.4, 149.9, 150.4, 151.5, 153.0, 157.0]:
 		var q := PhysicsRayQueryParameters3D.create(Vector3(x, 1.4, -51.5), Vector3(x, 1.4, -47.5))
 		q.collision_mask = 1
 		var r: Dictionary = space.intersect_ray(q)
 		var blocked := not r.is_empty()
-		var want: bool = x < 141.25 or x > 150.75
+		var want: bool = x < 142.22 or x > 149.78
 		print("MG x%.1f blocked=%s %s" % [x, str(blocked), "OK" if blocked == want else "WRONG"])
 		if blocked != want: ok = false
 	# walk in through the door bay
