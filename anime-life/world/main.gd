@@ -185,7 +185,7 @@ func _ready():
 		if not berth.is_empty():
 			player.sit_on(berth.pos)
 		_sleep())
-	tc.quality_pressed.connect(func(): Quality.set_tier((Quality.tier + 1) % Quality.CYCLE))
+	tc.quality_pressed.connect(func(): Quality.pick((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
 		_apply_look()

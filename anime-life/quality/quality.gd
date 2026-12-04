@@ -11,11 +11,82 @@ const TIERS := [
 		"msaa":4,"shadow_size":4096,"shadow_dist":110.0,"splits":4,"soft":4,"glow":false,"filmic":false,"grade":true},
 ]
 const CYCLE := 4 # tiers the Quality button cycles through
+const PROFILE := "user://quality.json"
+const FPS_FLOOR := 22.0        # below this for SLOW_S seconds the automatic tier drops one step
+const SLOW_S := 4.0
 var tier := 0
+var manual := false            # the player chose this tier on the Quality button: auto never overrides it
+var auto_dropped := 0          # steps the frame-rate fallback took this session
+var pinned := false            # AL_TIER set: a test or a screenshot pass owns the tier, the fallback stays out
+var _slow_t := 0.0
+var _fps_t := 0.0
+var _fps_n := 0
 signal changed
+
 func _ready():
+	_load_manual()
 	var t := OS.get_environment("AL_TIER")
-	set_tier(int(t) if t != "" else (0 if OS.has_feature("mobile") else 1))
+	pinned = t != ""
+	if t != "":
+		set_tier(int(t))                  # a test or a desktop pass pins the tier
+	elif manual:
+		set_tier(tier)                    # the player's own choice from last time
+	elif OS.has_feature("mobile"):
+		var mi := OS.get_memory_info()
+		_auto_set(auto_tier_for(OS.get_processor_count(), int(int(mi.get("physical", 0)) / (1024 * 1024))))
+	else:
+		_auto_set(1)                      # desktop: Balanced, as before
+
+# The tier a phone gets on its own: measured from the device, never from the name of the model.
+# Four cores or under 2.6 GB is the floor the game runs on; eight cores with a 6 GB phone reaches High.
+# Android reports less than the nominal RAM, so a 6 GB phone measures about 5.5 GB: the bar is 4 GB, not 6.
+func auto_tier_for(cores: int, ram_mb: int) -> int:
+	var c := maxi(cores, 1)
+	var low_ram := ram_mb > 0 and ram_mb < 2600   # 0 = the platform would not tell us, so cores decide alone
+	if c <= 4 or low_ram: return 0
+	if c <= 6 or (ram_mb > 0 and ram_mb < 4000): return 1
+	return 2
+
+func _auto_set(t: int) -> void:
+	set_tier(t)
+
+# The Quality button: the player may pick any tier on any device, including High and Ultra on a weak phone.
+# On a phone the choice is saved so the automatic pick does not undo it on the next launch. A desktop run keeps
+# starting at Balanced, which is what every desktop test and screenshot pass expects.
+func pick(t: int) -> void:
+	manual = true
+	if OS.has_feature("mobile"): _save_manual()
+	set_tier(t)
+
+func _load_manual() -> void:
+	if not FileAccess.file_exists(PROFILE): return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PROFILE))
+	if d is Dictionary and d.has("tier") and bool(d.get("manual", false)):
+		tier = clampi(int(d["tier"]), 0, TIERS.size() - 1); manual = true
+
+func _save_manual() -> void:
+	var f := FileAccess.open(PROFILE, FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify({"tier": tier, "manual": manual}))
+
+# Frame-rate fallback: an automatic tier that cannot hold FPS_FLOOR for SLOW_S seconds drops one step, twice at
+# most, and never below Economy. A tier the player picked is left alone.
+func note_fps(dt: float) -> void:
+	_fps_t += dt; _fps_n += 1
+	if _fps_t < 1.0: return
+	var fps: float = float(_fps_n) / _fps_t
+	_fps_t = 0.0; _fps_n = 0
+	if manual or pinned or tier <= 0 or auto_dropped >= 2: return
+	if fps < FPS_FLOOR:
+		_slow_t += 1.0
+		if _slow_t >= SLOW_S:
+			_slow_t = 0.0; auto_dropped += 1
+			set_tier(tier - 1)
+	else:
+		_slow_t = 0.0
+
+func _process(dt: float) -> void:
+	note_fps(dt)
 func set_tier(t:int):
 	tier = clampi(t, 0, TIERS.size() - 1)
 	# GL Compatibility (Godot 4.3) has no 3D resolution scale, so the tier sets the render height through the
