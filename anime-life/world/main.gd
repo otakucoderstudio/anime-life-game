@@ -430,12 +430,12 @@ func _sleep() -> void:
 	cl.queue_free(); _sleeping = false
 
 # Outdoor benches: one Hotaru prop_bench beside each bus stop (sidewalk side, 2.2 m along the stop's x axis), two seats each. The player can Sit on them (sitting works outdoors too).
-# Hotaru frontage kit v5 (29 pieces, world coordinates, identity): lamps, trees, planters, benches, bins, flags,
+# Hotaru frontage kit v6 (29 pieces, world coordinates, identity): lamps, trees, planters, benches, bins, flags,
 # bollards, portal piers and a sign band on the avenue_1 sidewalk in front of the mall. It replaces the old
 # streetlight at x 136 and the zelkova at x 160, both removed from props.json. The kit carries no collision, so each
 # piece gets a box; the four benches join the outdoor seat list with the seat points from her table.
 func _build_frontage() -> void:
-	var ps = load("res://assets/models/mall/facade_kit_v5.glb")
+	var ps = load("res://assets/models/mall/facade_kit_v6.glb")
 	if ps == null: return
 	var n: Node3D = ps.instantiate(); n.name = "Frontage"; add_child(n)
 	for g in n.find_children("*", "GeometryInstance3D", true, false):
