@@ -95,7 +95,7 @@ func _ready():
 	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
 	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
 	var rt := preload("res://world/train.gd").new(); rt.name = "Train"
-	rt.cfg = {"board_pos": Vector3(-4.2, -1.6, 38.0), "board_yaw": -90.0, "deck": [11.0, 47.0], "stop_bias": -14.6, "path": [[-18.2, -5.55], [12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]}
+	rt.cfg = {"board_pos": Vector3(-4.2, -1.6, 38.0), "board_yaw": -90.0, "deck": [11.0, 47.0], "stop_bias": -14.6, "path": [[-18.2, -5.55], [12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]], "curve_r": 14.0, "curve_ext": 40.0}
 	add_child(rt); rt.build(); train = rt
 	# north leg service: x 18, tunnel -> S1 hall -> jog straight, stopping at the S1 platform (no level crossing up there)
 	var rt2 := preload("res://world/train.gd").new(); rt2.name = "TrainNorth"
