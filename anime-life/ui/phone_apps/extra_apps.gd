@@ -104,6 +104,10 @@ static func contacts(h, cw: float, ch: float) -> void:
 # (2:45 PM Dec 4): developer and company are his name. The rights year follows the device clock, so it stays current.
 const DEV_AR := "مروان محمد فتحي يونس"
 const DEV_LATIN := "Marwan Muhammad Fathi Younes"
+const BUG_FIXERS := ["أحمد محمد نوبي عصران", "معاذ ممدوح سيد أحمد"]
+const COMPANY := "亗 Otaku Coder Studio 亗"
+const COMPANY_PLAIN := "Otaku Coder Studio"
+const SITE := "https://instant-qftyjprqhvyp-mwemarwan-1409.wix-site-host.com/"
 static func credits(h, cw: float, ch: float) -> void:
 	h._title("المطورون", cw)
 	var y: float = 64.0 * h._u
@@ -113,11 +117,24 @@ static func credits(h, cw: float, ch: float) -> void:
 	y += 52 * h._u
 	var cap2 = h._lbl("الشركة", 13, Color(1, 1, 1, 0.6)); cap2.position = Vector2(0, y); cap2.size = Vector2(cw, 22 * h._u); h.content.add_child(cap2)
 	y += 24 * h._u
-	var n2 = h._lbl(DEV_AR, 22, Color.WHITE); n2.position = Vector2(0, y); n2.size = Vector2(cw, 36 * h._u); h.content.add_child(n2)
+	var n2 = h._lbl(COMPANY, 20, Color.WHITE, false)
+	var cf := FontVariation.new(); cf.base_font = ThemeDB.fallback_font; cf.fallbacks = [load("res://assets/fonts/DroidSansFallbackFull.ttf")]   # the default font has no 亗; Droid Sans Fallback does
+	n2.add_theme_font_override("font", cf); n2.position = Vector2(0, y); n2.size = Vector2(cw, 36 * h._u); h.content.add_child(n2)
 	y += 48 * h._u
 	var nl = h._lbl(DEV_LATIN, 15, Color(1, 1, 1, 0.85), false); nl.position = Vector2(0, y); nl.size = Vector2(cw, 26 * h._u); h.content.add_child(nl)
 	y += 44 * h._u
 	var year: int = (h._now() as Dictionary).year
-	var r1 = h._lbl("© %d %s، جميع الحقوق محفوظة" % [year, DEV_AR], 14, Color(1, 1, 1, 0.9)); r1.position = Vector2(10 * h._u, y); r1.size = Vector2(cw - 20 * h._u, 44 * h._u); r1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r1)
+	var r1 = h._lbl("© %d %s، جميع الحقوق محفوظة" % [year, COMPANY_PLAIN], 14, Color(1, 1, 1, 0.9)); r1.position = Vector2(10 * h._u, y); r1.size = Vector2(cw - 20 * h._u, 44 * h._u); r1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r1)
 	y += 52 * h._u
-	var r2 = h._lbl("© %d %s. All rights reserved." % [year, DEV_LATIN], 12, Color(1, 1, 1, 0.7), false); r2.position = Vector2(10 * h._u, y); r2.size = Vector2(cw - 20 * h._u, 44 * h._u); r2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r2)
+	var r2 = h._lbl("© %d %s. All rights reserved." % [year, COMPANY_PLAIN], 12, Color(1, 1, 1, 0.7), false); r2.position = Vector2(10 * h._u, y); r2.size = Vector2(cw - 20 * h._u, 44 * h._u); r2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.content.add_child(r2)
+	y += 56 * h._u
+	var cap3 = h._lbl("الموقع", 13, Color(1, 1, 1, 0.6)); cap3.position = Vector2(0, y); cap3.size = Vector2(cw, 22 * h._u); h.content.add_child(cap3)
+	y += 24 * h._u
+	var wl = h._lbl(SITE.replace("qftyjprqhvyp-", "qftyjprqhvyp-\n"), 11, Color(0.6, 0.8, 1.0), false); wl.position = Vector2(22 * h._u, y); wl.size = Vector2(cw - 44 * h._u, 56 * h._u); wl.autowrap_mode = TextServer.AUTOWRAP_OFF; h.content.add_child(wl)
+	var wb := Button.new(); wb.flat = true; wb.focus_mode = Control.FOCUS_NONE; wb.position = wl.position; wb.size = wl.size   # tap target over the link text
+	wb.pressed.connect(func(): OS.shell_open(SITE)); h.content.add_child(wb)
+	y += 72 * h._u
+	var cap4 = h._lbl("المساهمون في تصحيح الأخطاء", 13, Color(1, 1, 1, 0.6)); cap4.position = Vector2(0, y); cap4.size = Vector2(cw, 22 * h._u); h.content.add_child(cap4)
+	for nm in BUG_FIXERS:
+		y += 34 * h._u
+		var bl = h._lbl(nm, 18, Color.WHITE); bl.position = Vector2(0, y); bl.size = Vector2(cw, 30 * h._u); h.content.add_child(bl)

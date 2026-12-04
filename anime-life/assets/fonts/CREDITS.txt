@@ -1,1 +1,2 @@
 NotoNaskhArabic-Regular.ttf: Noto Naskh Arabic, SIL Open Font License 1.1 (Google Noto project). Used for Arabic labels in ui/phone_host.gd.
+DroidSansFallbackFull.ttf: Droid Sans Fallback, Apache License 2.0 (Android Open Source Project). Fallback font so the company name's 亗 marks render in ui/phone_apps/extra_apps.gd.

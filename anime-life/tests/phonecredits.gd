@@ -27,11 +27,13 @@ func _initialize():
 		if c is Label: texts.append(String(c.text))
 	print("PC texts ", JSON.stringify(texts))
 	var yr: int = Time.get_datetime_dict_from_system(false).year
-	if texts.count("مروان محمد فتحي يونس") != 2: ok = false
+	if texts.count("مروان محمد فتحي يونس") != 1: ok = false
+	if not ("亗 Otaku Coder Studio 亗" in texts): ok = false
 	if not ("Marwan Muhammad Fathi Younes" in texts): ok = false
 	var rights := false
 	for t in texts:
-		if t.contains("© %d" % yr) and t.contains("جميع الحقوق محفوظة"): rights = true
+		if t.contains("© %d Otaku Coder Studio" % yr) and t.contains("جميع الحقوق محفوظة"): rights = true
+	if not ("المساهمون في تصحيح الأخطاء" in texts and "أحمد محمد نوبي عصران" in texts and "معاذ ممدوح سيد أحمد" in texts): ok = false
 	print("PC rights ", rights)
 	if not rights: ok = false
 	print("PC ", "PASS" if ok else "FAIL")
