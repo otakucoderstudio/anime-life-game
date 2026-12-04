@@ -19,6 +19,9 @@ var _send_t := 0.0
 var link_with := 0      # peer id we are holding hands with or carrying / being carried by, 0 when free
 var link_mode := ""     # "hand" or "carry"
 var req_in := {}        # a request waiting for our answer: {"from": id, "mode": mode}
+var held_by := 0        # peer id that is carrying us: a grab takes effect at once, no request and no answer
+var held_pos := Vector3.ZERO   # where the grabber is putting our body while they drag us around the screen
+var held_fresh := false
 var req_out := 0        # the peer we asked, 0 when we are not waiting
 var req_out_mode := ""
 var room := ""          # host name shown in the discovery list
@@ -61,6 +64,7 @@ func join(ip: String) -> void:
 func leave() -> void:
 	on = false; role = ""; msg = "غير مفعّل"; failed = false; _unfly()
 	link_with = 0; link_mode = ""; req_in = {}; req_out = 0; req_out_mode = ""
+	held_by = 0; held_fresh = false
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
@@ -221,6 +225,11 @@ func _place_avatars() -> void:
 
 # the link moves our own body: carried = lifted onto the carrier and moving with them, hand = pulled along when the gap grows
 func _follow(dt: float) -> void:
+	if held_by != 0 and held_fresh and player != null:
+		# being dragged: the grabber owns the position, so our body goes where their finger is, not in front of them
+		player.global_position = held_pos
+		player.velocity = Vector3.ZERO
+		return
 	if player == null or link_with == 0 or not targets.has(link_with): return
 	var anchor: Vector3 = targets[link_with][0]
 	if link_mode == "carry":
@@ -257,6 +266,31 @@ func _spawn(id: int) -> void:
 	if player != null: n.global_position = player.global_position
 	avatars[id] = n
 
+# Grab another player straight away (Marwan, 7:24: no permission needed). We take them here and tell their phone it is
+# being carried, so their own body moves on their screen too. Dragging then streams their position to them.
+func grab(target: int) -> void:
+	if not on or target == 0 or target == multiplayer.get_unique_id(): return
+	req_out = 0; req_in = {}
+	link_with = target; link_mode = "carry"; msg = "ماسك لاعب %d" % target
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return
+	if role == "host":
+		if multiplayer.get_peers().has(target): _grab.rpc_id(target, multiplayer.get_unique_id(), target)
+	else:
+		_grab.rpc_id(1, multiplayer.get_unique_id(), target)
+
+# Where the grabber puts the player they are dragging: move our own body there and hold it while the drag lasts.
+func drag_held(pos: Vector3) -> void:
+	held_pos = pos; held_fresh = true
+	if targets.has(link_with): targets[link_with][0] = pos
+	if player != null:
+		player.global_position = pos
+		player.velocity = Vector3.ZERO
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return
+	if role == "host":
+		for p2 in multiplayer.get_peers(): _held_pos.rpc_id(p2, pos)
+	else:
+		_held_pos.rpc_id(1, pos)
+
 # ask another player to hold hands or to carry them; they answer in their own phone before anything happens
 func ask(target: int, mode: String) -> void:
 	if not on or target == 0: return
@@ -282,6 +316,7 @@ func _unfly() -> void:
 
 func release() -> void:
 	req_out = 0
+	held_by = 0; held_fresh = false
 	if link_with == 0: return
 	var other: int = link_with
 	link_with = 0; link_mode = ""; _unfly()
@@ -707,6 +742,26 @@ func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
 		var from := multiplayer.get_remote_sender_id()
 		for p in multiplayer.get_peers():
 			if p != from: _state.rpc_id(p, src, pos, yaw, lw, lm)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _grab(who: int, target: int) -> void:
+	# the host relays it, so a grab between two clients still names the player who did it
+	if role == "host" and target != multiplayer.get_unique_id():
+		if multiplayer.get_peers().has(target): _grab.rpc_id(target, who, target)
+		return
+	held_by = who; held_fresh = false
+	link_with = who; link_mode = "carry"
+	msg = "لاعب %d يمسكك" % who
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _held_pos(pos: Vector3) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if role == "host":
+		for p2 in multiplayer.get_peers():
+			if p2 != from: _held_pos.rpc_id(p2, pos)
+		return
+	if held_by != from: return
+	held_pos = pos; held_fresh = true
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ask(who: int, target: int, mode: String) -> void:

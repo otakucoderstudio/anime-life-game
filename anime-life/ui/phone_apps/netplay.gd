@@ -140,7 +140,7 @@ static func build(h, cw: float, ch: float) -> void:
 		var hd = h._btn("يد", 13, Color(0.20, 0.42, 0.62)); hd.position = Vector2(10 * u + (cw - 20 * u) * 0.44, y * u); hd.size = Vector2((cw - 20 * u) * 0.26, 32 * u)
 		hd.pressed.connect(func(): net.ask(who, "hand"); h.open_app("net")); h.content.add_child(hd)
 		var cy = h._btn("حمل", 13, Color(0.48, 0.36, 0.62)); cy.position = Vector2(10 * u + (cw - 20 * u) * 0.72, y * u); cy.size = Vector2((cw - 20 * u) * 0.26, 32 * u)
-		cy.pressed.connect(func(): net.ask(who, "carry"); h.open_app("net")); h.content.add_child(cy)
+		cy.pressed.connect(func(): net.grab(who); h.open_app("net")); h.content.add_child(cy)
 		y += 40.0
 		if y > 600.0:
 			var more = h._lbl("وآخرون في الجلسة: %d" % (net.avatars.size() - 6), 11, Color(1, 1, 1, 0.55))
