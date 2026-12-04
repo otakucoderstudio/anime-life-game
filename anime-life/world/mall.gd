@@ -16,6 +16,8 @@ const Z_FRONT := -49.2         # front glazing plane
 const Z_BACK := -93.44
 const OPEN0 := 136.0           # canopy frontage: the open way in
 const OPEN1 := 160.0
+const GLASS_W := 141.25   # west edge of the door bay, measured off the detail mesh (her doors start at 141.30)
+const GLASS_E := 150.75   # east edge of the door bay (her doors end at 150.70)
 const FLOOR_TOP := 0.40
 const H := 16.24
 const WALL := 0.6
@@ -53,6 +55,11 @@ func build() -> void:
 	# front wall in two runs around the canopy frontage
 	_box(Vector3((X0 + OPEN0) * 0.5, H * 0.5, Z_FRONT - WALL * 0.5), Vector3(OPEN0 - X0, H, WALL))
 	_box(Vector3((OPEN1 + X1) * 0.5, H * 0.5, Z_FRONT - WALL * 0.5), Vector3(X1 - OPEN1, H, WALL))
+	# The 24 m canopy frontage is mostly fixed glass; only her centre bay is the automatic door. Her GLB carries no
+	# collision, so the fixed panes get their own full-height colliders and the door bay stays open. Bay frames measured
+	# off the detail mesh: world 141.25 and 150.75 (her doors 141.30..150.70).
+	_box(Vector3((OPEN0 + GLASS_W) * 0.5, H * 0.5, Z_FRONT - 0.12), Vector3(GLASS_W - OPEN0, H, 0.24))
+	_box(Vector3((GLASS_E + OPEN1) * 0.5, H * 0.5, Z_FRONT - 0.12), Vector3(OPEN1 - GLASS_E, H, 0.24))
 	# back and side walls
 	_box(Vector3((X0 + X1) * 0.5, H * 0.5, Z_BACK + WALL * 0.5), Vector3(X1 - X0, H, WALL))
 	_box(Vector3(X0 + WALL * 0.5, H * 0.5, (Z_FRONT + Z_BACK) * 0.5), Vector3(WALL, H, Z_FRONT - Z_BACK))
