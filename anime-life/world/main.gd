@@ -56,7 +56,12 @@ func _apply_look() -> void:
 	env.ssao_enabled = top; env.ssao_radius = 1.6; env.ssao_intensity = 2.2; env.ssao_power = 1.6
 	env.glow_enabled = top; env.glow_intensity = 0.6; env.glow_strength = 0.9; env.glow_bloom = 0.06; env.glow_hdr_threshold = 1.1; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	if top: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 6.0
-	env.adjustment_enabled = bool(c.get("grade", false)); env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.06; env.adjustment_brightness = 1.0
+	# High tier: a lighter colour grade (anime-style saturation and contrast). It is a single full-screen adjustment, no extra draws, and the Economy and Balanced tiers keep the flat look.
+	var lite: bool = bool(c.get("grade_lite", false)) and not bool(c.get("grade", false))
+	env.adjustment_enabled = bool(c.get("grade", false)) or lite
+	env.adjustment_saturation = 1.12 if not lite else 1.08
+	env.adjustment_contrast = 1.06 if not lite else 1.04
+	env.adjustment_brightness = 1.0
 func _ready():
 	var wenv := WorldEnvironment.new()
 	var e := Environment.new()
