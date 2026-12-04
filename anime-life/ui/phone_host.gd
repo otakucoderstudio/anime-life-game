@@ -4,7 +4,7 @@ extends CanvasLayer
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
 const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
-const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"], ["net", "لعب محلي"]]
+const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"], ["net", "لعب محلي"], ["dev", "المطورون"]]
 const WALL := preload("res://ui/phone_apps/wallpaper.gd")
 var _fs := 1.0          # font scale (Settings)
 var _icon_scale := 1.15 # app tile icon size (Settings); 1.15 is the bigger default Marwan asked for
@@ -319,6 +319,7 @@ func open_app(a: String) -> void:
 	elif a == "calendar": EXTRA.calendar(self, cw, ch)
 	elif a == "contacts": EXTRA.contacts(self, cw, ch)
 	elif a == "net": NET.build(self, cw, ch)
+	elif a == "dev": EXTRA.credits(self, cw, ch)
 	else: _shell(a, cw, ch)
 	_tick()
 
@@ -332,8 +333,8 @@ func _home(cw: float, ch: float) -> void:
 		var tl1 := _lbl(own_name, 12, Color(1, 1, 1, 0.8), false); tl1.position = Vector2(0, 86 * _u); tl1.size = Vector2(cw, 20 * _u); content.add_child(tl1)
 	var np := get_tree().root.find_child("NetPlay", true, false)
 	var pend: bool = np != null and np.on and not np.req_in.is_empty()
-	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var th := tw * 1.05
-	var top := 110.0 * _u
+	var cols := 3; var m := 14.0 * _u; var tw := (cw - m * (cols + 1)) / cols; var top := 110.0 * _u
+	var rows := int(ceil(float(APPS.size()) / cols)); var th := minf(tw * 1.05, (ch - top - 30.0 * _u - m * (rows - 1)) / rows)
 	for i in APPS.size():
 		var r := i / cols; var c := i % cols
 		var lbl_txt: String = APPS[i][1]
@@ -346,7 +347,7 @@ func _home(cw: float, ch: float) -> void:
 		if ResourceLoader.exists(ip):   # Hotaru icon set: the icon is the tile art, the Arabic label stays under it
 			b.text = ""; b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0), 18 * _u)); b.add_theme_stylebox_override("hover", _sb(Color(1, 1, 1, 0.08), 18 * _u)); b.add_theme_stylebox_override("pressed", _sb(Color(1, 1, 1, 0.18), 18 * _u))
 			var tr := TextureRect.new(); tr.texture = load(ip); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var isz := minf(tw - 4 * _u, tw * 0.8 * _icon_scale); tr.position = Vector2((tw - isz) * 0.5, 2 * _u); tr.size = Vector2(isz, isz); b.add_child(tr)
+			var isz := minf(minf(tw - 4 * _u, tw * 0.8 * _icon_scale), th - 22 * _u); tr.position = Vector2((tw - isz) * 0.5, 2 * _u); tr.size = Vector2(isz, isz); b.add_child(tr)
 			var tl := _lbl(lbl_txt, 12, Color.WHITE); tl.mouse_filter = Control.MOUSE_FILTER_IGNORE; tl.position = Vector2(0, isz + 2 * _u); tl.size = Vector2(tw, th - isz - 2 * _u); tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(tl)
 
 func _title(t: String, cw: float) -> void:
