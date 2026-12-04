@@ -11,6 +11,7 @@ var _icon_scale := 1.15 # app tile icon size (Settings); 1.15 is the bigger defa
 var _wp_browse := ""
 var _wp_page := 0
 const EXTRA := preload("res://ui/phone_apps/extra_apps.gd")
+const BASIC := preload("res://ui/phone_apps/basic_apps.gd")
 var _cal_y := 0
 var _cal_m := 1
 const DAYS := ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
@@ -237,7 +238,7 @@ func close() -> void:
 	if _trial != "" and own_name == "":
 		_accent = Color("#e86a92")
 	_trial = ""; _trial_p = {}
-	if _notes != null: _save_notes()
+	if _notes != null: BASIC.save_notes(self)
 	if _call_with != "":   # closing the phone mid-call ends the call and logs it (Marwan)
 		_call_t = (Time.get_ticks_msec() - _call_t0) / 1000.0; end_call()
 	visible = false; _photo_gen += 1
@@ -298,15 +299,15 @@ func _build() -> void:
 	open_app(_app)
 
 func open_app(a: String) -> void:
-	if _notes != null: _save_notes()
+	if _notes != null: BASIC.save_notes(self)
 	_app = a
 	for c in content.get_children(): c.queue_free()
 	_page_clock = null; _page_date = null; _sw_lbl = null; _calc_lbl = null; _notes = null
 	var cw := content.size.x; var ch := content.size.y
 	if a == "home": _home(cw, ch)
-	elif a == "clock": _clock(cw, ch)
-	elif a == "calc": _calc(cw, ch)
-	elif a == "notes": _notes_app(cw, ch)
+	elif a == "clock": BASIC.clock(self, cw, ch)
+	elif a == "calc": BASIC.calc(self, cw, ch)
+	elif a == "notes": BASIC.notes(self, cw, ch)
 	elif a == "map": _map(cw, ch)
 	elif a == "settings": _settings(cw, ch)
 	elif a == "camera": _camera(cw, ch)
@@ -350,54 +351,6 @@ func _home(cw: float, ch: float) -> void:
 
 func _title(t: String, cw: float) -> void:
 	var l := _lbl(t, 20, Color.WHITE); l.position = Vector2(0, 4 * _u); l.size = Vector2(cw, 34 * _u); content.add_child(l)
-
-func _clock(cw: float, ch: float) -> void:
-	_title("الساعة", cw)
-	_page_clock = _lbl("", 46, Color.WHITE, false); _page_clock.position = Vector2(0, 50 * _u); _page_clock.size = Vector2(cw, 64 * _u); content.add_child(_page_clock)
-	_page_date = _lbl("", 16, Color(1, 1, 1, 0.85)); _page_date.position = Vector2(0, 114 * _u); _page_date.size = Vector2(cw, 26 * _u); content.add_child(_page_date)
-	var n := _lbl("مؤقت", 14, _accent.lightened(0.3)); n.position = Vector2(0, 170 * _u); n.size = Vector2(cw, 24 * _u); content.add_child(n)
-	_sw_lbl = _lbl("", 34, Color.WHITE, false); _sw_lbl.position = Vector2(0, 196 * _u); _sw_lbl.size = Vector2(cw, 50 * _u); content.add_child(_sw_lbl)
-	var go := _btn("إيقاف" if _sw_run else "ابدأ", 16, _accent); go.position = Vector2(cw * 0.1, 262 * _u); go.size = Vector2(cw * 0.38, 44 * _u)
-	go.pressed.connect(func(): _sw_run = not _sw_run; go.text = "إيقاف" if _sw_run else "ابدأ"); content.add_child(go)
-	var rs := _btn("صفر", 16, Color(1, 1, 1, 0.15)); rs.position = Vector2(cw * 0.52, 262 * _u); rs.size = Vector2(cw * 0.38, 44 * _u)
-	rs.pressed.connect(func(): _sw_run = false; _sw_t = 0.0; go.text = "ابدأ"; _tick()); content.add_child(rs)
-
-func _calc(cw: float, ch: float) -> void:
-	_calc_lbl = _lbl(_calc_text if _calc_text != "" else "0", 30, Color.WHITE, false); _calc_lbl.position = Vector2(8 * _u, 10 * _u); _calc_lbl.size = Vector2(cw - 16 * _u, 56 * _u)
-	_calc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; content.add_child(_calc_lbl)
-	var keys := ["C", "(", ")", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "<", "="]
-	var m := 8.0 * _u; var bw := (cw - m * 5) / 4.0; var bh := minf(44.0 * _u, (ch - 76.0 * _u - m * 5) / 5.0)
-	for i in keys.size():
-		var k: String = keys[i]; var op := k in ["/", "*", "-", "+", "="]
-		var b := _btn(k, 18, _accent if op else Color(1, 1, 1, 0.14), Color.WHITE, false)
-		b.position = Vector2(m + (i % 4) * (bw + m), 72 * _u + (i / 4) * (bh + m)); b.size = Vector2(bw, bh)
-		b.pressed.connect(func(): _calc_key(k)); content.add_child(b)
-
-func _calc_key(k: String) -> void:
-	if k == "C": _calc_text = ""
-	elif k == "<": _calc_text = _calc_text.substr(0, _calc_text.length() - 1)
-	elif k == "=":
-		var e := Expression.new()
-		if e.parse(_calc_text) == OK:
-			var v = e.execute([], null, false)
-			if not e.has_execute_failed() and (v is float or v is int): _calc_text = str(snappedf(float(v), 0.000001)).trim_suffix(".0")
-			else: _calc_text = ""
-		else: _calc_text = ""
-	elif _calc_text.length() < 18: _calc_text += k
-	_calc_lbl.text = _calc_text if _calc_text != "" else "0"
-
-func _notes_app(cw: float, ch: float) -> void:
-	_title("الملاحظات", cw)
-	_notes = TextEdit.new(); _notes.position = Vector2(10 * _u, 44 * _u); _notes.size = Vector2(cw - 20 * _u, ch - 54 * _u)
-	_notes.add_theme_font_size_override("font_size", int(15 * _u)); _notes.add_theme_font_override("font", _font); _notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_notes.add_theme_stylebox_override("normal", _sb(Color(1, 1, 1, 0.1), 12 * _u)); _notes.add_theme_stylebox_override("focus", _sb(Color(1, 1, 1, 0.14), 12 * _u))
-	_notes.placeholder_text = "اكتب هنا"
-	if FileAccess.file_exists("user://notes.txt"): _notes.text = FileAccess.get_file_as_string("user://notes.txt")
-	content.add_child(_notes)
-
-func _save_notes() -> void:
-	var f := FileAccess.open("user://notes.txt", FileAccess.WRITE)
-	if f != null: f.store_string(_notes.text)
 
 func _map(cw: float, ch: float) -> void:
 	_title("الخريطة", cw)
