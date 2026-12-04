@@ -41,7 +41,10 @@ static func build(h, cw: float, ch: float) -> void:
 	ip.add_theme_font_size_override("font_size", int(13 * u)); h.content.add_child(ip)
 	ip.text_changed.connect(func(t: String): h._net_ip = t)
 	# the number pad lives in the screen and is shown by tapping the field; it never rebuilds the panel, so focus and the IME stay put
-	var pad := Control.new(); pad.position = Vector2(10 * u, (420 + dy) * u); pad.size = Vector2(cw - 20 * u, 4 * 44 * u); pad.visible = h._net_kb; h.content.add_child(pad)
+	var pad := Control.new(); pad.position = Vector2(10 * u, (420 + dy) * u); pad.size = Vector2(cw - 20 * u, 4 * 44 * u)
+	# the pad is only for typing an address before joining: left on over the session panel it drew its keys across the
+	# colour swatches and the friend rows (Marwan: "the screen layout is jumbled/overlapping")
+	pad.visible = h._net_kb and not live; h.content.add_child(pad)
 	var padv = h._lbl("لوحة أرقام: اكتب عنوان المضيف ثم انضمام", 11, Color(1, 1, 1, 0.55)); padv.position = Vector2(0, 0); padv.size = Vector2(cw - 20 * u, 20 * u); pad.add_child(padv)
 	var keys := ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"]
 	var kw := (cw - 20 * u - 2 * 8 * u) / 3.0
@@ -63,10 +66,10 @@ static func build(h, cw: float, ch: float) -> void:
 			DisplayServer.virtual_keyboard_show(ip.text, Rect2(ip.global_position, ip.size), DisplayServer.KEYBOARD_TYPE_NUMBER_DECIMAL, 15))
 	var bh := 40.0 * u
 	var host_b = h._btn("استضافة", 15, Color(0.20, 0.55, 0.32)); host_b.position = Vector2(10 * u, (184 + dy) * u); host_b.size = Vector2((cw - 26 * u) * 0.5, bh)
-	host_b.pressed.connect(func(): net.host(); h.open_app("net")); h.content.add_child(host_b)
+	host_b.pressed.connect(func(): h._net_kb = false; DisplayServer.virtual_keyboard_hide(); net.host(); h.open_app("net")); h.content.add_child(host_b)
 	var join_b = h._btn("انضمام", 15, Color(0.20, 0.42, 0.62)); join_b.position = Vector2(16 * u + (cw - 26 * u) * 0.5, (184 + dy) * u); join_b.size = Vector2((cw - 26 * u) * 0.5, bh)
 	join_b.pressed.connect(func():
-		h._net_ip = ip.text; h._net_fail = false; DisplayServer.virtual_keyboard_hide(); net.join(ip.text.strip_edges()); h.open_app("net")); h.content.add_child(join_b)
+		h._net_ip = ip.text; h._net_fail = false; h._net_kb = false; DisplayServer.virtual_keyboard_hide(); net.join(ip.text.strip_edges()); h.open_app("net")); h.content.add_child(join_b)
 	var out_b = h._btn("خروج", 14, Color(1, 1, 1, 0.14)); out_b.position = Vector2(10 * u, (232 + dy) * u); out_b.size = Vector2((cw - 26 * u) * 0.5, bh)
 	out_b.pressed.connect(func(): net.leave(); h.open_app("net")); h.content.add_child(out_b)
 	var rf = h._btn("تحديث", 14, Color(1, 1, 1, 0.14)); rf.position = Vector2(16 * u + (cw - 26 * u) * 0.5, (232 + dy) * u); rf.size = Vector2((cw - 26 * u) * 0.5, bh)
@@ -139,3 +142,7 @@ static func build(h, cw: float, ch: float) -> void:
 		var cy = h._btn("حمل", 13, Color(0.48, 0.36, 0.62)); cy.position = Vector2(10 * u + (cw - 20 * u) * 0.72, y * u); cy.size = Vector2((cw - 20 * u) * 0.26, 32 * u)
 		cy.pressed.connect(func(): net.ask(who, "carry"); h.open_app("net")); h.content.add_child(cy)
 		y += 40.0
+		if y > 600.0:
+			var more = h._lbl("وآخرون في الجلسة: %d" % (net.avatars.size() - 6), 11, Color(1, 1, 1, 0.55))
+			more.position = Vector2(10 * u, y * u); more.size = Vector2(cw - 20 * u, 22 * u); h.content.add_child(more)
+			break
