@@ -428,7 +428,7 @@ func _settings(cw: float, ch: float) -> void:
 	for d in [-1, 1]:
 		var qb := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * _u); qb.size = Vector2(cw * 0.2, 44 * _u)
 		qb.pressed.connect(func():
-			Quality.set_tier((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
+			Quality.pick((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
 	WALL.rows(self, cw, 372 * _u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
 
 # Camera + Gallery apps live in ui/phone_apps/camera.gd; the state they read stays here.

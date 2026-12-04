@@ -5,6 +5,7 @@ func _initialize():
 	for i in 10: await process_frame
 	m.get_node("Player").teleport(Vector3(3, 0.2, 30)) if m.has_node("Player") else null
 	var Q = root.get_node("Quality")
+	Q.manual = true   # this pass sets every tier itself; the frame-rate fallback must not move it
 	for t in 4:
 		Q.set_tier(t)
 		for i in 12: await process_frame
