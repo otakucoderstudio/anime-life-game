@@ -7,8 +7,8 @@ extends Node3D
 # threshold is a 5 cm step.
 const POS := Vector3(146.0, 0.0, -69.5)
 const DIR := "res://assets/models/mall/"
-const DETAIL := "mall_v19_detail"
-const LIGHT := "mall_v19_light"
+const DETAIL := "mall_v23_detail"
+const LIGHT := "mall_v23_light"
 const LOD_R := 70.0            # detail inside this radius, the light model beyond it
 const X0 := 118.02
 const X1 := 173.98

@@ -13,6 +13,23 @@ func _initialize():
 		var want: bool = x < 142.22 or x > 149.78
 		print("MG x%.1f blocked=%s %s" % [x, str(blocked), "OK" if blocked == want else "WRONG"])
 		if blocked != want: ok = false
+	# threshold grid: street to inside, height and collider at every 0.25 m
+	for x in [144.0, 146.0, 148.0]:
+		var line := ""
+		var z := -44.0
+		var prev := INF
+		while z >= -53.0:
+			var gq := PhysicsRayQueryParameters3D.create(Vector3(x, 4.0, z), Vector3(x, -4.0, z))
+			gq.collision_mask = 1
+			var gh: Dictionary = space.intersect_ray(gq)
+			if gh.is_empty(): line += "z%.2f:GAP " % z
+			else:
+				var y: float = gh.position.y
+				line += "z%.2f:%.3f[%s] " % [z, y, String(gh.collider.name)]
+				if prev != INF and absf(y - prev) > 0.03: print("MG step x%.0f z%.2f %.3f -> %.3f" % [x, z, prev, y])
+				prev = y
+			z -= 0.25
+		print("MG grid x%.0f " % x, line)
 	# walk in through the door bay
 	var p = m.player
 	p.global_position = Vector3(146.0, 0.5, -46.5); p.set_physics_process(true)
