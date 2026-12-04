@@ -85,7 +85,7 @@ func _ready():
 	add_child(d)
 	d.build()
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
-	var ml := preload("res://world/mall.gd").new(); add_child(ml); ml.build(); mall = ml   # east mall, Hotaru v11
+	var ml := preload("res://world/mall.gd").new(); add_child(ml); ml.build(); mall = ml   # east mall, Hotaru v13
 	var zn := preload("res://world/zones.gd").new(); zn.name = "Zones"; add_child(zn); zn.build()
 	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
 	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
@@ -134,6 +134,7 @@ func _ready():
 	np.train = train; np.train_north = train_north
 	player.name = "Player"
 	add_child(player)
+	mall.player = player   # the mall escalators carry whoever stands on a ramp
 	var fst = load("res://world/footsteps.gd").new(); fst.name = "Footsteps"; fst.player = player; fst.net = np; add_child(fst)
 	district.player_ref = player
 	player.global_position = Vector3(0, 0.1, 0)
