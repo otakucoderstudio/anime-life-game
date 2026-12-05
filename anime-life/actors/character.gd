@@ -104,10 +104,16 @@ func stop_dance() -> void:
 # Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
 # cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.4 covers 0.98-2.24 m/s, run 0.45-1.6
 # on 5.0 covers 2.25-8.0 m/s.
-# HOW THE AUTHORED SPEED IS OBTAINED, so the next person does not repeat a mistake made here: authored
-# speed = step length x cadence, where step is the maximum horizontal ankle separation in the cycle and
-# cadence is 2/T. Stance-travel-per-second is kept only as a cross-check: on a clip with a short stance
-# window it samples the fast bottom of the foot's arc and reports a speed the skeleton cannot produce.
+# HOW THE AUTHORED SPEED IS OBTAINED. The standard is the PLANTED FOOT: during ground contact the foot is fixed
+# in world space, so the body travels exactly the foot's backward travel through the body over that window, and
+# the speed is that travel divided by the contact time. It holds whether or not the clip has a flight phase,
+# because it only looks at the window where the foot is down.
+# ANKLE SEPARATION (the maximum horizontal ankle split x cadence, 2/T) is only valid at or above about 40%
+# contact. It assumes the body travels the split distance between footfalls, which is true for a walk, where a
+# foot is down nearly all the time, and false for a run, where a long part of the travel happens with both feet
+# in the air and none of it appears in the split. Applied to a run it reads about two thirds low.
+# EVERY ROW MUST CARRY ITS CONTACT FRACTION, because that number is what tells the next reader whether the
+# method behind the row was valid at all.
 # THE TABLE STATES WHAT THE ASSETS IN THE GAME CURRENTLY ARE, NOT WHAT THE ART SHOULD BE. The street
 # bodies (player_male_v5, player_male_v3, player_hero_v3_dance, player_female_v2) carry a 1.25 s walk
 # whose geometric authored speed is 1.363 m/s raw and about 1.46 after the 7% ankle-separation bias
@@ -122,39 +128,32 @@ const CLIP_AUTHORED := {
 	"walk": {"speed": 1.4, "rate_min": 0.7, "rate_max": 1.6},
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
-# WHY THE RUN IS NOT RAISED BACK TO 5.0 FOR A SHORT-STRIDE CLIP, and what to do instead.
-# A clip's authored speed comes from the clip: stride (the maximum horizontal ankle separation in the cycle)
-# times cadence (2/T). If the engine wants to go faster than the clip can cover, there are two honest answers
-# and one dishonest one. Honest: re-author the clip with a longer stride, or lower the speed to what the clip
-# can do. Dishonest: raise the playback rate, because the feet then move faster than the ground and the walk
-# turns into a scuttle - a 3.3 m/s run clip played at 5.0 is a 0.32 s cycle, about six footfalls a second.
-# Worked example, decided 2026-12-05: Ren v3b's run clip measures 3.30 m/s by stride times cadence (3.53 with
-# the 7% ankle-separation correction), and it is driven at 3.5 m/s against a 1.4 walk - 2.5x, an ordinary
-# run-to-walk ratio - with the clip left exactly as authored. Do not "fix" a slide by putting the number back.
-# MEASURED PER MODEL, for the models whose own file declares nothing. Measured 2026-12-05, Godot 4.3,
-# GL Compatibility, in the engine: stride = the maximum horizontal ankle separation over one cycle,
-# cadence = 2/T, 180 samples per cycle, the foot bone read from the skeleton itself (foot.L / foot.R on the
-# 18-bone rigs, J_Bip_L_Foot / J_Bip_R_Foot on the VRoid rigs). Raw numbers, no bias correction applied.
-# Why per model: one average would leave the fastest clip 5% sliding and the slowest 7%, and the point of the
-# numbers is that the feet stop skating. Re-measure with the same method if a clip is re-authored; do not edit
-# these by feel. The full table for every character in the repo (including the VRoid ones, which declare their
-# own walk speed in the file) is in the PR that introduced this.
+# WITHDRAWN 2026-12-05, and the record needs to say why. This table briefly carried per-model run speeds
+# measured by ankle separation - 3.2414 (hero_v3), 3.4202 (male_v5, male_v3), 3.1844 (female_v2) - and the
+# finding that the player's run slides 30%. Both were wrong. They were the ankle-separation method applied to a
+# run, where it reads about two thirds low, and the finding followed from them: at the declared 5.0 the player's
+# run plays at 4.4643/5.0 = 0.893 and the feet keep up. It was correct before we touched it, and those numbers
+# made it worse. The correction came from Hotaru, measured by the planted foot: 2.4167 m of ankle travel over
+# 0.4833 s of contact, 5.03-5.08 m/s, which is her design number. Do not re-derive a run speed from ankle
+# separation, and do not trust a cross-check that agrees with the primary method - two methods that share an
+# assumption are one method wearing two hats.
+# WHAT THE PLAYER'S RUN DOES NOW: the ground speed is 5.0/1.12 = 4.4643 m/s, the clip plays at 0.893, the run
+# cycle runs 0.8333 s and the feet keep up with the ground. Nothing here needs raising.
+# THE WALKS STAY PER MODEL, because both methods agree on a walk - it is planted about half the cycle, which is
+# the assumption ankle separation needs - and the pedestrians were within 4.4% of one shared 1.4. The figures
+# below are ankle separation; the planted-foot figure for the walks is still owed and is the one to trust when
+# it arrives.
 const CLIP_AUTHORED_BY_FILE := {
-	"player_hero_v3_dance.glb": {"walk": 1.3625, "run": 3.2414},
-	"player_male_v5.glb": {"walk": 1.4377, "run": 3.4202},
-	"player_male_v3.glb": {"walk": 1.4377, "run": 3.4202},
-	"player_female_v2.glb": {"walk": 1.3385, "run": 3.1844},
+	"player_hero_v3_dance.glb": {"walk": 1.3625},
+	"player_male_v5.glb": {"walk": 1.4377},
+	"player_male_v3.glb": {"walk": 1.4377},
+	"player_female_v2.glb": {"walk": 1.3385},
 }
-# The walks are per model for the same reason: against one shared 1.4 the pedestrians were within 4.4%, and a row
-# that is exact for run and approximate for walk is a row the next reader cannot trust. Their ground speeds do not
-# change - 1.0625, 1.4375 and 1.8125 m/s from world/pedestrians.gd - so what moves is the playback rate and the
-# amount the feet skate, by up to 4.4% and in the direction of no skate.
-# WHAT THE PLAYER'S RUN DOES WITH THESE NUMBERS, so nobody "fixes" it later: the ground speed does not change,
-# 5.0/1.12 = 4.4643 m/s, only the playback rate does - from 0.893 against a 5.0 table entry to about 1.38
-# against hero_v3's measured 3.2414 - so the legs move at the speed the body is actually travelling. At that
-# rate the run cycle goes 0.8333 s to about 0.605 s, roughly 3.3 footfalls a second: a proper fast run, with
-# almost no headroom left. Any ground speed much above 4.5 asks this clip to do more than a run can do, and the
-# answer is a longer-stride clip, never a higher rate.
+# THE RUNS ARE ABSENT ON PURPOSE. The 18-bone street bodies run with a contact fraction of about 10%, which is
+# the same broken walk we already know about, so neither method is trustworthy on them: ankle separation is
+# invalid below about 40% contact, and planted foot needs a stance window to divide by. They are UNMEASURABLE
+# until the clips are re-keyed, which is a known job. An honest gap beats a third wrong number, so the run falls
+# back to the 5.0 above and nobody should invent a row to fill the space.
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
 const IDLE_BELOW := 0.3
 const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
