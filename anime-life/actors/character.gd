@@ -131,6 +131,26 @@ const CLIP_AUTHORED := {
 # Worked example, decided 2026-12-05: Ren v3b's run clip measures 3.30 m/s by stride times cadence (3.53 with
 # the 7% ankle-separation correction), and it is driven at 3.5 m/s against a 1.4 walk - 2.5x, an ordinary
 # run-to-walk ratio - with the clip left exactly as authored. Do not "fix" a slide by putting the number back.
+# MEASURED PER MODEL, for the models whose own file declares nothing. Measured 2026-12-05, Godot 4.3,
+# GL Compatibility, in the engine: stride = the maximum horizontal ankle separation over one cycle,
+# cadence = 2/T, 180 samples per cycle, the foot bone read from the skeleton itself (foot.L / foot.R on the
+# 18-bone rigs, J_Bip_L_Foot / J_Bip_R_Foot on the VRoid rigs). Raw numbers, no bias correction applied.
+# Why per model: one average would leave the fastest clip 5% sliding and the slowest 7%, and the point of the
+# numbers is that the feet stop skating. Re-measure with the same method if a clip is re-authored; do not edit
+# these by feel. The full table for every character in the repo (including the VRoid ones, which declare their
+# own walk speed in the file) is in the PR that introduced this.
+const CLIP_AUTHORED_BY_FILE := {
+	"player_hero_v3_dance.glb": {"run": 3.2414},
+	"player_male_v5.glb": {"run": 3.4202},
+	"player_male_v3.glb": {"run": 3.4202},
+	"player_female_v2.glb": {"run": 3.1844},
+}
+# WHAT THE PLAYER'S RUN DOES WITH THESE NUMBERS, so nobody "fixes" it later: the ground speed does not change,
+# 5.0/1.12 = 4.4643 m/s, only the playback rate does - from 0.893 against a 5.0 table entry to about 1.38
+# against hero_v3's measured 3.2414 - so the legs move at the speed the body is actually travelling. At that
+# rate the run cycle goes 0.8333 s to about 0.605 s, roughly 3.3 footfalls a second: a proper fast run, with
+# almost no headroom left. Any ground speed much above 4.5 asks this clip to do more than a run can do, and the
+# answer is a longer-stride clip, never a higher rate.
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
 const IDLE_BELOW := 0.3
 const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
@@ -140,6 +160,10 @@ static var _authored_cache := {}   # model path -> {clip: m_per_s}, parsed once 
 func _read_authored(path: String, inst: Node3D) -> void:
 	clip_authored = {}
 	for k in CLIP_AUTHORED: clip_authored[k] = CLIP_AUTHORED[k].duplicate()
+	var fname := path.get_file()
+	if CLIP_AUTHORED_BY_FILE.has(fname):
+		for k in CLIP_AUTHORED_BY_FILE[fname]:
+			if clip_authored.has(k): clip_authored[k]["speed"] = float(CLIP_AUTHORED_BY_FILE[fname][k])
 	var from_asset := {}
 	# 1. Animation-level extras, the native glTF shape and what Hotaru writes:
 	#    animations[i].extras.design_speed = {"clip": "walk", "m_per_s": 1.477273}
@@ -173,9 +197,9 @@ func _read_authored(path: String, inst: Node3D) -> void:
 	for k in from_asset:
 		if not clip_authored.has(k): continue
 		if OS.is_debug_build():
-			print("character.gd: %s %s authored %.4f m/s from the asset, table says %.4f" % [path.get_file(), k, from_asset[k], float(CLIP_AUTHORED[k]["speed"])])
+			print("character.gd: %s %s authored %.4f m/s from the asset, table says %.4f" % [path.get_file(), k, from_asset[k], float(clip_authored[k]["speed"])])
 		var v: float = from_asset[k]
-		var t := float(CLIP_AUTHORED[k]["speed"])
+		var t := float(clip_authored[k]["speed"])
 		if v <= 0.0:
 			push_warning("character.gd: asset declares %s at %.3f m/s, which is not usable - keeping the table" % [k, v])
 			continue
