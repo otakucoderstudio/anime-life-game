@@ -77,7 +77,7 @@ func _process(_dt: float) -> void:
 		if b.button_pressed != train.eb: b.set_pressed_no_signal(train.eb)
 	# Get off: a rider steps out while the doors are open. The prompt is ours only while we show it.
 	if train != null and touch != null and train.has_method("is_riding"):
-		var riding: bool = train.is_riding() and train.doors_open
+		var riding: bool = train.has_method("can_get_off") and train.can_get_off()
 		if riding:
 			touch.show_open("Get off")
 			_off_shown = true

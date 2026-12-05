@@ -360,6 +360,10 @@ func _carry_player(_prev: Vector3) -> void:
 					break
 				if _riding: break
 		if not _riding: return
+	if _ride_car < 0 or _ride_car >= _cars.size():   # the car we rode in was uncoupled: stop riding instead of indexing past the set
+		_riding = false
+		_release()
+		return
 	var car := _cars[_ride_car] as Node3D
 	# 1. the car's rigid motion, added to the body: his own walking is left alone
 	var want: Vector3 = car.to_global(_ride_local)
@@ -393,8 +397,15 @@ func is_riding() -> bool:
 func _release() -> void:
 	if player != null and player.get("riding") != null: player.riding = false
 
+# A rider steps out only from a car that stands at the deck with its doors open. From an off-platform car the
+# step out lands beside the track: at the north-bound stop the cab car itself stands in the S2 hall.
+func can_get_off() -> bool:
+	if not _riding: return false
+	if _ride_car < 0 or _ride_car >= _cars.size() or _ride_car >= car_doors.size(): return false
+	return bool(car_doors[_ride_car])
+
 func get_off() -> void:
-	if not _riding: return
+	if not can_get_off(): return
 	var car := _cars[_ride_car] as Node3D
 	var cp: Vector3 = car.global_position
 	_riding = false
