@@ -35,8 +35,11 @@ func _box(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y0: float
 			st.add_vertex(v[f[k]])
 
 
-# stair openings through the sidewalk (x0, x1, z0, z1): S1 kiosk v2 shaft at (9.7, -67) yaw 90. Both the sidewalk mesh and its collider skip the opening.
-const WALK_HOLES := [[8.5, 10.9, -71.0, -67.0], [-9.5, -7.1, 14.5, 18.5]]
+# Openings cut through the sidewalk. The two kiosk shafts are closed: the station structure walls the mouth off
+# and there is nothing behind it, so the opening was a visible lie - a stairwell you could see and not enter.
+# The stations are being rebuilt for the new route and get a second entrance in their own design, so the mouths
+# are filled and the kiosk reads as a closed building. Keep this list for any future real opening.
+const WALK_HOLES := []
 # Sidewalk strips stop at the lot rectangles of shops, houses, apartments and the school (Hotaru put the Main Street shop fronts at |x| 9.9, inside the 6.9..12.3 sidewalk; the sidewalk used to run under the buildings).
 var _lot_rects: Array = []
 func _load_lot_rects() -> void:
@@ -208,18 +211,22 @@ func _roads() -> void:
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
 
 var _stair_hole: Array = []
+# Every opening the sidewalk mesh cuts has to be cut from its collider too, or you see a stairwell and walk on
+# invisible floor over it. WALK_HOLES are the two kiosk mouths; the rail stair opening comes from rail_b2.json.
 func _walk_body(x0: float, x1: float, z0: float, z1: float) -> void:
-	# the rail stair opening (data/rail_b2.json) cuts the walking collider of the sidewalk it overlaps
 	if _stair_hole.is_empty(): _stair_hole = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_b2.json")).stair.hole   # parsed once, not once per sidewalk fragment
-	var h: Array = _stair_hole
-	if h[1] > x0 and h[0] < x1 and h[3] > z0 and h[2] < z1:
-		var pieces := []
-		if h[2] > z0: pieces.append([x0, x1, z0, h[2]])
-		if h[3] < z1: pieces.append([x0, x1, h[3], z1])
-		var zz0: float = maxf(z0, h[2]); var zz1: float = minf(z1, h[3])
-		if h[0] > x0: pieces.append([x0, h[0], zz0, zz1])
-		if h[1] < x1: pieces.append([h[1], x1, zz0, zz1])
-		for pc in pieces: _walk_body_box(pc[0], pc[1], pc[2], pc[3])
+	var holes: Array = WALK_HOLES.duplicate()
+	holes.append(_stair_hole)
+	_walk_body_holes(x0, x1, z0, z1, holes)
+
+func _walk_body_holes(x0: float, x1: float, z0: float, z1: float, holes: Array) -> void:
+	for h in holes:
+		if not (float(h[1]) > x0 and float(h[0]) < x1 and float(h[3]) > z0 and float(h[2]) < z1): continue
+		if float(h[2]) > z0: _walk_body_holes(x0, x1, z0, float(h[2]), holes)
+		if float(h[3]) < z1: _walk_body_holes(x0, x1, float(h[3]), z1, holes)
+		var zz0: float = maxf(z0, float(h[2])); var zz1: float = minf(z1, float(h[3]))
+		if float(h[0]) > x0: _walk_body_holes(x0, float(h[0]), zz0, zz1, holes)
+		if float(h[1]) < x1: _walk_body_holes(float(h[1]), x1, zz0, zz1, holes)
 		return
 	_walk_body_box(x0, x1, z0, z1)
 
