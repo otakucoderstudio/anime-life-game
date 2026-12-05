@@ -47,7 +47,10 @@ var _sw_t := 0.0
 var _calc_text := ""
 var _calc_lbl: Label = null
 var _notes: TextEdit = null
+var _notes_save_t := 0.0   # notes save debounce: the text is written while typing, so closing the app never loses it
+func notes_changed() -> void: _notes_save_t = 0.8
 var _t := 0.0
+var _net_node: Node = null   # the world's NetPlay node, looked up once instead of every frame
 
 func _ready() -> void:
 	layer = 30; visible = false; process_mode = Node.PROCESS_MODE_ALWAYS
@@ -55,8 +58,14 @@ func _ready() -> void:
 	WALL.load_cfg(self)
 	_looks = P.looks()
 	var cf := ConfigFile.new()
-	if cf.load("user://own_phone.cfg") == OK: own_id = String(cf.get_value("phone", "id", "")); own_name = String(cf.get_value("phone", "name", "")); _accent = Color(String(cf.get_value("phone", "accent", "#e86a92")))
+	var saved_accent := ""
+	if cf.load("user://own_phone.cfg") == OK:
+		own_id = String(cf.get_value("phone", "id", "")); own_name = String(cf.get_value("phone", "name", ""))
+		saved_accent = String(cf.get_value("phone", "accent", ""))
+		if saved_accent != "": _accent = Color(saved_accent)
 	if _looks.size() > 0: _apply_look()
+	# the accent of a phone taken from the shop wins over the skin's own accent, so the phone you chose looks the same next launch
+	if saved_accent != "": _accent = Color(saved_accent)
 	# the phone UI renders into a SubViewport; that texture is the screen of a 3D phone held in front of the camera (see _hold)
 	sub = SubViewport.new(); sub.size = Vector2i(540, 1238); sub.render_target_update_mode = SubViewport.UPDATE_DISABLED; sub.transparent_bg = false; add_child(sub)
 	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_STOP; sub.add_child(root)
@@ -227,6 +236,11 @@ func screen_uv(pos: Vector2) -> Vector2:
 	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0: return Vector2(-1, -1)
 	return uv
 
+# Android: a paused app can be killed without close() ever running, so save the note in progress.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if _notes != null and is_instance_valid(_notes): BASIC.save_notes(self)
+
 func open() -> void:
 	if visible: return
 	visible = true
@@ -247,13 +261,14 @@ func close() -> void:
 	if mapfly != null and not mapfly.full: mapfly.thumb.visible = true; mapfly.finder.visible = true
 
 func _process(dt: float) -> void:
+	if _sw_run: _sw_t += dt   # the stopwatch keeps time while the phone is closed (process_mode is ALWAYS)
 	if not visible: return
 	# an in-game call from another player opens the phone on the call screen, like a phone that rings
-	var npr := get_tree().root.find_child("NetPlay", true, false)
+	if _net_node == null or not is_instance_valid(_net_node): _net_node = get_tree().root.find_child("NetPlay", true, false)
+	var npr = _net_node
 	if npr != null and npr.on and int(npr.call_req) != 0 and _app != "calls":
 		open_app("calls")
 	_t += dt
-	if _sw_run: _sw_t += dt
 	if _t >= 0.25:
 		_t = 0.0; _tick()
 
@@ -270,6 +285,9 @@ func _tick() -> void:
 	if _call_with != "": _call_t = (Time.get_ticks_msec() - _call_t0) / 1000.0
 	if _call_lbl != null: _call_lbl.text = "%02d:%02d" % [int(_call_t) / 60, int(_call_t) % 60]
 	if _sw_lbl != null: _sw_lbl.text = "%02d:%05.2f" % [int(_sw_t) / 60, fmod(_sw_t, 60.0)]
+	if _notes_save_t > 0.0:
+		_notes_save_t -= 0.25
+		if _notes_save_t <= 0.0 and _notes != null and is_instance_valid(_notes): BASIC.save_notes(self)
 
 func _layout() -> void:
 	if root == null: return

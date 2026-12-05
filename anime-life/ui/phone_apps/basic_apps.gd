@@ -44,6 +44,7 @@ static func notes(h, cw: float, ch: float) -> void:
 	h._notes.add_theme_stylebox_override("normal", h._sb(Color(1, 1, 1, 0.1), 12 * h._u)); h._notes.add_theme_stylebox_override("focus", h._sb(Color(1, 1, 1, 0.14), 12 * h._u))
 	h._notes.placeholder_text = "اكتب هنا"
 	if FileAccess.file_exists("user://notes.txt"): h._notes.text = FileAccess.get_file_as_string("user://notes.txt")
+	h._notes.text_changed.connect(func(): h.notes_changed())   # written while typing, not only when the page or the phone closes
 	h.content.add_child(h._notes)
 
 static func save_notes(h) -> void:
