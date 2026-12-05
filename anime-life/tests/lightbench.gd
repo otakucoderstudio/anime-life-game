@@ -44,28 +44,29 @@ func _initialize():
 		var n2 = m.get_node_or_null(nm)
 		if n2 != null: n2.visible = true     # traffic ON: the frame time is the street's real load
 	m.player.set_third_person(true)
-	m.player.set_physics_process(false)
+	m.player.set_physics_process(false); m.player.set_process(false)
 	m.player.teleport(Vector3(0, 0.1, -70)); m.player.yaw = 0.0; m.player.pitch = 0.0
 	m.player.body.rotation.y = 0.0
 	for i in 20: await process_frame
+	var cam := Camera3D.new(); root.add_child(cam); cam.current = true
 	var pivot: Vector3 = m.player.global_position + Vector3(0, m.player.TP_HEAD, 0)
 	# shot 1: the same third-person view the character check used
-	m.player.cam.global_position = pivot + Vector3(m.player.TP_SHOULDER, 0.0, 3.0)
-	m.player.cam.global_rotation = Vector3(0, 0, 0)
+	cam.global_position = pivot + Vector3(m.player.TP_SHOULDER, 0.0, 3.0)
+	cam.global_rotation = Vector3(0, 0, 0)
 	await process_frame; await process_frame
 	var pre := OS.get_environment("AL_SHOT")
 	if pre == "": pre = "light"
 	root.get_viewport().get_texture().get_image().save_png("/tmp/al/anime-life/%s_street.png" % pre)
 	print("LB shot %s_street" % pre)
 	# shot 2: long view down the street, for depth and the horizon
-	m.player.cam.global_position = pivot + Vector3(0.0, 2.0, 9.0)
-	m.player.cam.look_at(pivot + Vector3(0, 1.2, -70), Vector3.UP)
+	cam.global_position = pivot + Vector3(0.0, 2.0, 9.0)
+	cam.look_at(pivot + Vector3(0, 1.2, -70), Vector3.UP)
 	await process_frame; await process_frame
 	root.get_viewport().get_texture().get_image().save_png("/tmp/al/anime-life/%s_far.png" % pre)
 	print("LB shot %s_far" % pre)
 	# frame time at the street camera, vsync off, traffic on
-	m.player.cam.global_position = pivot + Vector3(m.player.TP_SHOULDER, 0.0, 3.0)
-	m.player.cam.global_rotation = Vector3(0, 0, 0)
+	cam.global_position = pivot + Vector3(m.player.TP_SHOULDER, 0.0, 3.0)
+	cam.global_rotation = Vector3(0, 0, 0)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	for i in 20: await process_frame

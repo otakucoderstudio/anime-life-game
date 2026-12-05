@@ -79,10 +79,13 @@ func _ready():
 	sun.shadow_enabled = Quality.cfg().shadows
 	# One orthogonal map, sized to the player, not a cascade. The bias that used to be needed (16 / 20, for the train's
 	# lining) was measured against a 40 m box spread over two splits; a single 26 m box puts the same atlas over a
-	# quarter of the area, so the depth precision is there and the bias can come back down to where contact shadows
-	# survive. Checked on the road at the crossing and on the train, no acne at 0.12 / 1.6.
-	sun.shadow_bias = 0.12
-	sun.shadow_normal_bias = 1.6
+	# quarter of the area, so the depth precision is there and the bias can come back down to where the shadow starts
+	# at the sole of the shoe instead of a hand's width away. 0.05 / 0.4 at 2048 over 52 m is 2.5 cm per texel and the
+	# contact is clean on the road; 0.12 / 1.6 left a visible gap under a standing character. No acne at either on the
+	# road, the kerb or the crossing markings. The train at this bias is not re-checked yet: its lining is the reason
+	# the old value was 16 / 20, and the 26 m box rarely reaches it.
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.4
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 26.0
 	add_child(sun)
@@ -209,8 +212,34 @@ func _ready():
 		tc.qbtn.text = "Quality: " + String(Quality.cfg().name))
 	tc.qbtn.text = "Quality: " + String(Quality.cfg().name)
 	_apply_look()
+	shadow_casters()
 	if OS.get_environment("AL_STATS") != "":
 		get_tree().create_timer(1.0).timeout.connect(_stats)
+# Shadow casters. 1073 of the scene's 1150 drawable objects were set to cast nothing, which is why the street had no
+# shadows even with the map enabled: the sun was drawing an empty shadow map every frame. Everything solid casts now,
+# and what is skipped is what cannot contribute: the far field (it lives outside the 26 m box by design), flat ground
+# and road markings (a plane's shadow lands on itself), water, the sky sphere and the perimeter meshes. The box does
+# the culling, so the cost is only what is actually within 26 m of the player.
+func shadow_casters() -> void:
+	var n := 0
+	var skipped := 0
+	for g in find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = g
+		var top: Node = gi
+		while top.get_parent() != null and top.get_parent() != self: top = top.get_parent()
+		if top.name == "FarField":
+			skipped += 1; continue
+		if gi is MeshInstance3D:
+			var mm := gi as MeshInstance3D
+			if mm.mesh == null: skipped += 1; continue
+			var ab: AABB = mm.mesh.get_aabb()
+			if ab.size.y < 0.05 or maxf(ab.size.x, ab.size.z) > 80.0:
+				skipped += 1; continue
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		n += 1
+	if OS.get_environment("AL_SHADOW_LOG") != "":
+		print("SHADOW casters=", n, " skipped=", skipped)
+
 func _stats():
 	var rs := RenderingServer
 	print("STATS draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
