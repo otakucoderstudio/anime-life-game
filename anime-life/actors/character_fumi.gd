@@ -66,6 +66,9 @@ func setup(scale_factor: float = 1.12) -> bool:
 				var sm := ShaderMaterial.new(); sm.shader = _card_sh
 				sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
 				sm.set_shader_parameter("albedo_color", mat.albedo_color)
+				# the brow strokes are mid-grey while the lash and eyeline are near black, so one threshold for both
+				# either loses the brows or drags the lash card's white background back in
+				sm.set_shader_parameter("empty", 0.92 if rn.find("Brow") >= 0 else 0.6)
 				m.set_surface_override_material(i, sm)
 			elif rn.find("_EYE") >= 0 or rn.find("_FACE") >= 0:
 				# VRoid packs bake a mask into the vertex colours and the eye, lash and brow meshes carry black there, so
