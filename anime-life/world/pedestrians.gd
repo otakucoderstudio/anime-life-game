@@ -10,9 +10,9 @@ const WALK := 1.25            # m/s, an unhurried walk
 const TURN := 3.2             # rad/s
 const REACH := 0.35           # how close counts as arrived
 const CULL := 55.0            # metres from the camera: past this a body is a few pixels, so it stops being drawn and posed
-# v5 and v3 carry no texture and paint the body from near-white vertex colours, so they render as blank
-# mannequins in the street - worse than two clones. Out of the cycle until they have textures.
-const MODELS := ["hero", "female"]
+# All four render in colour: v5 and v3 paint from their vertex colours, hero and female paint from vertex
+# colours plus the face atlas. They differ enough to read as four people rather than four clones.
+const MODELS := ["v5", "v3", "hero", "female"]
 # [x, z] waypoints along the pavements. Every path runs out and back, so each one turns at both ends.
 const PATHS := [
 	[[9.6, -6.0], [9.6, -36.0]],
