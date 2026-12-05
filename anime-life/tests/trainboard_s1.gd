@@ -79,11 +79,20 @@ func _initialize():
 		worst = maxf(worst, Vector2(off.x - off0.x, off.z - off0.z).length())
 	print("XX carry drift worst %.3f m ride=%s" % [worst, str(t.is_riding())])
 	# and off again through a doorway
+	# 5a. away from the deck the doors stay shut for this car: Get off must refuse (it used to drop him beside the track)
+	t._set_doors(true)
+	t.get_off()
+	var refused: bool = t.is_riding()
+	# 5b. back at the deck, with the doors open, he can get off
+	t.dir = -1.0; t.service_brake = true; t._seq = []; t.phase = "wait"; t.dwell = 0.0
+	t.z = t.stop_z_for(-1.0)
+	t._place()
+	for i in 4: await physics_frame
 	t._set_doors(true)
 	for i in 3: await physics_frame
 	t.get_off()
 	for i in 8: await physics_frame
-	var off_ok: bool = (not t.is_riding()) and absf(p.global_position.x - t._x) > 1.5
+	var off_ok: bool = refused and (not t.is_riding()) and absf(p.global_position.x - t._x) > 1.5
 	print("XX getoff ride=%s x=%.2f ok=%s" % [str(t.is_riding()), p.global_position.x, str(off_ok)])
 	var ok: bool = wall_blocked and got_in and absf(dz) > 0.3 and worst < 0.35 and off_ok
 	print("XX RESULT ", "PASS" if ok else "FAIL")
