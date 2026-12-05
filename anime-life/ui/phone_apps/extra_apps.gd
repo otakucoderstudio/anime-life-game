@@ -76,8 +76,9 @@ static func contacts(h, cw: float, ch: float) -> void:
 		for id in net.avatars:
 			var nm: String = net.player_name(int(id))
 			var row := Panel.new(); row.position = Vector2(10 * h._u, y); row.size = Vector2(cw - 20 * h._u, 52 * h._u); row.add_theme_stylebox_override("panel", h._sb(Color(1, 1, 1, 0.1), 12 * h._u)); h.content.add_child(row)
-			var av = h._lbl(nm.substr(0, 1), 18, Color.WHITE); av.position = Vector2(cw - 20 * h._u - 46 * h._u, 6 * h._u); av.size = Vector2(40 * h._u, 40 * h._u); av.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			av.add_theme_stylebox_override("normal", h._sb(h._accent.darkened(0.2), 20 * h._u)); row.add_child(av)
+			var avp := Panel.new(); avp.position = Vector2(cw - 20 * h._u - 46 * h._u, 6 * h._u); avp.size = Vector2(40 * h._u, 40 * h._u)
+			avp.add_theme_stylebox_override("panel", h._sb(h._accent.darkened(0.2), 20 * h._u)); row.add_child(avp)   # a Label has no "normal" stylebox: the circle was never drawn
+			var av = h._lbl(nm.substr(0, 1), 18, Color.WHITE); av.position = Vector2.ZERO; av.size = avp.size; av.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; avp.add_child(av)
 			var nl = h._lbl(nm, 16, Color.WHITE); nl.position = Vector2(cw * 0.34, 0); nl.size = Vector2(cw * 0.44 - 20 * h._u, 52 * h._u); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; row.add_child(nl)
 			var fr: bool = net.is_friend(nm)
 			var fb = h._btn("صديق ✓" if fr else "إضافة", 11, Color(1, 1, 1, 0.16) if fr else h._accent.darkened(0.2)); fb.position = Vector2(6 * h._u, 10 * h._u); fb.size = Vector2(58 * h._u, 32 * h._u)
@@ -91,8 +92,9 @@ static func contacts(h, cw: float, ch: float) -> void:
 	for t in h.THREADS["messages"]:
 		var nm: String = t[1]; var tid: String = t[0]
 		var row = Panel.new(); row.position = Vector2(10 * h._u, y); row.size = Vector2(cw - 20 * h._u, 52 * h._u); row.add_theme_stylebox_override("panel", h._sb(Color(1, 1, 1, 0.1), 12 * h._u)); h.content.add_child(row)
-		var av = h._lbl(nm.substr(0, 1), 18, Color.WHITE); av.position = Vector2(cw - 20 * h._u - 46 * h._u, 6 * h._u); av.size = Vector2(40 * h._u, 40 * h._u); av.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		av.add_theme_stylebox_override("normal", h._sb(h._accent.darkened(0.2), 20 * h._u)); row.add_child(av)
+		var avp := Panel.new(); avp.position = Vector2(cw - 20 * h._u - 46 * h._u, 6 * h._u); avp.size = Vector2(40 * h._u, 40 * h._u)
+		avp.add_theme_stylebox_override("panel", h._sb(h._accent.darkened(0.2), 20 * h._u)); row.add_child(avp)
+		var av = h._lbl(nm.substr(0, 1), 18, Color.WHITE); av.position = Vector2.ZERO; av.size = avp.size; av.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; avp.add_child(av)
 		var n = h._lbl(nm, 16, Color.WHITE); n.position = Vector2(cw * 0.36, 0); n.size = Vector2(cw * 0.42 - 20 * h._u, 52 * h._u); n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; row.add_child(n)
 		var cb = h._btn("اتصال", 11, h._accent.darkened(0.2)); cb.position = Vector2(6 * h._u, 10 * h._u); cb.size = Vector2(52 * h._u, 32 * h._u)
 		cb.pressed.connect(func(): h._call_with = nm; h._call_t = 0.0; h._call_t0 = Time.get_ticks_msec(); h.open_app("calls")); row.add_child(cb)

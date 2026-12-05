@@ -368,6 +368,8 @@ func enter_nested(kind: String, back_local: Vector3) -> void:
 	var parent := inside_kind; var ret := return_pos
 	interior.queue_free(); interior = null; inside_kind = ""
 	enter(kind, ret)
+	if interior == null:   # the room failed to build (missing model): put the player back outside instead of leaving them
+		nested_parent = ""; exit_interior(); return   # standing at the interior origin with the district hidden
 	nested_parent = parent; nested_back = back_local
 
 func exit_interior() -> void:
@@ -387,7 +389,8 @@ func exit_interior() -> void:
 	sun.light_energy = 0.6
 	env.ambient_light_energy = 0.45
 	env.fog_enabled = true
-	interior.queue_free(); interior = null; inside_kind = ""
+	if interior != null: interior.queue_free()
+	interior = null; inside_kind = ""
 
 
 # invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
