@@ -212,7 +212,11 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 			1: b.pressed.connect(func(): _zoom(1.0 / 1.5))
 			2: b.pressed.connect(func(): _me(); mapc.queue_redraw())
 			3: b.pressed.connect(func(): _fit_view(mapc); mapc.queue_redraw())
-			4: b.pressed.connect(func(): _set_fly(true); on_fly.call())
+			4:
+				_flybtn_phone = b
+				b.pressed.connect(func():
+					if player != null and bool(player.get("indoor")): return
+					_set_fly(true); on_fly.call())
 			5: b.pressed.connect(func():
 				var n2 := _net()
 				if n2 != null and n2.on: n2.race_start(); mapc.queue_redraw())
@@ -220,6 +224,9 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 
 func _set_fly(on: bool) -> void:
 	if player == null: return
+	# inside a room the Fly button would take the player out through the walls while the interior state stays on
+	# (district hidden, fog off, door prompts still in the room 300 m away): refuse, so the room stays a room
+	if on and bool(player.get("indoor")): return
 	player.set_fly(on)
 	flybtn.visible = on; upbtn.visible = on; dnbtn.visible = on
 	if not on: up_held = false; dn_held = false
@@ -244,6 +251,7 @@ func _map_input(e: InputEvent) -> void:
 func _teleport_to(id: int) -> void:
 	var net := _net()
 	if net == null or not net.avatars.has(id) or player == null: return
+	if bool(player.get("indoor")): return   # same reason: the map must not move the player out of a room
 	var a: Node3D = net.avatars[id]
 	if a == null or not is_instance_valid(a): return
 	var p: Vector3 = a.global_position + Vector3(1.4, 0.1, 1.4)
@@ -408,6 +416,9 @@ func _finder_text() -> void:
 	finder.visible = best != "" and not (phone != null and phone.is_open())
 
 func _process(dt: float) -> void:
+	if _flybtn_phone != null and is_instance_valid(_flybtn_phone) and player != null:
+		var ind: bool = bool(player.get("indoor"))   # Fly and go-to-friend are refused inside a room: grey the button so it does not look broken
+		_flybtn_phone.disabled = ind; _flybtn_phone.modulate.a = 0.4 if ind else 1.0
 	_finder_text()
 	_t += dt
 	if player != null:
