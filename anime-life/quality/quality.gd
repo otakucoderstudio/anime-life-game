@@ -101,11 +101,13 @@ func set_tier(t:int):
 	RenderingServer.directional_shadow_atlas_set_size(ss, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(c.get("soft", 2)) as RenderingServer.ShadowQuality)
 	changed.emit()
-# High on a phone: the same look, at a phone's cost. Shadows, outlines and full water stay; the frame is drawn at
-# 720p, which for a 720x1600 phone in landscape is its own pixel count (1600x720), so this is not an upscale; and the
-# moving traffic is cut to what the Honor X6c holds. Desktop High is untouched: native resolution, 10 cars, 14 NPCs.
+# High on a phone: the same look, at a phone's cost. Shadows, outlines and full water stay, but the shadow map drops
+# from a 2048 atlas to 1024 (4x fewer shadow texels, and the shadow pass is the one pass that redraws the whole street)
+# and its reach from 40 m to 30 m, the frame is drawn at 720p (for a 720x1600 phone in landscape that is its own pixel
+# count, 1600x720, so it is not an upscale), and the moving traffic is cut to what the Honor X6c holds.
+# Desktop High is untouched: native resolution, 2048 atlas, 40 m shadows, 10 cars, 14 NPCs.
 # AL_MOBILE lets a desktop test walk the phone path, the same way AL_TIER pins a tier.
-const MOB_HIGH := {"render_h": 720, "cars": 6, "npcs": 8}
+const MOB_HIGH := {"render_h": 720, "cars": 6, "npcs": 8, "shadow_size": 1024, "shadow_dist": 30.0}
 func is_mobile() -> bool:
 	return OS.has_feature("mobile") or OS.get_environment("AL_MOBILE") == "1"
 func cfg() -> Dictionary:
