@@ -58,14 +58,16 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 			# only opaque surfaces: a cut-out or blended surface keeps the pack's own material
 			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
 			# v5 and v3 carry no texture at all and paint the body from the vertex colours, so a surface is
-			# paintable if it has either
+			# paintable if it has either. A surface can have both: the hero body carries the face atlas as its
+			# texture AND paints its clothes from vertex colours, so the two are independent - gating the vertex
+			# colours on the absence of a texture is what turned the hero body white.
 			var has_tex := mat.albedo_texture != null
 			if not has_tex and not mat.vertex_color_use_as_albedo: continue
 			if _lit_sh == null: _lit_sh = Shader.new(); _lit_sh.code = LIT_SHADER
 			var sm := ShaderMaterial.new(); sm.shader = _lit_sh
 			if has_tex: sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
 			sm.set_shader_parameter("has_tex", has_tex)
-			sm.set_shader_parameter("use_vcol", not has_tex and mat.vertex_color_use_as_albedo)
+			sm.set_shader_parameter("use_vcol", mat.vertex_color_use_as_albedo)
 			sm.set_shader_parameter("albedo_color", mat.albedo_color)
 			m.set_surface_override_material(i, sm)
 	_play("idle")
