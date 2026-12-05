@@ -8,19 +8,29 @@ const ARM_DOWN := {"arml": 1.35, "armr": -1.35}
 # purple (0.73, 0.52, 0.85), which reads as a purple patch behind the ears; the hair textures are neutral greyscale, so
 # the albedo colour is the whole hair colour.
 const HAIR_TINT := Color(0.9872, 0.8622, 0.8103)
-# The lash, brow and eyeline cards cut their shape out of the texture's alpha, but the pack ships those as JPEG and a
-# JPEG has no alpha channel, so the whole card drew as one filled polygon. In those textures the empty part of the card
-# is white and the lash is dark, so the alpha is rebuilt from luminance instead.
+# The lash, brow and eyeline cards cut their shape out of the texture's alpha, and there are two kinds of card texture in
+# this project, so this shader keeps two alpha paths:
+#   - A card that carries its own alpha channel (PNG, which is every character Hotaru sends from Daiki on) uses that
+#     alpha as shipped. Nothing is inferred from the colours.
+#   - The old fumi pack ships its cards as JPEG, and a JPEG has no alpha channel, so the whole card drew as one filled
+#     polygon. In those textures the empty part of the card is white and the lash is dark, so the alpha is rebuilt from
+#     luminance instead.
+# The branch is chosen once per material in setup(), from the image itself, never from the file name or the pack.
 const CARD_SHADER := """shader_type spatial;
 render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float empty = 0.6;
+uniform bool use_tex_alpha = false;
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
 	ALBEDO = c.rgb * albedo_color.rgb;
-	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	ALPHA = 1.0 - step(empty, lum);
+	if (use_tex_alpha) {
+		ALPHA = c.a;                                  // the image has an alpha channel: use it as shipped
+	} else {
+		float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));   // no alpha in the file: rebuild it from luminance
+		ALPHA = 1.0 - step(empty, lum);
+	}
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
 """
@@ -71,6 +81,16 @@ func _lit(mat: BaseMaterial3D, tint: Color, vertex_color: bool) -> ShaderMateria
 		sm.set_shader_parameter("use_normal", true)
 	return sm
 
+# Does this card texture actually carry transparency? True for a PNG card (Hotaru's characters), false for the fumi
+# pack's JPEG cards. It has to be detect_alpha() == ALPHA_BLEND and not "has an alpha channel": the importer gives a
+# JPEG texture an opaque alpha channel on decompression, so any weaker test sends fumi down the texture-alpha path and
+# cuts the face away. A texture we cannot read an image from also falls back to luminance, which is what fumi needs.
+func _has_alpha(tex: Texture2D) -> bool:
+	if tex == null: return false
+	var img := tex.get_image()
+	if img == null: return false
+	return img.detect_alpha() == Image.ALPHA_BLEND
+
 func setup(scale_factor: float = 1.12) -> bool:
 	var ps = load(MODEL)
 	if ps == null: return false
@@ -104,6 +124,7 @@ func setup(scale_factor: float = 1.12) -> bool:
 				# the brow strokes are mid-grey while the lash and eyeline are near black, so one threshold for both
 				# either loses the brows or drags the lash card's white background back in
 				sm.set_shader_parameter("empty", 0.92 if rn.find("Brow") >= 0 else 0.6)
+				sm.set_shader_parameter("use_tex_alpha", _has_alpha(mat.albedo_texture))
 				m.set_surface_override_material(i, sm)
 			elif rn.find("_EYE") >= 0 or rn.find("_FACE") >= 0:
 				# VRoid packs bake a mask into the vertex colours and the eye, lash and brow meshes carry black there, so
