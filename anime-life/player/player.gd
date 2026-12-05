@@ -121,7 +121,7 @@ func _make_body() -> bool:
 	var ch = load("res://actors/character.gd").new()
 	ch.name = "Body"
 	add_child(ch)
-	if not ch.setup(1.0):
+	if not ch.setup(1.0, "ren"):   # Ren v7; character.gd falls back to player_hero_v3 if the file is missing
 		push_warning("player.gd: the body model did not load, staying in first person")
 		ch.queue_free()
 		return false
