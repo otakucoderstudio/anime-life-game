@@ -93,6 +93,24 @@ func _ground() -> void:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(r[1] - r[0], 1, r[3] - r[2])
 		cs.shape = bs; cs.position = Vector3((r[0] + r[1]) / 2.0, -0.5, (r[2] + r[3]) / 2.0); body.add_child(cs)
 	_mesh_from(st, Color(0.45, 0.60, 0.40), "Ground")
+	_cut_walls()
+
+# The open rail cut leaves a 5.8 m hole in the ground slab with nothing along its edge, so walking off the street
+# there dropped the player 4.5 m onto the track bed (measured at z 50, 60, 120 and 135). An invisible wall on
+# each side of the cut keeps him on the street. The platform hall and the stair mouths are not touched: those are
+# the ways down, and they are wider than 5.8 m.
+func _cut_walls() -> void:
+	var rj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rail_south.json"))
+	var body := StaticBody3D.new(); body.name = "CutWalls"; add_child(body)
+	for h in rj.get("holes", []):
+		var w: float = float(h[1]) - float(h[0])
+		if absf(w - 5.8) > 0.05: continue
+		var z0: float = float(h[2]); var z1: float = float(h[3])
+		for x in [float(h[0]), float(h[1])]:
+			var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+			bs.size = Vector3(0.2, 7.0, z1 - z0); cs.shape = bs
+			cs.position = Vector3(x, -2.5, (z0 + z1) * 0.5)
+			body.add_child(cs)
 
 # interval helpers: a road covers [at-w/2, at+w/2] across and [from,to] along
 func _span(r: Dictionary) -> Vector2:
