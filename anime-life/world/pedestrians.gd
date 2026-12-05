@@ -22,6 +22,9 @@ const PATHS := [
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself.
 const TIER_COUNT := [1, 2, 4, 6]
+# The player's pick is a label index (none, few, normal, many), not a count. Before this the index was used as the
+# count, so "many" put three bodies on the street and "normal" two.
+const PICK_COUNT := [0, 2, 4, 6]
 
 var peds: Array = []          # one dictionary per walking body, in path order
 
@@ -31,7 +34,11 @@ func _ready() -> void:
 
 # The count in force: the player's pick if he has made one, otherwise the quality tier's.
 func want() -> int:
-	var n: int = Quality.people if Quality.people >= 0 else TIER_COUNT[clampi(Quality.tier, 0, TIER_COUNT.size() - 1)]
+	var n: int
+	if Quality.people >= 0:
+		n = PICK_COUNT[clampi(Quality.people, 0, PICK_COUNT.size() - 1)]
+	else:
+		n = TIER_COUNT[clampi(Quality.tier, 0, TIER_COUNT.size() - 1)]
 	return clampi(n, 0, PATHS.size())
 
 func _apply() -> void:
@@ -43,7 +50,10 @@ func _apply() -> void:
 		ch.get_parent().remove_child(ch)
 		ch.queue_free()
 	while peds.size() < n:
+		var before := peds.size()
 		_spawn(peds.size())
+		# a body whose model fails to load must not spin this loop forever
+		if peds.size() == before: break
 	# a body that was hidden by the distance cull must come back at the right place when it is re-enabled
 	for p in peds:
 		(p.node as Node3D).visible = true
