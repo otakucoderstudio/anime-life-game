@@ -58,6 +58,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 		if ap.has_animation(n): ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for n in ["idle", "walk", "run"]:
 		if not ap.has_animation(n): return false
+	_read_authored(inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -101,14 +102,37 @@ func stop_dance() -> void:
 
 # Authored ground speed of each locomotion clip in m/s, with that clip's own playback-rate clamp.
 # Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
-# cannot slide: the rate follows the speed. With these numbers the walk clip covers 0.875-2.0 m/s and
-# the run clip 2.25-8.0 m/s. The 2.0-2.25 band is crossed only during acceleration.
+# cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.477 covers 1.03-2.36 m/s, run 0.45-1.6
+# on 5.0 covers 2.25-8.0 m/s. The run clip takes over at 2.25; only acceleration crosses the band below it.
+# SOURCE OF TRUTH IS THE ASSET: if the loaded model carries authored speeds in its glTF extras
+# ("clip_speeds": {"walk": 1.477, "run": 5.0}) those win, and a disagreement with this table of more
+# than 3% is logged loudly at load. This table is the fallback and the cross-check, not a second truth.
 const CLIP_AUTHORED := {
-	"walk": {"speed": 1.25, "rate_min": 0.7, "rate_max": 1.6},
+	"walk": {"speed": 1.477, "rate_min": 0.7, "rate_max": 1.6},
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
 const IDLE_BELOW := 0.3
+const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
+var clip_authored := {}       # per-instance: table, overridden by whatever the asset declares
+
+func _read_authored(inst: Node3D) -> void:
+	clip_authored = {}
+	for k in CLIP_AUTHORED: clip_authored[k] = CLIP_AUTHORED[k].duplicate()
+	var declared = inst.get_meta("clip_speeds", null)
+	if declared == null: declared = inst.get_meta("clip_speed", null)
+	if declared == null: return
+	if not (declared is Dictionary):
+		push_warning("character.gd: clip_speeds in the asset is not a dictionary, ignoring it")
+		return
+	for k in declared:
+		var kk := str(k)
+		if not clip_authored.has(kk): continue
+		var v := float(declared[k])
+		var t := float(CLIP_AUTHORED[kk]["speed"])
+		if t > 0.0 and absf(v - t) / t > SPEED_MISMATCH:
+			push_warning("character.gd: asset says %s is authored %.3f m/s, table says %.3f m/s - the asset wins, fix the table or the clip" % [kk, v, t])
+		clip_authored[kk]["speed"] = v
 
 func animate(speed: float, _dt: float) -> void:
 	if ap == null: return
@@ -117,8 +141,8 @@ func animate(speed: float, _dt: float) -> void:
 	if speed > RUN_AT: clip = "run"
 	elif speed > IDLE_BELOW: clip = "walk"
 	_play(clip)
-	if CLIP_AUTHORED.has(clip):
-		var a: Dictionary = CLIP_AUTHORED[clip]
+	if clip_authored.has(clip):
+		var a: Dictionary = clip_authored[clip]
 		ap.speed_scale = clampf(speed / float(a["speed"]), float(a["rate_min"]), float(a["rate_max"]))
 	else:
 		ap.speed_scale = 1.0
