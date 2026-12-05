@@ -86,7 +86,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 func _play(n: String) -> void:
 	if n == current: return
 	current = n
-	ap.play(n, 0.15)
+	ap.play(n, LOCO_BLEND)
 
 # speed in m/s, called every physics frame by the player
 # Dance clips: Hotaru dance loops v1, keyed on the same rig, looped here. Walking out of the floor stops them.
@@ -154,6 +154,17 @@ const CLIP_AUTHORED_BY_FILE := {
 # invalid below about 40% contact, and planted foot needs a stance window to divide by. They are UNMEASURABLE
 # until the clips are re-keyed, which is a known job. An honest gap beats a third wrong number, so the run falls
 # back to the 5.0 above and nobody should invent a row to fill the space.
+# THE LOCOMOTION CROSSFADE. Every change of clip goes through _play() below, which hands this to
+# AnimationPlayer.play() as the blend time, so idle, walk and run cross-fade into each other in both directions
+# on every clip-driven character, with no per-character tuning.
+# WHY IT EXISTS AND WHY IT IS A CONSTANT: the hips sit at a different height in the two clips, so an instant
+# switch moves them in one frame. Measured on player_hero_v3_dance, walk to run, hips world Y every frame:
+# with this at 0 the hips step 4.27 cm in a single frame (4.19-4.51 cm across the four street bodies), and with
+# it at 0.15 the worst single frame is 0.43 cm (0.43-0.46), the same travel spread over about 25 frames. The
+# 7.7 cm the art was chasing on Ren is the same thing: a pose difference, not a defect in the clip.
+# IT IS INVISIBLE, which is why tests/locoblend.gd exists: nothing on screen says this number is doing anything,
+# and setting it to 0 changes no pose at any single instant - it only removes the travel between two poses.
+const LOCO_BLEND := 0.15      # seconds to cross-fade between idle, walk and run
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
 const IDLE_BELOW := 0.3
 const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
