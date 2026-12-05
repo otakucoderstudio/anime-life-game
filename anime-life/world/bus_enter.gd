@@ -29,6 +29,14 @@ var sit_to := Vector3.ZERO
 var sit_loc := Vector3.ZERO   # the seat's eye point in bus space: the eye follows the bus while it drives
 var last_by := 0.0
 # Driving (the parked bus is the only one you can drive; the traffic buses are untouched). Kinematic: no physics, a shape test stops it at walls.
+# Suspension look: the body leans and pitches with the road under its wheels and settles after a bump. Small and
+# tunable on purpose - a bus that jitters looks broken, so this follows the bump profile, it does not shake.
+const LEAN_GAIN := 2.6          # how much of the road's own slope the body takes (1 = the body sits on the road)
+const LEAN_MAX := 0.055         # radians, about 3 degrees: enough to read, not enough to look like a boat
+const LEAN_STIFF := 26.0        # spring pulling the body back to level
+const LEAN_DAMP := 7.5          # damping: settles in about half a second without ringing
+# The eye is not rolled and not heaved with the body on purpose: first person, a camera that rolls makes him sick.
+# He sees the shell lean around him, the horizon stays level, which is how a bus feels.
 const MAX_V := 11.0
 const MAX_REV := 3.0
 const ACC := 2.8
@@ -49,15 +57,24 @@ var cab: Node3D
 var hull_box := AABB()
 var own_rids: Array = []
 var qshape: BoxShape3D
+var body: Node3D = null       # the visible bus, hung on a pivot so the shell can lean without moving the collision
+var lean := 0.0               # current body roll (rad)
+var lean_v := 0.0
+var pitch := 0.0
+var pitch_v := 0.0
 
 func build(pos: Vector3, yaw_deg: float) -> void:
 	position = pos; rotation_degrees.y = yaw_deg
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://data/bus_enter.json"))
-	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); add_child(inst)
+	body = Node3D.new(); body.name = "Body"; add_child(body)
+	var inst: Node3D = (load(GLB) as PackedScene).instantiate(); body.add_child(inst)
 	var far: float = float(Quality.cfg().draw_dist)
 	for g in inst.find_children("*", "GeometryInstance3D", true, false):
 		g.visibility_range_end = minf(110.0, far); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cab = load("res://world/cab_props.gd").add(self, "bus", Vector3(-0.62, 1.585, -4.44), Vector3(0, 0.417, 0.909), 30.0)
+	if cab != null and body != null:   # the wheel and the dash lean with the shell they sit in
+		var co: Transform3D = cab.transform
+		cab.get_parent().remove_child(cab); body.add_child(cab); cab.transform = co
 	var aps := inst.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty(): ap = aps[0]
 	var hb := StaticBody3D.new(); hb.name = "HullBody"; add_child(hb)
@@ -395,6 +412,32 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 	if sbm != null:
 		if not has_meta("by"): set_meta("by", global_position.y)
 		speed = sbm.vehicle_step(self, speed, dt, float(get_meta("by")), 1.0)
+	_body_lean(dt)
 	var by := _yaw()
 	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
 	_sit_move(pl)
+
+# The body follows the road: sample the bump height under the front and rear axles for pitch and under the two wheel
+# lines for roll, then let a damped spring carry the body there. Scaled by the bump height, so a rumble strip gives a
+# shiver and a hump gives one clear lean and a settle, and flat road gives nothing at all.
+func _body_lean(dt: float) -> void:
+	if body == null: return
+	var sbm = get_tree().root.find_child("SpeedBumps", true, false)
+	var roll_t := 0.0
+	var pitch_t := 0.0
+	if sbm != null and absf(speed) > 0.4:
+		var b := global_transform.basis
+		var f: Vector3 = b * Vector3(0, 0, -1)
+		var r: Vector3 = b * Vector3(1, 0, 0)
+		var o: Vector3 = global_position
+		var hl: float = sbm.height_at_world(o - r * 1.05)
+		var hr: float = sbm.height_at_world(o + r * 1.05)
+		var hf: float = sbm.height_at_world(o + f * 2.75)
+		var hb: float = sbm.height_at_world(o - f * 2.75)
+		roll_t = clampf(atan2(hr - hl, 2.10) * LEAN_GAIN, -LEAN_MAX, LEAN_MAX)
+		pitch_t = clampf(atan2(hb - hf, 5.50) * LEAN_GAIN, -LEAN_MAX, LEAN_MAX)
+	lean_v += (roll_t - lean) * LEAN_STIFF * dt - lean_v * LEAN_DAMP * dt
+	lean += lean_v * dt
+	pitch_v += (pitch_t - pitch) * LEAN_STIFF * dt - pitch_v * LEAN_DAMP * dt
+	pitch += pitch_v * dt
+	body.rotation = Vector3(pitch, 0.0, lean)
