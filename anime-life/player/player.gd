@@ -12,12 +12,14 @@ extends CharacterBody3D
 const WORLD_SCALE := 1.12
 const K := 1.0 / WORLD_SCALE
 const SPEED := 5.0 * K
-# SPRINT IS DELIBERATELY LEFT CLAMP-BOUND, so do not "fix" it by raising the playback rate. At 7.589 m/s
-# (5.0 * 1.7 / 1.12) the run clip would need a rate of about 2.3 to keep its feet on the ground: a 0.36 s cycle
-# and 5.6 footfalls a second, which is a cartoon, not a sprint. The run clip's measured authored speed is about
-# 3.2-3.4 m/s (see CLIP_AUTHORED_BY_FILE in actors/character.gd), so at sprint the rate clamps at 1.6 and the
-# feet skate - visibly, on purpose. Until a longer-stride sprint clip exists, being visibly wrong is more honest
-# than being sped up. Do not raise rate_max for it either.
+# SPRINT: at 7.589 m/s (5.0 * 1.7 / 1.12) against a run clip authored at 5.0 m/s the playback rate is 1.518,
+# which is inside the run's 0.45-1.6 clamp, so the feet keep up and the cycle runs 0.55 s - about 3.6 footfalls
+# a second. That is a fast run, not a cartoon, and it needs no retiming.
+# THIS COMMENT USED TO SAY THE OPPOSITE, and the correction matters: it claimed the run clip was authored at
+# 3.2-3.4 m/s and that sprint therefore clamped at 1.6 and skated on purpose. Those run numbers were measured by
+# ankle separation, which reads about two thirds low on a run, and they have been withdrawn (see the withdrawal
+# note in actors/character.gd). There is no skate to leave in on purpose, and the "leave it broken" decision that
+# went with it was taken on a number that does not exist. Do not re-derive sprint timing from it.
 const SPRINT_MUL := 1.7   # Sprint button or Shift
 const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
 const DECEL := 60.0 * K        # ground braking, m/s2
