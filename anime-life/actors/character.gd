@@ -102,19 +102,24 @@ func stop_dance() -> void:
 
 # Authored ground speed of each locomotion clip in m/s, with that clip's own playback-rate clamp.
 # Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
-# cannot slide: the rate follows the speed. Walk 0.5-1.6 on 2.0 covers 1.0-3.2 m/s, run 0.45-1.6
+# cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.4 covers 0.98-2.24 m/s, run 0.45-1.6
 # on 5.0 covers 2.25-8.0 m/s.
+# HOW THE AUTHORED SPEED IS OBTAINED, so the next person does not repeat a mistake made here: authored
+# speed = step length x cadence, where step is the maximum horizontal ankle separation in the cycle and
+# cadence is 2/T. Stance-travel-per-second is kept only as a cross-check: on a clip with a short stance
+# window it samples the fast bottom of the foot's arc and reports a speed the skeleton cannot produce.
 # THE TABLE STATES WHAT THE ASSETS IN THE GAME CURRENTLY ARE, NOT WHAT THE ART SHOULD BE. The street
 # bodies (player_male_v5, player_male_v3, player_hero_v3_dance, player_female_v2) carry a 1.25 s walk
-# whose planted foot travels 2.0 m/s, measured across all four files and both feet, so 2.0 is the honest
-# fallback. Their pedestrians move at 1.06-1.44 m/s, which lands at 0.53-0.72 and is now inside the clamp. Anything declaring
+# whose geometric authored speed is 1.363 m/s raw and about 1.46 after the 7% ankle-separation bias
+# correction calibrated on Hotaru's own clip, so 1.40 is the fallback. Their pedestrians move at
+# 1.06-1.44 m/s, which lands at 0.757-1.029, inside the clamp with no floor contact. Anything declaring
 # design_speed in its animation extras overrides it, which is how the re-keyed characters (Hanae v2b,
 # Ren v3b, Daiki b) get 1.477 without the table lying about everything else. The run clip takes over at 2.25; only acceleration crosses the band below it.
 # SOURCE OF TRUTH IS THE ASSET: if the loaded model carries authored speeds in its glTF extras
 # ("clip_speeds": {"walk": 1.477, "run": 5.0}) those win, and a disagreement with this table of more
 # than 3% is logged loudly at load. This table is the fallback and the cross-check, not a second truth.
 const CLIP_AUTHORED := {
-	"walk": {"speed": 2.0, "rate_min": 0.5, "rate_max": 1.6},
+	"walk": {"speed": 1.4, "rate_min": 0.7, "rate_max": 1.6},
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
