@@ -81,6 +81,7 @@ var gangway_open := false              # gangway doors follow the coupling: shut
 var deck: Array = []           # [z0, z1] platform deck at this station (cfg "deck")
 var stop_bias := 0.0           # shift the stopped set along z so the overhang lands where nothing clips (cfg "stop_bias")
 var car_doors: Array = []      # per car: selective door operation, only the cars standing at the deck open
+var bay_open: Array = []        # per car: per bay, true only for a bay actually over the platform deck
 var eb := false                # emergency brake latched from the cab or a carriage: the set does not move
 var service_brake := false     # service brake held: the set stands still until released
 var speed_mul := 1.0           # throttle position, 0.3 to 1.5 of the line speed
@@ -116,6 +117,7 @@ func build() -> void:
 	for i in cars.size():
 		_make_car(i, Color(0.87, 0.88, 0.89), i == 0)
 		car_doors.append(false)
+		bay_open.append([])
 	_make_bridges()
 	_place()
 
@@ -425,8 +427,11 @@ func _open_bay_at(car_i: int, lp: Vector3) -> bool:
 	if car_i < 0 or car_i >= car_doors.size() or not bool(car_doors[car_i]): return false
 	if car_i >= _bays.size(): return false
 	var want: String = "left" if lp.x < 0.0 else "right"
-	for b in _bays[car_i]:
+	var flags: Array = bay_open[car_i] if car_i < bay_open.size() else []
+	for bi in _bays[car_i].size():
+		var b: Dictionary = _bays[car_i][bi]
 		if str(b.side) != want: continue
+		if not (bi < flags.size() and bool(flags[bi])): continue
 		if lp.z > float(b.z0) and lp.z < float(b.z1): return true
 	return false
 
@@ -458,7 +463,10 @@ func _carry_player(_prev: Vector3) -> void:
 				var lp2: Vector3 = c2.to_local(p)
 				if absf(lp2.x) > 2.0 or lp2.y < 0.6 or lp2.y > 2.4: continue
 				var bays: Array = _bays[i] if i < _bays.size() else []
-				for by in bays:
+				var bfl: Array = bay_open[i] if i < bay_open.size() else []
+				for bi in bays.size():
+					var by: Dictionary = bays[bi]
+					if not (bi < bfl.size() and bool(bfl[bi])): continue
 					if lp2.z < float(by.z0) - 0.30 or lp2.z > float(by.z1) + 0.30: continue
 					_riding = true
 					_ride_car = i
@@ -533,16 +541,36 @@ func _release() -> void:
 func can_get_off() -> bool:
 	if not _riding: return false
 	if _ride_car < 0 or _ride_car >= _cars.size() or _ride_car >= car_doors.size(): return false
+	if _ride_car < bay_open.size():
+		for f in bay_open[_ride_car]:
+			if bool(f): return true
+		return false
 	return bool(car_doors[_ride_car])
 
+# Step out beside the nearest bay that is actually over the platform. Beside the car centre instead put the
+# rider past the hall floor whenever only one bay of his car was on the deck.
 func get_off() -> void:
 	if not can_get_off(): return
 	var car := _cars[_ride_car] as Node3D
 	var cp: Vector3 = car.global_position
+	var out := Vector3(cp.x - 2.4, cp.y + 1.05, cp.z)
+	var bays: Array = _bays[_ride_car] if _ride_car < _bays.size() else []
+	var flags: Array = bay_open[_ride_car] if _ride_car < bay_open.size() else []
+	var best := 1e9
+	for bi in bays.size():
+		if not (bi < flags.size() and bool(flags[bi])): continue
+		var b: Dictionary = bays[bi]
+		var mid: float = (float(b.z0) + float(b.z1)) * 0.5
+		var wp: Vector3 = car.to_global(Vector3(0.0, 0.0, mid))
+		var d: float = absf(wp.z - _ride_world.z)
+		if d < best:
+			best = d
+			var sx: float = -2.4 if str(b.side) == "left" else 2.4
+			out = Vector3(wp.x + sx, cp.y + 1.05, wp.z)
 	_riding = false
 	_release()
 	if player != null and player.has_method("teleport"):
-		player.teleport(Vector3(cp.x - 2.4, cp.y + 1.05, cp.z))
+		player.teleport(out)
 
 func _update_gates() -> void:
 	if crossing == null or _gate.is_empty(): return
@@ -650,21 +678,41 @@ func car_world_z(i: int) -> float:
 
 # Selective door operation: a car opens only when it stands at the deck, so a set longer than the platform
 # leaves its off-platform cars shut and the player walks through the gangways.
+func _bay_at_deck(i: int, b: Dictionary) -> bool:
+	if deck.size() != 2: return true
+	if i < 0 or i >= _cars.size(): return false
+	var car := _cars[i] as Node3D
+	var bz: float = car.to_global(Vector3(0.0, 0.0, (float(b.z0) + float(b.z1)) * 0.5)).z
+	return bz > float(deck[0]) and bz < float(deck[1])
+
+func bay_at_deck(i: int, bay_i: int) -> bool:
+	if i < 0 or i >= _bays.size() or bay_i < 0 or bay_i >= _bays[i].size(): return false
+	return _bay_at_deck(i, _bays[i][bay_i])
+
 func car_at_deck(i: int) -> bool:
 	if deck.size() != 2: return true
 	var c: float = car_world_z(i)
 	if c > float(deck[0]) and c < float(deck[1]): return true
 	# a car half at the platform keeps a door beside the deck: open it rather than locking the rider in
 	if i < _bays.size() and i < _cars.size():
-		var car := _cars[i] as Node3D
 		for b in _bays[i]:
-			var bz: float = car.to_global(Vector3(0.0, 0.0, (float(b.z0) + float(b.z1)) * 0.5)).z
-			if bz > float(deck[0]) and bz < float(deck[1]): return true
+			if _bay_at_deck(i, b): return true
 	return false
 
+# A bay opens only when that bay itself stands over the platform. A car whose one bay is at the deck does not
+# open the other three: on a 65 m set at a 36 m platform those hang over the track bed, and stepping out of one
+# drops the rider past the hall floor.
 func _set_doors(open: bool) -> void:
+	while bay_open.size() < car_doors.size(): bay_open.append([])
 	for i in car_doors.size():
-		car_doors[i] = open and car_at_deck(i)
+		var bays: Array = _bays[i] if i < _bays.size() else []
+		var flags: Array = []
+		for b in bays:
+			flags.append(open and _bay_at_deck(i, b))
+		bay_open[i] = flags
+		car_doors[i] = false
+		for f in flags:
+			if bool(f): car_doors[i] = true
 	doors_open = false
 	for v in car_doors:
 		if v: doors_open = true
