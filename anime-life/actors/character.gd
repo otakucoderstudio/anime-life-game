@@ -11,6 +11,25 @@ var current := ""
 var wave_left := 0.0
 var dancing := ""      # dance clip playing, empty when not dancing
 
+# The same three-band toon ramp the player uses, so a lit player does not stand next to a flat pedestrian.
+const LIT_SHADER := """shader_type spatial;
+render_mode diffuse_toon, specular_disabled, cull_back;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform float band_mid = 0.86;
+uniform float band_low = 0.70;
+void fragment() {
+	vec4 c = texture(albedo_tex, UV);
+	ALBEDO = c.rgb * albedo_color.rgb;
+}
+void light() {
+	float ndl = dot(normalize(NORMAL), normalize(LIGHT));
+	float band = ndl > 0.42 ? 1.0 : (ndl > -0.02 ? band_mid : band_low);
+	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
+}
+"""
+var _lit_sh: Shader
+
 func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	# pick_model lets a caller choose the body (pedestrians use all of them); the player keeps the env var
 	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
@@ -26,7 +45,19 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	for n in ["idle", "walk", "run"]:
 		if not ap.has_animation(n): return false
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := mi as MeshInstance3D
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
+			# only opaque surfaces: a cut-out or blended surface keeps the pack's own material
+			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+			if mat.albedo_texture == null: continue
+			if _lit_sh == null: _lit_sh = Shader.new(); _lit_sh.code = LIT_SHADER
+			var sm := ShaderMaterial.new(); sm.shader = _lit_sh
+			sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+			sm.set_shader_parameter("albedo_color", mat.albedo_color)
+			m.set_surface_override_material(i, sm)
 	_play("idle")
 	return true
 
