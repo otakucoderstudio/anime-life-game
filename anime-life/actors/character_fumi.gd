@@ -4,6 +4,27 @@ extends Node3D
 const MODEL := "res://assets/models/chars/fumi.glb"
 const BONES := {"legl": "J_Bip_L_UpperLeg", "legr": "J_Bip_R_UpperLeg", "arml": "J_Bip_L_UpperArm", "armr": "J_Bip_R_UpperArm"}
 const ARM_DOWN := {"arml": 1.35, "armr": -1.35}
+# One hair colour for the whole head. The pack tints the front strands beige and the back hair and one side strand
+# purple (0.73, 0.52, 0.85), which reads as a purple patch behind the ears; the hair textures are neutral greyscale, so
+# the albedo colour is the whole hair colour.
+const HAIR_TINT := Color(0.9872, 0.8622, 0.8103)
+# The lash, brow and eyeline cards cut their shape out of the texture's alpha, but the pack ships those as JPEG and a
+# JPEG has no alpha channel, so the whole card drew as one filled polygon. In those textures the empty part of the card
+# is white and the lash is dark, so the alpha is rebuilt from luminance instead.
+const CARD_SHADER := """shader_type spatial;
+render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform float empty = 0.6;
+void fragment() {
+	vec4 c = texture(albedo_tex, UV);
+	ALBEDO = c.rgb * albedo_color.rgb;
+	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	ALPHA = 1.0 - step(empty, lum);
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+}
+"""
+var _card_sh: Shader
 var sk: Skeleton3D
 var idx := {}
 var rest := {}
@@ -34,6 +55,28 @@ func setup(scale_factor: float = 1.12) -> bool:
 				m2.vertex_color_use_as_albedo = false; m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 				m2.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.set_surface_override_material(i, m2)
+			elif rn.find("_HAIR") >= 0:
+				var m4 := mat.duplicate() as BaseMaterial3D
+				m4.albedo_color = HAIR_TINT
+				m.set_surface_override_material(i, m4)
+			elif rn.find("_FACE") >= 0 and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_texture != null:
+				# (a transparent face surface with no texture would sample white, which the card shader reads as "empty" and
+				# would cut the whole card away, so those keep the pack's own material)
+				if _card_sh == null: _card_sh = Shader.new(); _card_sh.code = CARD_SHADER
+				var sm := ShaderMaterial.new(); sm.shader = _card_sh
+				sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+				sm.set_shader_parameter("albedo_color", mat.albedo_color)
+				# the brow strokes are mid-grey while the lash and eyeline are near black, so one threshold for both
+				# either loses the brows or drags the lash card's white background back in
+				sm.set_shader_parameter("empty", 0.92 if rn.find("Brow") >= 0 else 0.6)
+				m.set_surface_override_material(i, sm)
+			elif rn.find("_EYE") >= 0 or rn.find("_FACE") >= 0:
+				# VRoid packs bake a mask into the vertex colours and the eye, lash and brow meshes carry black there, so
+				# with vertex colour as albedo the eyes render as two black holes. Their own texture is the albedo they
+				# want; transparency (iris scissor) is left exactly as the pack set it.
+				var m3 := mat.duplicate() as BaseMaterial3D
+				m3.vertex_color_use_as_albedo = false
+				m.set_surface_override_material(i, m3)
 	_pose(0.0)
 	return true
 
