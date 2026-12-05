@@ -59,7 +59,9 @@ func setup(scale_factor: float = 1.12) -> bool:
 				var m4 := mat.duplicate() as BaseMaterial3D
 				m4.albedo_color = HAIR_TINT
 				m.set_surface_override_material(i, m4)
-			elif rn.find("_FACE") >= 0 and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			elif rn.find("_FACE") >= 0 and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_texture != null:
+				# (a transparent face surface with no texture would sample white, which the card shader reads as "empty" and
+				# would cut the whole card away, so those keep the pack's own material)
 				if _card_sh == null: _card_sh = Shader.new(); _card_sh.code = CARD_SHADER
 				var sm := ShaderMaterial.new(); sm.shader = _card_sh
 				sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
