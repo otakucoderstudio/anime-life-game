@@ -99,6 +99,26 @@ func build(cw: float, ch: float) -> void:
 			var b: Button = h._btn(bb[0], 20, h._accent, Color.WHITE, false); b.position = Vector2(cw * bb[1], ch * 0.5); b.size = Vector2(cw * 0.2, 48 * h._u)
 			var dd: int = bb[2]; b.pressed.connect(func(): music_step(dd, false)); h.content.add_child(b)
 		var pp: Button = h._btn("تشغيل / إيقاف", 14, h._accent.darkened(0.1)); pp.position = Vector2(cw * 0.3, ch * 0.5); pp.size = Vector2(cw * 0.4, 48 * h._u); pp.pressed.connect(music_toggle); h.content.add_child(pp)
+		# progress: a slim bar under the buttons, elapsed / total under it, tap the bar to seek.
+		# It refreshes on a 4 Hz timer, not every frame, so a weak phone pays almost nothing for it.
+		var bar_y: float = ch * 0.5 + 60 * h._u
+		var track: Panel = Panel.new(); track.position = Vector2(10 * h._u, bar_y); track.size = Vector2(cw - 20 * h._u, 10 * h._u)
+		track.add_theme_stylebox_override("panel", h._sb(Color(1, 1, 1, 0.18), 5 * h._u)); h.content.add_child(track)
+		var fill: Panel = Panel.new(); fill.mouse_filter = Control.MOUSE_FILTER_IGNORE; fill.position = Vector2.ZERO; fill.size = Vector2(0, 10 * h._u)
+		fill.add_theme_stylebox_override("panel", h._sb(h._accent, 5 * h._u)); track.add_child(fill)
+		var tlbl: Label = h._lbl(_mmss(0.0) + " / " + _mmss(_length()), 11, Color(1, 1, 1, 0.65), false)
+		tlbl.position = Vector2(0, bar_y + 14 * h._u); tlbl.size = Vector2(cw, 20 * h._u); h.content.add_child(tlbl)
+		var hit: Control = Control.new(); hit.position = Vector2(0, bar_y - 8 * h._u); hit.size = Vector2(cw, 26 * h._u); hit.mouse_filter = Control.MOUSE_FILTER_STOP
+		hit.gui_input.connect(func(ev: InputEvent):
+			var x := -1.0
+			if ev is InputEventMouseButton and ev.pressed: x = ev.position.x
+			elif ev is InputEventScreenTouch and ev.pressed: x = ev.position.x
+			if x >= 0.0: seek_frac(clampf(x / maxf(1.0, cw), 0.0, 1.0))); h.content.add_child(hit)
+		var bar_w: float = cw - 20 * h._u
+		_bar_fill = fill; _bar_lbl = tlbl; _bar_w = bar_w
+		var tmr: Timer = Timer.new(); tmr.wait_time = 0.25; tmr.autostart = true
+		tmr.timeout.connect(func(): _tick_bar(fill, tlbl, bar_w)); h.content.add_child(tmr)
+		_tick_bar(fill, tlbl, bar_w)
 	# bundled tracks: these are the ones nearby players hear (positional, so they fade with distance)
 	var sttl: Label = h._lbl("موسيقى يسمعها من حولك", 13, Color(1, 1, 1, 0.8)); sttl.position = Vector2(0, ch - 236 * h._u); sttl.size = Vector2(cw, 22 * h._u); h.content.add_child(sttl)
 	for i in SHARED.size():
@@ -133,3 +153,29 @@ func _browser(cw: float, ch: float) -> void:
 			var dd: int = bb[2]; pg.pressed.connect(func(): _mus_page += dd; h.open_app("music")); h.content.add_child(pg)
 	var ok: Button = h._btn("اختيار هذا المجلد (%d أغنية)" % nfiles, 13, h._accent.darkened(0.1)); ok.position = Vector2(8 * h._u, ch - 46 * h._u); ok.size = Vector2(cw - 16 * h._u, 40 * h._u)
 	var cur := _mus_browse; ok.pressed.connect(func(): music_choose(cur)); h.content.add_child(ok)
+
+# elapsed / total in the phone player: keeps the last position while stopped, so the bar does not jump back to zero.
+var _pos_hint := 0.0
+var _bar_fill: Panel = null
+var _bar_lbl: Label = null
+var _bar_w := 0.0
+func _length() -> float:
+	if _mus == null or _mus.stream == null: return 0.0
+	return _mus.stream.get_length()
+func _mmss(t: float) -> String:
+	var s := maxi(0, int(t))
+	return "%d:%02d" % [s / 60, s % 60]
+func _tick_bar(fill: Panel, lbl: Label, bar_w: float) -> void:
+	var total := _length()
+	var pos := 0.0
+	if _mus != null:
+		if _mus.playing: pos = _mus.get_playback_position(); _pos_hint = pos
+		else: pos = minf(_pos_hint, total)
+	fill.size = Vector2(bar_w * (clampf(pos / total, 0.0, 1.0) if total > 0.0 else 0.0), fill.size.y)
+	lbl.text = _mmss(pos) + " / " + _mmss(total)
+func seek_frac(f: float) -> void:
+	var total := _length()
+	if _mus == null or total <= 0.0: return
+	var t := total * clampf(f, 0.0, 1.0)
+	_mus.seek(t); _pos_hint = t
+	if _bar_fill != null and is_instance_valid(_bar_fill): _tick_bar(_bar_fill, _bar_lbl, _bar_w)
