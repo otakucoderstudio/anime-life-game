@@ -166,19 +166,21 @@ func _roads() -> void:
 				# Hotaru v3: sidewalk 5.4 m wide, 6.9 to 12.3 m off the centre line, 0.35 m high, with a 0.4 m curb strip at 6.9 m
 				var a0: float = r.at + side * 6.9
 				var a1: float = r.at + side * 12.3
-				var c0: float = r.at + side * 6.9
+				# kerb runs from the asphalt edge (6.5) to 7.3, so no bare ground is left between road and pavement,
+				# and stands 2 cm proud of the 0.35 m walking surface instead of 15 cm
+				var c0: float = r.at + side * 6.5
 				var c1: float = r.at + side * 7.3
 				if r.axis == "z":
 					for fr in _lot_free(minf(a0, a1), maxf(a0, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _walk_cut(walk, fr[0], fr[1], fr[2], fr[3])
-					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, Color(0.72, 0.70, 0.68))
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
 				else:
 					for fr in _lot_free(s.x, s.y, minf(a0, a1), maxf(a0, a1)):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05:
 							_box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.35, Color(0.80, 0.76, 0.72))
 							_walk_body(fr[0], fr[1], fr[2], fr[3])
-					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.5, Color(0.72, 0.70, 0.68))
+					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, Color(0.72, 0.70, 0.68))
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
 		# dashed centre line, skipped inside junctions
 		var run := _cut(sp.x, sp.y, holes)
