@@ -35,7 +35,7 @@ const InteriorScript := preload("res://world/interior.gd")
 # cast anything; measured at the mall viewpoint, 120 m costs +2 draw calls and +8% primitives there, while raising
 # it for the whole map costs +26 draw calls and +29% primitives downtown. Set SHADOW_EAST_DIST to 0 to switch off.
 const SHADOW_EAST_X := 100.0
-const SHADOW_EAST_DIST := 120.0
+const SHADOW_EAST_DIST := 60.0
 # The second consist runs the S1 service down in the dip tunnel and is out of sight from most of the map, but GL
 # Compatibility has no occlusion culling, so it was still drawing 22 calls from the south alleys 144 m away. Hide it
 # past this distance, measured to the nearest point of the set. 0 = off.
@@ -43,10 +43,12 @@ const SECOND_CONSIST_CULL_M := 140.0
 # Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
 func _apply_look() -> void:
 	var c: Dictionary = Quality.cfg()
-	_shadow_core = float(c.get("shadow_dist", 40.0))
+	_shadow_core = float(c.get("shadow_dist", 26.0))
 	sun.directional_shadow_max_distance = _shadow_core
 	_shadow_now = -1.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# One tight box around the player on every tier a phone can reach; Ultra keeps its four splits because it has the
+	# atlas and the draw budget for a long reach, and nothing below it can afford four passes over the street.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
 	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
@@ -75,9 +77,14 @@ func _ready():
 	sun.rotation_degrees = Vector3(-55, 30, 0)
 	sun.light_energy = 0.6
 	sun.shadow_enabled = Quality.cfg().shadows
-	sun.shadow_bias = 16.0            # high bias on purpose: the train's lining and cab partition are nearly edge-on to the
-	sun.shadow_normal_bias = 20.0    # sun and pick up shadow acne at the default 0.1 / 2.0 (a white sawtooth fringe)
-	sun.directional_shadow_max_distance = 40.0
+	# One orthogonal map, sized to the player, not a cascade. The bias that used to be needed (16 / 20, for the train's
+	# lining) was measured against a 40 m box spread over two splits; a single 26 m box puts the same atlas over a
+	# quarter of the area, so the depth precision is there and the bias can come back down to where contact shadows
+	# survive. Checked on the road at the crossing and on the train, no acne at 0.12 / 1.6.
+	sun.shadow_bias = 0.12
+	sun.shadow_normal_bias = 1.6
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 26.0
 	add_child(sun)
 	var d := Builder.new()
 	d.name = "District"

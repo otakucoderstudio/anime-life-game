@@ -109,7 +109,9 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	_read_authored(ps.resource_path if ps != null else "", inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# A character is the one thing the player looks at all day, and a body with no shadow under it reads as a
+		# sticker on the road. Casting costs one more draw per body into the shadow pass, inside a 26 m box.
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if m.mesh == null: continue
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
