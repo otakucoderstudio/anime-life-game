@@ -571,8 +571,9 @@ func _onsen() -> void:
 			var sz := aabb.size; if int(o[3]) % 180 == 90: sz = Vector3(sz.z, sz.y, sz.x)
 			bs.size = sz; cs.shape = bs; body.position = Vector3(o[1], sz.y / 2.0, o[2]) + Basis(Vector3.UP, deg_to_rad(float(o[3]))) * Vector3(aabb.get_center().x, 0, aabb.get_center().z); body.add_child(cs); add_child(body)
 
-# Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset, thin colliders on poles, lights and trees.
+# Hotaru street props (placement CSV v6, rows validated against roads, lots and zones): one MultiMesh per asset (plain nodes for the ten bins and bollards, see PLAIN), thin colliders on poles, lights and trees.
 const PROP_R := {"prop_streetlight": 0.25, "prop_utility_pole": 0.3, "tree_zelkova": 0.35, "tree_sakura": 0.35, "prop_traffic_light": 0.25, "prop_bus_stop": 0.3}
+const PLAIN := ["prop_trash_bin", "prop_bollard"]   # ten instances total: plain nodes, no MultiMesh
 const BAKE := ["prop_cone", "prop_manhole", "prop_bicycle"]   # sparse small props: baked into ONE mesh (1 draw) instead of one MultiMesh each
 const TREE_MIN := 1.2
 const TREE_MAX := 1.7
@@ -597,6 +598,24 @@ func _props() -> void:
 			for r in l:
 				bake.append_from(pm.mesh, 0, Transform3D(Basis(Vector3.UP, deg_to_rad(r[4])) * Basis(Vector3.RIGHT, deg_to_rad(float(r[5])) if r.size() > 5 else 0.0), Vector3(r[1], r[2], r[3]))); bake_n += 1   # optional r[5]: kickstand lean about the bike long axis (X), degrees
 			pm.free(); continue
+		# Ten pavement props (bins, bollards) draw as plain nodes rather than a MultiMesh. A MultiMesh earns its
+		# keep at hundreds of instances; at ten it saves nothing measurable, and the container built here for
+		# these two assets drew nothing on screen while a freshly built one on the same node drew fine. Plain
+		# nodes remove the whole class of problem. When these props are in the hundreds, bring the MultiMesh
+		# back deliberately, with a profile behind it.
+		if PLAIN.has(a):
+			for i in l.size():
+				var r: Array = l[i]
+				var mi := MeshInstance3D.new()
+				mi.mesh = pm.mesh
+				mi.position = Vector3(r[1], r[2], r[3])
+				mi.rotation_degrees.y = float(r[4])
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.name = "Props_%s_%d" % [a, i]
+				add_child(mi)
+				stats.models += 1
+			pm.free()
+			continue
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pm.mesh; mm.instance_count = l.size()
 		for i in l.size():
 			var r: Array = l[i]
