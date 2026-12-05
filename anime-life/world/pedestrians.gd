@@ -1,4 +1,19 @@
 extends Node3D
+# BEFORE YOU MAKE ANYTHING HIT A PEDESTRIAN, THREE FACTS:
+# 1. A pedestrian is a plain Node3D path follower with no collider, and a traffic car has no collider either, so no
+#    physics engine will ever report this contact. A hit has to be a geometric overlap test run every physics tick.
+# 2. Anything built that way is CLIENT-VISUAL ONLY. net_play.gd syncs players, the train and driven cars; it does not
+#    sync pedestrians, traffic or props. A body knocked over in one player's game is not knocked over in anyone else's.
+# 3. The player on foot and the player's own driven car are separate sources from the traffic cars (car_drive.gd has
+#    its own speed). Any hit test should take ONE list of sources and use it for both the pedestrian and the prop
+#    tests, or the two mechanics will disagree about who counts.
+# Measured car footprints, half length along z and half width along x, from each model's mesh bounds at head 0ccb24f.
+# These are bounding boxes, so they include the mirrors. Use the LENGTH as measured and the WIDTH minus 5 cm, which is
+# the mirror allowance: a hit should fire when a body reaches the bodywork, not when it reaches a wing mirror. That is a
+# judgement call, not a measurement, so it is written down here rather than rediscovered.
+#   car_taxi 2.45 x 0.98 | car_hatch 2.03 x 1.15 | car_suv 2.43 x 1.08 | car_kei_van 1.92 x 0.83
+#   van_micro 2.68 x 1.09 | truck_pickup 2.79 x 1.07 | emerg_police 2.47 x 1.00 | truck_box 3.36 x 1.35
+#   emerg_ambulance 3.10 x 1.12 | emerg_firetruck 4.12 x 1.38 | bus_city v11 5.84 x 1.76 | bus_city old 5.51 x 1.41
 # A handful of people on the Main Street pavements, so the street is not empty. Not a crowd and not AI: each one walks
 # a fixed path at a fixed speed, turns to face the way it is going, and turns round at the end of its path.
 # Main Street (data/district.json, axis z at x 0) has its pavement 6.9 to 12.3 m off the centre line at 0.35 m high,
