@@ -11,8 +11,9 @@ var current := ""
 var wave_left := 0.0
 var dancing := ""      # dance clip playing, empty when not dancing
 
-func setup(_scale_factor: float = 1.0) -> bool:
-	var which := OS.get_environment("AL_PLAYER")   # default hero v3; v5 and v3 stay selectable for tests
+func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
+	# pick_model lets a caller choose the body (pedestrians use all of them); the player keeps the env var
+	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
 	var ps = load(MALE_V5 if which == "v5" else (MALE if which == "v3" else HERO))
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
