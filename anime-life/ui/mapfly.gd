@@ -220,6 +220,9 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 
 func _set_fly(on: bool) -> void:
 	if player == null: return
+	# inside a room the Fly button would take the player out through the walls while the interior state stays on
+	# (district hidden, fog off, door prompts still in the room 300 m away): refuse, so the room stays a room
+	if on and bool(player.get("indoor")): return
 	player.set_fly(on)
 	flybtn.visible = on; upbtn.visible = on; dnbtn.visible = on
 	if not on: up_held = false; dn_held = false
@@ -244,6 +247,7 @@ func _map_input(e: InputEvent) -> void:
 func _teleport_to(id: int) -> void:
 	var net := _net()
 	if net == null or not net.avatars.has(id) or player == null: return
+	if bool(player.get("indoor")): return   # same reason: the map must not move the player out of a room
 	var a: Node3D = net.avatars[id]
 	if a == null or not is_instance_valid(a): return
 	var p: Vector3 = a.global_position + Vector3(1.4, 0.1, 1.4)
