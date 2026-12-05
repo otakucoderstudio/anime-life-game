@@ -111,7 +111,7 @@ func _ground(d: Dictionary) -> void:
 		cs.position = Vector3((fr[0] + fr[1]) / 2.0, 0, (fr[2] + fr[3]) / 2.0); body.add_child(cs)
 	# invisible sea wall, open where the pier (x -84..-76, z -267..-185) crosses it, plus a stop at the pier's far end
 	var wall := StaticBody3D.new(); wall.name = "SeaWall"; add_child(wall)
-	for seg in [[ex.x[0], -84.0, -197.0, 2.0], [-76.0, ex.x[1], -197.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
+	for seg in [[ex.x[0], -84.0, -190.0, 2.0], [-76.0, ex.x[1], -190.0, 2.0], [-84.0, -76.0, -267.0, 2.0]]:
 		var wc := CollisionShape3D.new(); var wb := BoxShape3D.new(); wb.size = Vector3(seg[1] - seg[0], 6, seg[3]); wc.shape = wb
 		wc.position = Vector3((seg[0] + seg[1]) / 2.0, 3, seg[2]); wall.add_child(wc)
 

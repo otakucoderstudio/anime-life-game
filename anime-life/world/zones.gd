@@ -21,6 +21,8 @@ func build() -> void:
 	for k in ["west", "east"]:   # beach on the north shore, sea beyond
 		var r: Array = zones[k]
 		_flat("Beach_" + String(k), r[0], r[1], -190.0, -184.0, -0.03, sm)
+		var bc := CollisionShape3D.new(); var bbs := BoxShape3D.new(); bbs.size = Vector3(r[1] - r[0], 1.0, 6.0); bc.shape = bbs
+		bc.position = Vector3((r[0] + r[1]) / 2.0, 0.02, -187.0); body.add_child(bc)   # solid sand: the beach strip was drawn but had no floor
 		_flat("SeaBed_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -3.0, sm)
 		_flat("Sea_" + String(k), r[0] - 60.0 if k == "west" else r[0], r[1] if k == "west" else r[1] + 60.0, -250.0, -190.0, -0.35, wm)
 	_highway()
@@ -71,6 +73,8 @@ func _perimeter() -> void:
 	var specs := [
 		[(x0 + x1) / 2.0, z1 + t / 2.0, x1 - x0 + 2 * t, t], [x0 - t / 2.0, (z0 + z1) / 2.0, t, z1 - z0 + 2 * t], [x1 + t / 2.0, (z0 + z1) / 2.0, t, z1 - z0 + 2 * t],
 		[(x0 + -340.0) / 2.0, -197.0, -340.0 - x0, 2.0], [(450.0 + x1) / 2.0, -197.0, x1 - 450.0, 2.0],   # sea walls west and east
+		[(zones["west"][0] + zones["west"][1]) / 2.0, -190.0, zones["west"][1] - zones["west"][0], 2.0],   # stop at the water's edge on the zone beaches
+		[(zones["east"][0] + zones["east"][1]) / 2.0, -190.0, zones["east"][1] - zones["east"][0], 2.0],
 	]
 	for s in specs:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(s[2], hh, s[3]); cs.shape = bs
