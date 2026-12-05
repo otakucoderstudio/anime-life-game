@@ -16,11 +16,15 @@ const LIT_SHADER := """shader_type spatial;
 render_mode diffuse_toon, specular_disabled, cull_back;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform bool has_tex = true;
+uniform bool use_vcol = false;
 uniform float band_mid = 0.86;
 uniform float band_low = 0.70;
 void fragment() {
-	vec4 c = texture(albedo_tex, UV);
-	ALBEDO = c.rgb * albedo_color.rgb;
+	vec3 a = albedo_color.rgb;
+	if (has_tex) a *= texture(albedo_tex, UV).rgb;
+	if (use_vcol) a *= COLOR.rgb;
+	ALBEDO = a;
 }
 void light() {
 	float ndl = dot(normalize(NORMAL), normalize(LIGHT));
@@ -52,10 +56,15 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
 			# only opaque surfaces: a cut-out or blended surface keeps the pack's own material
 			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
-			if mat.albedo_texture == null: continue
+			# v5 and v3 carry no texture at all and paint the body from the vertex colours, so a surface is
+			# paintable if it has either
+			var has_tex := mat.albedo_texture != null
+			if not has_tex and not mat.vertex_color_use_as_albedo: continue
 			if _lit_sh == null: _lit_sh = Shader.new(); _lit_sh.code = LIT_SHADER
 			var sm := ShaderMaterial.new(); sm.shader = _lit_sh
-			sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+			if has_tex: sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+			sm.set_shader_parameter("has_tex", has_tex)
+			sm.set_shader_parameter("use_vcol", not has_tex and mat.vertex_color_use_as_albedo)
 			sm.set_shader_parameter("albedo_color", mat.albedo_color)
 			m.set_surface_override_material(i, sm)
 	_play("idle")
