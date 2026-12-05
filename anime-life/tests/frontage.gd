@@ -11,17 +11,29 @@ func _initialize():
 	print("FR seats ", m.outdoor_seats.size(), " (expect 14 = 6 bus stop + 8 kit)")
 	if m.outdoor_seats.size() != 14: ok = false
 	var sp: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
-	var solid := {"lamp122": [122.0, -46.0], "lamp138": [138.0, -46.0], "lamp154": [154.0, -46.0], "lamp170": [170.0, -46.0],
-		"bench128": [128.0, -48.0], "bench140": [140.0, -48.0], "bench164": [164.0, -48.0], "bollard133": [133.0, -46.2],
-		"bollard151": [151.0, -46.2], "pier139": [139.3, -46.6], "pier152": [152.1, -46.6], "planter124": [124.5, -46.6],
-		"bin137": [137.0, -47.2], "tree126": [126.0, -46.6], "flag131": [131.0, -48.1]}
-	for k in solid:
-		var sh := SphereShape3D.new(); sh.radius = 0.35
+	# every kit piece except portal_sign must have its own collider (main.gd builds one per row of the kit
+	# data). Probe each piece at its own collider centre instead of a hardcoded table, so the check does not
+	# go stale the next time Hotaru moves the kit.
+	var kit = JSON.parse_string(FileAccess.get_file_as_string("res://data/frontage_kit.json"))
+	var body = m.get_node_or_null("FrontageBodies")
+	var shapes := 0
+	if body != null: shapes = body.get_child_count()
+	var want := 0
+	for r in kit:
+		if String(r["piece"]) == "portal_sign": continue
+		want += 1
+	var checked := 0
+	for r in kit:
+		if String(r["piece"]) == "portal_sign": continue
+		var ch: float = minf(float(r["h"]), 1.3)
+		var sh := SphereShape3D.new(); sh.radius = 0.25
 		var q := PhysicsShapeQueryParameters3D.new(); q.shape = sh; q.collision_mask = 1
-		q.transform = Transform3D(Basis(), Vector3(solid[k][0], 0.9, solid[k][1]))
-		var hits: int = sp.intersect_shape(q, 8).size()
-		if hits == 0: print("FR MISSING SOLID ", k); ok = false
-	print("FR solid pieces checked ", solid.size())
+		q.transform = Transform3D(Basis(), Vector3(float(r["x"]), float(r["y"]) + ch * 0.5, float(r["z"])))
+		if sp.intersect_shape(q, 8).is_empty():
+			print("FR MISSING SOLID %s x %.2f z %.2f" % [String(r["piece"]), float(r["x"]), float(r["z"])]); ok = false
+		checked += 1
+	print("FR colliders %d of %d kit pieces, probed %d" % [shapes, want, checked])
+	if shapes != want: ok = false
 	# the walking line through the open way in (142.22..149.78) must stay clear at every depth of the sidewalk.
 	# x 149.0..150.0 is excluded: the mall's own canopy column stands there (not kit geometry).
 	for z in [-45.5, -46.5, -47.5, -48.5]:
