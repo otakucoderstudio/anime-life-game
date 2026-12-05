@@ -127,12 +127,43 @@ func _make_body() -> bool:
 		return false
 	body = ch
 	body.rotation.y = _tp_yaw
+	if contact == null: _make_contact()
 	return true
 
 # Third person applies to walking only: sitting, free flight and the script-driven camera of a vehicle all place the
 # camera themselves, and a body left in shot there would sit inside the seat or inside the driver's own view.
 func _tp_active() -> bool:
 	return third_person and body != null and not sitting and not ctl and not fly
+
+# Contact darkening under the feet. A directional shadow needs a light on the ground to be visible at all, and in
+# shade, under an awning or on a cloudy hour there is none - the character then reads as a cut-out standing on the
+# pavement. A soft dark blob at the sole grounds him everywhere, costs one unshaded quad and needs no depth texture
+# (GL Compatibility has none). It is not a shadow: it does not follow the sun, it is the darkening a body makes on
+# the ground it stands on.
+const CONTACT_SIZE := 0.95
+const CONTACT_ALPHA := 0.42
+var contact: MeshInstance3D = null
+
+func _make_contact() -> void:
+	var q := QuadMesh.new(); q.size = Vector2(CONTACT_SIZE, CONTACT_SIZE)
+	var m := ShaderMaterial.new(); m.shader = Shader.new()
+	m.shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float strength = 0.42;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float d = length(p);
+	ALBEDO = vec3(0.0);
+	ALPHA = smoothstep(1.0, 0.15, d) * strength;
+}
+"""
+	m.set_shader_parameter("strength", CONTACT_ALPHA)
+	contact = MeshInstance3D.new(); contact.name = "ContactBlob"
+	contact.mesh = q; contact.material_override = m
+	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact.rotation_degrees = Vector3(-90, 0, 0)
+	add_child(contact)
 
 func teleport(p: Vector3) -> void:
 	if sitting: _stand_pos = p   # a jump while seated (map teleport): stand up here, not back where the seat was
@@ -160,6 +191,9 @@ func request_jump() -> void:
 	jump_queued = true
 func _physics_process(dt: float) -> void:
 	if body != null: body.visible = _tp_active()
+	if contact != null:
+		contact.global_position = Vector3(global_position.x, global_position.y + 0.02, global_position.z)
+		contact.visible = not sitting and not fly
 	if skip_frames > 0:
 		skip_frames -= 1; return
 	if sitting:
