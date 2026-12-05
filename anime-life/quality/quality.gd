@@ -28,7 +28,12 @@ signal changed
 # needs it without reaching into the world.
 const PEOPLE_LABELS := ["none", "few", "normal", "many"]
 var people := -1
+var perf_overlay := false      # frame time / draws / triangles line on the HUD, off unless he turns it on
 signal people_changed
+
+func perf_pick(on: bool) -> void:
+	perf_overlay = on
+	_save_manual()
 
 func people_pick(n: int) -> void:
 	people = clampi(n, 0, PEOPLE_LABELS.size() - 1)
@@ -81,13 +86,15 @@ func _load_manual() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PROFILE))
 	if d is Dictionary and d.has("people"):
 		people = clampi(int(d["people"]), -1, PEOPLE_LABELS.size() - 1)
+	if d is Dictionary and d.has("perf"):
+		perf_overlay = bool(d["perf"])
 	if d is Dictionary and d.has("tier") and bool(d.get("manual", false)):
 		tier = clampi(int(d["tier"]), 0, TIERS.size() - 1); manual = true
 
 func _save_manual() -> void:
 	var f := FileAccess.open(PROFILE, FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"tier": tier, "manual": manual, "people": people}))
+	f.store_string(JSON.stringify({"tier": tier, "manual": manual, "people": people, "perf": perf_overlay}))
 
 # Frame-rate fallback: an automatic tier that cannot hold FPS_FLOOR for SLOW_S seconds drops one step, twice at
 # most, and never below Economy. A tier the player picked is left alone.

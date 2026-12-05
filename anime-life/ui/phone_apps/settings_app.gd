@@ -40,4 +40,14 @@ func build(h, cw: float, ch: float) -> void:
 			var cur: int = Quality.people if Quality.people >= 0 else Quality._people_for_tier()
 			Quality.people_pick((cur + pd + Quality.PEOPLE_LABELS.size()) % Quality.PEOPLE_LABELS.size())
 			prefresh.call()); h.content.add_child(pb)
-	h.WALL.rows(h, cw, 462 * h._u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
+	# the one-line frame line: ms, fps, draws, triangles, tier. Off unless he turns it on.
+	var fl = h._lbl("مؤشر الأداء", 14, Color(1, 1, 1, 0.8)); fl.position = Vector2(0, 462 * h._u); fl.size = Vector2(cw, 24 * h._u); h.content.add_child(fl)
+	var fn = h._lbl("", 16, Color.WHITE, false); fn.position = Vector2(0, 498 * h._u); fn.size = Vector2(cw, 30 * h._u); h.content.add_child(fn)
+	var frefresh := func(): fn.text = "مُفعّل" if Quality.perf_overlay else "مُعطّل"
+	frefresh.call()
+	for d in [-1, 1]:
+		var fb = h._btn(">" if d > 0 else "<", 20, h._accent, Color.WHITE, false); fb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 492 * h._u); fb.size = Vector2(cw * 0.2, 44 * h._u)
+		fb.pressed.connect(func():
+			Quality.perf_pick(not Quality.perf_overlay)
+			frefresh.call()); h.content.add_child(fb)
+	h.WALL.rows(h, cw, 552 * h._u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)

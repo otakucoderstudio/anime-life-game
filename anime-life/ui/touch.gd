@@ -29,6 +29,7 @@ const BTN_D := 120.0    # round action buttons (art is 256 px)
 var _tex := {}
 var btn: Button
 var qbtn: Button
+var perf: Label
 var hint: Label
 var obtn: Button   # "Open" prompt, shown only next to a door
 var obtn2: Button  # second prompt above the first (a bus seat pair: aisle seat and window seat)
@@ -76,6 +77,12 @@ func _ready() -> void:
 		else: slpbtn = hb
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
+	# One line, big enough to read in a photo of the phone: ms, fps, draws, triangles, quality tier. Off by default,
+	# turned on from the settings app; AL_PERF=1 turns it on for a screenshot pass.
+	perf = Label.new(); perf.add_theme_font_size_override("font_size", 40); perf.add_theme_color_override("font_outline_color", Color.BLACK)
+	perf.add_theme_constant_override("outline_size", 10); perf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	perf.size = Vector2(1240, 60); perf.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	perf.position = Vector2(24, 160); perf.visible = false; add_child(perf)
 	obtn = _art_button("btn_interact", BTN_D); obtn.visible = false; obtn.button_down.connect(func(): _open = true); add_child(obtn)
 	obtn2 = _art_button("btn_interact", BTN_D); obtn2.visible = false; obtn2.button_down.connect(func(): _open2 = true); add_child(obtn2)
 	for ob in [obtn, obtn2]:   # the text stays in .text for the game logic and tests; it is drawn by a label beside the icon
@@ -104,6 +111,7 @@ func _layout() -> void:
 	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
 	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)
 	hint.position = Vector2(24, 24)
+	perf.position = Vector2(24, 160); perf.size = Vector2(s.x - 48, 60)
 	obtn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)
 	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
 
@@ -125,10 +133,31 @@ func _art_button(nm: String, d: float) -> Button:
 	b.add_theme_stylebox_override("pressed", p)
 	return b
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_perf_tick(dt)
 	var show: bool = not (drv != null and drv.active) and not (extra != null and extra.full)
 	for b in [sbtn, mbtn, pbtn]: b.visible = show
 	if not show: sprint = false
+
+var _ms := 16.7          # smoothed frame time, ms
+func _perf_tick(dt: float) -> void:
+	if perf == null: return
+	var q := get_node_or_null("/root/Quality")
+	var on: bool = (q != null and q.perf_overlay) or OS.get_environment("AL_PERF") == "1"
+	perf.visible = on
+	if not on: return
+	if dt > 0.0 and dt < 1.0: _ms = lerpf(_ms, dt * 1000.0, 0.08)
+	var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	var tris: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	perf.text = "%.1f ms %d fps | %s draws | %s tris | %s" % [_ms, int(round(1000.0 / maxf(_ms, 0.1))), _thou(draws), _thou(tris), (q.cfg().name if q != null else "?")]
+
+func _thou(n: int) -> String:
+	var s := str(absi(n)); var out := ""
+	var c := 0
+	for i in range(s.length() - 1, -1, -1):
+		out = s[i] + out; c += 1
+		if c % 3 == 0 and i > 0: out = "," + out
+	return out
 
 func _stick_look(on: bool) -> void:
 	base.texture = _t("joystick_base_active" if on else "joystick_base_normal")
