@@ -89,19 +89,32 @@ func _process(dt: float) -> void:
 	note_fps(dt)
 func set_tier(t:int):
 	tier = clampi(t, 0, TIERS.size() - 1)
+	var c := cfg()
 	# GL Compatibility (Godot 4.3) has no 3D resolution scale, so the tier sets the render height through the
 	# viewport stretch: the whole frame is drawn at render_h and scaled up (0 = native resolution).
-	var rh: int = int(TIERS[tier].render_h)
+	var rh: int = int(c.render_h)
 	var win := get_window()
 	if win != null: win.content_scale_size = Vector2i(int(round(rh * 16.0 / 9.0)), rh) if rh > 0 else Vector2i.ZERO
 	var vp := get_viewport()
-	if vp != null: vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(int(TIERS[tier].get("msaa", 0)), Viewport.MSAA_DISABLED)
-	var ss: int = int(TIERS[tier].get("shadow_size", 2048))
+	if vp != null: vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(int(c.get("msaa", 0)), Viewport.MSAA_DISABLED)
+	var ss: int = int(c.get("shadow_size", 2048))
 	RenderingServer.directional_shadow_atlas_set_size(ss, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(int(TIERS[tier].get("soft", 2)) as RenderingServer.ShadowQuality)
+	RenderingServer.directional_soft_shadow_filter_set_quality(int(c.get("soft", 2)) as RenderingServer.ShadowQuality)
 	changed.emit()
+# High on a phone: the same look, at a phone's cost. Shadows, outlines and full water stay; the frame is drawn at
+# 720p, which for a 720x1600 phone in landscape is its own pixel count (1600x720), so this is not an upscale; and the
+# moving traffic is cut to what the Honor X6c holds. Desktop High is untouched: native resolution, 10 cars, 14 NPCs.
+# AL_MOBILE lets a desktop test walk the phone path, the same way AL_TIER pins a tier.
+const MOB_HIGH := {"render_h": 720, "cars": 6, "npcs": 8}
+func is_mobile() -> bool:
+	return OS.has_feature("mobile") or OS.get_environment("AL_MOBILE") == "1"
 func cfg() -> Dictionary:
-	return TIERS[tier]
+	var c: Dictionary = TIERS[tier]
+	if tier == 2 and is_mobile():
+		var m := c.duplicate()
+		for k in MOB_HIGH: m[k] = MOB_HIGH[k]
+		return m
+	return c
 
 # Debug labels: the red "PLACEHOLDER: <area>" signs the far field and the generated interiors put in the world while
 # the real content is missing. They are for my own desktop passes only. Nothing sets AL_PLACEHOLDERS on a phone, so a
