@@ -69,6 +69,7 @@ func _ready():
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 func teleport(p: Vector3) -> void:
+	if sitting: _stand_pos = p   # a jump while seated (map teleport): stand up here, not back where the seat was
 	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0
 # Carried by the vehicle the player rides in (the train adds its own motion every frame). The body is moved
 # without clearing the walk state: teleport() zeroes the input and skips two physics steps, which froze the
@@ -79,6 +80,7 @@ func carry(d: Vector3) -> void:
 	cam.global_position += d
 	_safe = global_position
 	_safe_old = global_position
+	if sitting: _stand_pos += d   # stand up where the seat is now, not where it was when we sat down (a moving train)
 
 func set_fly(on: bool) -> void:
 	fly = on
