@@ -23,6 +23,24 @@ var _fps_t := 0.0
 var _fps_n := 0
 signal changed
 
+# How many people the street shows. -1 follows the quality tier; 0 to 3 is the player's own pick, which wins over the
+# tier and is what the settings screen changes. Kept here because it is a cost knob and because the phone settings app
+# needs it without reaching into the world.
+const PEOPLE_LABELS := ["none", "few", "normal", "many"]
+var people := -1
+signal people_changed
+
+func people_pick(n: int) -> void:
+	people = clampi(n, 0, PEOPLE_LABELS.size() - 1)
+	_save_manual()
+	people_changed.emit()
+
+func people_label() -> String:
+	return "auto (%s)" % PEOPLE_LABELS[_people_for_tier()] if people < 0 else PEOPLE_LABELS[people]
+
+func _people_for_tier() -> int:
+	return clampi(tier, 0, PEOPLE_LABELS.size() - 1)
+
 func _ready():
 	_load_manual()
 	var t := OS.get_environment("AL_TIER")
@@ -61,13 +79,15 @@ func pick(t: int) -> void:
 func _load_manual() -> void:
 	if not FileAccess.file_exists(PROFILE): return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PROFILE))
+	if d is Dictionary and d.has("people"):
+		people = clampi(int(d["people"]), -1, PEOPLE_LABELS.size() - 1)
 	if d is Dictionary and d.has("tier") and bool(d.get("manual", false)):
 		tier = clampi(int(d["tier"]), 0, TIERS.size() - 1); manual = true
 
 func _save_manual() -> void:
 	var f := FileAccess.open(PROFILE, FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"tier": tier, "manual": manual}))
+	f.store_string(JSON.stringify({"tier": tier, "manual": manual, "people": people}))
 
 # Frame-rate fallback: an automatic tier that cannot hold FPS_FLOOR for SLOW_S seconds drops one step, twice at
 # most, and never below Economy. A tier the player picked is left alone.

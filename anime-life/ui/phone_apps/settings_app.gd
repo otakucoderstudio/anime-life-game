@@ -28,4 +28,16 @@ func build(h, cw: float, ch: float) -> void:
 		var qb = h._btn(">" if d > 0 else "<", 20, h._accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * h._u); qb.size = Vector2(cw * 0.2, 44 * h._u)
 		qb.pressed.connect(func():
 			Quality.pick((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); h.content.add_child(qb)
-	h.WALL.rows(h, cw, 372 * h._u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
+	# people on the street: his own count, which wins over the quality tier
+	var pl = h._lbl("عدد الناس", 14, Color(1, 1, 1, 0.8)); pl.position = Vector2(0, 372 * h._u); pl.size = Vector2(cw, 24 * h._u); h.content.add_child(pl)
+	var pn = h._lbl("", 16, Color.WHITE, false); pn.position = Vector2(0, 408 * h._u); pn.size = Vector2(cw, 30 * h._u); h.content.add_child(pn)
+	var prefresh := func(): pn.text = Quality.people_label()
+	prefresh.call()
+	for d in [-1, 1]:
+		var pb = h._btn(">" if d > 0 else "<", 20, h._accent, Color.WHITE, false); pb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 402 * h._u); pb.size = Vector2(cw * 0.2, 44 * h._u)
+		var pd: int = d
+		pb.pressed.connect(func():
+			var cur: int = Quality.people if Quality.people >= 0 else Quality._people_for_tier()
+			Quality.people_pick((cur + pd + Quality.PEOPLE_LABELS.size()) % Quality.PEOPLE_LABELS.size())
+			prefresh.call()); h.content.add_child(pb)
+	h.WALL.rows(h, cw, 462 * h._u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
