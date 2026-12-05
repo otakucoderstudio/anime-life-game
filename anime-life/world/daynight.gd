@@ -7,6 +7,16 @@ const SUN_SCALE := 0.4
 const AMB_SCALE := 0.45
 # Night palette. Hotaru's keyframes are a cool blue moonlit night; the street lamps are sodium amber, so the ambient
 # and the fog are pulled toward warm at night while the moon light itself stays cool. Day and dusk are untouched.
+# The street runs along Z, so a sun near 0 or 180 degrees of azimuth lights it down its length. The keys were built
+# with the sun crossing the street at dawn and dusk, and below about 22 degrees of elevation the buildings on the sun
+# side put the whole road in shade: at 07:00 and 17:30 there is no direct sun on the road, so the player casts no
+# shadow there no matter what the shadow map does (measured: near road 59.0 at 10/15/20 degrees, 92.0 at 25).
+# One constant shift of the whole azimuth curve puts 07:00 at -22.5 and 17:30 at -180, so the sun rises at one end of
+# the street and sets at the other and the road is lit at both. THE VALUE IS SET BY THE DUSK KEY, NOT THE DAWN ONE:
+# 17:30 is only 10.2 degrees up and tolerates almost no off-axis error - an offset of -75 lights 07:00 and loses the
+# entire evening (near road unchanged at 51.8). If the dusk keyframe's elevation ever changes, re-derive this, do not
+# keep it.
+const AZIMUTH_OFFSET := -97.5
 const NIGHT_AMBIENT := Color(0.19, 0.13, 0.10)
 const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
@@ -97,6 +107,7 @@ func apply() -> void:
 	var sun: DirectionalLight3D = main.sun; var env: Environment = main.env
 	var rot := Vector3()
 	for k in 3: rot[k] = rad_to_deg(lerp_angle(deg_to_rad(float(a[1][k])), deg_to_rad(float(b[1][k])), t))
+	rot.y += AZIMUTH_OFFSET
 	sun.rotation_degrees = rot
 	sun.light_color = _col(a[2], b[2], t)
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
