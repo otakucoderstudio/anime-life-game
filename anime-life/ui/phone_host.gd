@@ -357,34 +357,6 @@ func _map(cw: float, ch: float) -> void:
 	_title("الخريطة", cw)
 	if mapfly != null: mapfly.build_in(content, Vector2(cw, ch), _u, _accent, _font, close)
 
-func _settings(cw: float, ch: float) -> void:
-	if _wp_browse != "": WALL.browser(self, cw, ch); return
-	_title("الإعدادات", cw)
-	var n := _lbl("شكل الهاتف", 14, Color(1, 1, 1, 0.8)); n.position = Vector2(0, 60 * _u); n.size = Vector2(cw, 24 * _u); content.add_child(n)
-	var nm := _lbl(look_name(), 16, Color.WHITE, false); nm.position = Vector2(0, 100 * _u); nm.size = Vector2(cw, 30 * _u); content.add_child(nm)
-	for d in [-1, 1]:
-		var b := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); b.position = Vector2(cw * (0.7 if d > 0 else 0.1), 140 * _u); b.size = Vector2(cw * 0.2, 44 * _u)
-		b.pressed.connect(func():
-			if _looks.size() == 0: return
-			_li = (_li + d + _looks.size()) % _looks.size(); _apply_look(); _layout()
-			_app = "settings"; open_app("settings")); content.add_child(b)
-
-	# graphics quality: the same tiers as the Quality button (Economy, Balanced, High), now inside the phone
-	var ql := _lbl("جودة الرسوم", 14, Color(1, 1, 1, 0.8)); ql.position = Vector2(0, 214 * _u); ql.size = Vector2(cw, 24 * _u); content.add_child(ql)
-	var qn := _lbl("", 16, Color.WHITE, false); qn.position = Vector2(0, 250 * _u); qn.size = Vector2(cw, 30 * _u); content.add_child(qn)
-	var qd := _lbl("", 11, Color(1, 1, 1, 0.7), false); qd.position = Vector2(8 * _u, 296 * _u); qd.size = Vector2(cw - 16 * _u, 60 * _u); qd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(qd)
-	var refresh := func():
-		var c: Dictionary = Quality.cfg()
-		qn.text = String(c.name)
-		qd.text = "Shadows %s | View %d m | Outline %s | Resolution %s" % ["on" if c.shadows else "off", int(c.draw_dist), "on" if c.outline else "off", ("%dp" % int(c.render_h)) if int(c.render_h) > 0 else "native"]
-		if int(c.get("msaa", 0)) > 0: qd.text += " | MSAA %dx| Shadow map %d" % [int(c.msaa), int(c.get("shadow_size", 2048))]
-	refresh.call()
-	for d in [-1, 1]:
-		var qb := _btn(">" if d > 0 else "<", 20, _accent, Color.WHITE, false); qb.position = Vector2(cw * (0.7 if d > 0 else 0.1), 244 * _u); qb.size = Vector2(cw * 0.2, 44 * _u)
-		qb.pressed.connect(func():
-			Quality.pick((Quality.tier + d + Quality.CYCLE) % Quality.CYCLE); refresh.call()); content.add_child(qb)
-	WALL.rows(self, cw, 372 * _u)   # font size + wallpaper (ui/phone_apps/wallpaper.gd)
-
 # Camera + Gallery apps live in ui/phone_apps/camera.gd; the state they read stays here.
 var _cam_prev: TextureRect = null
 var _photo_gen := 0
@@ -406,173 +378,7 @@ var _net_ip := ""     # address typed in the local play panel; the panel rebuild
 var _net_kb := false  # the in-phone number pad is open
 var _net_fail := false # the panel was already redrawn once for the join failure
 var _net_sig := ""     # what the local play panel last drew, so a request from a friend can redraw it
-func _th_file(a: String) -> String: return "user://chat_%s.json" % a
-func _th_load(a: String) -> Dictionary:
-	if FileAccess.file_exists(_th_file(a)):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(_th_file(a)))
-		if d is Dictionary: return d
-	return {}
-func _th_save(a: String, d: Dictionary) -> void:
-	var f := FileAccess.open(_th_file(a), FileAccess.WRITE)
-	if f != null: f.store_string(JSON.stringify(d))
-func _th_msgs(a: String, t: Array, d: Dictionary) -> Array:
-	if d.has(t[0]): return d[t[0]]
-	return [["them", String(t[2][0])]]
-func reply_thread(a: String, tid: String, opt: int) -> void:
-	for t in THREADS[a]:
-		if t[0] != tid: continue
-		var d := _th_load(a); var m: Array = _th_msgs(a, t, d)
-		m.append(["me", String(t[2][1 + opt])]); m.append(["them", String(t[3][opt % t[3].size()])])
-		d[tid] = m; _th_save(a, d)
-	open_app(a)
-func _threads(a: String, cw: float, ch: float) -> void:
-	if not _th_view.begins_with("chat:"): _title("الرسائل" if a == "messages" else "الدردشة", cw)   # the session views draw their own title
-	var d := _th_load(a)
-	var y := 52.0 * _u
-	if _th_view != "" and not _th_view.begins_with(a + ":"): _th_view = ""
-	if _th_view == "":
-		# players in the session: a quick chat with phrases and emoji, the emoji showing over the sender's head
-		var npr = get_tree().root.find_child("NetPlay", true, false)
-		if a == "chat" and npr != null and npr.on:
-			var last: String = "قل سلام أو إيموجي"
-			if npr.chat_log.size() > 0:
-				var e: Dictionary = npr.chat_log[npr.chat_log.size() - 1]
-				last = "%s: %s" % [npr.player_name(int(e["who"])), String(e["text"])]
-			var sb := _btn("لاعبون في الجلسة (%d)\n%s" % [npr.avatars.size(), last], 13, Color(0.20, 0.42, 0.62)); sb.position = Vector2(10 * _u, y); sb.size = Vector2(cw - 20 * _u, 62 * _u)
-			sb.pressed.connect(func(): _th_view = "chat:net"; open_app("chat")); content.add_child(sb); y += 70 * _u
-		for t in THREADS[a]:
-			var m: Array = _th_msgs(a, t, d)
-			var b := _btn(String(t[1]) + "\n" + String(m[m.size() - 1][1]), 13, Color(1, 1, 1, 0.1)); b.position = Vector2(10 * _u, y); b.size = Vector2(cw - 20 * _u, 62 * _u)
-			var tid: String = t[0]
-			b.pressed.connect(func(): _th_view = a + ":" + tid; open_app(a)); content.add_child(b); y += 70 * _u
-		return
-	var tid2 := _th_view.get_slice(":", 1)
-	if tid2 == "net": _net_chat(cw, ch); return
-	if tid2 == "type": _net_type(cw, ch); return
-	for t in THREADS[a]:
-		if t[0] != tid2: continue
-		var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
-		back.pressed.connect(func(): _th_view = ""; open_app(a)); content.add_child(back)
-		var nl := _lbl(String(t[1]), 15, Color.WHITE); nl.position = Vector2(48 * _u, 8 * _u); nl.size = Vector2(cw - 96 * _u, 30 * _u); content.add_child(nl)
-		var m: Array = _th_msgs(a, t, d)
-		var shown: Array = m.slice(maxi(0, m.size() - 6))
-		var yy := 52.0 * _u
-		for e in shown:
-			var me: bool = e[0] == "me"
-			var bl := _lbl(String(e[1]), 12, Color.WHITE if me else Color(1, 1, 1, 0.92)); bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			var bw := cw * 0.72
-			var pn := Panel.new(); pn.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.2) if me else Color(1, 1, 1, 0.14), 12 * _u))
-			pn.size = Vector2(bw, 42 * _u); pn.position = Vector2(cw - bw - 8 * _u if me else 8 * _u, yy); content.add_child(pn)
-			bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl); yy += 48 * _u
-		var ry := ch - 3 * 40 * _u - 6 * _u
-		for i in 3:
-			var q := _btn(String(t[2][1 + i]), 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u, ry + i * 40 * _u); q.size = Vector2(cw - 20 * _u, 34 * _u)
-			var oi := i; var tt: String = t[0]
-			q.pressed.connect(func(): reply_thread(a, tt, oi)); content.add_child(q)
-
-# Session chat: the players connected right now. Quick phrases and emoji, nothing typed with a keyboard,
-# so it works with one hand. Each line also appears over the sender's head in the world for a few seconds.
-const NET_PHRASES := ["سلام", "تعال هنا", "استنى شوية", "شكرا", "هههه", "يلا نمشي"]
-# free typing on the phone's own keyboard, the same idea as the number pad for the host address:
-# no dependence on the Android IME, which has not been tested on Marwan's phone. Arabic layout, RTL.
-const AR_ROWS := [["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
-	["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
-	["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"]]
 var _say_txt := ""
-const NET_EMOJI := ["grin", "laugh", "heart", "thumbs", "wow", "sad", "wave"]   # Hotaru's coloured set
-func _net_chat(cw: float, ch: float) -> void:
-	var net = get_tree().root.find_child("NetPlay", true, false)
-	_title("لاعبون في الجلسة", cw)
-	var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
-	back.pressed.connect(func(): _th_view = ""; open_app("chat")); content.add_child(back)
-	if net == null or not net.on:
-		var off := _lbl("لست في جلسة. افتح لعب محلي واستضف أو انضم.", 12, Color(1, 1, 1, 0.7)); off.position = Vector2(10 * _u, 52 * _u); off.size = Vector2(cw - 20 * _u, 60 * _u); off.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(off)
-		return
-	var ry: float = ch - 4 * 40 * _u - 6 * _u
-	var log: Array = net.chat_log.slice(maxi(0, net.chat_log.size() - 6))
-	var yy := 52.0 * _u
-	if log.is_empty():
-		var hint := _lbl("لا رسائل بعد. اضغط سلام أو إيموجي، ويظهر فوق رأسك للاعبين.", 12, Color(1, 1, 1, 0.6)); hint.position = Vector2(10 * _u, yy); hint.size = Vector2(cw - 20 * _u, 60 * _u); hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; content.add_child(hint)
-	for e in log:
-		var me: bool = int(e["who"]) == multiplayer.get_unique_id()
-		var txt: String = String(e["text"])
-		var em: String = net.emoji_of(txt)
-		var line: String = txt if me else "%s: %s" % [net.player_name(int(e["who"])), txt]
-		if em != "": line = "" if me else "%s:" % net.player_name(int(e["who"]))
-		var bl := _lbl(line, 12, Color.WHITE if me else Color(1, 1, 1, 0.92)); bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var bw := cw * 0.72
-		var pn := Panel.new(); pn.add_theme_stylebox_override("panel", _sb(_accent.darkened(0.2) if me else Color(1, 1, 1, 0.14), 12 * _u))
-		pn.size = Vector2(bw, 42 * _u); pn.position = Vector2(cw - bw - 8 * _u if me else 8 * _u, yy); content.add_child(pn)
-		bl.position = pn.position + Vector2(6 * _u, 2 * _u); bl.size = Vector2(bw - 12 * _u, 38 * _u); content.add_child(bl)
-		if em != "" and net.emoji_tex.has(em):   # the coloured emoji picture, at text height inside the bubble
-			var tr := TextureRect.new(); tr.texture = net.emoji_tex[em]; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.size = Vector2(34 * _u, 34 * _u); tr.position = pn.position + Vector2(6 * _u, 4 * _u); content.add_child(tr)
-		yy += 48 * _u
-	for i in NET_PHRASES.size():
-		var ph: String = NET_PHRASES[i]
-		var q := _btn(ph, 12, _accent.darkened(0.1)); q.position = Vector2(10 * _u + (i % 2) * ((cw - 20 * _u) * 0.5 + 2 * _u), ry + (i / 2) * 40 * _u); q.size = Vector2((cw - 24 * _u) * 0.5, 34 * _u)
-		q.pressed.connect(func(): net.say(ph); open_app("chat")); content.add_child(q)
-	# free typing: the on-screen keyboard, no system IME needed
-	var tw := _btn("كتابة حرة", 12, Color(1, 1, 1, 0.16)); tw.position = Vector2(cw * 0.5 - (cw * 0.26) * 0.5, ry - 36 * _u); tw.size = Vector2(cw * 0.26, 30 * _u)
-	tw.pressed.connect(func(): _th_view = "chat:type"; open_app("chat")); content.add_child(tw)
-	# shared emotes: both phones see the wave or the dance, so a friend can answer one back
-	var wv := _btn("تلويح", 12, Color(0.48, 0.36, 0.62)); wv.position = Vector2(10 * _u, ry - 36 * _u); wv.size = Vector2(cw * 0.22, 30 * _u)
-	wv.pressed.connect(func(): if net != null: net.emote("wave"); open_app("chat")); content.add_child(wv)
-	var dn := _btn("رقص", 12, Color(0.48, 0.36, 0.62)); dn.position = Vector2(cw - 10 * _u - cw * 0.22, ry - 36 * _u); dn.size = Vector2(cw * 0.22, 30 * _u)
-	dn.pressed.connect(func(): if net != null: net.emote("dance"); open_app("chat")); content.add_child(dn)
-	var ey: float = ry + 3 * 40 * _u + 4 * _u
-	for i in NET_EMOJI.size():
-		var em: String = NET_EMOJI[i]
-		var eb := _btn("", 20, Color(1, 1, 1, 0.12), Color.WHITE, false); eb.position = Vector2(10 * _u + i * ((cw - 20 * _u) / 7.0), ey); eb.size = Vector2((cw - 20 * _u) / 7.0 - 4 * _u, 38 * _u)
-		if net.emoji_tex.has(em):
-			eb.icon = net.emoji_tex[em]; eb.expand_icon = true; eb.add_theme_constant_override("icon_max_width", int(30 * _u))
-		eb.pressed.connect(func(): net.say_emoji(em); open_app("chat")); content.add_child(eb)
-
-# Free typing: the message is written on the phone's own keyboard and sent when the player taps إرسال.
-func _net_type(cw: float, ch: float) -> void:
-	var net = get_tree().root.find_child("NetPlay", true, false)
-	_title("اكتب رسالة", cw)
-	var back := _btn("<", 16, Color(1, 1, 1, 0.12), Color.WHITE, false); back.position = Vector2(8 * _u, 8 * _u); back.size = Vector2(36 * _u, 30 * _u)
-	back.pressed.connect(func(): _th_view = "chat:net"; open_app("chat")); content.add_child(back)
-	# what has been typed so far
-	var box := Panel.new(); box.position = Vector2(10 * _u, 52 * _u); box.size = Vector2(cw - 20 * _u, 56 * _u); box.add_theme_stylebox_override("panel", _sb(Color(1, 1, 1, 0.1), 12 * _u)); content.add_child(box)
-	var shown: String = _say_txt if _say_txt != "" else "اكتب هنا…"
-	var tl := _lbl(shown, 15, Color.WHITE if _say_txt != "" else Color(1, 1, 1, 0.45)); tl.position = Vector2(8 * _u, 4 * _u); tl.size = Vector2(cw - 36 * _u, 48 * _u)
-	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.text_direction = Control.TEXT_DIRECTION_RTL; box.add_child(tl)
-	# the keys: laid out from the bottom up like a real keyboard, so they fit whatever the phone screen height is
-	var kw := (cw - 12 * _u) / 12.0
-	var kh := 44.0 * _u
-	var gap := 6.0 * _u
-	var y := ch - 22 * _u - kh
-	var sd := _btn("إرسال", 16, Color(0.20, 0.55, 0.32)); sd.position = Vector2(cw * 0.12, y); sd.size = Vector2(cw * 0.76, kh + 4 * _u)
-	sd.pressed.connect(func():
-		var t: String = _say_txt.strip_edges()
-		_say_txt = ""
-		if t != "" and net != null: net.say(t)
-		_th_view = "chat:net"; open_app("chat")); content.add_child(sd)
-	y -= kh + gap
-	var sp := _btn("مسافة", 15, Color(1, 1, 1, 0.12)); sp.position = Vector2(cw * 0.12, y); sp.size = Vector2(cw * 0.76, kh)
-	sp.pressed.connect(func(): _type_key(" ")); content.add_child(sp)
-	y -= kh + gap
-	var extra := ["أ", "إ", "آ", "؟", "،", "!", "حذف"]
-	for i in extra.size():
-		var ch3: String = extra[i]
-		var eb := _btn(ch3, 15 if ch3 != "حذف" else 14, Color(0.8, 0.2, 0.25) if ch3 == "حذف" else Color(1, 1, 1, 0.12), Color.WHITE, false)
-		eb.position = Vector2(6 * _u + i * kw, y); eb.size = Vector2(kw - 3, kh)
-		eb.pressed.connect(func(): _type_key(ch3)); content.add_child(eb)
-	for r in range(AR_ROWS.size() - 1, -1, -1):
-		var row: Array = AR_ROWS[r]
-		y -= kh + gap
-		for i in row.size():
-			var ch2: String = String(row[i])
-			var kb := _btn(ch2, 17, Color(1, 1, 1, 0.12), Color.WHITE, false)
-			kb.position = Vector2(6 * _u + i * kw, y); kb.size = Vector2(kw - 3, kh)
-			kb.pressed.connect(func(): _type_key(ch2)); content.add_child(kb)
-
-func _type_key(k: String) -> void:
-	if k == "حذف": _say_txt = _say_txt.substr(0, maxi(0, _say_txt.length() - 1))
-	elif _say_txt.length() < 90: _say_txt += k
-	open_app("chat")
 
 # Calls: contacts (same people as Messages), a fake call screen with a running timer, a saved call log (user://calls.json). Offline, no real calls.
 var _call_with := ""
@@ -601,3 +407,18 @@ func _shell(a: String, cw: float, ch: float) -> void:
 	for p in APPS: if p[0] == a: nm = p[1]
 	_title(nm, cw)
 	var t := _lbl("لا توجد رسائل بعد" if a == "chat" else "قريباً", 18, Color(1, 1, 1, 0.7)); t.position = Vector2(0, ch * 0.4); t.size = Vector2(cw, 40 * _u); content.add_child(t)
+
+# The app builders live in ui/phone_apps/. These are the host-side entry points the dispatcher and the tests use.
+const MSG := preload("res://ui/phone_apps/messages.gd")
+const SESS := preload("res://ui/phone_apps/session_chat.gd")
+const SETA := preload("res://ui/phone_apps/settings_app.gd")
+var msg := MSG.new()
+var sess := SESS.new()
+var seta := SETA.new()
+func _th_load(a: String) -> Dictionary: return msg.load_threads(a)
+func reply_thread(a: String, tid: String, opt: int) -> void: msg.reply(self, a, tid, opt)
+func _threads(a: String, cw: float, ch: float) -> void: msg.build(self, a, cw, ch)
+func _net_chat(cw: float, ch: float) -> void: sess.build(self, cw, ch)
+func _net_type(cw: float, ch: float) -> void: sess.type_page(self, cw, ch)
+func _type_key(k: String) -> void: sess.key(self, k)
+func _settings(cw: float, ch: float) -> void: seta.build(self, cw, ch)
