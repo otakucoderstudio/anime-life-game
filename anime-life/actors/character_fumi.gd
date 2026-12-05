@@ -24,12 +24,48 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
 """
+const LIT_SHADER := """shader_type spatial;
+render_mode diffuse_toon, specular_disabled, cull_disabled, depth_prepass_alpha;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
+uniform bool use_normal = false;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform float band_mid = 0.86;
+uniform float band_low = 0.70;
+uniform float normal_strength = 0.0;
+void fragment() {
+	vec4 c = texture(albedo_tex, UV);
+	ALBEDO = c.rgb * albedo_color.rgb;
+	if (use_normal) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_strength;
+	}
+}
+void light() {
+	float ndl = dot(normalize(NORMAL), normalize(LIGHT));
+	float band = ndl > 0.42 ? 1.0 : (ndl > -0.02 ? band_mid : band_low);
+	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
+}
+"""
+var _lit_sh: Shader
 var _card_sh: Shader
 var sk: Skeleton3D
 var idx := {}
 var rest := {}
 var phase := 0.0
 var amp := 0.0
+
+
+# Lit toon version of a pack material: three bands from the world sun, normal map if the pack ships one.
+func _lit(mat: BaseMaterial3D, tint: Color, vertex_color: bool) -> ShaderMaterial:
+	if _lit_sh == null: _lit_sh = Shader.new(); _lit_sh.code = LIT_SHADER
+	var sm := ShaderMaterial.new(); sm.shader = _lit_sh
+	sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+	sm.set_shader_parameter("albedo_color", tint)
+	if mat.normal_texture != null and mat.normal_enabled:
+		sm.set_shader_parameter("normal_tex", mat.normal_texture)
+		sm.set_shader_parameter("use_normal", true)
+	return sm
 
 func setup(scale_factor: float = 1.12) -> bool:
 	var ps = load(MODEL)
@@ -51,14 +87,9 @@ func setup(scale_factor: float = 1.12) -> bool:
 			if mat == null: continue
 			var rn := mat.resource_name
 			if rn.find("_SKIN") >= 0 or rn.find("_CLOTH") >= 0:
-				var m2 := mat.duplicate() as BaseMaterial3D
-				m2.vertex_color_use_as_albedo = false; m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-				m2.cull_mode = BaseMaterial3D.CULL_DISABLED
-				m.set_surface_override_material(i, m2)
+				m.set_surface_override_material(i, _lit(mat, Color.WHITE, false))
 			elif rn.find("_HAIR") >= 0:
-				var m4 := mat.duplicate() as BaseMaterial3D
-				m4.albedo_color = HAIR_TINT
-				m.set_surface_override_material(i, m4)
+				m.set_surface_override_material(i, _lit(mat, HAIR_TINT, false))
 			elif rn.find("_FACE") >= 0 and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_texture != null:
 				# (a transparent face surface with no texture would sample white, which the card shader reads as "empty" and
 				# would cut the whole card away, so those keep the pack's own material)
