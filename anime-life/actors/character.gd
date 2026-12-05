@@ -149,11 +149,29 @@ const CLIP_AUTHORED_BY_FILE := {
 	"player_male_v3.glb": {"walk": 1.4377},
 	"player_female_v2.glb": {"walk": 1.3385},
 }
-# THE RUNS ARE ABSENT ON PURPOSE. The 18-bone street bodies run with a contact fraction of about 10%, which is
-# the same broken walk we already know about, so neither method is trustworthy on them: ankle separation is
-# invalid below about 40% contact, and planted foot needs a stance window to divide by. They are UNMEASURABLE
-# until the clips are re-keyed, which is a known job. An honest gap beats a third wrong number, so the run falls
-# back to the 5.0 above and nobody should invent a row to fill the space.
+# THE RUNS ARE ABSENT ON PURPOSE, and here is the measurement behind that, so the next person does not have to
+# take it on trust. Measured 2026-12-05, Godot 4.3, GL Compatibility, in the engine, 180 samples per cycle.
+# Contact = the foot within 2 cm of its own lowest point in the cycle. Planted speed = the horizontal ankle travel
+# over a contact window divided by that window's duration. Ankle separation = the maximum horizontal split x 2/T.
+#
+#   model              run T    contact   planted speed   ankle sep   ratio
+#   hanae_v2b          0.4667   38%       4.40 - 4.42     3.29        1.34
+#   ren_v3b            0.4833   37%       4.37 - 4.46     3.30        1.34
+#   daiki_b            0.5500   36-37%    4.35 - 4.48     3.28        1.35
+#   player_hero_v3     0.8333   9-11%     UNMEASURABLE    3.24         -
+#   player_male_v5     0.8333   8-11%     UNMEASURABLE    3.42         -
+#   player_male_v3     0.8333   8-11%     UNMEASURABLE    3.42         -
+#   player_female_v2   0.8333   9-11%     UNMEASURABLE    3.18         -
+#
+# THE FOUR STREET BODIES ARE UNMEASURABLE, NOT UNKNOWN. At 8-11% contact there is barely a stance window to divide
+# by, and the two feet disagree by 25% when you try - 5.22 against 4.18 m/s on hero_v3. That is the broken walk we
+# already know about, and it is fixed by re-keying the clips, not by choosing whichever of those numbers looks
+# better. The run falls back to the 5.0 above and nobody should invent a row to fill the space.
+# THE ANSWER MOVES WITH THE CONTACT DEFINITION, which is why every row carries its fraction. A 2 cm window puts
+# ren_v3b's contact at 37% and its planted speed at 4.4 m/s; Hotaru's own measurement calls contact at 31% and the
+# same travel over 0.15 s reads 5.03-5.08. Neither is wrong - they are the same method with the window drawn in a
+# different place - and the ratio between the methods is the stable part: about 1.34 here, about 1.5 against her
+# figure. So ankle separation reads a quarter to a third low on a run, and that is the number to remember.
 # THE LOCOMOTION CROSSFADE. Every change of clip goes through _play() below, which hands this to
 # AnimationPlayer.play() as the blend time, so idle, walk and run cross-fade into each other in both directions
 # on every clip-driven character, with no per-character tuning.
