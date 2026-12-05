@@ -58,6 +58,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 		if ap.has_animation(n): ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for n in ["idle", "walk", "run"]:
 		if not ap.has_animation(n): return false
+	_read_authored(ps.resource_path if ps != null else "", inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -99,11 +100,89 @@ func stop_dance() -> void:
 	dancing = ""
 	_play("idle")
 
+# Authored ground speed of each locomotion clip in m/s, with that clip's own playback-rate clamp.
+# Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
+# cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.4 covers 0.98-2.24 m/s, run 0.45-1.6
+# on 5.0 covers 2.25-8.0 m/s.
+# HOW THE AUTHORED SPEED IS OBTAINED, so the next person does not repeat a mistake made here: authored
+# speed = step length x cadence, where step is the maximum horizontal ankle separation in the cycle and
+# cadence is 2/T. Stance-travel-per-second is kept only as a cross-check: on a clip with a short stance
+# window it samples the fast bottom of the foot's arc and reports a speed the skeleton cannot produce.
+# THE TABLE STATES WHAT THE ASSETS IN THE GAME CURRENTLY ARE, NOT WHAT THE ART SHOULD BE. The street
+# bodies (player_male_v5, player_male_v3, player_hero_v3_dance, player_female_v2) carry a 1.25 s walk
+# whose geometric authored speed is 1.363 m/s raw and about 1.46 after the 7% ankle-separation bias
+# correction calibrated on Hotaru's own clip, so 1.40 is the fallback. Their pedestrians move at
+# 1.06-1.44 m/s, which lands at 0.757-1.029, inside the clamp with no floor contact. Anything declaring
+# design_speed in its animation extras overrides it, which is how the re-keyed characters (Hanae v2b,
+# Ren v3b, Daiki b) get 1.477 without the table lying about everything else. The run clip takes over at 2.25; only acceleration crosses the band below it.
+# SOURCE OF TRUTH IS THE ASSET: if the loaded model carries authored speeds in its glTF extras
+# ("clip_speeds": {"walk": 1.477, "run": 5.0}) those win, and a disagreement with this table of more
+# than 3% is logged loudly at load. This table is the fallback and the cross-check, not a second truth.
+const CLIP_AUTHORED := {
+	"walk": {"speed": 1.4, "rate_min": 0.7, "rate_max": 1.6},
+	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
+}
+const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
+const IDLE_BELOW := 0.3
+const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
+var clip_authored := {}       # per-instance: table, overridden by whatever the asset declares
+static var _authored_cache := {}   # model path -> {clip: m_per_s}, parsed once per model, not once per spawn
+
+func _read_authored(path: String, inst: Node3D) -> void:
+	clip_authored = {}
+	for k in CLIP_AUTHORED: clip_authored[k] = CLIP_AUTHORED[k].duplicate()
+	var from_asset := {}
+	# 1. Animation-level extras, the native glTF shape and what Hotaru writes:
+	#    animations[i].extras.design_speed = {"clip": "walk", "m_per_s": 1.477273}
+	# Godot's importer does not carry animation extras into the Animation resource (verified: get_meta_list() is
+	# empty on an imported clip that has them), so the GLB's JSON chunk is read directly. In an export that keeps
+	# only the imported scene this read fails and the table below is the fallback.
+	if path != "" and _authored_cache.has(path):
+		from_asset = _authored_cache[path].duplicate()
+	elif path != "" and FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			f.seek(12); var jlen := f.get_32(); f.seek(20)
+			var parsed = JSON.parse_string(f.get_buffer(jlen).get_string_from_utf8())
+			if parsed is Dictionary and parsed.has("animations"):
+				for a in parsed["animations"]:
+					var ex = a.get("extras", null)
+					if ex is Dictionary and ex.has("design_speed"):
+						var d = ex["design_speed"]
+						if d is Dictionary:
+							var cn := str(d.get("clip", a.get("name", "")))
+							if cn != "": from_asset[cn] = float(d.get("m_per_s", 0.0))
+			_authored_cache[path] = from_asset.duplicate()
+	# 2. Model-level extras, the older shape, only for clips the animation extras did not cover.
+	var declared = inst.get_meta("clip_speeds", null)
+	if declared == null: declared = inst.get_meta("clip_speed", null)
+	if declared is Dictionary:
+		for k in declared:
+			if not from_asset.has(str(k)): from_asset[str(k)] = float(declared[k])
+	elif declared != null:
+		push_warning("character.gd: clip_speeds in the asset is not a dictionary, ignoring it")
+	for k in from_asset:
+		if not clip_authored.has(k): continue
+		if OS.is_debug_build():
+			print("character.gd: %s %s authored %.4f m/s from the asset, table says %.4f" % [path.get_file(), k, from_asset[k], float(CLIP_AUTHORED[k]["speed"])])
+		var v: float = from_asset[k]
+		var t := float(CLIP_AUTHORED[k]["speed"])
+		if v <= 0.0:
+			push_warning("character.gd: asset declares %s at %.3f m/s, which is not usable - keeping the table" % [k, v])
+			continue
+		if t > 0.0 and absf(v - t) / t > SPEED_MISMATCH:
+			push_warning("character.gd: asset says %s is authored %.3f m/s, table says %.3f m/s - the asset wins, fix the table or the clip" % [k, v, t])
+		clip_authored[k]["speed"] = v
+
 func animate(speed: float, _dt: float) -> void:
 	if ap == null: return
 	if dancing != "": return
-	if speed > 5.5: _play("run")
-	elif speed > 0.3: _play("walk")
-	else: _play("idle")
-	if speed > 0.3: ap.speed_scale = clampf(speed / 2.5, 0.6, 2.0) if current == "walk" else 1.0
-	else: ap.speed_scale = 1.0
+	var clip := "idle"
+	if speed > RUN_AT: clip = "run"
+	elif speed > IDLE_BELOW: clip = "walk"
+	_play(clip)
+	if clip_authored.has(clip):
+		var a: Dictionary = clip_authored[clip]
+		ap.speed_scale = clampf(speed / float(a["speed"]), float(a["rate_min"]), float(a["rate_max"]))
+	else:
+		ap.speed_scale = 1.0
