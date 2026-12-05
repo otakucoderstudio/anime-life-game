@@ -70,6 +70,12 @@ const TP_PITCH_HI := 0.75
 var third_person := false
 var _tp_yaw := 0.0            # the body's own facing, which follows travel rather than the look direction
 var _tp_clear := TP_DIST      # camera distance actually used last frame, after the wall ray
+var tp_dist := TP_DIST        # how far behind the head the camera wants to sit; set_view_distance() moves it
+# The camera distance is adjustable at runtime on purpose: 2.857 is what shipped and what the strip was judged on, and
+# whether 3.5 or 4.5 reads better on a phone is a question only looking can answer. Quality.cam holds the pick and
+# survives a relaunch; nothing here decides it.
+func set_view_distance(m: float) -> void:
+	tp_dist = clampf(m, 1.5, 8.0)
 const SIT_EYE := 1.15
 const GROUND_EYE := 0.8   # sitting on the ground: eye height
 var _sit_eye := SIT_EYE
@@ -260,15 +266,15 @@ func _solve_third_person(dt: float) -> void:
 	_sync_body(dt)
 	var p := clampf(pitch, TP_PITCH_LO, TP_PITCH_HI)   # the third-person camera stops before it reaches the ground
 	var pivot := Vector3(global_position.x, _cam_y + TP_HEAD, global_position.z)
-	var back: Vector3 = Basis.from_euler(Vector3(p, yaw, 0)) * Vector3(TP_SHOULDER, 0.0, TP_DIST)
+	var back: Vector3 = Basis.from_euler(Vector3(p, yaw, 0)) * Vector3(TP_SHOULDER, 0.0, tp_dist)
 	var want := pivot + back
-	var d := TP_DIST
+	var d := tp_dist
 	# One ray from the head to where the camera wants to be: whatever it hits is a wall, a roof or the ground, and the
 	# camera comes in to just short of it instead of passing through. This is what stops the view leaving the street.
 	var q := PhysicsRayQueryParameters3D.create(pivot, want)
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if not hit.is_empty(): d = clampf(pivot.distance_to(hit.position) - TP_PAD, TP_MIN, TP_DIST)
+	if not hit.is_empty(): d = clampf(pivot.distance_to(hit.position) - TP_PAD, TP_MIN, tp_dist)
 	_tp_clear = d
 	cam.global_position = pivot + back.normalized() * d
 	cam.global_rotation = Vector3(p, yaw, 0)

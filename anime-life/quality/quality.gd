@@ -30,6 +30,25 @@ const PEOPLE_LABELS := ["none", "few", "normal", "many"]
 var people := -1
 var perf_overlay := false      # frame time / draws / triangles line on the HUD, off unless he turns it on
 signal people_changed
+# How far the third-person camera sits behind the player, in metres of the scene he is walking through. 0 is the
+# shipped 2.857. Kept here rather than in player.gd so it survives a relaunch on a phone and can be changed without
+# touching code - the point of it is that he can try 3.5 and 4.5 and say which one he wants.
+# TEMPORARY, AND LABELLED SO: the Cam button that drives this is a test affordance, not a feature. It exists so the
+# distance can be judged on a real phone by the person who has to live with it. A decision is owed once he has
+# picked one - either the choice becomes a settings entry, or the button goes and the number is hardcoded. A game
+# should not ship a camera-distance button unless the game is about cameras. Do not let this quietly become part of
+# the HUD by being left alone.
+const CAM_DISTS := [2.857, 3.5, 4.5, 5.5]
+var cam := 0
+signal cam_changed
+
+func cam_pick(i: int) -> void:
+	cam = clampi(i, 0, CAM_DISTS.size() - 1)
+	_save_manual()
+	cam_changed.emit()
+
+func cam_dist() -> float:
+	return float(CAM_DISTS[clampi(cam, 0, CAM_DISTS.size() - 1)])
 
 func perf_pick(on: bool) -> void:
 	perf_overlay = on
@@ -88,13 +107,15 @@ func _load_manual() -> void:
 		people = clampi(int(d["people"]), -1, PEOPLE_LABELS.size() - 1)
 	if d is Dictionary and d.has("perf"):
 		perf_overlay = bool(d["perf"])
+	if d is Dictionary and d.has("cam"):
+		cam = clampi(int(d["cam"]), 0, CAM_DISTS.size() - 1)
 	if d is Dictionary and d.has("tier") and bool(d.get("manual", false)):
 		tier = clampi(int(d["tier"]), 0, TIERS.size() - 1); manual = true
 
 func _save_manual() -> void:
 	var f := FileAccess.open(PROFILE, FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"tier": tier, "manual": manual, "people": people, "perf": perf_overlay}))
+	f.store_string(JSON.stringify({"tier": tier, "manual": manual, "people": people, "perf": perf_overlay, "cam": cam}))
 
 # Frame-rate fallback: an automatic tier that cannot hold FPS_FLOOR for SLOW_S seconds drops one step, twice at
 # most, and never below Economy. A tier the player picked is left alone.

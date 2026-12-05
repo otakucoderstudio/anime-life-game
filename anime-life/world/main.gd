@@ -189,6 +189,12 @@ func _ready():
 			player.sit_on(berth.pos)
 		_sleep())
 	tc.view_pressed.connect(func(): player.set_third_person(not player.third_person))
+	tc.cam_pressed.connect(func(): Quality.cam_pick((Quality.cam + 1) % Quality.CAM_DISTS.size()))
+	Quality.cam_changed.connect(func():
+		player.set_view_distance(Quality.cam_dist())
+		tc.cbtn.text = "%.1fm" % Quality.cam_dist())
+	player.set_view_distance(Quality.cam_dist())
+	tc.cbtn.text = "%.1fm" % Quality.cam_dist()
 	tc.quality_pressed.connect(func(): Quality.pick((Quality.tier + 1) % Quality.CYCLE))
 	Quality.changed.connect(func():
 		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
@@ -254,7 +260,8 @@ func _physics_process(_dt: float) -> void:
 	var t = player.touch
 	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
 	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere
-	t.vbtn.visible = t.sitbtn.visible; t.vbtn.text = "1st" if player.third_person else "3rd"   # View: the label is the view a tap gives you
+	t.vbtn.visible = t.sitbtn.visible; t.vbtn.text = "1st" if player.third_person else "3rd"
+	t.cbtn.visible = t.vbtn.visible and player.third_person   # only means something in third person   # View: the label is the view a tap gives you
 	_tick_dance()
 	t.sitbtn.text = "Stand" if player.sitting else "Sit"
 	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
