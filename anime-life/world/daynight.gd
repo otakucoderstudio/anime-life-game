@@ -5,6 +5,10 @@ extends Node
 # Energies are scaled to the current daytime look (sun 0.6, ambient 0.45 at noon-ish).
 const SUN_SCALE := 0.4
 const AMB_SCALE := 0.45
+# Night palette. Hotaru's keyframes are a cool blue moonlit night; the street lamps are sodium amber, so the ambient
+# and the fog are pulled toward warm at night while the moon light itself stays cool. Day and dusk are untouched.
+const NIGHT_AMBIENT := Color(0.19, 0.13, 0.10)
+const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
 var hour := 9.0
 var hour_seconds := 60.0   # real seconds per game hour (24 min per day)
@@ -100,5 +104,10 @@ func apply() -> void:
 	var araw := lerpf(float(a[5]), float(b[5]), t)
 	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
 	var fc := _col(a[6], b[6], t)
-	env.fog_light_color = fc; env.background_color = fc
+	var night_w := clampf((0.75 - araw) / 0.45, 0.0, 1.0)   # 0 by day, 1 at night: the ambient key is 0.5 at night
+	if night_w > 0.001:
+		env.ambient_light_color = env.ambient_light_color.lerp(NIGHT_AMBIENT, night_w * 0.85)
+		env.background_color = fc.lerp(NIGHT_FOG, night_w * 0.35)   # the sky keeps most of its blue; only its horizon warms
+		fc = fc.lerp(NIGHT_FOG, night_w * 0.85)
+	env.fog_light_color = fc
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)
