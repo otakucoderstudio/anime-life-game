@@ -7,6 +7,7 @@ const SPEED := 8.0
 const DWELL := 90.0            # Marwan: a 1.5 minute stand at each station, counted down on the board
 const CAR_L := 16.0            # Hotaru v7 body length; the set is built from this and the gap, so a shorter car re-lengths the whole consist
 const CAR_GAP := 0.4            # v7 pitch 16.4 m: a 16.0 m body and a 0.4 m gap
+const GANG_W := 1.10           # gangway doorway width in each end wall, and the floor plate across the coupling
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
@@ -29,6 +30,7 @@ var dir := -1.0       # -1 runs north (toward the hall), +1 runs south
 var dwell := 0.0
 var crossing: Node = null
 var _cars: Array = []
+var _bridges: Array = []      # floor plates across the couplings, one per gap, moved with both cars every frame
 var cars: Array = CONSIST        # override with cfg.consist
 var car_len := CAR_L             # override with cfg.car_len
 var car_gap := CAR_GAP           # override with cfg.car_gap
@@ -104,6 +106,7 @@ func build() -> void:
 	for i in cars.size():
 		_make_car(i, Color(0.87, 0.88, 0.89), i == 0)
 		car_doors.append(false)
+	_make_bridges()
 	_place()
 
 # Doorway openings from Hotaru's anchors: the two leaves of a bay are 0.512 m wide and meet when shut, so the
@@ -143,13 +146,44 @@ func _make_shell(car: Node3D, i: int) -> void:
 			if g.x > cursor: _shell_box(sb, Vector3(x, yc, (cursor + g.x) * 0.5), Vector3(0.10, h, g.x - cursor))
 			cursor = maxf(cursor, g.y)
 		if cursor < ze: _shell_box(sb, Vector3(x, yc, (cursor + ze) * 0.5), Vector3(0.10, h, ze - cursor))
+	# end walls, each with a gangway doorway in the middle: a rider has to be able to walk into the next car
 	for s in [-1.0, 1.0]:
-		_shell_box(sb, Vector3(0.0, yc, s * (car_len * 0.5 - 0.05)), Vector3(2.80, h, 0.10))
+		var ez: float = s * (car_len * 0.5 - 0.05)
+		var side_w: float = (2.80 - GANG_W) * 0.5
+		for sx in [-1.0, 1.0]:
+			_shell_box(sb, Vector3(sx * (GANG_W * 0.5 + side_w * 0.5), yc, ez), Vector3(side_w, h, 0.10))
 
 func _shell_box(body: StaticBody3D, pos: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; cs.position = pos
 	body.add_child(cs)
+
+# One plate per coupling so the gangway is walkable across the 0.4 m gap between two cars. It is a rigid plate that
+# follows the midpoint and the mean heading of the two cars, so it sits level across the coupling on the straight and
+# leans with the set on the curve instead of leaving a hole.
+func _make_bridges() -> void:
+	for i in _cars.size() - 1:
+		var b := StaticBody3D.new(); b.name = "Gangway%d" % i
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+		bs.size = Vector3(GANG_W, 0.12, car_gap + 0.5); cs.shape = bs; cs.position = Vector3(0.0, -0.06, 0.0)
+		b.add_child(cs)
+		var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = bs.size
+		var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.17, 0.18, 0.20)
+		mi.mesh = bm; mi.material_override = mat; mi.position = Vector3(0.0, -0.06, 0.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.add_child(mi)
+		add_child(b); _bridges.append(b)
+
+func _place_bridges() -> void:
+	for i in _bridges.size():
+		if i + 1 >= _cars.size(): break
+		var a: Node3D = _cars[i]
+		var c: Node3D = _cars[i + 1]
+		var pa: Vector3 = a.to_global(Vector3(0.0, 1.10, car_len * 0.5))
+		var pb: Vector3 = c.to_global(Vector3(0.0, 1.10, -car_len * 0.5))
+		var mid: Vector3 = (pa + pb) * 0.5
+		var yaw: float = lerp_angle(a.global_rotation.y, c.global_rotation.y, 0.5)
+		(_bridges[i] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, yaw), mid)
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
@@ -315,10 +349,18 @@ func _place() -> void:
 		# cannot describe the cars behind it
 		var b := Basis.from_euler(Vector3(atan(float(po.slope) * dir), base + float(po.turn), 0.0))
 		c.global_transform = Transform3D(b, (po.p as Vector3) + Vector3(0.0, RAIL_HEAD, 0.0))
+	_place_bridges()
 	var prev := _prev_pos
 	_prev_pos = position
 	_carry_player(prev)
 	_update_gates()
+
+# Hand the rider to the car he just walked into through the gangway, keeping his world position.
+func _switch_car(i: int) -> void:
+	_ride_car = i
+	var c: Node3D = _cars[i]
+	_ride_local = c.to_local(player.global_position)
+	_ride_world = player.global_position
 
 # True when the point (car-local) stands in a door bay whose doors are open on that side, so it can be walked through.
 func _open_bay_at(car_i: int, lp: Vector3) -> bool:
@@ -395,7 +437,19 @@ func _carry_player(_prev: Vector3) -> void:
 		return
 	if not bay_exit:
 		lp.x = clampf(lp.x, -1.06, 1.06)                 # inside the side walls (capsule radius 0.27, wall inner face 1.35)
-	lp.z = clampf(lp.z, -car_len * 0.5 + 0.42, car_len * 0.5 - 0.42)
+	# the gangway doorway: walking through it hands the rider to the neighbouring car instead of stopping at the end.
+	# Inside the doorway the body may stand past the end plane, over the coupling plate, so the hand-over keeps his
+	# world position: he steps across the coupling instead of being pulled back into the saloon and then jumping.
+	if absf(lp.x) < GANG_W * 0.5 - 0.05:
+		if lp.z > car_len * 0.5 + 0.15 and _ride_car + 1 < _cars.size():
+			_switch_car(_ride_car + 1)
+			return
+		if lp.z < -car_len * 0.5 - 0.15 and _ride_car > 0:
+			_switch_car(_ride_car - 1)
+			return
+		lp.z = clampf(lp.z, -car_len * 0.5 - 0.45, car_len * 0.5 + 0.45)
+	else:
+		lp.z = clampf(lp.z, -car_len * 0.5 + 0.42, car_len * 0.5 - 0.42)
 	lp.y = 1.10                         # the car floor surface, 1.10 m above the car origin
 	var fixed: Vector3 = car.to_global(lp)
 	var corr: Vector3 = fixed - player.global_position
@@ -541,7 +595,14 @@ func car_world_z(i: int) -> float:
 func car_at_deck(i: int) -> bool:
 	if deck.size() != 2: return true
 	var c: float = car_world_z(i)
-	return c > float(deck[0]) and c < float(deck[1])
+	if c > float(deck[0]) and c < float(deck[1]): return true
+	# a car half at the platform keeps a door beside the deck: open it rather than locking the rider in
+	if i < _bays.size() and i < _cars.size():
+		var car := _cars[i] as Node3D
+		for b in _bays[i]:
+			var bz: float = car.to_global(Vector3(0.0, 0.0, (float(b.z0) + float(b.z1)) * 0.5)).z
+			if bz > float(deck[0]) and bz < float(deck[1]): return true
+	return false
 
 func _set_doors(open: bool) -> void:
 	for i in car_doors.size():
