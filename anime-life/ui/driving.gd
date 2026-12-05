@@ -76,6 +76,16 @@ func _ready() -> void:
 	fuel_label.visible = false; fuel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(fuel_label)
 	get_viewport().size_changed.connect(_layout); _layout()
 
+# Android: if the app is paused or loses focus while a finger is down the release never arrives, so gas/brake stay latched
+# and the car drives off on its own when the player comes back. Same guard as touch.gd.
+func _notification(what: int) -> void:
+	if not active: return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_held.clear(); _touch.clear(); _wheel_id = -1; _ign_down = 0.0
+		gas = 0.0; brake = 0.0; steer = 0.0; horn = false; wheel_deg = 0.0; ign_t = 0.0
+		if ign_fill != null: ign_fill.visible = false
+		_refresh()
+
 # ---- layout (viewport pixels; the viewport stretch keeps it in step with touch.gd)
 func _place(nm: String, pos: Vector2, d: float) -> void:
 	var r: TextureRect = nodes[nm]; r.position = pos; r.size = Vector2(d, d)
