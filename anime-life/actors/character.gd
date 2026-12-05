@@ -18,6 +18,29 @@ const HERO := "res://assets/models/chars/player_hero_v3_dance.glb"   # Hotaru he
 # 4.4643, so it plays at rate 1.0 and the feet keep up. player_hero_v3 stays the fallback, and the fallback is real -
 # if this file is missing the body is the hero and nothing else changes.
 const REN := "res://assets/models/chars/ren_v7.glb"
+# THE FIVE RESIDENTS (batch D, 2026-12-05). Full 52-bone VRoid rigs built on Hanae_v2b's skeleton with her clips
+# carried unchanged, one mesh each, four materials: CLOTH (opaque 1024 atlas), HAIR and FACE (alpha-scissor cards),
+# EYE (opaque 256). Heights 1.6120-1.6286 m, 4770-5616 tris, max 4 bone influences. They carry design_speed in the
+# glTF animation extras (walk 1.477273, run 5.059), so _read_authored() takes it from the asset and the table below is
+# only the cross-check - which means the walk must never be driven faster than 1.477 m/s or the stride outruns the
+# clips and the garment fixes (Student waistband, ShopWorker apron, Shopper hem) stop being valid.
+const RESIDENTS := {
+	"res_salaryman": "res://assets/models/chars/resident_salaryman.glb",
+	"res_shopworker": "res://assets/models/chars/resident_shopworker.glb",
+	"res_olderwoman": "res://assets/models/chars/resident_olderwoman.glb",
+	"res_shopper": "res://assets/models/chars/resident_shopper.glb",
+	"res_student": "res://assets/models/chars/resident_student.glb",
+}
+# The residents ship with one neutral grey hair texture each and are meant to be tinted in the engine, so five bodies
+# do not read as five clones. These multiply the grey, so they are darker than the colour they produce. OlderWoman keeps
+# the grey close to as-shipped - it is her hair colour, not a placeholder.
+const HAIR_TINT := {
+	"res_salaryman": Color(0.16, 0.14, 0.13),
+	"res_shopworker": Color(0.31, 0.21, 0.14),
+	"res_olderwoman": Color(0.80, 0.79, 0.77),
+	"res_shopper": Color(0.43, 0.27, 0.17),
+	"res_student": Color(0.10, 0.10, 0.12),
+}
 const USE_MALE := true
 var ap: AnimationPlayer
 var current := ""
@@ -92,6 +115,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
 	# female had no branch at all, so "female" fell through to the hero body: the cycle never showed her
 	var path: String = MALE_V5 if which == "v5" else (MALE if which == "v3" else (FEMALE if which == "female" else (REN if which == "ren" else HERO)))
+	if RESIDENTS.has(which): path = RESIDENTS[which]
 	if which == "ren" and not ResourceLoader.exists(path):
 		push_warning("character.gd: %s is not in the project, falling back to the hero body" % path)
 		path = HERO
@@ -122,7 +146,11 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 				if _card_sh == null: _card_sh = Shader.new(); _card_sh.code = CARD_SHADER
 				var cm := ShaderMaterial.new(); cm.shader = _card_sh
 				cm.set_shader_parameter("albedo_tex", mat.albedo_texture)
-				cm.set_shader_parameter("albedo_color", mat.albedo_color)
+				# The hair tint is the one place a material name is the signal, because a resident's HAIR and FACE are
+				# both alpha-scissor cards on a same-size texture and nothing in the image tells them apart. The name is
+				# written by the exporter from the body's own material list, so it is exact for these five files.
+				var tint: Color = HAIR_TINT[which] if (HAIR_TINT.has(which) and String(mat.resource_name).ends_with("_HAIR")) else Color(1, 1, 1)
+				cm.set_shader_parameter("albedo_color", mat.albedo_color * tint)
 				cm.set_shader_parameter("use_tex_alpha", _has_alpha(mat.albedo_texture))
 				m.set_surface_override_material(i, cm)
 				continue
