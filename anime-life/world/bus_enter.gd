@@ -127,7 +127,24 @@ func _seat_pos(i: int) -> Array:
 	return [d.seats[i].position, d.seats[i].eye]
 
 # main.gd calls this every physics frame. true = the bus owns the button this frame.
+# A passenger standing in the aisle is carried by the bus's own motion, whatever moved it: with a friend driving the
+# bus moves through the network path, and a body left standing in the saloon stays in world space and falls out.
+# The delta is measured against the transform at the previous frame, so a move made outside this tick counts too.
+var _carry_xf := Transform3D()
+var _carry_init := false
 func tick(pl: CharacterBody3D, t: Node, dt: float) -> bool:
+	var owned := _tick_body(pl, t, dt)
+	if state == "in" and pl != null and is_instance_valid(pl) and _carry_init:
+		var np: Vector3 = global_transform * (_carry_xf.affine_inverse() * pl.global_position)
+		var d: Vector3 = np - pl.global_position
+		if d.length_squared() > 0.000000001: pl.carry(d)
+		var dy: float = wrapf(rotation.y - _carry_xf.basis.get_euler().y, -PI, PI)
+		if absf(dy) > 0.000001: pl.yaw += dy
+	_carry_xf = global_transform
+	_carry_init = true
+	return owned
+
+func _tick_body(pl: CharacterBody3D, t: Node, dt: float) -> bool:
 	visible = pl.get_parent().district.visible
 	cool = maxf(0.0, cool - dt)
 	var net = _net()
