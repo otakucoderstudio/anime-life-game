@@ -122,6 +122,15 @@ const CLIP_AUTHORED := {
 	"walk": {"speed": 1.4, "rate_min": 0.7, "rate_max": 1.6},
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
+# WHY THE RUN IS NOT RAISED BACK TO 5.0 FOR A SHORT-STRIDE CLIP, and what to do instead.
+# A clip's authored speed comes from the clip: stride (the maximum horizontal ankle separation in the cycle)
+# times cadence (2/T). If the engine wants to go faster than the clip can cover, there are two honest answers
+# and one dishonest one. Honest: re-author the clip with a longer stride, or lower the speed to what the clip
+# can do. Dishonest: raise the playback rate, because the feet then move faster than the ground and the walk
+# turns into a scuttle - a 3.3 m/s run clip played at 5.0 is a 0.32 s cycle, about six footfalls a second.
+# Worked example, decided 2026-12-05: Ren v3b's run clip measures 3.30 m/s by stride times cadence (3.53 with
+# the 7% ankle-separation correction), and it is driven at 3.5 m/s against a 1.4 walk - 2.5x, an ordinary
+# run-to-walk ratio - with the clip left exactly as authored. Do not "fix" a slide by putting the number back.
 const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
 const IDLE_BELOW := 0.3
 const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
