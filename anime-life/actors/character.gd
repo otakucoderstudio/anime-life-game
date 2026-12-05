@@ -14,6 +14,10 @@ const FEMALE := "res://assets/models/chars/player_female_v2.glb"
 const MALE := "res://assets/models/chars/player_male_v3.glb"
 const MALE_V5 := "res://assets/models/chars/player_male_v5.glb"
 const HERO := "res://assets/models/chars/player_hero_v3_dance.glb"   # Hotaru hero v3 plus the three dance clips (same 18-bone rig), textured face
+# The player's own body, third person only. Ren v7 is authored to the player's ground speed: run 4.47 m/s against
+# 4.4643, so it plays at rate 1.0 and the feet keep up. player_hero_v3 stays the fallback, and the fallback is real -
+# if this file is missing the body is the hero and nothing else changes.
+const REN := "res://assets/models/chars/ren_v7.glb"
 const USE_MALE := true
 var ap: AnimationPlayer
 var current := ""
@@ -41,13 +45,57 @@ void light() {
 	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
 }
 """
+# THE ALPHA CARDS. A VRoid character's hair and face are alpha-masked surfaces, and the loop below deliberately
+# leaves non-opaque surfaces alone so the street bodies keep their pack materials. That is right for the street
+# bodies and wrong for a VRoid face: left to the pack, the lash, brow and face cards draw as black rectangles in GL
+# Compatibility. So a non-opaque surface that has a texture gets this card shader instead - the same one
+# character_fumi.gd uses, which keeps two alpha paths and picks between them from the image, never from a file name:
+#   - an image with an alpha channel uses that alpha as shipped (every PNG Hotaru sends);
+#   - an image without one rebuilds alpha from luminance, because a JPEG card has no alpha and would otherwise draw
+#     as one filled polygon.
+const CARD_SHADER := """shader_type spatial;
+render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform float empty = 0.6;
+uniform bool use_tex_alpha = false;
+void fragment() {
+	vec4 c = texture(albedo_tex, UV);
+	ALBEDO = c.rgb * albedo_color.rgb;
+	if (use_tex_alpha) {
+		ALPHA = c.a;
+	} else {
+		float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		ALPHA = 1.0 - step(empty, lum);
+	}
+	// A face card is thin dark line art on transparency: a lash, a brow, a mouth. Mipmapping averages that line
+	// towards the transparent texels around it, so by 3 m a 2-texel line arrives at alpha 0.2 and a flat 0.5 scissor
+	// deletes the whole face. Lifting the low end keeps the line where it is and leaves solid texels alone.
+	ALPHA = smoothstep(0.02, 0.30, ALPHA);
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+}
+"""
+var _card_sh: Shader
+
+# ALPHA_NONE means the file has no transparency at all. ALPHA_BIT counts: a face card with hard-edged
+# transparency is exactly the case this exists for, and requiring ALPHA_BLEND would send it down the luminance path.
+func _has_alpha(tex: Texture2D) -> bool:
+	if tex == null: return false
+	var img := tex.get_image()
+	if img == null: return false
+	return img.detect_alpha() != Image.ALPHA_NONE
+
 var _lit_sh: Shader
 
 func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	# pick_model lets a caller choose the body (pedestrians use all of them); the player keeps the env var
 	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
 	# female had no branch at all, so "female" fell through to the hero body: the cycle never showed her
-	var ps = load(MALE_V5 if which == "v5" else (MALE if which == "v3" else (FEMALE if which == "female" else HERO)))
+	var path: String = MALE_V5 if which == "v5" else (MALE if which == "v3" else (FEMALE if which == "female" else (REN if which == "ren" else HERO)))
+	if which == "ren" and not ResourceLoader.exists(path):
+		push_warning("character.gd: %s is not in the project, falling back to the hero body" % path)
+		path = HERO
+	var ps = load(path)
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
 	hold.rotation_degrees.y = 180.0
@@ -65,8 +113,17 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 		if m.mesh == null: continue
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
-			# only opaque surfaces: a cut-out or blended surface keeps the pack's own material
-			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+			if mat == null: continue
+			# a cut-out or blended surface gets the card shader; everything else gets the toon ramp below
+			if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				if mat.albedo_texture == null: continue
+				if _card_sh == null: _card_sh = Shader.new(); _card_sh.code = CARD_SHADER
+				var cm := ShaderMaterial.new(); cm.shader = _card_sh
+				cm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+				cm.set_shader_parameter("albedo_color", mat.albedo_color)
+				cm.set_shader_parameter("use_tex_alpha", _has_alpha(mat.albedo_texture))
+				m.set_surface_override_material(i, cm)
+				continue
 			# v5 and v3 carry no texture at all and paint the body from the vertex colours, so a surface is
 			# paintable if it has either. A surface can have both: the hero body carries the face atlas as its
 			# texture AND paints its clothes from vertex colours, so the two are independent - gating the vertex
