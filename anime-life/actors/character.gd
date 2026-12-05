@@ -1,4 +1,13 @@
 extends Node3D
+# TWO SKELETON CONVENTIONS LIVE IN THIS PROJECT. Do not mix them, and never hardcode a bone name.
+#   - The four street bodies (player_male_v5, player_male_v3, player_female_v2, player_hero_v3_dance) are an 18-bone
+#     rig: root, hips, spine, chest, neck, head, upperarm.L, forearm.L, hand.L, upperarm.R, forearm.R, hand.R,
+#     thigh.L, shin.L, foot.L, thigh.R, shin.R, foot.R. The side is a dot suffix, so a lookup is exact and
+#     case-sensitive: "upperarm.L", never "UpperArm_L".
+#   - fumi.glb and Hotaru's characters (Daiki and after) are full 52-bone VRoid rigs: J_Bip_C_Hips, J_Bip_L_UpperLeg
+#     and so on. character_fumi.gd uses those names and only those models answer to them.
+# Any code that walks a skeleton by name must take the names from the Skeleton3D it is holding, or it will silently do
+# nothing on one of the two families.
 # Third-person character: Hotaru player_female.glb / player_male.glb (18 bones, 5 clips: idle, walk, run, sit, wave).
 # Glb front is +Z, the player body faces local -Z, so the model sits in a node turned 180 degrees. Falls back to the fumi VRoid script if the file is missing.
 const FEMALE := "res://assets/models/chars/player_female_v2.glb"
