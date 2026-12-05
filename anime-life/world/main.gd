@@ -47,7 +47,7 @@ func _apply_look() -> void:
 	sun.directional_shadow_max_distance = _shadow_core
 	_shadow_now = -1.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
+	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.03
 	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
 	# Forward Mobile (Vulkan) only: SSAO, real HDR glow and a filmic tonemap on the top tier. GL Compatibility (the default) skips all of this: no SSAO there and its glow whitens the sky.
@@ -56,7 +56,12 @@ func _apply_look() -> void:
 	env.ssao_enabled = top; env.ssao_radius = 1.6; env.ssao_intensity = 2.2; env.ssao_power = 1.6
 	env.glow_enabled = top; env.glow_intensity = 0.6; env.glow_strength = 0.9; env.glow_bloom = 0.06; env.glow_hdr_threshold = 1.1; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	if top: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 6.0
-	env.adjustment_enabled = bool(c.get("grade", false)); env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.06; env.adjustment_brightness = 1.0
+	# High tier: a lighter colour grade (anime-style saturation and contrast). It is a single full-screen adjustment, no extra draws, and the Economy and Balanced tiers keep the flat look.
+	var lite: bool = bool(c.get("grade_lite", false)) and not bool(c.get("grade", false))
+	env.adjustment_enabled = bool(c.get("grade", false)) or lite
+	env.adjustment_saturation = 1.12 if not lite else 1.15
+	env.adjustment_contrast = 1.06 if not lite else 1.03
+	env.adjustment_brightness = 1.0 if not lite else 0.93   # toon diffuse has no soft falloff, so lit faces read brighter: pull the exposure down a little
 func _ready():
 	var wenv := WorldEnvironment.new()
 	var e := Environment.new()
@@ -167,6 +172,7 @@ func _ready():
 	traffic.build(int(Quality.cfg().cars), player)
 	bus = preload("res://world/bus_enter.gd").new(); bus.name = "BusEnter"; add_child(bus)
 	bus.hud = driving; bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
+	var cel := preload("res://world/cel.gd").new(); cel.name = "Cel"; add_child(cel)
 	var sbumps := preload("res://world/speed_bumps.gd").new(); sbumps.name = "SpeedBumps"; add_child(sbumps)
 	car = preload("res://world/car_drive.gd").new(); car.name = "CarDrive"; add_child(car)
 	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), 90.0)   # parked on the road a few metres behind the bus, nose to -X (away from it)
