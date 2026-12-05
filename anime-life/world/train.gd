@@ -7,7 +7,14 @@ const SPEED := 8.0
 const DWELL := 90.0            # Marwan: a 1.5 minute stand at each station, counted down on the board
 const CAR_L := 16.0            # Hotaru v7 body length; the set is built from this and the gap, so a shorter car re-lengths the whole consist
 const CAR_GAP := 0.4            # v7 pitch 16.4 m: a 16.0 m body and a 0.4 m gap
-const GANG_W := 1.10           # gangway doorway width in each end wall, and the floor plate across the coupling
+const GANG_W := 1.10          # gangway doorway width in each end wall, and the floor plate across the coupling
+# A gangway bellows across every coupling, the way a real one is built: a short tube with its own floor, walls and
+# roof, reaching past both end walls so the seam between two cars stays inside it whatever the curve does. Without
+# it the doorway is a hole in a wall you look at edge-on, which reads as "still no door".
+const BELLOW_W := 1.30       # inner width: a little wider than the 1.10 m doorway, so the tube frames the opening
+const BELLOW_H := 1.84       # floor to roof, just under the car roof so it does not stick out from outside
+const BELLOW_OVER := 0.42    # how far it reaches into each car, past that car's end wall
+const BELLOW_INK := Color(0.17, 0.18, 0.21)   # the bellows' own colour: dark, but not a void
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
 const GATE_Z := [88.0, 112.0]   # the gates are down while any part of the set is inside this stretch
@@ -31,6 +38,9 @@ var dwell := 0.0
 var crossing: Node = null
 var _cars: Array = []
 var _bridges: Array = []      # floor plates across the couplings, one per gap, moved with both cars every frame
+var _bellows: Array = []
+var _bridge_shapes: Array = []   # the plate collider and mesh, kept so the plate can stretch to the live gap on a curve
+var _bridge_meshes: Array = []      # the tube over each of those plates: floor, walls and roof hiding the seam
 var cars: Array = CONSIST        # override with cfg.consist
 var car_len := CAR_L             # override with cfg.car_len
 var car_gap := CAR_GAP           # override with cfg.car_gap
@@ -172,7 +182,26 @@ func _make_bridges() -> void:
 		mi.mesh = bm; mi.material_override = mat; mi.position = Vector3(0.0, -0.06, 0.0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		b.add_child(mi)
+		_bridge_shapes.append(bs); _bridge_meshes.append(bm)
 		add_child(b); _bridges.append(b)
+		_make_bellows(i)
+
+# One bellows per coupling: floor, two walls and a roof, built unit-length in z and stretched to the live gap every
+# frame. Visual only - the rider is carried by the ride system and the plate collider, so nothing here can trap him.
+func _make_bellows(i: int) -> void:
+	var g := Node3D.new(); g.name = "Bellows%d" % i
+	var mat := StandardMaterial3D.new(); mat.albedo_color = BELLOW_INK; mat.roughness = 0.95
+	var w2: float = BELLOW_W * 0.5
+	for piece in [[Vector3(BELLOW_W, 0.10, 1.0), Vector3(0.0, -0.05, 0.0)],
+			[Vector3(0.07, BELLOW_H, 1.0), Vector3(-w2 - 0.035, BELLOW_H * 0.5, 0.0)],
+			[Vector3(0.07, BELLOW_H, 1.0), Vector3(w2 + 0.035, BELLOW_H * 0.5, 0.0)],
+			[Vector3(BELLOW_W + 0.14, 0.07, 1.0), Vector3(0.0, BELLOW_H, 0.0)]]:
+		var mi := MeshInstance3D.new(); var bm := BoxMesh.new()
+		bm.size = piece[0]; mi.mesh = bm; mi.material_override = mat
+		mi.position = piece[1]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.add_child(mi)
+	add_child(g); _bellows.append(g)
 
 func _place_bridges() -> void:
 	for i in _bridges.size():
@@ -184,6 +213,19 @@ func _place_bridges() -> void:
 		var mid: Vector3 = (pa + pb) * 0.5
 		var yaw: float = lerp_angle(a.global_rotation.y, c.global_rotation.y, 0.5)
 		(_bridges[i] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, yaw), mid)
+		# on a curve the two cars swing apart at the coupling: the gap is wider than car_gap, so the plate is stretched
+		# to the distance between the two floor points instead of being a fixed 0.9 m that leaves a hole under him
+		var gap_len: float = pa.distance_to(pb) + 0.5
+		if i < _bridge_shapes.size():
+			(_bridge_shapes[i] as BoxShape3D).size = Vector3(GANG_W, 0.12, gap_len)
+			(_bridge_meshes[i] as BoxMesh).size = Vector3(GANG_W, 0.12, gap_len)
+		if i < _bellows.size():
+			# the tube runs from one car's doorway to the other car's doorway, not along the mean heading: on the curve
+			# the two openings sit side by side, and a tube down the mean heading covers one of them instead of framing it
+			var dv: Vector3 = pb - pa
+			var run: float = dv.length() + BELLOW_OVER * 2.0
+			var byaw: float = atan2(dv.x, dv.z) if dv.length() > 0.01 else yaw
+			(_bellows[i] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, byaw) * Basis.from_scale(Vector3(1.0, 1.0, run)), mid)
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
@@ -349,6 +391,22 @@ func _place() -> void:
 		# cannot describe the cars behind it
 		var b := Basis.from_euler(Vector3(atan(float(po.slope) * dir), base + float(po.turn), 0.0))
 		c.global_transform = Transform3D(b, (po.p as Vector3) + Vector3(0.0, RAIL_HEAD, 0.0))
+	# A coupler keeps the two car ends a fixed distance apart. Placing each car on its own path point let every car
+	# swing away from its neighbour on the outside of a bend: the ends came out 1.9 m and 2.5 m apart on the curve,
+	# which no gangway can bridge. Walk the consist and pull each car back until its near end sits car_gap from the
+	# previous car's far end, so the set rides the curve like a train instead of like beads on a string.
+	for i in range(1, _cars.size()):
+		var pv: Node3D = _cars[i - 1]
+		var cc: Node3D = _cars[i]
+		var pf: Vector3 = pv.global_transform * Vector3(0.0, 0.0, car_len * 0.5)
+		var cr: Vector3 = cc.global_transform * Vector3(0.0, 0.0, -car_len * 0.5)
+		var v: Vector3 = cr - pf
+		if v.length() > 0.001:
+			var err: Vector3 = v - v.normalized() * car_gap
+			for j in range(i, _cars.size()):
+				var gt: Transform3D = (_cars[j] as Node3D).global_transform
+				gt.origin -= err
+				(_cars[j] as Node3D).global_transform = gt
 	_place_bridges()
 	var prev := _prev_pos
 	_prev_pos = position
