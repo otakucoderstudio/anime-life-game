@@ -34,6 +34,13 @@ func setup(scale_factor: float = 1.12) -> bool:
 				m2.vertex_color_use_as_albedo = false; m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 				m2.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.set_surface_override_material(i, m2)
+			elif rn.find("_EYE") >= 0 or rn.find("_FACE") >= 0:
+				# VRoid packs bake a mask into the vertex colours and the eye, lash and brow meshes carry black there, so
+				# with vertex colour as albedo the eyes render as two black holes. Their own texture is the albedo they
+				# want; transparency (iris scissor, lash cut-out) is left exactly as the pack set it.
+				var m3 := mat.duplicate() as BaseMaterial3D
+				m3.vertex_color_use_as_albedo = false
+				m.set_surface_override_material(i, m3)
 	_pose(0.0)
 	return true
 
