@@ -320,6 +320,16 @@ func _place() -> void:
 	_carry_player(prev)
 	_update_gates()
 
+# True when the point (car-local) stands in a door bay whose doors are open on that side, so it can be walked through.
+func _open_bay_at(car_i: int, lp: Vector3) -> bool:
+	if car_i < 0 or car_i >= car_doors.size() or not bool(car_doors[car_i]): return false
+	if car_i >= _bays.size(): return false
+	var want: String = "left" if lp.x < 0.0 else "right"
+	for b in _bays[car_i]:
+		if str(b.side) != want: continue
+		if lp.z > float(b.z0) and lp.z < float(b.z1): return true
+	return false
+
 # A rider is carried by the car it stands in: every frame the car's own motion is added to the player's
 # position, so walking inside the saloon still works, and the body is kept inside the car and on its floor.
 # The floor is a static collider that is teleported with the car, so a body left standing on it is not carried.
@@ -375,7 +385,16 @@ func _carry_player(_prev: Vector3) -> void:
 		_riding = false
 		_release()
 		return
-	lp.x = clampf(lp.x, -1.06, 1.06)                     # inside the side walls (capsule radius 0.27, wall inner face 1.35)
+	# an open door bay is a way out: inside one the body is not held against the side wall, and crossing the sill
+	# ends the ride. Before this the clamp pushed the player back into the saloon even with the doors open, so the
+	# only way off the train was the button, and the button only works from a car whose doors are open.
+	var bay_exit := _open_bay_at(_ride_car, lp)
+	if bay_exit and absf(lp.x) > 1.45:
+		_riding = false
+		_release()
+		return
+	if not bay_exit:
+		lp.x = clampf(lp.x, -1.06, 1.06)                 # inside the side walls (capsule radius 0.27, wall inner face 1.35)
 	lp.z = clampf(lp.z, -car_len * 0.5 + 0.42, car_len * 0.5 - 0.42)
 	lp.y = 1.10                         # the car floor surface, 1.10 m above the car origin
 	var fixed: Vector3 = car.to_global(lp)
