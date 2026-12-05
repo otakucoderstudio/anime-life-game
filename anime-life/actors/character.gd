@@ -140,11 +140,15 @@ const CLIP_AUTHORED := {
 # these by feel. The full table for every character in the repo (including the VRoid ones, which declare their
 # own walk speed in the file) is in the PR that introduced this.
 const CLIP_AUTHORED_BY_FILE := {
-	"player_hero_v3_dance.glb": {"run": 3.2414},
-	"player_male_v5.glb": {"run": 3.4202},
-	"player_male_v3.glb": {"run": 3.4202},
-	"player_female_v2.glb": {"run": 3.1844},
+	"player_hero_v3_dance.glb": {"walk": 1.3625, "run": 3.2414},
+	"player_male_v5.glb": {"walk": 1.4377, "run": 3.4202},
+	"player_male_v3.glb": {"walk": 1.4377, "run": 3.4202},
+	"player_female_v2.glb": {"walk": 1.3385, "run": 3.1844},
 }
+# The walks are per model for the same reason: against one shared 1.4 the pedestrians were within 4.4%, and a row
+# that is exact for run and approximate for walk is a row the next reader cannot trust. Their ground speeds do not
+# change - 1.0625, 1.4375 and 1.8125 m/s from world/pedestrians.gd - so what moves is the playback rate and the
+# amount the feet skate, by up to 4.4% and in the direction of no skate.
 # WHAT THE PLAYER'S RUN DOES WITH THESE NUMBERS, so nobody "fixes" it later: the ground speed does not change,
 # 5.0/1.12 = 4.4643 m/s, only the playback rate does - from 0.893 against a 5.0 table entry to about 1.38
 # against hero_v3's measured 3.2414 - so the legs move at the speed the body is actually travelling. At that
