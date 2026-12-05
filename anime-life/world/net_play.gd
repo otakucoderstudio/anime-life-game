@@ -173,6 +173,7 @@ func _process(dt: float) -> void:
 				if mp != null and is_instance_valid(mp): mp.queue_free()
 				_mplayers.erase(id); music.erase(id)
 			if link_with == id: link_with = 0; link_mode = ""; _unfly()
+			if held_by == id: held_by = 0; held_fresh = false   # the grabber left mid-drag: our body is ours again
 			if req_out == id: req_out = 0
 			if not req_in.is_empty() and int(req_in["from"]) == id: req_in = {}
 	_follow(dt)
@@ -787,5 +788,6 @@ func _rel(target: int) -> void:
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host" and target != multiplayer.get_unique_id():
 		_rel.rpc_id(target, from); return
+	if held_by == from: held_by = 0; held_fresh = false   # the drag is over: stop pinning our body to the last drag point
 	if link_with == from:
 		link_with = 0; link_mode = ""; _unfly()
