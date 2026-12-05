@@ -98,6 +98,7 @@ func apply() -> void:
 	var rot := Vector3()
 	for k in 3: rot[k] = rad_to_deg(lerp_angle(deg_to_rad(float(a[1][k])), deg_to_rad(float(b[1][k])), t))
 	sun.rotation_degrees = rot
+	main.sun_shadow_bias(-rot.x)   # the bias follows the sun up and down the sky
 	sun.light_color = _col(a[2], b[2], t)
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
 	env.ambient_light_color = _col(a[4], b[4], t)

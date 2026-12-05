@@ -25,6 +25,13 @@ var doors: Array = []
 var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
+# Shadow bias is slope-scaled, not constant. A constant depth bias is only correct at the sun angle it was tuned at:
+# the depth a shadow has to travel across one texel grows as 1/tan(elevation), so a bias that is right at 55 degrees
+# exceeds the shadow's own depth at 32 and every surface passes the depth test, which loses the whole scene's shadows
+# at once. Both numbers scale with 1/tan(elevation) against a 55 degree reference, where 0.05 / 0.4 was measured.
+const SHADOW_BIAS_BASE := 0.05
+const SHADOW_NORMAL_BASE := 0.4
+const SHADOW_BIAS_REF_ELEV := 55.0
 var _shadow_core := 40.0     # the quality tier's shadow distance, used outside the east zone
 var _shadow_now := -1.0
 var traffic: Node3D
@@ -84,8 +91,8 @@ func _ready():
 	# contact is clean on the road; 0.12 / 1.6 left a visible gap under a standing character. No acne at either on the
 	# road, the kerb or the crossing markings. The train at this bias is not re-checked yet: its lining is the reason
 	# the old value was 16 / 20, and the 26 m box rarely reaches it.
-	sun.shadow_bias = 0.05
-	sun.shadow_normal_bias = 0.4
+	sun.shadow_bias = SHADOW_BIAS_BASE
+	sun.shadow_normal_bias = SHADOW_NORMAL_BASE
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 26.0
 	add_child(sun)
@@ -239,6 +246,14 @@ func shadow_casters() -> void:
 		n += 1
 	if OS.get_environment("AL_SHADOW_LOG") != "":
 		print("SHADOW casters=", n, " skipped=", skipped)
+
+# Called every time the day cycle moves the sun. Elevation in degrees, 0 at the horizon.
+func sun_shadow_bias(elev_deg: float) -> void:
+	if sun == null: return
+	var e: float = clampf(elev_deg, 4.0, 90.0)
+	var scale: float = clampf(tan(deg_to_rad(SHADOW_BIAS_REF_ELEV)) / tan(deg_to_rad(e)), 0.5, 8.0)
+	sun.shadow_bias = SHADOW_BIAS_BASE * scale
+	sun.shadow_normal_bias = SHADOW_NORMAL_BASE * scale
 
 func _stats():
 	var rs := RenderingServer
