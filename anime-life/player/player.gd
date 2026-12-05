@@ -4,6 +4,12 @@ extends CharacterBody3D
 const WORLD_SCALE := 1.12
 const K := 1.0 / WORLD_SCALE
 const SPEED := 5.0 * K
+# SPRINT IS DELIBERATELY LEFT CLAMP-BOUND, so do not "fix" it by raising the playback rate. At 7.589 m/s
+# (5.0 * 1.7 / 1.12) the run clip would need a rate of about 2.3 to keep its feet on the ground: a 0.36 s cycle
+# and 5.6 footfalls a second, which is a cartoon, not a sprint. The run clip's measured authored speed is about
+# 3.2-3.4 m/s (see CLIP_AUTHORED_BY_FILE in actors/character.gd), so at sprint the rate clamps at 1.6 and the
+# feet skate - visibly, on purpose. Until a longer-stride sprint clip exists, being visibly wrong is more honest
+# than being sped up. Do not raise rate_max for it either.
 const SPRINT_MUL := 1.7   # Sprint button or Shift
 const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
 const DECEL := 60.0 * K        # ground braking, m/s2
