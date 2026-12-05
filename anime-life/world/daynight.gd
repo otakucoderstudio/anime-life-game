@@ -120,5 +120,8 @@ func apply() -> void:
 		env.ambient_light_color = env.ambient_light_color.lerp(NIGHT_AMBIENT, night_w * 0.85)
 		env.background_color = fc.lerp(NIGHT_FOG, night_w * 0.35)   # the sky keeps most of its blue; only its horizon warms
 		fc = fc.lerp(NIGHT_FOG, night_w * 0.85)
-	env.fog_light_color = fc
+	# The fog colour is the sky's own horizon colour, not a separate keyframe: distance then desaturates into what is
+	# actually behind it instead of into a second, slightly different blue. In daylight that is the background colour
+	# itself; at night the warm horizon blend is already in it, so fog and sky stay one colour through the whole cycle.
+	env.fog_light_color = env.background_color
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)

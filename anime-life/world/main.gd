@@ -25,6 +25,10 @@ var doors: Array = []
 var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
+# Fog reach in metres. Begin is where the fade starts (just past the buildings across the street) and End is where
+# the far field is fully sky. Tuned by eye on the long view down the street, which is the shot that shows it.
+const FOG_BEGIN := 28.0
+const FOG_END := 210.0
 var _shadow_core := 40.0     # the quality tier's shadow distance, used outside the east zone
 var _shadow_now := -1.0
 var traffic: Node3D
@@ -68,9 +72,20 @@ func _ready():
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.88, 0.95)
 	e.ambient_light_energy = 0.45
+	# Aerial perspective. Exponential fog at density 0.0014 does nothing until 300 m, which is why the far buildings
+	# arrived at exactly the contrast of the near ones and the street ended at a line. Depth fog with a near start
+	# fades distance into the horizon colour instead: at 60 m a facade is 15% sky, at 150 m it is most of the way
+	# there. fog_sky_affect is 0 so the sky itself is not fogged (that is what turns a fogged sky grey), and the
+	# colour is written every frame from the sky's own horizon band in daynight.gd.
 	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_DEPTH
 	e.fog_light_color = Color(0.78, 0.86, 0.95)
-	e.fog_density = 0.004
+	e.fog_light_energy = 1.0
+	e.fog_depth_begin = FOG_BEGIN
+	e.fog_depth_end = FOG_END
+	e.fog_depth_curve = 1.0
+	e.fog_sky_affect = 0.0
+	e.fog_aerial_perspective = 0.0
 	wenv.environment = e
 	add_child(wenv)
 	sun = DirectionalLight3D.new()
