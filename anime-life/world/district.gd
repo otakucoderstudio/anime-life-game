@@ -81,6 +81,7 @@ func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> v
 const SLAB_W := 1.8
 const SLAB_L := 0.9
 const JOINT_C := Color(0.62, 0.60, 0.57)
+const SOIL_C := Color(0.42, 0.36, 0.30)   # planting strip along the outer pavement edge, so grass meets a border
 
 func _quad_c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
 	var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z0); var c2 := Vector3(x1, y, z1); var d := Vector3(x0, y, z1)
@@ -207,6 +208,8 @@ func _roads() -> void:
 					for fr in _lot_free(minf(a0, a1), maxf(a0, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _walk_cut(walk, fr[0], fr[1], fr[2], fr[3])
 					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					for fr in _lot_free(minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1), s.x, s.y):
+						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
 				else:
 					for fr in _lot_free(s.x, s.y, minf(a0, a1), maxf(a0, a1)):
@@ -214,6 +217,8 @@ func _roads() -> void:
 							_walk_slab(walk, fr[0], fr[1], fr[2], fr[3])
 							_walk_body(fr[0], fr[1], fr[2], fr[3])
 					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					for fr in _lot_free(s.x, s.y, minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1)):
+						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
 		# dashed centre line, skipped inside junctions
 		var run := _cut(sp.x, sp.y, holes)
