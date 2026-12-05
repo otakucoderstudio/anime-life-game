@@ -58,7 +58,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 		if ap.has_animation(n): ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for n in ["idle", "walk", "run"]:
 		if not ap.has_animation(n): return false
-	_read_authored(inst)
+	_read_authored(ps.resource_path if ps != null else "", inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -115,24 +115,53 @@ const RUN_AT := 2.25          # m/s at which the run clip takes over from the wa
 const IDLE_BELOW := 0.3
 const SPEED_MISMATCH := 0.03  # fractional disagreement between asset and table that is worth shouting about
 var clip_authored := {}       # per-instance: table, overridden by whatever the asset declares
+static var _authored_cache := {}   # model path -> {clip: m_per_s}, parsed once per model, not once per spawn
 
-func _read_authored(inst: Node3D) -> void:
+func _read_authored(path: String, inst: Node3D) -> void:
 	clip_authored = {}
 	for k in CLIP_AUTHORED: clip_authored[k] = CLIP_AUTHORED[k].duplicate()
+	var from_asset := {}
+	# 1. Animation-level extras, the native glTF shape and what Hotaru writes:
+	#    animations[i].extras.design_speed = {"clip": "walk", "m_per_s": 1.477273}
+	# Godot's importer does not carry animation extras into the Animation resource (verified: get_meta_list() is
+	# empty on an imported clip that has them), so the GLB's JSON chunk is read directly. In an export that keeps
+	# only the imported scene this read fails and the table below is the fallback.
+	if path != "" and _authored_cache.has(path):
+		from_asset = _authored_cache[path].duplicate()
+	elif path != "" and FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			f.seek(12); var jlen := f.get_32(); f.seek(20)
+			var parsed = JSON.parse_string(f.get_buffer(jlen).get_string_from_utf8())
+			if parsed is Dictionary and parsed.has("animations"):
+				for a in parsed["animations"]:
+					var ex = a.get("extras", null)
+					if ex is Dictionary and ex.has("design_speed"):
+						var d = ex["design_speed"]
+						if d is Dictionary:
+							var cn := str(d.get("clip", a.get("name", "")))
+							if cn != "": from_asset[cn] = float(d.get("m_per_s", 0.0))
+			_authored_cache[path] = from_asset.duplicate()
+	# 2. Model-level extras, the older shape, only for clips the animation extras did not cover.
 	var declared = inst.get_meta("clip_speeds", null)
 	if declared == null: declared = inst.get_meta("clip_speed", null)
-	if declared == null: return
-	if not (declared is Dictionary):
+	if declared is Dictionary:
+		for k in declared:
+			if not from_asset.has(str(k)): from_asset[str(k)] = float(declared[k])
+	elif declared != null:
 		push_warning("character.gd: clip_speeds in the asset is not a dictionary, ignoring it")
-		return
-	for k in declared:
-		var kk := str(k)
-		if not clip_authored.has(kk): continue
-		var v := float(declared[k])
-		var t := float(CLIP_AUTHORED[kk]["speed"])
+	for k in from_asset:
+		if not clip_authored.has(k): continue
+		if OS.is_debug_build():
+			print("character.gd: %s %s authored %.4f m/s from the asset, table says %.4f" % [path.get_file(), k, from_asset[k], float(CLIP_AUTHORED[k]["speed"])])
+		var v: float = from_asset[k]
+		var t := float(CLIP_AUTHORED[k]["speed"])
+		if v <= 0.0:
+			push_warning("character.gd: asset declares %s at %.3f m/s, which is not usable - keeping the table" % [k, v])
+			continue
 		if t > 0.0 and absf(v - t) / t > SPEED_MISMATCH:
-			push_warning("character.gd: asset says %s is authored %.3f m/s, table says %.3f m/s - the asset wins, fix the table or the clip" % [kk, v, t])
-		clip_authored[kk]["speed"] = v
+			push_warning("character.gd: asset says %s is authored %.3f m/s, table says %.3f m/s - the asset wins, fix the table or the clip" % [k, v, t])
+		clip_authored[k]["speed"] = v
 
 func animate(speed: float, _dt: float) -> void:
 	if ap == null: return
