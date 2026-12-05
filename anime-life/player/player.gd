@@ -79,6 +79,7 @@ func carry(d: Vector3) -> void:
 	cam.global_position += d
 	_safe = global_position
 	_safe_old = global_position
+	if sitting: _stand_pos += d   # stand up where the seat is now, not where it was when we sat down (a moving train)
 
 func set_fly(on: bool) -> void:
 	fly = on
