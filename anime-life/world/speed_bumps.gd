@@ -98,6 +98,17 @@ func add_bump(t: String, x: float, z: float, axis: String) -> void:
 
 
 # Vehicle effect: returns the new speed; rides the vehicle up the profile. Call after the vehicle has moved. wheel = half track (m). The ground y of the vehicle is 'base_y'.
+# Height of whatever bump is under a world point, 0 when it is plain road. Used by the bus body to lean and pitch the
+# way the road under its wheels actually rises, instead of shaking on a timer.
+func height_at_world(p: Vector3) -> float:
+	for b in bumps:
+		var l: Vector3 = b.inv * p
+		var half: float = b.len * 0.5
+		if absf(l.x) > HALF_W or absf(l.z) > half: continue
+		var h := height(str(b.type), l.x, l.z)
+		if h > 0.0001: return h
+	return 0.0
+
 func vehicle_step(n: Node3D, speed: float, dt: float, base_y: float, wheel := 0.8) -> float:
 	var p := n.global_position
 	var best_h := 0.0; var vmax := 1e9; var inside := false
