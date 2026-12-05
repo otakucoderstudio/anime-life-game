@@ -33,6 +33,7 @@ uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float band_mid = 0.86;
 uniform float band_low = 0.70;
 uniform float normal_strength = 0.0;
+uniform float edge = 0.05;
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
 	ALBEDO = c.rgb * albedo_color.rgb;
@@ -43,7 +44,10 @@ void fragment() {
 }
 void light() {
 	float ndl = dot(normalize(NORMAL), normalize(LIGHT));
-	float band = ndl > 0.42 ? 1.0 : (ndl > -0.02 ? band_mid : band_low);
+	// a narrow soft edge instead of a hard threshold: on a round cheek a hard cut reads as a straight
+	// diagonal across the face, while the same cut with a few degrees of falloff follows the form
+	float band = mix(band_low, band_mid, smoothstep(-0.10 - edge, -0.10 + edge, ndl));
+	band = mix(band, 1.0, smoothstep(0.30 - edge, 0.30 + edge, ndl));
 	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
 }
 """
