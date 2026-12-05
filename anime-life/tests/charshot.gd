@@ -5,6 +5,7 @@ func _initialize():
 	root.add_child(m)
 	for i in 5: await process_frame
 	var p = m.player
+	p.set_third_person(true)   # there is a body to render only in third person
 	print("CHAR body=", p.body != null)
 	p.set_physics_process(false)
 	var cam: Camera3D = p.cam

@@ -1,5 +1,13 @@
 extends CharacterBody3D
-# Walking player, first person only. Camera at eye height, no own body. Keyboard (arrows, Space to jump) on desktop, touch joystick + jump button on phones.
+# Walking player, first person or third person. Keyboard (arrows, Space to jump) on desktop, touch joystick + jump button on phones.
+# THE TWO VIEWS SHARE ONE MOVEMENT PATH. Every line from the input to move_and_slide() below is the same in both
+# modes: yaw is the look direction, the stick or the arrows give a direction in yaw space, and the body is moved by
+# the same code. What differs is only the camera solve at the bottom of _physics_process and whether a body mesh is
+# drawn. So a change to how the player walks cannot work in one view and not the other - and if you ever need a
+# movement change that only makes sense in third person, that is the point to stop and say so, not to fork the code.
+# First person is the default and stays one setting away (V on a keyboard, the View button on a phone).
+# Sitting, free flight and a script-driven camera (the bus, a driven car) are first person only: those set the camera
+# themselves, so the body is hidden rather than left standing in the driver's seat.
 # World is 1.12x bigger than the player's original size: every length, speed and acceleration of the player is divided by 1.12, so the map data (metres) stays unchanged and all test coordinates remain valid.
 const WORLD_SCALE := 1.12
 const K := 1.0 / WORLD_SCALE
@@ -26,7 +34,7 @@ var yaw := 0.0
 var indoor := false
 var touch: Node = null
 var pitch := 0.0
-var body: Node3D = null    # kept for old callers, never created (first person only)
+var body: Node3D = null    # the third-person body (actors/character.gd); null until third person is first asked for
 var skip_frames := 0       # after a teleport the physics server still holds the old transform; skip move_and_slide for 2 steps
 var jump_queued := false
 var ctl := false          # another script (the bus) moves the player and the camera position; look still works
@@ -45,6 +53,21 @@ var fly_vert := 0.0
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
 var dancing := ""          # dance clip the player is performing, empty when not dancing (sent to the other player)
 var _stand_pos := Vector3.ZERO
+# THIRD PERSON. The camera trails a point above the player's head, offset to the shoulder so the body is not dead
+# centre, and it is pulled in by a single ray rather than allowed to pass through a wall. The numbers are in world
+# metres scaled by K like everything else here. Measured from the player's own origin, which is at his feet.
+const TP_DIST := 3.2 * K      # how far behind the head the camera sits when nothing is in the way
+const TP_HEAD := 1.45 * K     # height of the pivot the camera orbits: just under the eyes, so the head is not in shot
+const TP_SHOULDER := 0.32 * K # sideways offset, so the body sits a little left of centre instead of blocking the view
+const TP_PAD := 0.18 * K      # clearance kept between the camera and a surface it was pulled in against
+const TP_MIN := 0.35 * K      # closest the camera will come; below this the view is inside the body, so it hides instead
+const TP_HIDE := 0.95 * K     # closer than this and the body is hidden, so you never see the inside of a head
+const TP_TURN := 14.0         # rad/s the body turns to face the way it is travelling (a right angle in about 0.11 s)
+const TP_PITCH_LO := -1.15    # how far the third-person camera may swing above and below the pivot (radians)
+const TP_PITCH_HI := 0.75
+var third_person := false
+var _tp_yaw := 0.0            # the body's own facing, which follows travel rather than the look direction
+var _tp_clear := TP_DIST      # camera distance actually used last frame, after the wall ray
 const SIT_EYE := 1.15
 const GROUND_EYE := 0.8   # sitting on the ground: eye height
 var _sit_eye := SIT_EYE
@@ -67,6 +90,7 @@ var _cs: CollisionShape3D
 const FLY_SPEED := 16.0
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE: jump_queued = true
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: set_third_person(not third_person)
 func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3 * K; cap.height = 1.7 * K
 	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs); _cs = cs
@@ -74,6 +98,34 @@ func _ready():
 	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
+# Switch views. Creates the body the first time it is needed, and refuses (staying in first person) if the body
+# model cannot be loaded - a camera behind nothing is worse than the view he had.
+func set_third_person(on: bool) -> void:
+	if on and body == null and not _make_body():
+		third_person = false
+		return
+	third_person = on
+	if body != null:
+		body.visible = _tp_active()
+		if on: _tp_yaw = yaw
+
+func _make_body() -> bool:
+	var ch = load("res://actors/character.gd").new()
+	ch.name = "Body"
+	add_child(ch)
+	if not ch.setup(1.0):
+		push_warning("player.gd: the body model did not load, staying in first person")
+		ch.queue_free()
+		return false
+	body = ch
+	body.rotation.y = _tp_yaw
+	return true
+
+# Third person applies to walking only: sitting, free flight and the script-driven camera of a vehicle all place the
+# camera themselves, and a body left in shot there would sit inside the seat or inside the driver's own view.
+func _tp_active() -> bool:
+	return third_person and body != null and not sitting and not ctl and not fly
+
 func teleport(p: Vector3) -> void:
 	if sitting: _stand_pos = p   # a jump while seated (map teleport): stand up here, not back where the seat was
 	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0
@@ -99,6 +151,7 @@ func set_fly(on: bool) -> void:
 func request_jump() -> void:
 	jump_queued = true
 func _physics_process(dt: float) -> void:
+	if body != null: body.visible = _tp_active()
 	if skip_frames > 0:
 		skip_frames -= 1; return
 	if sitting:
@@ -181,5 +234,40 @@ func _physics_process(dt: float) -> void:
 	elif is_on_floor(): _jumping = false
 	if not _jumping and absf(global_position.y - _cam_y) < 0.6: _cam_y = lerpf(_cam_y, global_position.y, 1.0 - exp(-14.0 * dt))
 	else: _cam_y = global_position.y
-	cam.global_position = Vector3(global_position.x, _cam_y + EYE, global_position.z)
-	cam.global_rotation = Vector3(pitch, yaw, 0)
+	if _tp_active():
+		_solve_third_person(dt)
+	else:
+		cam.global_position = Vector3(global_position.x, _cam_y + EYE, global_position.z)
+		cam.global_rotation = Vector3(pitch, yaw, 0)
+
+# The body follows travel, not the look direction: a character that strafes sideways down a street looks like a
+# mannequin on a trolley. The clip is played at the part of the travel that lies along the body's own forward, so the
+# feet keep up with the ground they can actually cover; the sideways part of a hard turn is the only slide left, and
+# it lasts as long as the turn does.
+func _sync_body(dt: float) -> void:
+	if body == null: return
+	var want := Vector2(_h.x, _h.y)
+	if want.length() > 0.05:
+		var step := wrapf(atan2(-want.x, -want.y) - _tp_yaw, -PI, PI)   # a real rate, not a fraction per frame
+		_tp_yaw = wrapf(_tp_yaw + clampf(step, -TP_TURN * dt, TP_TURN * dt), -PI, PI)
+	body.rotation.y = _tp_yaw
+	var fwd := Vector2(-sin(_tp_yaw), -cos(_tp_yaw))
+	body.animate(Vector2(velocity.x, velocity.z).dot(fwd), dt)
+
+func _solve_third_person(dt: float) -> void:
+	_sync_body(dt)
+	var p := clampf(pitch, TP_PITCH_LO, TP_PITCH_HI)   # the third-person camera stops before it reaches the ground
+	var pivot := Vector3(global_position.x, _cam_y + TP_HEAD, global_position.z)
+	var back: Vector3 = Basis.from_euler(Vector3(p, yaw, 0)) * Vector3(TP_SHOULDER, 0.0, TP_DIST)
+	var want := pivot + back
+	var d := TP_DIST
+	# One ray from the head to where the camera wants to be: whatever it hits is a wall, a roof or the ground, and the
+	# camera comes in to just short of it instead of passing through. This is what stops the view leaving the street.
+	var q := PhysicsRayQueryParameters3D.create(pivot, want)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty(): d = clampf(pivot.distance_to(hit.position) - TP_PAD, TP_MIN, TP_DIST)
+	_tp_clear = d
+	cam.global_position = pivot + back.normalized() * d
+	cam.global_rotation = Vector3(p, yaw, 0)
+	body.visible = d > TP_HIDE
