@@ -26,6 +26,8 @@ var rows: Array = []
 var _last_lamp := -1.0
 const SKY_R := 450.0
 var sky: Node3D
+var grad: MeshInstance3D   # vertical gradient dome: the day sky, and the band the fog fades into
+var grad_mat: ShaderMaterial
 var stars_mi: MeshInstance3D
 var stars_mat: StandardMaterial3D
 var moon: Node3D
@@ -50,6 +52,29 @@ func _make_sky() -> void:
 	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; gm.albedo_texture = load("res://assets/sky/moon_glow.png"); gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	gm.fog_enabled = false; gm.no_depth_test = false; gm.render_priority = -1
 	glow = MeshInstance3D.new(); glow.mesh = q; glow.material_override = gm; glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; glow.extra_cull_margin = 16384.0; sky.add_child(glow)
+	# Vertical gradient sky. The environment can only draw one flat colour, which is why the far end of the street had
+	# nothing to fade into: the fog ran to the same blue as the wall behind it and stopped. A dome on the same
+	# camera-following node as the stars gives the sky two bands instead of one, and the horizon band is written from
+	# the cycle's own background colour every frame, so the fog and the sky are the same colour where they meet.
+	var gmat := ShaderMaterial.new()
+	gmat.shader = Shader.new()
+	gmat.shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_never, fog_disabled, shadows_disabled;
+uniform vec3 horizon_color : source_color = vec3(0.72, 0.84, 0.95);
+uniform vec3 zenith_color : source_color = vec3(0.37, 0.55, 0.87);
+uniform float band = 1.45;
+void fragment() {
+	float h = clamp(normalize(VERTEX).y, 0.0, 1.0);
+	ALBEDO = mix(horizon_color, zenith_color, pow(h, band));
+}
+"""
+	grad_mat = gmat
+	var gsm := SphereMesh.new(); gsm.radius = SKY_R * 0.97; gsm.height = SKY_R * 1.94; gsm.radial_segments = 32; gsm.rings = 24
+	grad = MeshInstance3D.new(); grad.name = "SkyGradient"; grad.mesh = gsm; grad.material_override = gmat
+	grad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; grad.extra_cull_margin = 16384.0
+	grad.visible = false
+	sky.add_child(grad)
 	sky.visible = false
 
 func _sky_update() -> void:
@@ -61,9 +86,13 @@ func _sky_update() -> void:
 	elif hour < 5.5: a = (5.5 - hour)
 	a = clampf(a, 0.0, 1.0)
 	var cam: Camera3D = main.player.cam if main.player != null else null
-	sky.visible = cam != null and main.inside_kind == "" and (a > 0.01 or night)
+	sky.visible = cam != null and main.inside_kind == ""
 	if not sky.visible: return
+	grad.visible = true
 	sky.global_position = cam.global_position
+	var night_only := a > 0.01 or night
+	stars_mi.visible = false; moon.visible = false; glow.visible = false
+	if not night_only: return
 	stars_mat.albedo_color = Color(1, 1, 1, a)
 	stars_mi.visible = a > 0.01 and Quality.tier >= 1
 	var dir: Vector3 = main.sun.global_transform.basis.z   # direction to the light source (the light looks along -Z)
@@ -124,4 +153,10 @@ func apply() -> void:
 	# actually behind it instead of into a second, slightly different blue. In daylight that is the background colour
 	# itself; at night the warm horizon blend is already in it, so fog and sky stay one colour through the whole cycle.
 	env.fog_light_color = env.background_color
+	# The dome's two bands: the horizon is the same colour the fog ends in, the zenith is that colour with the red
+	# pulled down and the blue kept, so the sky deepens with altitude without a second palette to keep in sync.
+	if grad_mat != null:
+		var horizon: Color = env.background_color
+		grad_mat.set_shader_parameter("horizon_color", Vector3(horizon.r, horizon.g, horizon.b))
+		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.52, horizon.g * 0.66, horizon.b * 0.92))
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)
