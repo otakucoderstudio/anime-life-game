@@ -217,6 +217,41 @@ func _host_only() -> bool:
 	var from := multiplayer.get_remote_sender_id()
 	return from == 0 or role == "host" or from == 1
 
+# ---- what a peer may send, and how often ----
+# Limits for payloads and for how fast one peer can call the same RPC. They only reject traffic the game itself never
+# produces; every number is a constant here so a tester can move it. The host applies the rate limit (it is the one
+# that relays), every receiver applies the payload checks.
+const SAY_MAX := 120            # characters of a chat line (the quick phrases and the emoji mark are far shorter)
+const NAME_MAX := 24            # characters of a player name
+const NAME_SHAPE_MAX := 40      # characters of a sound or track name
+const VID_MAX := 40             # characters of a vehicle name
+const SEAT_MAX := 63            # highest seat number accepted. GUESS: the bus has fewer seats than this
+const VEHICLES_MAX := 32        # vehicles the seat table and the car table may hold. GUESS: this world has two (CarDrive, BusEnter)
+const COORD_MAX := 20000.0      # metres from the origin. GUESS: the district is far smaller than this; the point is to reject NaN, inf and absurd values
+const LINK_MODES := ["", "hand", "carry"]
+const RATE_MS := {"say": 300, "snd": 30, "emote": 300, "race": 1500, "music": 300, "me": 100, "ring": 1000, "ask": 300, "claim": 100, "drop": 100, "grab": 100}
+var _last := {}                 # "peer|kind" -> msec of that peer's last accepted call of that kind (host only)
+
+func _rate_ok(kind: String) -> bool:
+	var from := multiplayer.get_remote_sender_id()
+	if from == 0 or role != "host": return true
+	var k := "%d|%s" % [from, kind]
+	var now := Time.get_ticks_msec()
+	if now - int(_last.get(k, -100000)) < int(RATE_MS.get(kind, 0)): return false
+	_last[k] = now
+	return true
+
+func _pos_ok(p: Vector3) -> bool:
+	return p.is_finite() and absf(p.x) <= COORD_MAX and absf(p.y) <= COORD_MAX and absf(p.z) <= COORD_MAX
+
+# a file name part (sound, track): letters, digits, underscore and dash only, so it cannot point anywhere else
+func _name_ok(n: String) -> bool:
+	if n.length() == 0 or n.length() > NAME_SHAPE_MAX: return false
+	for i in n.length():
+		var c := n.unicode_at(i)
+		if not ((c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95 or c == 45): return false
+	return true
+
 @rpc("any_peer", "call_remote", "unreliable")
 func _train_state(who: int, s: Dictionary) -> void:
 	var from := multiplayer.get_remote_sender_id()
@@ -345,7 +380,7 @@ func release() -> void:
 const SFX_DIR := "res://assets/audio/vehicles/"
 @rpc("any_peer", "call_remote", "reliable")
 func _snd(kind: String, pos: Vector3) -> void:
-	if not _host_only(): return
+	if not _host_only() or not _rate_ok("snd") or not _name_ok(kind) or not _pos_ok(pos): return
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -420,7 +455,8 @@ func _apply_look(id: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _me(who: int, nm: String, col: Color) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("me"): return
+	nm = nm.substr(0, NAME_MAX)
 	names[who] = nm; cols[who] = col
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -454,7 +490,8 @@ func emote(kind: String) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _emote(who: int, kind: String) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("emote"): return
+	kind = kind.substr(0, NAME_SHAPE_MAX)
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -518,7 +555,7 @@ func race_start() -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _race(who: int, target: Vector3) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("race") or not _pos_ok(target): return
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -579,7 +616,8 @@ func say(text: String) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _say(who: int, text: String) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("say"): return
+	text = text.substr(0, SAY_MAX)
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -617,7 +655,8 @@ func ring(target: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ring(who: int, target: int) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("ring"): return
+	if role == "host" and target != multiplayer.get_unique_id() and not multiplayer.get_peers().has(target): return
 	if role == "host" and target != multiplayer.get_unique_id():
 		_ring.rpc_id(target, who, target); return
 	call_req = who
@@ -632,6 +671,7 @@ func answer_call(ok: bool) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _picked(who: int, target: int) -> void:
 	if not _who_ok(who): return
+	if role == "host" and target != multiplayer.get_unique_id() and not multiplayer.get_peers().has(target): return
 	if role == "host" and target != multiplayer.get_unique_id():
 		_picked.rpc_id(target, who, target); return
 	call_with = who
@@ -674,7 +714,9 @@ func claim_ride(vid: String, seat: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _claim(vid: String, seat: int, who: int) -> void:
-	if role != "host" or not _who_ok(who): return
+	if role != "host" or not _who_ok(who) or not _rate_ok("claim"): return
+	if vid.length() == 0 or vid.length() > VID_MAX or seat < 0 or seat > SEAT_MAX: return
+	if not ride.has(vid) and ride.size() >= VEHICLES_MAX: return
 	var r: Dictionary = ride.get(vid, {}).duplicate()
 	for id in r:
 		if int(r[id]) == seat and int(id) != who: return   # taken: the asker keeps walking
@@ -688,7 +730,8 @@ func leave_ride(vid: String) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _drop(vid: String, who: int) -> void:
-	if role != "host" or not _who_ok(who): return
+	if role != "host" or not _who_ok(who) or not _rate_ok("drop"): return
+	if vid.length() > VID_MAX: return
 	var r: Dictionary = ride.get(vid, {}).duplicate()
 	r.erase(who); ride[vid] = r
 	_ride.rpc(vid, r)
@@ -716,6 +759,7 @@ func _car(vid: String, pos: Vector3, yaw: float) -> void:
 		if role == "host":
 			if ride_seat(vid, from) != 0: return    # only the vehicle's driver, as the host's seat table has it, moves it
 		elif from != 1: return
+		if not _pos_ok(pos) or not is_finite(yaw) or vid.length() > VID_MAX: return
 	cars[vid] = [pos, yaw]
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -735,7 +779,8 @@ func music_play(track: String, playing: bool, pos: float) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _music(who: int, track: String, playing: bool, pos: float) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("music"): return
+	if track != "" and not _name_ok(track): return
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		for p in multiplayer.get_peers():
@@ -767,7 +812,7 @@ func _apply_music(who: int, track: String, playing: bool, pos: float) -> void:
 # position sync: every peer sends its own state 10 times a second; the host relays so three or four phones see each other.
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
-	if not _who_ok(src): return
+	if not _who_ok(src) or not _pos_ok(pos) or not is_finite(yaw) or not LINK_MODES.has(lm): return
 	targets[src] = [pos, yaw, lw, lm]
 	if role == "host":
 		var from := multiplayer.get_remote_sender_id()
@@ -776,7 +821,7 @@ func _state(src: int, pos: Vector3, yaw: float, lw: int, lm: String) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _grab(who: int, target: int) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("grab"): return
 	# the host relays it, so a grab between two clients still names the player who did it
 	if role == "host" and target != multiplayer.get_unique_id():
 		if multiplayer.get_peers().has(target):
@@ -793,6 +838,7 @@ var _grabs := {}      # grabber peer id -> grabbed peer id
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _held_pos(pos: Vector3) -> void:
+	if not _pos_ok(pos): return
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host":
 		var t: int = int(_grabs.get(from, 0))
@@ -804,7 +850,8 @@ func _held_pos(pos: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ask(who: int, target: int, mode: String) -> void:
-	if not _who_ok(who): return
+	if not _who_ok(who) or not _rate_ok("ask") or not LINK_MODES.has(mode) or mode == "": return
+	if role == "host" and target != multiplayer.get_unique_id() and not multiplayer.get_peers().has(target): return
 	# `who` travels with the request: the host relays it, so a request between two clients still names the player who asked
 	if role == "host" and target != multiplayer.get_unique_id():
 		_ask.rpc_id(target, who, target, mode); return
@@ -813,7 +860,8 @@ func _ask(who: int, target: int, mode: String) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ans(peer_id: int, ok: bool, mode: String) -> void:
-	if not _host_only(): return
+	if not _host_only() or not LINK_MODES.has(mode): return
+	if role == "host" and peer_id != multiplayer.get_unique_id() and not multiplayer.get_peers().has(peer_id): return
 	var from := multiplayer.get_remote_sender_id()
 	if role == "host" and peer_id != multiplayer.get_unique_id():
 		_ans.rpc_id(peer_id, from, ok, mode); return
