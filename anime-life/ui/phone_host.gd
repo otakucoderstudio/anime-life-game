@@ -3,7 +3,7 @@ extends CanvasLayer
 # home screen with tappable app tiles, apps: clock + stopwatch, calculator, notes (saved to user://notes.txt), map (opens the real map), chat and camera (empty shells),
 # settings (look selector from Hotaru's rich9 skins v2: accent colour only). The home pill goes home, the x in the status bar closes the phone.
 const P := preload("res://ui/phone_skins.gd")
-const FONT := "res://assets/fonts/NotoNaskhArabic-Regular.ttf"
+const FONT := "res://assets/fonts/Cairo.ttf"   # Cairo: the game UI font (project.godot), so the phone matches the HUD
 const APPS := [["clock", "الساعة"], ["calc", "الحاسبة"], ["notes", "الملاحظات"], ["map", "الخريطة"], ["messages", "الرسائل"], ["chat", "الدردشة"], ["camera", "الكاميرا"], ["gallery", "المعرض"], ["calls", "الاتصال"], ["music", "الموسيقى"], ["weather", "الطقس"], ["calendar", "التقويم"], ["contacts", "جهات الاتصال"], ["settings", "الإعدادات"], ["net", "لعب محلي"], ["dev", "المطورون"]]
 const WALL := preload("res://ui/phone_apps/wallpaper.gd")
 var _fs := 1.0          # font scale (Settings)
