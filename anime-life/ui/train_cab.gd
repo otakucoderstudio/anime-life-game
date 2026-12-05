@@ -13,7 +13,9 @@ var _tex := {}
 var _held_brake := false
 
 func _ready() -> void:
-	layer = 3
+	# Above the touch layer (50): the touch layer draws the interact prompt in the same bottom-right corner, and while it
+	# was on top it took the taps meant for the cab row. Nothing may sit on top of these controls.
+	layer = 60
 	panel = Control.new(); panel.name = "CabPanel"; panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	_add("horn", "horn", false, func(): if train != null: train.horn())
@@ -105,7 +107,9 @@ func _layout() -> void:
 	var gap := 8.0
 	var n: int = _btns.size()
 	var w: float = float(n) * d + float(n - 1) * gap
-	var x0: float = vp.x - w - 24.0
+	# The touch layer's interact prompt ("Get off", "Sit") owns the bottom-right corner: 120 px square with a 30 px
+	# margin, so the row stops 150 px short of the right edge and keeps a band of its own clear of it.
+	var x0: float = maxf(24.0, vp.x - w - 24.0 - 150.0)
 	var y: float = vp.y - d - 24.0
 	for i in n:
 		var b: Control = _btns[i]
