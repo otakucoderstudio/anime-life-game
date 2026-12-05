@@ -78,7 +78,14 @@ func _process(_dt: float) -> void:
 	# Get off: a rider steps out while the doors are open. The prompt is ours only while we show it.
 	if train != null and touch != null and train.has_method("is_riding"):
 		var riding: bool = train.has_method("can_get_off") and train.can_get_off()
-		if riding:
+		# riding in a car that is not at the deck while another car's doors are open: the rider is kept inside their own car,
+		# so say so instead of offering a Get off that would drop them beside the track. A tap does nothing.
+		var wait_stop: bool = (not riding) and train.is_riding() and train.doors_open
+		if wait_stop:
+			touch.show_open("Get off at the next stop")
+			_off_shown = true
+			touch.take_open()
+		elif riding:
 			touch.show_open("Get off")
 			_off_shown = true
 			if touch.take_open():
