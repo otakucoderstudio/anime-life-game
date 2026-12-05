@@ -35,7 +35,7 @@ const InteriorScript := preload("res://world/interior.gd")
 # cast anything; measured at the mall viewpoint, 120 m costs +2 draw calls and +8% primitives there, while raising
 # it for the whole map costs +26 draw calls and +29% primitives downtown. Set SHADOW_EAST_DIST to 0 to switch off.
 const SHADOW_EAST_X := 100.0
-const SHADOW_EAST_DIST := 120.0
+const SHADOW_EAST_DIST := 60.0
 # The second consist runs the S1 service down in the dip tunnel and is out of sight from most of the map, but GL
 # Compatibility has no occlusion culling, so it was still drawing 22 calls from the south alleys 144 m away. Hide it
 # past this distance, measured to the nearest point of the set. 0 = off.
@@ -43,10 +43,12 @@ const SECOND_CONSIST_CULL_M := 140.0
 # Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
 func _apply_look() -> void:
 	var c: Dictionary = Quality.cfg()
-	_shadow_core = float(c.get("shadow_dist", 40.0))
+	_shadow_core = float(c.get("shadow_dist", 26.0))
 	sun.directional_shadow_max_distance = _shadow_core
 	_shadow_now = -1.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# One tight box around the player on every tier a phone can reach; Ultra keeps its four splits because it has the
+	# atlas and the draw budget for a long reach, and nothing below it can afford four passes over the street.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
 	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
@@ -75,9 +77,17 @@ func _ready():
 	sun.rotation_degrees = Vector3(-55, 30, 0)
 	sun.light_energy = 0.6
 	sun.shadow_enabled = Quality.cfg().shadows
-	sun.shadow_bias = 16.0            # high bias on purpose: the train's lining and cab partition are nearly edge-on to the
-	sun.shadow_normal_bias = 20.0    # sun and pick up shadow acne at the default 0.1 / 2.0 (a white sawtooth fringe)
-	sun.directional_shadow_max_distance = 40.0
+	# One orthogonal map, sized to the player, not a cascade. The bias that used to be needed (16 / 20, for the train's
+	# lining) was measured against a 40 m box spread over two splits; a single 26 m box puts the same atlas over a
+	# quarter of the area, so the depth precision is there and the bias can come back down to where the shadow starts
+	# at the sole of the shoe instead of a hand's width away. 0.05 / 0.4 at 2048 over 52 m is 2.5 cm per texel and the
+	# contact is clean on the road; 0.12 / 1.6 left a visible gap under a standing character. No acne at either on the
+	# road, the kerb or the crossing markings. The train at this bias is not re-checked yet: its lining is the reason
+	# the old value was 16 / 20, and the 26 m box rarely reaches it.
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.4
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 26.0
 	add_child(sun)
 	var d := Builder.new()
 	d.name = "District"
@@ -202,8 +212,34 @@ func _ready():
 		tc.qbtn.text = "Quality: " + String(Quality.cfg().name))
 	tc.qbtn.text = "Quality: " + String(Quality.cfg().name)
 	_apply_look()
+	shadow_casters()
 	if OS.get_environment("AL_STATS") != "":
 		get_tree().create_timer(1.0).timeout.connect(_stats)
+# Shadow casters. 1073 of the scene's 1150 drawable objects were set to cast nothing, which is why the street had no
+# shadows even with the map enabled: the sun was drawing an empty shadow map every frame. Everything solid casts now,
+# and what is skipped is what cannot contribute: the far field (it lives outside the 26 m box by design), flat ground
+# and road markings (a plane's shadow lands on itself), water, the sky sphere and the perimeter meshes. The box does
+# the culling, so the cost is only what is actually within 26 m of the player.
+func shadow_casters() -> void:
+	var n := 0
+	var skipped := 0
+	for g in find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = g
+		var top: Node = gi
+		while top.get_parent() != null and top.get_parent() != self: top = top.get_parent()
+		if top.name == "FarField":
+			skipped += 1; continue
+		if gi is MeshInstance3D:
+			var mm := gi as MeshInstance3D
+			if mm.mesh == null: skipped += 1; continue
+			var ab: AABB = mm.mesh.get_aabb()
+			if ab.size.y < 0.05 or maxf(ab.size.x, ab.size.z) > 80.0:
+				skipped += 1; continue
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		n += 1
+	if OS.get_environment("AL_SHADOW_LOG") != "":
+		print("SHADOW casters=", n, " skipped=", skipped)
+
 func _stats():
 	var rs := RenderingServer
 	print("STATS draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))

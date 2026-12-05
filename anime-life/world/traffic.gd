@@ -81,7 +81,9 @@ func build(count: int, player_node: Node3D) -> void:
 			for g in inst.find_children("*", "GeometryInstance3D", true, false):
 				g.visibility_range_begin = lv[0]
 				g.set_meta("vr0", lv[1]); g.visibility_range_end = minf(lv[1], far)
-				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# moving cars cast: a car crossing the road with no shadow under it is the most obvious tell that the
+				# street is flat. Parked cars and the light bars stay off, they are decoration and never move.
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if not ok: n.queue_free(); continue
 		add_child(n)
 		var dir := signf(float(r.b) - float(r.a))
