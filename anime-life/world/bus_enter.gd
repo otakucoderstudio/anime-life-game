@@ -31,10 +31,10 @@ var last_by := 0.0
 # Driving (the parked bus is the only one you can drive; the traffic buses are untouched). Kinematic: no physics, a shape test stops it at walls.
 # Suspension look: the body leans and pitches with the road under its wheels and settles after a bump. Small and
 # tunable on purpose - a bus that jitters looks broken, so this follows the bump profile, it does not shake.
-const LEAN_GAIN := 2.6          # how much of the road's own slope the body takes (1 = the body sits on the road)
-const LEAN_MAX := 0.055         # radians, about 3 degrees: enough to read, not enough to look like a boat
-const LEAN_STIFF := 26.0        # spring pulling the body back to level
-const LEAN_DAMP := 7.5          # damping: settles in about half a second without ringing
+const LEAN_GAIN := 7.0          # how much of the road's own slope the body takes (1 = the body sits on the road)
+const LEAN_MAX := 0.16          # radians, about 9 degrees: first version deliberately obvious, tune down after he confirms
+const LEAN_STIFF := 22.0        # spring pulling the body back to level
+const LEAN_DAMP := 6.2          # damping: settles in about half a second without ringing
 # The eye is not rolled and not heaved with the body on purpose: first person, a camera that rolls makes him sick.
 # He sees the shell lean around him, the horizon stays level, which is how a bus feels.
 const MAX_V := 11.0
@@ -432,10 +432,10 @@ func _body_lean(dt: float) -> void:
 		var o: Vector3 = global_position
 		var hl: float = sbm.height_at_world(o - r * 1.05)
 		var hr: float = sbm.height_at_world(o + r * 1.05)
-		var hf: float = sbm.height_at_world(o + f * 2.75)
-		var hb: float = sbm.height_at_world(o - f * 2.75)
+		var hf: float = sbm.height_at_world(o + f * 1.60)
+		var hb: float = sbm.height_at_world(o - f * 1.60)
 		roll_t = clampf(atan2(hr - hl, 2.10) * LEAN_GAIN, -LEAN_MAX, LEAN_MAX)
-		pitch_t = clampf(atan2(hb - hf, 5.50) * LEAN_GAIN, -LEAN_MAX, LEAN_MAX)
+		pitch_t = clampf(atan2(hb - hf, 3.20) * LEAN_GAIN, -LEAN_MAX, LEAN_MAX)
 	lean_v += (roll_t - lean) * LEAN_STIFF * dt - lean_v * LEAN_DAMP * dt
 	lean += lean_v * dt
 	pitch_v += (pitch_t - pitch) * LEAN_STIFF * dt - pitch_v * LEAN_DAMP * dt
