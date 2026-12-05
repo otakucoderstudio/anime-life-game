@@ -29,6 +29,7 @@ var st := 0.0
 var speed := 0.0
 var steer := 0.0
 var fuel := 100.0
+var _fuel_pct := -1   # last whole percent drawn: the gauge label is a text layout, do not redo it every physics frame
 var cool := 0.0
 var last_by := 0.0
 var sit_from := Vector3.ZERO
@@ -262,12 +263,19 @@ func _hud(on: bool) -> void:
 		if hn != null: hn.visible = not on
 	hud.set_active(on, true)
 	if on:
-		hud.set_fuel(fuel)
+		_fuel_pct = -1; _show_fuel()
 		for sg in ["engine_start_requested", "engine_stop_requested", "horn_pressed", "toggled"]:
 			var cb := Callable(self, "_on_" + sg)
 			if not hud.is_connected(sg, cb): hud.connect(sg, cb)
 	elif fx != null: fx.engine(false)
 	if fx != null: fx.lamps_update(hud)
+
+func _show_fuel() -> void:
+	# key = whole percent plus the fill-colour band (critical <= 10, low <= 25), so the bar colour still flips exactly at the thresholds
+	var pct := int(round(fuel)) * 3 + (2 if fuel <= 10.0 else (1 if fuel <= 25.0 else 0))
+	if pct == _fuel_pct: return
+	_fuel_pct = pct
+	hud.set_fuel(fuel)
 
 func _on_engine_start_requested() -> void:
 	if state == "driving" and hud.active and not hud.engine_on and fuel > 0.0:
@@ -330,7 +338,7 @@ func _drive(pl: CharacterBody3D, t: Node, dt: float) -> void:
 	if sbm != null:
 		if not has_meta("by"): set_meta("by", global_position.y)
 		speed = sbm.vehicle_step(self, speed, dt, float(get_meta("by")), 0.8)
-	hud.set_fuel(fuel)
+	_show_fuel()
 	var by := _yaw()
 	pl.yaw += wrapf(by - last_by, -PI, PI); last_by = by
 	_seat_move(pl)

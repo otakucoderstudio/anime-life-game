@@ -24,7 +24,8 @@ var upbtn: Button
 var dnbtn: Button
 var up_held := false
 var dn_held := false
-var _t := 0.0
+var _t := 0.0            # pulse clock: never reset, or the player ring never finishes a cycle
+var _t_draw := 0.0       # redraw throttle: the map repaints 10 times a second
 var markers: Array = []   # [{icon: texture name, p: Vector2(x, z)}] place-type pins from Hotaru's map icon set
 var _icons := {}
 const ICON_PX := 30.0
@@ -423,4 +424,6 @@ func _process(dt: float) -> void:
 	_t += dt
 	if player != null:
 		player.fly_vert = (1.0 if up_held else 0.0) - (1.0 if dn_held else 0.0)
-	if mapc != null and is_instance_valid(mapc) and mapc.is_visible_in_tree() and _t > 0.1: _t = 0.0; mapc.queue_redraw()
+	if mapc != null and is_instance_valid(mapc) and mapc.is_visible_in_tree():
+		_t_draw += dt
+		if _t_draw > 0.1: _t_draw = 0.0; mapc.queue_redraw()

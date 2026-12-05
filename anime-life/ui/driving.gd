@@ -47,6 +47,7 @@ var ign_fill: TextureProgressBar
 var wheel: TextureRect
 var wscale: TextureRect
 var blink := 0.0
+var _lit := true        # last blink phase we skinned for: 2 texture updates a second, not one per frame
 
 func _t(nm: String) -> Texture2D:
 	if not _tex.has(nm): _tex[nm] = load(UI + nm + ".png")
@@ -269,7 +270,10 @@ func _process(dt: float) -> void:
 		_steer(dt, kx)
 	else:
 		gas = 0.0; brake = 0.0; steer = 0.0
-	if lights_on or ind_l or ind_r or hazard: _skin()
+	var lit: bool = fposmod(blink, 0.66) < 0.33
+	if lit != _lit:
+		_lit = lit
+		if ind_l or ind_r or hazard: _skin()
 
 func _touch_clear(n: String) -> void:
 	for k in _touch.keys():
