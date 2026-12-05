@@ -21,13 +21,21 @@ extends Node3D
 # How many walk is the player's setting (Quality.people, settings screen): -1 follows the quality tier, 0 to 3 is his
 # own pick. Zero frees the bodies rather than hiding them, so the slowest phone gets its frames back.
 const PAVEMENT_Y := 0.35
-const WALK := 1.25            # m/s, an unhurried walk
+const WALK := 1.25            # m/s, an unhurried walk: the fallback speed if SPEEDS ever comes up short
+# THE FIVE WALK SPEEDS, one per resident body. Every one of them sits under the clip's own design_speed of 1.477273 m/s
+# (read from each GLB's animation extras), so the walk clip always plays at rate 0.76-0.97 and the stride is never
+# longer than the frame the garment fixes were tested against - the Student waistband, the ShopWorker apron and the
+# Shopper jacket hem all stop being valid above 1.477. The speed comes from the playback rate in character.gd's
+# animate(); the hips' translation is never scaled to hit a target speed, because that changes the stride the fixes
+# were measured on.
+const SPEEDS := [1.12, 1.25, 1.44, 1.18, 1.32]
 const TURN := 3.2             # rad/s
 const REACH := 0.35           # how close counts as arrived
 const CULL := 55.0            # metres from the camera: past this a body is a few pixels, so it stops being drawn and posed
-# All four render in colour: v5 and v3 paint from their vertex colours, hero and female paint from vertex
-# colours plus the face atlas. They differ enough to read as four people rather than four clones.
-const MODELS := ["v5", "v3", "hero", "female"]
+# The crowd is the five resident bodies from batch D: Salaryman, ShopWorker, OlderWoman, Shopper, Student. They are one
+# mesh each on a 52-bone rig with their own 1024 CLOTH atlas, so they read as five people rather than five clones; the
+# four older street bodies stay in character.gd for the player's fallbacks.
+const MODELS := ["res_salaryman", "res_shopworker", "res_olderwoman", "res_shopper", "res_student"]
 # [x, z] waypoints along the pavements. Every path runs out and back, so each one turns at both ends.
 const PATHS := [
 	[[9.6, -6.0], [9.6, -36.0]],
@@ -35,13 +43,12 @@ const PATHS := [
 	[[-9.6, -12.0], [-9.6, -60.0]],
 	[[-9.6, -66.0], [-9.6, -104.0]],
 	[[9.6, -20.0], [9.6, -34.0]],
-	[[-9.6, -80.0], [-9.6, -98.0]],
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself.
-const TIER_COUNT := [1, 2, 4, 6]
+const TIER_COUNT := [1, 2, 4, 5]
 # The player's pick is a label index (none, few, normal, many), not a count. Before this the index was used as the
 # count, so "many" put three bodies on the street and "normal" two.
-const PICK_COUNT := [0, 2, 4, 6]
+const PICK_COUNT := [0, 2, 4, 5]
 
 var peds: Array = []          # one dictionary per walking body, in path order
 
@@ -85,13 +92,17 @@ func _spawn(i: int) -> void:
 	var start: Vector3 = _pt(path[0])
 	ch.global_position = start
 	ch.rotation.y = _face(start, _pt(path[1]))
-	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": WALK * (0.85 + 0.3 * float(i % 3))})
+	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()])})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
 
+# The yaw that makes the BODY face `to`. character.gd puts the model inside a node turned 180 degrees, so a body's
+# front is local -Z, not +Z: a body at yaw 0 shows its back to a camera looking down -Z. The bearing to the target
+# (atan2(dx, dz)) points the node's +Z at it, which is the body's BACK, so every pedestrian in the street used to walk
+# backwards - the four old street bodies and the residents alike. Half a turn is what puts the face on the travel.
 func _face(from: Vector3, to: Vector3) -> float:
-	return atan2(to.x - from.x, to.z - from.z)
+	return atan2(to.x - from.x, to.z - from.z) + PI
 
 func _physics_process(dt: float) -> void:
 	if peds.is_empty(): return
