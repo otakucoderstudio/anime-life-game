@@ -71,8 +71,41 @@ func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> v
 			if h[0] > xa: _walk_cut(st, xa, h[0], mz0, mz1)
 			if h[1] < xb: _walk_cut(st, h[1], xb, mz0, mz1)
 			return
-	_box(st, xa, xb, za, zb, 0.0, 0.35, Color(0.80, 0.76, 0.72))
+	_walk_slab(st, xa, xb, za, zb)
 	_walk_body(xa, xb, za, zb)
+
+
+# Paving joints. A pavement reads as paving because of the lines between the slabs, so the top face is a darker
+# bed with slabs set 2 cm apart on top of it: one mesh, one material, one draw, no extra cost per slab. The slab
+# size is deliberately coarse (1.8 x 0.9 m) so the joints read at street distance instead of turning to noise.
+const SLAB_W := 1.8
+const SLAB_L := 0.9
+const JOINT_C := Color(0.62, 0.60, 0.57)
+
+func _quad_c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
+	var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z0); var c2 := Vector3(x1, y, z1); var d := Vector3(x0, y, z1)
+	st.set_normal(Vector3.UP)
+	st.set_color(c)
+	for v in [a, b, c2, a, c2, d]:
+		st.add_vertex(v)
+
+func _walk_slab(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
+	var base := Color(0.80, 0.76, 0.72)
+	_box(st, xa, xb, za, zb, 0.0, 0.34, base)
+	_box(st, xa, xb, za, zb, 0.34, 0.35, JOINT_C)
+	var nx: int = maxi(1, int(ceil((xb - xa) / SLAB_W)))
+	var nz: int = maxi(1, int(ceil((zb - za) / SLAB_L)))
+	var w: float = (xb - xa) / float(nx)
+	var l: float = (zb - za) / float(nz)
+	for i in nx:
+		for j in nz:
+			var x0: float = xa + i * w + 0.02
+			var x1: float = xa + (i + 1) * w - 0.02
+			var z0: float = za + j * l + 0.02
+			var z1: float = za + (j + 1) * l - 0.02
+			if x1 <= x0 or z1 <= z0: continue
+			var v: float = 0.94 + 0.08 * absf(sin(float(i) * 12.9898 + float(j) * 78.233))
+			_quad_c(st, x0, x1, z0, z1, 0.355, base * v)
 
 func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	var mi := MeshInstance3D.new()
@@ -178,7 +211,7 @@ func _roads() -> void:
 				else:
 					for fr in _lot_free(s.x, s.y, minf(a0, a1), maxf(a0, a1)):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05:
-							_box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.35, Color(0.80, 0.76, 0.72))
+							_walk_slab(walk, fr[0], fr[1], fr[2], fr[3])
 							_walk_body(fr[0], fr[1], fr[2], fr[3])
 					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, Color(0.72, 0.70, 0.68))
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
