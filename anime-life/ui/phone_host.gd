@@ -227,6 +227,11 @@ func screen_uv(pos: Vector2) -> Vector2:
 	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0: return Vector2(-1, -1)
 	return uv
 
+# Android: a paused app can be killed without close() ever running, so save the note in progress.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if _notes != null and is_instance_valid(_notes): BASIC.save_notes(self)
+
 func open() -> void:
 	if visible: return
 	visible = true
