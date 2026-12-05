@@ -99,11 +99,26 @@ func stop_dance() -> void:
 	dancing = ""
 	_play("idle")
 
+# Authored ground speed of each locomotion clip in m/s, with that clip's own playback-rate clamp.
+# Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
+# cannot slide: the rate follows the speed. With these numbers the walk clip covers 0.875-2.0 m/s and
+# the run clip 2.25-8.0 m/s. The 2.0-2.25 band is crossed only during acceleration.
+const CLIP_AUTHORED := {
+	"walk": {"speed": 1.25, "rate_min": 0.7, "rate_max": 1.6},
+	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
+}
+const RUN_AT := 2.25          # m/s at which the run clip takes over from the walk clip
+const IDLE_BELOW := 0.3
+
 func animate(speed: float, _dt: float) -> void:
 	if ap == null: return
 	if dancing != "": return
-	if speed > 5.5: _play("run")
-	elif speed > 0.3: _play("walk")
-	else: _play("idle")
-	if speed > 0.3: ap.speed_scale = clampf(speed / 2.5, 0.6, 2.0) if current == "walk" else 1.0
-	else: ap.speed_scale = 1.0
+	var clip := "idle"
+	if speed > RUN_AT: clip = "run"
+	elif speed > IDLE_BELOW: clip = "walk"
+	_play(clip)
+	if CLIP_AUTHORED.has(clip):
+		var a: Dictionary = CLIP_AUTHORED[clip]
+		ap.speed_scale = clampf(speed / float(a["speed"]), float(a["rate_min"]), float(a["rate_max"]))
+	else:
+		ap.speed_scale = 1.0
