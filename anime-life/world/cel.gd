@@ -8,6 +8,64 @@ var _orig: Dictionary = {}  # StandardMaterial3D -> [diffuse_mode, specular_mode
 var _queue: Array = []
 var active := false
 var _hull_mat: ShaderMaterial
+# Characters: their own toon + rim ShaderMaterial. StandardMaterial3D's built-in rim and backlight do nothing in the GL
+# Compatibility renderer (measured: 0 pixels changed with rim 1.0 and backlight energy 2.0), so the rim has to come from
+# a shader. One draw per surface, same as before: the material is swapped, not added as a pass.
+const CHAR_SHADER := """shader_type spatial;
+render_mode diffuse_toon, specular_toon, cull_disabled;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform bool has_tex = true;
+uniform bool use_vcol = false;
+uniform vec4 rim_color : source_color = vec4(1.0, 0.86, 0.66, 1.0);
+uniform float rim_amount = 0.6;
+uniform float rim_power = 4.0;
+void fragment() {
+	vec4 c = vec4(1.0);
+	if (has_tex) { c = texture(albedo_tex, UV); }
+	c *= albedo_color;
+	if (use_vcol) { c.rgb *= COLOR.rgb; }
+	ALBEDO = c.rgb;
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.05;
+	float f = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	// Weight the rim by how bright the surface is: on near-black cloth a full rim reads as an orange outline along every
+	// crease, which looks like a bug. Bright hair, skin and shirt keep the full edge.
+	float lum = clamp(dot(ALBEDO, vec3(0.3, 0.6, 0.1)), 0.0, 1.0);
+	EMISSION = rim_color.rgb * pow(f, rim_power) * rim_amount * (0.25 + 0.75 * lum);
+}
+"""
+const CHAR_SHADER_A := """shader_type spatial;
+render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform bool has_tex = true;
+uniform bool use_vcol = false;
+uniform float alpha_cut = 0.0;
+uniform vec4 rim_color : source_color = vec4(1.0, 0.86, 0.66, 1.0);
+uniform float rim_amount = 0.6;
+uniform float rim_power = 4.0;
+void fragment() {
+	vec4 c = vec4(1.0);
+	if (has_tex) { c = texture(albedo_tex, UV); }
+	c *= albedo_color;
+	if (use_vcol) { c.rgb *= COLOR.rgb; }
+	ALBEDO = c.rgb;
+	ALPHA = c.a;
+	if (alpha_cut > 0.0) { ALPHA_SCISSOR_THRESHOLD = alpha_cut; }
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.05;
+	float f = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	// Weight the rim by how bright the surface is: on near-black cloth a full rim reads as an orange outline along every
+	// crease, which looks like a bug. Bright hair, skin and shirt keep the full edge.
+	float lum = clamp(dot(ALBEDO, vec3(0.3, 0.6, 0.1)), 0.0, 1.0);
+	EMISSION = rim_color.rgb * pow(f, rim_power) * rim_amount * (0.25 + 0.75 * lum);
+}
+"""
+var _char_sh: Shader
+var _char_sh_a: Shader
+var _char_mat: Dictionary = {}     # StandardMaterial3D -> ShaderMaterial built from it
+var _char_swapped: Dictionary = {} # MeshInstance3D -> [[surface, original override material], ...]
 const HULLS_PER_FRAME := 3
 var _hull_todo: Array = []
 var hull_usec := 0              # total time spent building hull meshes (for measuring)
@@ -29,6 +87,8 @@ void fragment() { ALBEDO = ink.rgb; }
 func _ready() -> void:
 	var sh := Shader.new(); sh.code = HULL_SHADER
 	_hull_mat = ShaderMaterial.new(); _hull_mat.shader = sh
+	_char_sh = Shader.new(); _char_sh.code = CHAR_SHADER
+	_char_sh_a = Shader.new(); _char_sh_a.code = CHAR_SHADER_A
 	Quality.changed.connect(_on_quality)
 	get_tree().node_added.connect(_on_added)
 	_on_quality.call_deferred()
@@ -40,6 +100,7 @@ func _on_quality() -> void:
 	var w := _want()
 	if w == active and not w: return
 	active = w
+	if not w: _char_restore()
 	_walk(get_tree().root)
 
 func _on_added(n: Node) -> void:
@@ -62,11 +123,13 @@ func _walk(n: Node) -> void:
 func _geo(g: GeometryInstance3D) -> void:
 	# Toon shading only for buildings and characters. Sea, sky, glass, cars and everything else keep their own materials.
 	if not _toon_scope(g): return
+	var ch := _is_character(g)
 	_mat(g.material_override)
 	if g is MeshInstance3D:
 		var mi := g as MeshInstance3D
 		if mi.mesh == null or mi.name == "CelHull": return
 		_outline_set(mi, active and bool(Quality.cfg().get("outline", false)))
+		if ch and active: _char_apply(mi); return   # the character material is the rim shader, not toon on the source
 		for i in mi.mesh.get_surface_count():
 			_mat(mi.get_surface_override_material(i))
 			_mat(mi.mesh.surface_get_material(i))
@@ -83,6 +146,47 @@ func _mat(m: Material) -> void:
 		var o: Array = _orig[s]
 		s.diffuse_mode = o[0]; s.specular_mode = o[1]
 		_orig.erase(s)
+
+# A character is any mesh under an actors/ script (the player body and the NPCs): those get the rim shader.
+func _is_character(n: Node) -> bool:
+	var p := n
+	while p != null:
+		var sc = p.get_script()
+		if sc != null and String(sc.resource_path).begins_with("res://actors/"): return true
+		p = p.get_parent()
+	return false
+
+# Swap a character's surfaces to the rim shader, remembering what each surface had so a tier change back can undo it.
+func _char_apply(mi: MeshInstance3D) -> void:
+	if _char_swapped.has(mi) or mi.mesh == null: return
+	var orig: Array = []
+	for i in mi.mesh.get_surface_count():
+		var src := mi.get_surface_override_material(i)
+		if src == null: src = mi.mesh.surface_get_material(i)
+		if not (src is StandardMaterial3D): continue
+		orig.append([i, mi.get_surface_override_material(i)])
+		mi.set_surface_override_material(i, _char_mat_for(src as StandardMaterial3D))
+	if orig.is_empty(): return
+	_char_swapped[mi] = orig
+
+func _char_mat_for(s: StandardMaterial3D) -> ShaderMaterial:
+	if _char_mat.has(s): return _char_mat[s]
+	var sm := ShaderMaterial.new()
+	sm.shader = _char_sh_a if s.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else _char_sh
+	sm.set_shader_parameter("albedo_tex", s.albedo_texture)
+	sm.set_shader_parameter("albedo_color", s.albedo_color)
+	sm.set_shader_parameter("has_tex", s.albedo_texture != null)
+	sm.set_shader_parameter("use_vcol", s.vertex_color_use_as_albedo)
+	sm.set_shader_parameter("alpha_cut", s.alpha_scissor_threshold if s.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.0)
+	_char_mat[s] = sm
+	return sm
+
+func _char_restore() -> void:
+	for mi in _char_swapped:
+		if not is_instance_valid(mi): continue
+		for e in _char_swapped[mi]:
+			mi.set_surface_override_material(e[0], e[1])
+	_char_swapped.clear()
 
 func _toon_scope(n: Node) -> bool:
 	return _wants_outline(n) or String(n.name).begins_with("Blocks_")
