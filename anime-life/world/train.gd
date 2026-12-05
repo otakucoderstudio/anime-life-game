@@ -11,9 +11,9 @@ const GANG_W := 1.10          # gangway doorway width in each end wall, and the 
 # A gangway bellows across every coupling, the way a real one is built: a short tube with its own floor, walls and
 # roof, reaching past both end walls so the seam between two cars stays inside it whatever the curve does. Without
 # it the doorway is a hole in a wall you look at edge-on, which reads as "still no door".
-const BELLOW_W := 2.30       # inner width: wide enough that the far car's doorway stays inside the tube on a curve
+const BELLOW_W := 1.30       # inner width: a little wider than the 1.10 m doorway, so the tube frames the opening
 const BELLOW_H := 1.84       # floor to roof, just under the car roof so it does not stick out from outside
-const BELLOW_OVER := 0.90    # how far it reaches into each car, past that car's end wall
+const BELLOW_OVER := 0.42    # how far it reaches into each car, past that car's end wall
 const BELLOW_INK := Color(0.17, 0.18, 0.21)   # the bellows' own colour: dark, but not a void
 const STOP_Z := 29.0            # S2 platform centre
 const PATH := [[12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]]   # [z, y]
@@ -220,8 +220,12 @@ func _place_bridges() -> void:
 			(_bridge_shapes[i] as BoxShape3D).size = Vector3(GANG_W, 0.12, gap_len)
 			(_bridge_meshes[i] as BoxMesh).size = Vector3(GANG_W, 0.12, gap_len)
 		if i < _bellows.size():
-			var run: float = pa.distance_to(pb) + BELLOW_OVER * 2.0
-			(_bellows[i] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(1.0, 1.0, run)), mid)
+			# the tube runs from one car's doorway to the other car's doorway, not along the mean heading: on the curve
+			# the two openings sit side by side, and a tube down the mean heading covers one of them instead of framing it
+			var dv: Vector3 = pb - pa
+			var run: float = dv.length() + BELLOW_OVER * 2.0
+			var byaw: float = atan2(dv.x, dv.z) if dv.length() > 0.01 else yaw
+			(_bellows[i] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, byaw) * Basis.from_scale(Vector3(1.0, 1.0, run)), mid)
 
 func _make_car(i: int, body_col: Color, cab: bool) -> void:
 	var car := Node3D.new(); car.name = "Car%d" % i; add_child(car); _cars.append(car)
@@ -387,6 +391,22 @@ func _place() -> void:
 		# cannot describe the cars behind it
 		var b := Basis.from_euler(Vector3(atan(float(po.slope) * dir), base + float(po.turn), 0.0))
 		c.global_transform = Transform3D(b, (po.p as Vector3) + Vector3(0.0, RAIL_HEAD, 0.0))
+	# A coupler keeps the two car ends a fixed distance apart. Placing each car on its own path point let every car
+	# swing away from its neighbour on the outside of a bend: the ends came out 1.9 m and 2.5 m apart on the curve,
+	# which no gangway can bridge. Walk the consist and pull each car back until its near end sits car_gap from the
+	# previous car's far end, so the set rides the curve like a train instead of like beads on a string.
+	for i in range(1, _cars.size()):
+		var pv: Node3D = _cars[i - 1]
+		var cc: Node3D = _cars[i]
+		var pf: Vector3 = pv.global_transform * Vector3(0.0, 0.0, car_len * 0.5)
+		var cr: Vector3 = cc.global_transform * Vector3(0.0, 0.0, -car_len * 0.5)
+		var v: Vector3 = cr - pf
+		if v.length() > 0.001:
+			var err: Vector3 = v - v.normalized() * car_gap
+			for j in range(i, _cars.size()):
+				var gt: Transform3D = (_cars[j] as Node3D).global_transform
+				gt.origin -= err
+				(_cars[j] as Node3D).global_transform = gt
 	_place_bridges()
 	var prev := _prev_pos
 	_prev_pos = position
