@@ -194,15 +194,18 @@ func _make_bellows(i: int) -> void:
 	var g := Node3D.new(); g.name = "Bellows%d" % i
 	var mat := StandardMaterial3D.new(); mat.albedo_color = BELLOW_INK; mat.roughness = 0.95
 	var w2: float = BELLOW_W * 0.5
+	# The four pieces are one mesh and one material: they all run 1.0 long in z and scale together with the live
+	# gap, so a single draw does the work of four and the tube looks the same.
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for piece in [[Vector3(BELLOW_W, 0.10, 1.0), Vector3(0.0, -0.05, 0.0)],
 			[Vector3(0.07, BELLOW_H, 1.0), Vector3(-w2 - 0.035, BELLOW_H * 0.5, 0.0)],
 			[Vector3(0.07, BELLOW_H, 1.0), Vector3(w2 + 0.035, BELLOW_H * 0.5, 0.0)],
 			[Vector3(BELLOW_W + 0.14, 0.07, 1.0), Vector3(0.0, BELLOW_H, 0.0)]]:
-		var mi := MeshInstance3D.new(); var bm := BoxMesh.new()
-		bm.size = piece[0]; mi.mesh = bm; mi.material_override = mat
-		mi.position = piece[1]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		g.add_child(mi)
+		_box_into(st, piece[1], piece[0], Color.WHITE)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit(); mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(mi)
 	add_child(g); _bellows.append(g)
 
 func _place_bridges() -> void:
