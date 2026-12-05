@@ -20,7 +20,12 @@ func _initialize():
 	cam.global_position = head + Vector3(0, 0.02, 0.85)
 	cam.look_at(head, Vector3.UP)
 	for i in 6: await process_frame
-	root.get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + ".png")
+	root.get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + "_front.png")
+	n.rotation.y += PI
+	for i in 6: await process_frame
+	cam.global_position = head + Vector3(0, 0.02, 0.85); cam.look_at(head, Vector3.UP)
+	for i in 4: await process_frame
+	root.get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + "_back.png")
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var s = mi.get_surface_override_material(i)

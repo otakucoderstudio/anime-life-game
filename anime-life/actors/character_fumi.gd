@@ -4,6 +4,10 @@ extends Node3D
 const MODEL := "res://assets/models/chars/fumi.glb"
 const BONES := {"legl": "J_Bip_L_UpperLeg", "legr": "J_Bip_R_UpperLeg", "arml": "J_Bip_L_UpperArm", "armr": "J_Bip_R_UpperArm"}
 const ARM_DOWN := {"arml": 1.35, "armr": -1.35}
+# One hair colour for the whole head. The pack tints the front strands beige and the back hair and one side strand
+# purple (0.73, 0.52, 0.85), which reads as a purple patch behind the ears; the hair textures are neutral greyscale, so
+# the albedo colour is the whole hair colour.
+const HAIR_TINT := Color(0.9872, 0.8622, 0.8103)
 # The lash, brow and eyeline cards cut their shape out of the texture's alpha, but the pack ships those as JPEG and a
 # JPEG has no alpha channel, so the whole card drew as one filled polygon. In those textures the empty part of the card
 # is white and the lash is dark, so the alpha is rebuilt from luminance instead.
@@ -51,6 +55,10 @@ func setup(scale_factor: float = 1.12) -> bool:
 				m2.vertex_color_use_as_albedo = false; m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 				m2.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.set_surface_override_material(i, m2)
+			elif rn.find("_HAIR") >= 0:
+				var m4 := mat.duplicate() as BaseMaterial3D
+				m4.albedo_color = HAIR_TINT
+				m.set_surface_override_material(i, m4)
 			elif rn.find("_FACE") >= 0 and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				if _card_sh == null: _card_sh = Shader.new(); _card_sh.code = CARD_SHADER
 				var sm := ShaderMaterial.new(); sm.shader = _card_sh
