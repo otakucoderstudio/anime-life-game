@@ -112,7 +112,7 @@ func _esc_y(r: Array, x: float) -> float:
 	return lerpf(float(r[2]), float(r[3]), t)
 
 func _physics_process(dt: float) -> void:
-	if player == null: return
+	if player == null or player.sitting or player.fly: return   # a seated or flying body is not standing on a tread
 	var lp: Vector3 = player.global_position - POS
 	for r in ESC_RUNS:
 		if lp.z < float(r[0]) - 0.1 or lp.z > float(r[1]) + 0.1: continue

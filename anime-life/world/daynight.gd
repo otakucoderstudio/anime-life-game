@@ -67,8 +67,13 @@ func _ready() -> void:
 	if OS.get_environment("AL_HSEC") != "": hour_seconds = maxf(0.1, float(OS.get_environment("AL_HSEC")))
 	apply()
 
+var _acc := 0.0   # apply() writes the sun and ~10 Environment properties, and every write marks the environment dirty:
+                  # at 60 s per game hour a frame changes the hour by 1/3600, so 10 Hz looks the same and costs a sixth
 func _process(delta: float) -> void:
 	hour = fposmod(hour + delta / hour_seconds, 24.0)
+	_acc += delta
+	if _acc < 0.1: return
+	_acc = 0.0
 	apply()
 
 func _col(a: Array, b: Array, t: float) -> Color:
