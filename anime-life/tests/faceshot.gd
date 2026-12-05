@@ -11,10 +11,14 @@ func _initialize():
 	n.global_position = Vector3(3.0, 0.2, 28.0)
 	n.setup(1.12)
 	for i in 20: await process_frame
-	var cam: Camera3D = p.cam
-	cam.top_level = true; cam.fov = 35
-	cam.global_position = n.global_position + Vector3(0, 1.55, -0.62)
-	cam.look_at(n.global_position + Vector3(0, 1.5, 0), Vector3.UP)
+	var top := -1e9
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var ab: AABB = mi.global_transform * mi.get_aabb()
+		top = maxf(top, ab.end.y)
+	var head := Vector3(n.global_position.x, top - 0.14, n.global_position.z)
+	var cam := Camera3D.new(); root.add_child(cam); cam.fov = 30; cam.current = true
+	cam.global_position = head + Vector3(0, 0.02, 0.85)
+	cam.look_at(head, Vector3.UP)
 	for i in 6: await process_frame
 	root.get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT") + ".png")
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
