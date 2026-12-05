@@ -11,9 +11,11 @@ signal sit_pressed
 signal sleep_pressed
 signal dance_pressed
 signal view_pressed
+signal cam_pressed
 var sitbtn: Button   # HUD: Sit (anywhere) / Stand
 var slpbtn: Button   # HUD: Sleep (anywhere)
 var dncbtn: Button   # HUD: Dance, shown only while standing in the dance car
+var cbtn: Button     # HUD: Cam. The label is the distance a tap gives you, in metres
 var vbtn: Button     # HUD: View. The label is the view the tap gives you, so "3rd" means you are in first person now
 var move := Vector2.ZERO
 var _look := Vector2.ZERO
@@ -50,7 +52,7 @@ func _on_extra(pos: Vector2) -> bool:
 
 # true when a screen point lands on one of our controls: the grab layer must not steal a button press
 func ui_hit(pos: Vector2) -> bool:
-	for c in [base, knob, btn, sbtn, mbtn, pbtn, qbtn, sitbtn, slpbtn, dncbtn, vbtn, obtn, obtn2]:
+	for c in [base, knob, btn, sbtn, mbtn, pbtn, qbtn, sitbtn, slpbtn, dncbtn, vbtn, cbtn, obtn, obtn2]:
 		if c != null and c.visible and c.get_global_rect().grow(10).has_point(pos): return true
 	return _on_extra(pos)
 
@@ -81,6 +83,10 @@ func _ready() -> void:
 	vbtn.custom_minimum_size = Vector2(112, 60); vbtn.size = Vector2(112, 60); vbtn.add_theme_font_size_override("font_size", 22)
 	vbtn.visible = false
 	vbtn.pressed.connect(func(): view_pressed.emit()); add_child(vbtn)
+	cbtn = Button.new(); cbtn.text = "2.9m"; cbtn.focus_mode = Control.FOCUS_NONE
+	cbtn.custom_minimum_size = Vector2(112, 60); cbtn.size = Vector2(112, 60); cbtn.add_theme_font_size_override("font_size", 22)
+	cbtn.visible = false
+	cbtn.pressed.connect(func(): cam_pressed.emit()); add_child(cbtn)
 	hint = Label.new(); hint.add_theme_font_size_override("font_size", 30); hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 8); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
 	# One line, big enough to read in a photo of the phone: ms, fps, draws, triangles, quality tier. Off by default,
@@ -112,7 +118,7 @@ func _layout() -> void:
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
 	btn.position = Vector2(s.x - BTN_D - 30, 24)
 	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
-	sitbtn.position = Vector2(s.x - 380, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); dncbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90); vbtn.position = Vector2(s.x - 500, 24 + BTN_D + 90)
+	sitbtn.position = Vector2(s.x - 380, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); dncbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90); vbtn.position = Vector2(s.x - 500, 24 + BTN_D + 90); cbtn.position = Vector2(s.x - 620, 24 + BTN_D + 90)
 	sbtn.position = Vector2(s.x - 100 - 40, s.y * 0.5 - 20)
 	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
 	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)
