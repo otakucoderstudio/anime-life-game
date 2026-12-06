@@ -427,7 +427,12 @@ func _block(st: SurfaceTool, l: Dictionary) -> void:
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.add_vertex(v[f[k]])
 	# window grid on the four sides: small dark quads 0.15 m proud of the wall, 3 m bays and 3.2 m floors, ground floor left blank. Same mesh and material, no extra draws.
-	var wcol := Color(0.30, 0.37, 0.47)
+	# Every pane is its own colour instead of one flat sheet. Three terms, all of them vertex colour in the mesh
+	# that already exists, so this adds no draw call and no triangle: how much sun the wall faces, how high the
+	# floor is (less sky reflected low down), and a per-pane offset so neighbouring panes do not merge into one
+	# surface. Within a pane the top edge is brighter than the bottom, which is what makes it read as glass.
+	var wbase := Color(0.30, 0.37, 0.47)
+	var sun := Vector3(-0.42, 0.78, 0.46).normalized()
 	for f in [[0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7]]:
 		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]
 		var run := a.distance_to(b); var along := (b - a) / run
@@ -436,15 +441,23 @@ func _block(st: SurfaceTool, l: Dictionary) -> void:
 		if bays < 1: continue
 		var bw := run / float(bays)
 		var floors := int(floor((y - 3.2) / 3.2))
+		var face_t := 0.74 + 0.34 * (clampf((-nrm).dot(sun), -1.0, 1.0) * 0.5 + 0.5)
 		for fl in range(floors):
 			var wy := 3.2 + float(fl) * 3.2 + 0.7
+			var floor_t := 1.0 + minf(float(fl), 6.0) * 0.03
 			for bi in range(bays):
 				var u0 := float(bi) * bw + bw * 0.22; var u1 := float(bi) * bw + bw * 0.78
 				var p0 := a + along * u0 + Vector3(0, wy, 0) - nrm * 0.15
 				var p1 := a + along * u1 + Vector3(0, wy, 0) - nrm * 0.15
 				var p2 := p1 + Vector3(0, 1.5, 0); var p3 := p0 + Vector3(0, 1.5, 0)
-				st.set_color(wcol); st.set_normal(-nrm)
-				for q in [p0, p1, p2, p0, p2, p3]: st.add_vertex(q)
+				var hj := float((bi * 73 + fl * 151 + int(run * 10.0) * 29) % 17) / 17.0 - 0.5
+				var j := 1.0 + hj * 0.14
+				var t0 := face_t * floor_t * j
+				var bot := Color(wbase.r * t0 * 0.90, wbase.g * t0 * 0.90, wbase.b * t0 * 0.90)
+				var top := Color(wbase.r * t0 * 1.18, wbase.g * t0 * 1.18, wbase.b * t0 * 1.18)
+				st.set_normal(-nrm)
+				for q in [[p0, bot], [p1, bot], [p2, top], [p0, bot], [p2, top], [p3, top]]:
+					st.set_color(q[1]); st.add_vertex(q[0])
 
 # Hotaru exteriors v3: name -> [file, half_depth, door kind, door xs]
 const EXT := {
