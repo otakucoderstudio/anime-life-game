@@ -36,6 +36,7 @@ const CPX := 0.3
 const LAND := Color("#a9cf8d")
 const ROAD := Color("#4b505c")
 const PAVE := Color("#d8d1c2")
+const SAFE := preload("res://ui/safe.gd")
 
 func _ready() -> void:
 	layer = 51
@@ -57,7 +58,8 @@ func _btn(t: String, sz: Vector2) -> Button:
 
 func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
-	thumb.position = Vector2(24, 70); finder.position = Vector2(24, 154)
+	var m: Vector2 = SAFE.insets(self)          # below the status bar and the camera cutout
+	thumb.position = Vector2(m.x, m.y + 46); finder.position = Vector2(m.x, m.y + 130)
 	flybtn.position = Vector2(s.x * 0.5 - 65, s.y - 70)
 	upbtn.position = Vector2(s.x - 130, s.y * 0.5 - 100); dnbtn.position = Vector2(s.x - 130, s.y * 0.5 + 10)
 	excl = [thumb, flybtn, upbtn, dnbtn]
