@@ -104,6 +104,7 @@ const JOINT_C := Color(0.62, 0.60, 0.57)
 const SLAB_C := Color(0.80, 0.76, 0.72)
 const SLAB_VAR := 0.05        # how much a slab's own corners differ from each other, fraction of its colour
 const GRIME_C := 0.62         # the strip where a building lot meets the paving: the same stone, dirty
+const GRATE_C := Color(0.20, 0.20, 0.22)   # cast-iron drain grate, darker than the asphalt so it reads as a hole
 const KERB_C := Color(0.72, 0.70, 0.68)
 const KERB_DIRT := Color(0.34, 0.31, 0.28)
 const ASPHALT_DIRT := Color(0.21, 0.21, 0.23)
@@ -286,6 +287,30 @@ func _roads() -> void:
 				else:
 					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
 				p += 5.0
+			# LANE LINE each side of the centre: 3 m dash, 6 m gap, at 3.2 m off the centre. Only on the roads wide enough
+			# to hold two lanes a side; on the 8-9 m streets the second line would run under the kerb lane's wheels.
+			if rw >= 11.0:
+				for side in [-1.0, 1.0]:
+					var lx: float = r.at + side * 3.2
+					var q: float = s.x + 3.0
+					while q + 3.0 < s.y:
+						if r.axis == "z":
+							_quad(paint, lx - 0.075, lx + 0.075, q, q + 3.0, 0.08)
+						else:
+							_quad(paint, q, q + 3.0, lx - 0.075, lx + 0.075, 0.08)
+						q += 9.0
+			# IRONWORK, into the sidewalk mesh: it already carries per-vertex colour, so the paint mesh stays one colour and
+			# no draw call is added. A drain grate against the kerb every 14 m. No square manhole plates: the town already
+			# carries round covers from its own decal pass, and a second, worse lid beside them read as a modelling error.
+			var g: float = s.x + 7.0
+			while g < s.y:
+				for side in [-1.0, 1.0]:
+					var gx: float = r.at + side * 6.1
+					if r.axis == "z":
+						_quad_c(walk, gx - 0.28, gx + 0.28, g - 0.65, g + 0.65, 0.076, GRATE_C)
+					else:
+						_quad_c(walk, g - 0.65, g + 0.65, gx - 0.28, gx + 0.28, 0.076, GRATE_C)
+				g += 14.0
 	# plain zebra stripes (placeholder marking, not a Hotaru design) on N-S roads just outside each E-W road
 	for r in roads:
 		if r.axis != "z": continue
@@ -298,10 +323,19 @@ func _roads() -> void:
 			if o.at < sp2.x + 4.0 or o.at > sp2.y - 4.0: continue
 			for side in [-1.0, 1.0]:
 				var zc: float = o.at + side * (rw / 2 + 2.0)
-				var k := -5.5
-				while k <= 5.5:
-					_quad(paint, r.at + k - 0.25, r.at + k + 0.25, zc - 1.5, zc + 1.5, 0.08)
-					k += 1.0
+				# 0.45 m bars with a 0.45 m gap, full carriageway width: the Japanese crossing bar, not the wide placeholder stripe
+				var k := -6.0
+				while k <= 6.0:
+					_quad(paint, r.at + k - 0.225, r.at + k + 0.225, zc - 1.5, zc + 1.5, 0.08)
+					k += 0.9
+				# STOP BAR on the approaching half only, 2.4 m back from the crossing. Left-hand traffic, so the lane that
+				# stops is the left-hand one for its direction of travel: -x when heading -z, +x when heading +z.
+				var sx0: float = r.at - 6.0
+				var sx1: float = r.at - 0.3
+				if side < 0.0:
+					sx0 = r.at + 0.3; sx1 = r.at + 6.0
+				var zb: float = zc - side * 3.55
+				_quad(paint, sx0, sx1, zb - 0.225, zb + 0.225, 0.08)
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
