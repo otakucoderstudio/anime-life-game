@@ -237,6 +237,7 @@ func _physics_process(dt: float) -> void:
 		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)):
 			global_position.y += lift
 	move_and_slide()
+	_bump_props()
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
 	# remember a safe standing spot, and recover from falling out of the world
 	if is_on_floor():
@@ -258,6 +259,26 @@ func _physics_process(dt: float) -> void:
 # mannequin on a trolley. The clip is played at the part of the travel that lies along the body's own forward, so the
 # feet keep up with the ground they can actually cover; the sideways part of a hard turn is the only slide left, and
 # it lasts as long as the turn does.
+# Loose objects (world/props.gd). move_and_slide stops the player against a RigidBody3D and the body never learns it was
+# touched, so the push has to be applied here from the contacts it just slid along. The impulse carries the player's own
+# speed, capped, so a walk nudges a can and a run sends it off the counter - and a prop that is already asleep is woken
+# by the bump instead of being ignored.
+func _bump_props() -> void:
+	if get_slide_collision_count() == 0: return
+	var sp := Vector2(velocity.x, velocity.z).length()
+	if sp < 0.25: return
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var rb := c.get_collider() as RigidBody3D
+		if rb == null or not rb.has_meta("prop"): continue
+		var d: Vector3 = -c.get_normal(); d.y = 0.0
+		if d.length() < 0.001: continue
+		d = d.normalized()
+		var j: float = clampf(sp * 0.35, 0.2, 1.6) * rb.mass
+		rb.sleeping = false
+		rb.apply_central_impulse(d * j + Vector3(0, j * 0.12, 0))
+		rb.apply_torque_impulse(Vector3(d.z, 0.0, -d.x) * j * 0.06)
+
 func _sync_body(dt: float) -> void:
 	if body == null: return
 	var want := Vector2(_h.x, _h.y)

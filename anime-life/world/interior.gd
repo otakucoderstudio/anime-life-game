@@ -33,6 +33,7 @@ var door_tex: Texture2D = null   # the street from the door (set by main.gd befo
 var _holes: Array = []           # [x0, x1, ytop, z] per opening in the model's own -Z wall (door and windows)
 var stands: Array = []   # phone shop display boxes (islands, counter, cabinets): {id, p: world centre, hx, hz}
 var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
+var solids: Array = []  # {p, s} room-space centre and size of every collision box this room built: world/props.gd places loose objects on them
 
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
@@ -73,6 +74,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 			if bid.contains("chair") or bid.contains("stool") or bid.contains("sofa") or bid.contains("couch") or bid.contains("bench") or bid.contains("seat"):
 				seats.append({"id": bid, "p": global_position + Vector3(b.center[0], ly, b.center[2])})
 	if kind == "phone": _phone_stands()
+	# Loose objects on this room's counters (world/props.gd). They spawn asleep, so an untouched room costs nothing;
+	# AL_PROPS=0 removes them, which is the fallback if a phone cannot afford them.
+	var pr = preload("res://world/props.gd").new(); pr.name = "Props"; add_child(pr); pr.spawn(kind, solids, hx, hz)
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
@@ -143,6 +147,7 @@ func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array
 func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
+	solids.append({"p": c, "s": size})
 	return body
 
 func spawn_point() -> Vector3:
