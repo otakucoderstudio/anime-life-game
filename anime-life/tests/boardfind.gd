@@ -36,6 +36,11 @@ func _initialize():
 					if not have: box = AABB(v, Vector3.ZERO); have = true
 					else: box = box.expand(v)
 				n_green += 1
+				# print each triangle, because 16 of them is small enough to read: the board is the flat group on one wall
+				print("tri x ", "%.2f" % minf(a.x, minf(b.x, c.x)), "..", "%.2f" % maxf(a.x, maxf(b.x, c.x)),
+					"  y ", "%.2f" % minf(a.y, minf(b.y, c.y)), "..", "%.2f" % maxf(a.y, maxf(b.y, c.y)),
+					"  z ", "%.2f" % minf(a.z, minf(b.z, c.z)), "..", "%.2f" % maxf(a.z, maxf(b.z, c.z)),
+					"  col #", c0.to_html(false))
 				var kz := "%.2f" % snappedf(absf((a.z + b.z + c.z) / 3.0), 0.05)
 				zs[kz] = int(zs.get(kz, 0)) + 1
 				var kx := "%.2f" % snappedf(absf((a.x + b.x + c.x) / 3.0), 0.05)
