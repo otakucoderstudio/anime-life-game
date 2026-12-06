@@ -85,6 +85,10 @@ const SCHEDULE := {
 	"res_shopper": [[9.0, 14.5], [17.0, 20.0]],
 	"res_student": [[7.5, 9.0], [13.0, 18.0], [20.0, 22.0]],
 }
+# A resident whose window closes does not blink out where he is standing: he walks to the nearer end of his own path and
+# is freed there, so he leaves down the pavement instead of vanishing in front of the player. LEAVE_T is the cap for a
+# body that never gets there (blocked by the player, or culled while leaving).
+const LEAVE_T := 60.0
 # TALK. A resident stops, turns to the player and says one short line when the player walks up AND is looking at them,
 # then walks on. Proximity alone is not enough: that would make every body the player brushes past talk at him.
 const TALK_R := 2.6           # metres: close enough to be talking to them
@@ -132,7 +136,7 @@ const PICK_COUNT := [0, 2, 4, 5]
 var peds: Array = []          # one dictionary per walking body, in path order
 
 func _ready() -> void:
-	Quality.people_changed.connect(_apply)
+	Quality.people_changed.connect(func(): _apply(true))
 	_apply()
 
 # The count in force: the player's pick if he has made one, otherwise the quality tier's.
@@ -170,23 +174,43 @@ func slots() -> Array:
 		if on_shift(i): out.append(i)
 	return out
 
+func _free_node(p: Dictionary) -> void:
+	var ch: Node = p.node
+	if ch.get_parent() != null: ch.get_parent().remove_child(ch)
+	ch.queue_free()
+
+# Aim a body at the nearer end of its own path. The walk loop frees it when it arrives there.
+func _start_leaving(p: Dictionary) -> void:
+	var ch: Node3D = p.node
+	var path: Array = p.path
+	var a: Vector3 = _pt(path[0])
+	var b: Vector3 = _pt(path[path.size() - 1])
+	p.leaving = true
+	p.leave_t = LEAVE_T
+	p.i = 0 if ch.global_position.distance_to(a) < ch.global_position.distance_to(b) else path.size() - 1
+	p.dir = 1
+
 func _has_slot(i: int) -> bool:
 	for p in peds:
 		if int(p.slot) == i: return true
 	return false
 
-func _apply() -> void:
+# `hard` frees at once, which is what the player's own count change wants (picking "none" should empty the street now,
+# not over the next minute). A schedule boundary is not hard: that body walks to the end of its path first.
+func _apply(hard := false) -> void:
 	var live: Array = slots()
-	# free the bodies whose slot is not walking this hour, and the ones past the count: the point of "none" is that they
-	# cost nothing, so they must not stay in the tree
 	var keep := []
+	var drop := []
 	for p in peds:
 		if int(p.slot) in live:
+			p.leaving = false
 			keep.append(p)
+		elif hard:
+			drop.append(p)
 		else:
-			var ch: Node = p.node
-			ch.get_parent().remove_child(ch)
-			ch.queue_free()
+			if not bool(p.leaving): _start_leaving(p)
+			keep.append(p)
+	for p in drop: _free_node(p)
 	peds = keep
 	for i in live:
 		if _has_slot(int(i)): continue
@@ -216,7 +240,7 @@ func _spawn(i: int) -> void:
 	rd.name = "Ragdoll"
 	ch.add_child(rd)
 	if not rd.build(ch): rd = null
-	peds.append({"slot": i, "node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
+	peds.append({"slot": i, "leaving": false, "leave_t": 0.0, "node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
@@ -242,10 +266,16 @@ func _physics_process(dt: float) -> void:
 	if peds.is_empty(): return
 	var cam := get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
+	var retire := []
 	for p in peds:
 		var ch: Node3D = p.node
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
 		if ch.visible != near: ch.visible = near
+		# a leaving body that is culled or has run out of time goes now: nothing of it is on screen
+		if bool(p.leaving):
+			p.leave_t = float(p.leave_t) - dt
+			if not near or float(p.leave_t) <= 0.0:
+				retire.append(p); continue
 		if not near: continue
 		# The knock is checked BEFORE the talk: a player sprinting into somebody was being greeted instead of knocked
 		# over, because _talk_tick returns true and the loop skipped the hit test entirely. Caught by the shot test.
@@ -260,6 +290,7 @@ func _physics_process(dt: float) -> void:
 		var step: float = float(p.speed) * dt
 		if to.length() <= maxf(step, REACH):
 			ch.global_position = target
+			if bool(p.leaving): retire.append(p); continue     # he reached the end of his path: gone
 			p.i = int(p.i) + int(p.dir)
 			if int(p.i) >= path.size():
 				p.dir = -1
@@ -270,6 +301,14 @@ func _physics_process(dt: float) -> void:
 		else:
 			ch.global_position += to.normalized() * step
 		ch.animate(float(p.speed), dt)
+	if not retire.is_empty():
+		for p in retire:
+			for k in peds.size():
+				if peds[k].node == p.node:
+					peds.remove_at(k); break
+			_free_node(p)
+		# the walking set did not change, but a body left the tree: re-apply so a live slot gets its resident back
+		_sig = ""
 
 # Does anything knock this resident over this frame? Returns true when the body is down, so the caller skips its walk.
 # ONE HIT TEST, TWO SOURCES, as the note at the top of this file asks: the player on foot and the vehicles are the same
