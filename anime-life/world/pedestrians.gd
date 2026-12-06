@@ -46,6 +46,46 @@ const PATHS := [
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself.
 const TIER_COUNT := [1, 2, 4, 5]
+# TALK. A resident stops, turns to the player and says one short line when the player walks up AND is looking at them,
+# then walks on. Proximity alone is not enough: that would make every body the player brushes past talk at him.
+const TALK_R := 2.6           # metres: close enough to be talking to them
+const FACE_DOT := 0.55        # how much of the player's view has to be on the body (about 56 degrees off centre)
+const TALK_T := 3.6           # seconds a line stays up
+const TALK_CD := 18.0         # seconds before the same body says anything again
+const FONT := "res://assets/fonts/Cairo.ttf"   # the game's UI font; it has the Arabic the lines are written in
+# Short spoken street lines, one set per resident body. First pass: he will redirect the writing once he reads it.
+const LINES := {
+	"res_salaryman": [
+		"الجو حرّ النهاردة",
+		"الأتوبيس اتأخر تاني",
+		"مش فاضل غير عشر دقايق وأوصل الشغل",
+		"المحل اللي جنب الفرن فتح أخيرًا",
+	],
+	"res_shopworker": [
+		"الطلب الجديد وصل الصبح",
+		"لو محتاج حاجة ناديني",
+		"الدكان هيفضل فاتح لحد تسعة",
+		"الحلويات خلصت بسرعة النهاردة",
+	],
+	"res_olderwoman": [
+		"الشمس قوية النهاردة، خد بالك",
+		"الأسعار بقت نار",
+		"الحاجة دي كانت أرخص الشهر اللي فات",
+		"ربنا ييسّر",
+	],
+	"res_shopper": [
+		"أنا لسه شاريه الجزمة دي امبارح",
+		"فين المحل اللي بيفتح الصبح؟",
+		"محتاجة حاجة للبيت وخلاص",
+		"المول بعيد والطريق زحمة",
+	],
+	"res_student": [
+		"الأتوبيس ده بيتأخر دايمًا",
+		"عندك فكة جنيه؟",
+		"أنا رايح الدرس ومتأخر أصلًا",
+		"في حاجة سريعة آكلها هنا؟",
+	],
+}
 # The player's pick is a label index (none, few, normal, many), not a count. Before this the index was used as the
 # count, so "many" put three bodies on the street and "normal" two.
 const PICK_COUNT := [0, 2, 4, 5]
@@ -92,7 +132,7 @@ func _spawn(i: int) -> void:
 	var start: Vector3 = _pt(path[0])
 	ch.global_position = start
 	ch.rotation.y = _face(start, _pt(path[1]))
-	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()])})
+	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
@@ -113,6 +153,7 @@ func _physics_process(dt: float) -> void:
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
 		if ch.visible != near: ch.visible = near
 		if not near: continue
+		if _talk_tick(p, ch, dt): continue      # stopped and talking: no walking this frame
 		var path: Array = p.path
 		var target: Vector3 = _pt(path[int(p.i)])
 		var to: Vector3 = target - ch.global_position
@@ -131,3 +172,65 @@ func _physics_process(dt: float) -> void:
 		else:
 			ch.global_position += to.normalized() * step
 		ch.animate(float(p.speed), dt)
+
+# Talking. Returns true while the body is stopped for a line, so the caller skips its walk this frame.
+func _talk_tick(p: Dictionary, ch: Node3D, dt: float) -> bool:
+	var pl := _player()
+	if OS.get_environment("AL_NOTALK") == "1": return false
+	if float(p.talk_t) > 0.0:
+		p.talk_t = float(p.talk_t) - dt
+		if pl != null:
+			var to: Vector3 = pl.global_position - ch.global_position
+			to.y = 0.0
+			if to.length() > 0.05: ch.rotation.y = lerp_angle(ch.rotation.y, _face(Vector3.ZERO, to), clampf(TURN * dt, 0.0, 1.0))
+		ch.animate(0.0, dt)                        # stand still, idle clip, not the walk frozen mid-stride
+		if float(p.talk_t) <= 0.0: _say(p, "")
+		return true
+	p.talk_cd = maxf(0.0, float(p.talk_cd) - dt)
+	if pl == null or float(p.talk_cd) > 0.0: return false
+	var d: Vector3 = ch.global_position - pl.global_position
+	d.y = 0.0
+	var dist := d.length()
+	if dist > TALK_R or dist < 0.05: return false
+	var fwd := Vector3(-sin(pl.yaw), 0.0, -cos(pl.yaw))   # the way the player is looking
+	if fwd.dot(d.normalized()) < FACE_DOT: return false
+	p.talk_t = TALK_T
+	p.talk_cd = TALK_CD
+	_say(p, _line(p))
+	return true
+
+func _player() -> Node3D:
+	var m := get_parent()
+	if m == null: return null
+	var pl = m.get("player")
+	return pl if pl is Node3D else null
+
+# Next line for this body: never the same one twice running.
+func _line(p: Dictionary) -> String:
+	var ls: Array = LINES.get(String(p.model), LINES["res_salaryman"])
+	var n := ls.size()
+	var i := int(p.line_i) % n
+	if n > 1: p.line_i = (i + 1 + (randi() % (n - 1))) % n
+	return String(ls[i])
+
+# The bubble is one Label3D on the body, made the first time it speaks and reused after. Billboarding is what keeps
+# it readable from any side; the outline is what keeps it readable against the shop windows behind it.
+func _say(p: Dictionary, text: String) -> void:
+	var ch: Node3D = p.node
+	if text == "":
+		if p.bubble != null: (p.bubble as Label3D).visible = false
+		return
+	if p.bubble == null:
+		var lb := Label3D.new(); lb.name = "Say"
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font = load(FONT)
+		lb.font_size = 64
+		lb.pixel_size = 0.0034
+		lb.outline_size = 20
+		lb.outline_modulate = Color(0.07, 0.07, 0.09, 0.9)
+		lb.position = Vector3(0, 2.02, 0)
+		ch.add_child(lb)
+		p.bubble = lb
+	var b := p.bubble as Label3D
+	b.text = "\u200F" + text          # RLM: makes the paragraph read right to left whatever comes before it
+	b.visible = true
