@@ -19,10 +19,19 @@ func _initialize():
 	if ped == null: print("NO Pedestrians NODE"); quit(1); return
 	for h in [17.0, 13.0, 9.0, 23.0]:
 		dn.hour = float(h); dn.apply()
-		for k in 25: await process_frame
+		# A resident whose window closes walks to the end of his path before he is freed, so the test has to let the
+		# clock run for that: time_scale 20 makes one frame 0.33 s of walking, and the loop stops as soon as the bodies
+		# in the tree match the residents on shift. That wait is the point - it proves the leavers actually leave.
+		Engine.time_scale = 20.0
+		var settle := 0
+		while ped.peds.size() != ped.slots().size() and settle < 600:
+			await process_frame
+			settle += 1
+		Engine.time_scale = 1.0
+		for k in 12: await process_frame
 		var who := []
 		for p in ped.peds: who.append(String(p.model).replace("res_", ""))
-		print("HOUR %05.2f bodies=%d slots=%s %s" % [float(h), ped.peds.size(), str(ped.slots()), str(who)])
+		print("HOUR %05.2f bodies=%d slots=%s settle=%d %s" % [float(h), ped.peds.size(), str(ped.slots()), settle, str(who)])
 		for v in views:
 			cam.global_position = v[1]; cam.look_at(v[2], Vector3.UP)
 			for k in 8: await process_frame
