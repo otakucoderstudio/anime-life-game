@@ -77,6 +77,10 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# Loose objects on this room's counters (world/props.gd). They spawn asleep, so an untouched room costs nothing;
 	# AL_PROPS=0 removes them, which is the fallback if a phone cannot afford them.
 	var pr = preload("res://world/props.gd").new(); pr.name = "Props"; add_child(pr); pr.spawn(kind, solids, hx, hz)
+	# Light pool decals on the cafe counter and tables (Hotaru POOL_DECALS): seven quads, one draw call. AL_POOLS=0 removes
+	# them, which is the fallback if a phone cannot afford the transparency.
+	if kind == "cafe":
+		var pd = preload("res://world/pool_decals.gd").new(); pd.name = "PoolDecals"; add_child(pd); pd.build()
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
