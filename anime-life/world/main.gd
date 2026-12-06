@@ -23,6 +23,7 @@ var return_pos := Vector3.ZERO
 var interior_specs := {}
 var doors: Array = []
 var _fading := false        # a door fade is running: no second entry, no prompts acted on
+var _door_tex: ImageTexture = null   # the street seen from the door, photographed on the way in and put in the doorway
 var fade_rect: ColorRect
 var kind_idx := {}
 var colliders := {}
@@ -442,9 +443,32 @@ func _enter_fade(kind: String, ret: Vector3) -> void:
 	if _fading: return
 	_fading = true
 	await _fade_to(1.0)
+	if OS.get_environment("AL_NO_DOORVIEW") == "1": _door_tex = null   # test switch: the doorway as it looked before this
+	else: await _snap_door_view(ret, player.yaw + PI)
 	enter(kind, ret)
 	await _fade_to(0.0)
 	_fading = false
+
+# The street you came from, photographed from the doorway while the screen is black. It goes into the room's own door
+# hole: the interiors are built 300 m out where there is nothing but the bare ground plane, so without this the doorway
+# shows green ground and sky instead of the street. One offscreen frame per entry, and one extra draw while inside.
+func _snap_door_view(ret: Vector3, yaw: float) -> void:
+	_door_tex = null
+	var sv := SubViewport.new()
+	sv.size = Vector2i(1280, 720)
+	sv.own_world_3d = false
+	sv.world_3d = get_world_3d()
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(sv)
+	var cam := Camera3D.new()
+	cam.fov = 70.0; cam.near = 0.05; cam.far = 600.0
+	sv.add_child(cam)
+	cam.global_position = Vector3(ret.x, ret.y + 1.55, ret.z)
+	cam.global_rotation = Vector3(-0.04, yaw, 0.0)
+	for i in 4: await get_tree().process_frame
+	var img: Image = sv.get_texture().get_image()
+	if img != null and img.get_width() > 0: _door_tex = ImageTexture.create_from_image(img)
+	sv.queue_free()
 
 func _leave_fade() -> void:
 	if _fading: return
@@ -475,6 +499,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	var idx: int = kind_idx[kind]
 	var it: Node3D = InteriorScript.new()
 	it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
+	it.door_tex = _door_tex
 	add_child(it)
 	if not it.build(kind, interior_specs[kind], colliders):
 		it.queue_free(); return
