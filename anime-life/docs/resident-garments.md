@@ -14,13 +14,35 @@ apron was the window that showed it, not the cause.
 
 1. **Phase sweep, not a spot check.** Sample the whole walk cycle, and include the phase where the thigh is furthest back.
    A single neutral frame proves nothing.
-2. **At the rate the game plays, not the rate Blender previews.** The residents' walk speeds are all under the clip's own
-   design speed of 1.477 m/s, so the walk plays at rate 0.76 to 0.97. The extremes move with the playback rate: a sweep at
-   1.0 samples phases the game never shows and misses the ones it does.
+2. **Sweep the clip once at any rate, then sweep the transitions.** Playback rate does not change which poses exist.
+   `actors/character.gd` sets one thing per frame, `ap.speed_scale = clampf(speed / authored, rate_min, rate_max)`, and
+   that only rescales time: a walk at 0.76 visits the same poses as a walk at 1.0, later. What a single-clip sweep does
+   miss is the crossfade - `_play()` calls `ap.play(clip, LOCO_BLEND)` with `LOCO_BLEND = 0.15` s, so for 0.15 s at every
+   clip change two clips are mixed and that mixed pose set exists in neither clip alone. Sample idle to walk as well.
 3. **At 3 m, from the side and three-quarter.** That is where a player sees it. A defect that only exists at inspection
    distance is not a defect; one that only exists at 3 m is the one that gets blamed on the player's graphics settings.
 4. **Check the hem, not the garment.** What crosses is the surface under the layer, so the frame to look at is the one
    where the two hems are closest, not the one where the garment looks worst.
+
+## Correction: the rate sweep was wrong, and here is why
+
+The first version of this checklist told the reader to sweep at the rate the game plays (0.76 to 0.97 of the authored
+speed) because "a sweep at 1.0 samples phases the game never shows". That is false, and Hotaru was right to dispute it.
+
+Read from the code: `animate()` picks idle, walk or run by speed, `_play()` crossfades only when the clip name changes,
+and the only rate is `ap.speed_scale`, a uniform time scale. Uniform time scaling does not add or remove poses; it moves
+them in wall-clock. So the sweep at 1.0 samples exactly the phases the game shows, and a sweep at 0.76 samples the same
+ones. The rate is not a variable in garment crossing.
+
+Where the 0.76 to 0.97 comes from, since the number is still worth knowing: the walk clip's authored speed is 1.477273 m/s
+(read from the asset's own metadata; the table in `character.gd` says 1.4 and the asset overrides it), residents walk at
+1.12 to 1.44 m/s, and the ratio is clamped to 0.7 to 1.6. Inside that clamp the clamp never binds, and because the rate
+is the ratio itself, the feet travel at exactly the body's world speed. Hip translation lives inside the clip and is never
+scaled by code (`world/pedestrians.gd`), so the stride is the authored stride and the rate is what keeps it on the ground.
+Sliding would only start outside the clamp.
+
+So: sweep the whole cycle once, at 1.0 if that is convenient, and spend the frames you saved on the two transitions
+(idle to walk, walk to idle) at the game's own 0.15 s blend.
 
 ## Status
 
