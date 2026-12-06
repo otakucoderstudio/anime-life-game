@@ -8,19 +8,29 @@ extends Node3D
 # props of the room you are in are the only ones that exist, because interiors are built on entry and freed on exit.
 # AL_PROPS=0 removes them everywhere: that is the fallback if the X6c cannot afford even a settled body.
 #
+# DIMENSIONS ARE HOTARU'S, MEASURED FROM THE GLB, AND THEY DO NOT MOVE. Her crate is 40 wide x 30 deep x 18 high cm with
+# the origin at the middle of the base; her basket is 28 cm across the top, 21 across the bottom, 40 cm high, the same
+# origin convention, 16 sides so it has no facing. Both arrive as one node, one opaque material, a 1024 albedo texture.
+# So the collider, the mass and the spawn clearance below are written against those numbers and the placeholder meshes
+# in this file are built to them too: the GLB replaces the mesh, not the physics.
+#
 # WHY THE NUMBERS ARE THESE. Marwan's complaint was an object that slides like it is on ice. Ice is low friction and
-# low damping: the thing keeps going. A 3.2 kg crate with friction 0.75 against the floor, linear damping 1.1 and
-# angular damping 2.6 travels about half a metre from a walking kick, tumbles once and stops.
+# low damping: the thing keeps going. A 6 kg crate with friction 0.7 against the floor, linear damping 1.1 and angular
+# damping 2.6 travels about half a metre from a walking kick, tumbles once and stops. The basket is 4 kg with a little
+# less friction because it is a thin-walled bin that skids on tile.
 #
 # WHERE THEY GO, AND WHY NOT ON THE COUNTER. A prop has to be reachable by a walking player, and the player is a capsule
 # that stops against the counter face: a can standing on the middle of a counter is 30 cm beyond the capsule's surface
 # and can never be touched. So the loose objects sit on the FLOOR, on spots the room's own collision boxes say are
 # clear, near the door where the player walks in and will meet them in the first few seconds.
-const CRATE := 0.34
-const CRATE_MASS := 3.2
-const BIN_R := 0.17
-const BIN_H := 0.46
-const BIN_MASS := 1.1
+const CRATE_SIZE := Vector3(0.40, 0.18, 0.30)   # x wide, y high, z deep. Origin at the middle of the base.
+const CRATE_MASS := 6.0
+const BASKET_TOP_R := 0.14                      # 28 cm across the top
+const BASKET_BOT_R := 0.105                     # 21 cm across the bottom
+const BASKET_H := 0.40
+const BASKET_MASS := 4.0
+const CRATE_CLEAR := 0.26                       # half the crate's diagonal, for the spawn clearance test
+const BASKET_CLEAR := 0.15
 # How many loose objects each room gets, per quality tier. Economy is the phone tier: fewest, but not none - an empty
 # room is the thing that reads as unfinished.
 const COUNT := [2, 3, 5, 5]
@@ -49,10 +59,8 @@ func spawn(kind: String, solids: Array, hx: float, hz: float) -> void:
 	var q := get_node_or_null("/root/Quality")
 	var want: int = COUNT[clampi(int(q.tier) if q != null else 0, 0, COUNT.size() - 1)]
 	if OS.get_environment("AL_PROPS") == "0" or want <= 0 or solids.is_empty(): return
-	# The room's own half size, from interior.gd: the floor slab it builds is wider than the room (it runs under the
-	# walls), so the slab's extent cannot be used to place anything.
-	var floor_y := 0.0
-	# Candidate spots: a short line inside the door, along the side of the room, so the player meets them on the way in.
+	var floor_y := 0.0   # interiors put the floor at y 0 by convention (world/interior.gd)
+	# Candidate spots: inside the door and along the sides, where the player walks in and will meet them in seconds.
 	var spots: Array = [
 		Vector2(-hx * 0.42, -hz * 0.55), Vector2(-hx * 0.6, -hz * 0.2), Vector2(hx * 0.4, -hz * 0.5),
 		Vector2(hx * 0.6, -hz * 0.1), Vector2(-hx * 0.15, -hz * 0.7),
@@ -62,9 +70,13 @@ func spawn(kind: String, solids: Array, hx: float, hz: float) -> void:
 		if made >= want: break
 		var x: float = sp.x
 		var z: float = sp.y
-		if not _clear(solids, x, z, 0.30): continue
-		if made % 3 == 2: _bin(Vector3(x, floor_y + BIN_H * 0.5 + 0.002, z))
-		else: _crate(Vector3(x, floor_y + CRATE * 0.5 + 0.002, z))
+		var basket := made % 3 == 2
+		var clear_r: float = BASKET_CLEAR if basket else CRATE_CLEAR
+		# The clearance is the prop's own footprint plus a hand's width, so a 40 cm crate is not placed where the
+		# 34 cm placeholder used to fit. Re-checked against the room's own boxes on every spawn.
+		if not _clear(solids, x, z, clear_r + 0.10): continue
+		if basket: _basket(Vector3(x, floor_y + 0.002, z))
+		else: _crate(Vector3(x, floor_y + 0.002, z))
 		made += 1
 
 # Is this spot free of the room's own furniture? A prop spawned inside a table would be ejected on the first frame,
@@ -78,11 +90,11 @@ func _clear(solids: Array, x: float, z: float, r: float) -> bool:
 		if dx < 0.0 and dz < 0.0: return false
 	return true
 
-func _crate(p: Vector3) -> void:
+func _crate(base: Vector3) -> void:
 	var b := RigidBody3D.new()
 	b.mass = CRATE_MASS
-	b.position = p
-	var pm := PhysicsMaterial.new(); pm.friction = 0.75; pm.bounce = 0.02
+	b.position = base                      # Hotaru's origin: the middle of the base, so the body sits ON the floor
+	var pm := PhysicsMaterial.new(); pm.friction = 0.7; pm.bounce = 0.02
 	b.physics_material_override = pm
 	b.linear_damp = 1.1
 	b.angular_damp = 2.6
@@ -90,34 +102,40 @@ func _crate(p: Vector3) -> void:
 	b.collision_layer = 1
 	b.collision_mask = 1
 	var cs := CollisionShape3D.new(); var sh := BoxShape3D.new()
-	sh.size = Vector3(CRATE, CRATE, CRATE); cs.shape = sh; b.add_child(cs)
-	var mi := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(CRATE, CRATE, CRATE)
-	mi.mesh = m
+	sh.size = CRATE_SIZE; cs.shape = sh
+	cs.position = Vector3(0, CRATE_SIZE.y * 0.5, 0)   # the shape is centred, the origin is at the base
+	b.add_child(cs)
+	var mi := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = CRATE_SIZE
+	mi.mesh = m; mi.position = Vector3(0, CRATE_SIZE.y * 0.5, 0)
 	var mat := StandardMaterial3D.new(); mat.albedo_color = Color("#a8875f"); mat.roughness = 0.85
 	mi.material_override = mat
 	b.add_child(mi)
-	_finish(b, p)
+	_finish(b, base)
 
-func _bin(p: Vector3) -> void:
+func _basket(base: Vector3) -> void:
 	var b := RigidBody3D.new()
-	b.mass = BIN_MASS
-	b.position = p
-	var pm := PhysicsMaterial.new(); pm.friction = 0.6; pm.bounce = 0.05
+	b.mass = BASKET_MASS
+	b.position = base
+	var pm := PhysicsMaterial.new(); pm.friction = 0.55; pm.bounce = 0.04
 	b.physics_material_override = pm
 	b.linear_damp = 1.3
 	b.angular_damp = 2.4
 	b.can_sleep = true
 	b.collision_layer = 1
 	b.collision_mask = 1
+	# A 16-sided basket is a cylinder for collision purposes: a CylinderShape3D is exact enough at this size and is
+	# cheaper than a convex hull, and nothing can see the difference at 40 cm tall.
 	var cs := CollisionShape3D.new(); var sh := CylinderShape3D.new()
-	sh.radius = BIN_R; sh.height = BIN_H; cs.shape = sh; b.add_child(cs)
+	sh.radius = BASKET_TOP_R; sh.height = BASKET_H; cs.shape = sh
+	cs.position = Vector3(0, BASKET_H * 0.5, 0)
+	b.add_child(cs)
 	var mi := MeshInstance3D.new(); var m := CylinderMesh.new()
-	m.top_radius = BIN_R; m.bottom_radius = BIN_R * 0.86; m.height = BIN_H; m.radial_segments = 12; m.rings = 1
-	mi.mesh = m
+	m.top_radius = BASKET_TOP_R; m.bottom_radius = BASKET_BOT_R; m.height = BASKET_H; m.radial_segments = 16; m.rings = 1
+	mi.mesh = m; mi.position = Vector3(0, BASKET_H * 0.5, 0)
 	var mat := StandardMaterial3D.new(); mat.albedo_color = Color("#5f6b72"); mat.roughness = 0.8; mat.metallic = 0.2
 	mi.material_override = mat
 	b.add_child(mi)
-	_finish(b, p)
+	_finish(b, base)
 
 func _finish(b: RigidBody3D, home: Vector3) -> void:
 	add_child(b)
