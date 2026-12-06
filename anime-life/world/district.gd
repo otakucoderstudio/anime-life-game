@@ -62,6 +62,26 @@ func _lot_free(xa: float, xb: float, za: float, zb: float) -> Array:
 			return out
 	return [[xa, xb, za, zb]]
 
+# Where a building lot meets the pavement, the paving is dirtier: a narrow darker strip on the pavement side of the
+# lot's own edge. Flat quads on the pavement top, so no new material and no new draw call. `b0`/`b1` are the pavement
+# band across the road, `s0`/`s1` the segment along it.
+func _lot_edge_strips(st: SurfaceTool, along_z: bool, b0: float, b1: float, s0: float, s1: float) -> void:
+	var lo := minf(b0, b1); var hi := maxf(b0, b1)
+	for h in _lot_rects:
+		var e0: float; var e1: float; var g0: float; var g1: float
+		if along_z:
+			e0 = float(h[0]); e1 = float(h[1]); g0 = maxf(float(h[2]), s0); g1 = minf(float(h[3]), s1)
+		else:
+			e0 = float(h[2]); e1 = float(h[3]); g0 = maxf(float(h[0]), s0); g1 = minf(float(h[1]), s1)
+		if g1 - g0 < 0.2: continue
+		# each edge gets the strip on its outside, which is the pavement side
+		for e in [[e0, -1.0], [e1, 1.0]]:
+			var x: float = float(e[0])
+			if x <= lo + 0.05 or x >= hi - 0.05: continue
+			var d: float = float(e[1]) * 0.20
+			if along_z: _quad_c(st, minf(x, x + d), maxf(x, x + d), g0, g1, 0.3565, SLAB_C * GRIME_C)
+			else: _quad_c(st, g0, g1, minf(x, x + d), maxf(x, x + d), 0.3565, SLAB_C * GRIME_C)
+
 func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
 	for h in WALK_HOLES:
 		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
@@ -81,6 +101,27 @@ func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> v
 const SLAB_W := 1.8
 const SLAB_L := 0.9
 const JOINT_C := Color(0.62, 0.60, 0.57)
+const SLAB_C := Color(0.80, 0.76, 0.72)
+const SLAB_VAR := 0.05        # how much a slab's own corners differ from each other, fraction of its colour
+const GRIME_C := 0.62         # the strip where a building lot meets the paving: the same stone, dirty
+const KERB_C := Color(0.72, 0.70, 0.68)
+const KERB_DIRT := Color(0.34, 0.31, 0.28)
+const ASPHALT_DIRT := Color(0.21, 0.21, 0.23)
+
+# A stable value in -1..1 for a world position. Not smooth noise and not meant to be: it is read once per corner, and
+# what matters is that the same corner always gets the same value.
+func _noise2(x: float, z: float) -> float:
+	var h: float = sin(x * 12.9898 + z * 78.233) * 43758.5453
+	return (h - floor(h)) * 2.0 - 1.0
+
+# One slab whose four corners carry slightly different tones, so no slab is a flat colour. The quad keeps its two
+# triangles, so this adds no geometry at all: it only uses the per-vertex colour the pavement material already reads.
+func _quad_grad(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, base: Color, amp: float) -> void:
+	var p := [Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]
+	st.set_normal(Vector3.UP)
+	for k in [0, 1, 2, 0, 2, 3]:
+		st.set_color(base * (1.0 + amp * _noise2(p[k].x, p[k].z)))
+		st.add_vertex(p[k])
 const SOIL_C := Color(0.42, 0.36, 0.30)   # planting strip along the outer pavement edge, so grass meets a border
 
 func _quad_c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
@@ -100,13 +141,16 @@ func _walk_slab(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> 
 	var l: float = (zb - za) / float(nz)
 	for i in nx:
 		for j in nz:
-			var x0: float = xa + i * w + 0.02
-			var x1: float = xa + (i + 1) * w - 0.02
-			var z0: float = za + j * l + 0.02
-			var z1: float = za + (j + 1) * l - 0.02
+			# A hand-laid pavement does not line up: each slab is inset by its own 12-26 mm instead of a fixed 20, so
+			# the joint between two slabs runs 24-52 mm instead of being the same width everywhere.
+			var ji: float = 0.012 + 0.014 * (0.5 + 0.5 * _noise2(float(i) * 3.7 + xa, float(j) * 5.1 + za))
+			var x0: float = xa + i * w + ji
+			var x1: float = xa + (i + 1) * w - ji
+			var z0: float = za + j * l + ji
+			var z1: float = za + (j + 1) * l - ji
 			if x1 <= x0 or z1 <= z0: continue
 			var v: float = 0.94 + 0.08 * absf(sin(float(i) * 12.9898 + float(j) * 78.233))
-			_quad_c(st, x0, x1, z0, z1, 0.355, base * v)
+			_quad_grad(st, x0, x1, z0, z1, 0.355, base * v, SLAB_VAR)
 
 func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	var mi := MeshInstance3D.new()
@@ -207,7 +251,14 @@ func _roads() -> void:
 				if r.axis == "z":
 					for fr in _lot_free(minf(a0, a1), maxf(a0, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _walk_cut(walk, fr[0], fr[1], fr[2], fr[3])
-					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					_lot_edge_strips(walk, true, a0, a1, s.x, s.y)
+					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, KERB_C)
+					# the lip: 2 cm of stand-proud is invisible at eye height on its own, so the kerb's top edge carries
+					# a worn darker band, and the asphalt side gets a grime line and a dirt plinth at the bottom
+					var ke: float = r.at + side * 6.5
+					_quad_c(walk, minf(ke, ke + side * 0.09), maxf(ke, ke + side * 0.09), s.x, s.y, 0.371, KERB_C * 0.80)
+					_quad_c(walk, minf(ke - side * 0.16, ke), maxf(ke - side * 0.16, ke), s.x, s.y, 0.056, ASPHALT_DIRT)
+					_box(walk, minf(ke - side * 0.02, ke + side * 0.10), maxf(ke - side * 0.02, ke + side * 0.10), s.x, s.y, 0.0, 0.13, KERB_DIRT)
 					for fr in _lot_free(minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
@@ -216,7 +267,12 @@ func _roads() -> void:
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05:
 							_walk_slab(walk, fr[0], fr[1], fr[2], fr[3])
 							_walk_body(fr[0], fr[1], fr[2], fr[3])
-					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					_lot_edge_strips(walk, false, a0, a1, s.x, s.y)
+					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, KERB_C)
+					var kz: float = r.at + side * 6.5
+					_quad_c(walk, s.x, s.y, minf(kz, kz + side * 0.09), maxf(kz, kz + side * 0.09), 0.371, KERB_C * 0.80)
+					_quad_c(walk, s.x, s.y, minf(kz - side * 0.16, kz), maxf(kz - side * 0.16, kz), 0.056, ASPHALT_DIRT)
+					_box(walk, s.x, s.y, minf(kz - side * 0.02, kz + side * 0.10), maxf(kz - side * 0.02, kz + side * 0.10), 0.0, 0.13, KERB_DIRT)
 					for fr in _lot_free(s.x, s.y, minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1)):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
