@@ -612,7 +612,7 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
 	# next to a sliver of empty ground.
 	# behind the wall face the picture is only seen through the hole, so spare width costs nothing and covers the finder's
 	# own offset on the wide shells; in front of the face it would read as a border, so it stays tight there
-	var over := 0.02 if z > _front_z + 0.005 else 0.25
+	var over := 0.02 if z > _front_z + 0.005 else 0.60
 	x0 -= over; x1 += over
 	var w := x1 - x0
 	# A doorway picture stops at door height. The unfinished shells leave the strip above the door open to the storey above
