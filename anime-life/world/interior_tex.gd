@@ -22,6 +22,13 @@ const WALL_M := 2.00        # metres per repeat of the wall plaster (Hotaru's sc
 const FLOOR_M := 1.20       # metres per repeat of the floor grid (2x2 of 600 mm tiles, grout on the repeat)
 const WALL_EDGE := 0.45     # a wall triangle is one within this of the inner wall plane: chairs and tables are vertical too
 const BAND_H := 0.90        # wainscot line, real-world 90 cm
+# The four cafe tables, measured: 0.80 x 0.80 m, top at 0.75 m, at these centres. Hotaru's rule is that a horizontal
+# surface inside a table footprint at 0.70-0.90 m is a table top and anything else at that height is a seat, which is
+# why height alone put the table tops in the seat class.
+const TABLES := [Vector2(-2.35, -1.95), Vector2(-0.90, -1.95), Vector2(-2.35, 0.30), Vector2(-0.90, 0.30)]
+const TABLE_HALF := 0.40
+const TABLE_TOL := 0.02
+const PLASTER_LUM := 0.30    # below this a wall triangle is something hung on the wall (board, frame, picture) and keeps its colour
 
 # Hotaru's palette, as specified. Values are hers, not invented.
 const PAL := {
@@ -30,6 +37,7 @@ const PAL := {
 	"wall_band": "4a3a2e",
 	"counter_wood": "6b4a38",
 	"counter_top": "c9c2b6",
+	"table_top": "6b4a38",   # her furniture walnut: she has no table class, so the tables follow the counter body
 	"board": "232b29",
 	"seat": "b9868a",
 	"seat_frame": "5a4334",
@@ -58,23 +66,52 @@ func apply(room: Node3D) -> bool:
 	if idx.size() < 3: return false
 	var hx: float = room.hx
 	var hz: float = room.hz
-	var st_floor := SurfaceTool.new(); st_floor.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_wall := SurfaceTool.new(); st_wall.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_pal := SurfaceTool.new(); st_pal.begin(Mesh.PRIMITIVE_TRIANGLES)
-	classes.clear()
+	# Pass one: classify every triangle and remember what it was. Nothing is written yet, because the wall class needs
+	# the wall's own dominant colour before it can tell plaster from a framed picture hung on it.
+	var src_col: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr.size() > Mesh.ARRAY_COLOR and arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+	var tri_cls := PackedStringArray()
+	var tri_ctr := PackedVector3Array()
+	var tri_nrm := PackedVector3Array()
+	var wall_cols: Array = []
 	var i := 0
 	while i + 2 < idx.size():
 		var a := verts[idx[i]]; var b := verts[idx[i + 1]]; var c := verts[idx[i + 2]]
 		var nrm := (b - a).cross(c - a).normalized()
 		var ctr := (a + b + c) / 3.0
 		var cls := _classify(nrm, ctr, hx, hz)
+		tri_cls.append(cls); tri_ctr.append(ctr); tri_nrm.append(nrm)
+		if cls == "wall_upper" and src_col.size() > 0:
+			wall_cols.append(src_col[idx[i]])
+		i += 3
+	# Which wall triangles are plaster, and which are things hung on a wall. Colour statistics over the wall triangles did
+	# not settle it: the median came back walnut and the mode came back a dark brown, because a cafe wall carries a lot of
+	# brown furniture at the same heights. What separates them is value: the plaster is light and near-neutral, while
+	# boards, frames, pictures and shelves are dark or saturated. So the plaster is painted, everything else keeps the
+	# colour the shell gave it.
+	var st_floor := SurfaceTool.new(); st_floor.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_wall := SurfaceTool.new(); st_wall.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_pal := SurfaceTool.new(); st_pal.begin(Mesh.PRIMITIVE_TRIANGLES)
+	classes.clear()
+	var kept_own := 0
+	var t := 0
+	while t < tri_cls.size():
+		var cls: String = tri_cls[t]
+		var ctr: Vector3 = tri_ctr[t]
+		var nrm: Vector3 = tri_nrm[t]
+		var i0 := t * 3
+		if cls == "wall_upper" and src_col.size() > 0:
+			var sc: Color = src_col[idx[i0]]
+			var lum: float = 0.2126 * sc.r + 0.7152 * sc.g + 0.0722 * sc.b
+			if lum < PLASTER_LUM:
+				cls = "own"
+				kept_own += 1
 		classes[cls] = int(classes.get(cls, 0)) + 1
-		# only the plastered upper wall takes the texture; the wainscot band is flat paint, so it stays on the palette
 		var st: SurfaceTool = st_pal
 		if cls == "floor": st = st_floor
 		elif cls == "wall_upper": st = st_wall
 		var col: Color = Color(String(PAL.get(cls, PAL["other"]))).srgb_to_linear()
-		for v in [a, b, c]:
+		for k in 3:
+			var v := verts[idx[i0 + k]]
 			var uv := Vector2.ZERO
 			if st == st_floor:
 				uv = Vector2(v.x / FLOOR_M, v.z / FLOOR_M)
@@ -83,10 +120,15 @@ func apply(room: Node3D) -> bool:
 				else: uv = Vector2(v.z / WALL_M, v.y / WALL_M)
 			st.set_uv(uv)
 			st.set_normal(nrm)
-			# textured surfaces are flattened to white; the palette material reads the colour instead
-			st.set_color(Color(1, 1, 1) if st != st_pal else col)
+			# textured surfaces are flattened to white; a palette surface carries its colour, and a surface that keeps its
+			# own colour carries the shell's original vertex colour, because albedo is texture times vertex colour and the
+			# props' colour lives there and nowhere else
+			if st != st_pal: st.set_color(Color(1, 1, 1))
+			elif (cls == "own" or cls == "other") and src_col.size() > 0: st.set_color(src_col[idx[i0 + k]])
+			else: st.set_color(col)
 			st.add_vertex(v)
-		i += 3
+		t += 1
+	print("kept_own=", kept_own)
 	var fm := StandardMaterial3D.new()
 	fm.albedo_texture = load(FLOOR_TEX)
 	fm.texture_repeat = true
@@ -127,7 +169,11 @@ func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float) -> String:
 		if ctr.y < 0.20: return "floor"
 		if absf(ctr.y - 1.03) < 0.06: return "counter_top"
 		if absf(ctr.y - 0.95) < 0.06: return "counter_top"
-		if ctr.y > 0.70 and ctr.y < 0.90: return "seat"
+		if ctr.y > 0.70 and ctr.y < 0.90:
+			for t in TABLES:
+				if absf(ctr.x - t.x) <= TABLE_HALF + TABLE_TOL and absf(ctr.z - t.y) <= TABLE_HALF + TABLE_TOL:
+					return "table_top"
+			return "seat"
 		return "other"
 	if nrm.y < -0.75: return "ceiling"
 	# vertical surfaces
@@ -137,5 +183,4 @@ func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float) -> String:
 		return "wall_upper"
 	# the counter body, by footprint
 	if ctr.z > 1.50 and ctr.z < 2.25 and ctr.x > -3.45 and ctr.x < 2.20 and ctr.y < 1.10: return "counter_wood"
-	if ctr.y > 1.9 and ctr.y < 2.6: return "pendant_outer"
 	return "other"
