@@ -277,6 +277,10 @@ func _stats():
 const DOOR_SHOW_R := 3.5
 const WALK_IN_R := 0.75
 const WALK_IN_V := 0.2
+const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
+const IN_AMBIENT_SCALE := 0.7                 # ... and dimmer than the world's, so the room's own lights dominate the floor
+var _out_ambient := Color(0.85, 0.88, 0.95)   # the world's ambient, put back on the way out
+var _amb_saved := false
 const FADE_T := 0.18        # seconds out, seconds back in: long enough to read as entering, short enough not to feel like a load
 
 # Dance car: the Dance button appears while the player stands in the dance car. The first tap starts the default
@@ -509,7 +513,14 @@ func enter(kind: String, ret: Vector3) -> void:
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
 	sun.light_energy = 0.5
-	env.ambient_light_energy = float(Quality.cfg().int_ambient)
+	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
+	# is why daylight whites are not yellow. Indoors there is no sky, and at 0.45 it was the strongest light on the floor:
+	# it pulled every floor texture cool, so three tan variants rendered blue and 2 counts apart. Warm it toward neutral
+	# and drop it so the room's own lights do the work, and put the world colour back on the way out, since it is the
+	# same Environment object the street is lit by.
+	if not _amb_saved: _out_ambient = env.ambient_light_color; _amb_saved = true
+	env.ambient_light_color = IN_AMBIENT
+	env.ambient_light_energy = float(Quality.cfg().int_ambient) * IN_AMBIENT_SCALE
 	env.fog_enabled = false
 	player.indoor = true
 	player.teleport(it.spawn_point())
@@ -544,6 +555,7 @@ func exit_interior() -> void:
 	district.visible = true; far_field.visible = true
 	sun.light_energy = 0.6
 	env.ambient_light_energy = 0.45
+	env.ambient_light_color = _out_ambient; _amb_saved = false
 	env.fog_enabled = true
 	if interior != null: interior.queue_free()
 	interior = null; inside_kind = ""
