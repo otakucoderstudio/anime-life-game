@@ -10,6 +10,9 @@ extends Node3D
 
 const FONT := "res://assets/fonts/Cairo.ttf"
 const BUBBLE_Y := 2.02
+# Where each shop's keeper stands. The cafe's counter runs at the door end of the room, so the default spot puts him
+# behind it; the konbini's till runs along the back of the shop and its keeper has to stand behind that one instead.
+const KEEPER_AT := {"konbini": Vector3(1.2, 0.0, 2.62)}
 const TALK_R := 2.6
 const FACE_DOT := 0.55
 const TALK_CD := 4.0
@@ -63,8 +66,9 @@ func setup(main: Node3D) -> void:
 		hud.visible = false
 		t.add_child(hud)
 
-# A keeper appears in the room when the room is built, and goes away with it. They stand a little inside the door and
-# face it, which works in every one of the shops; putting each one behind its own counter is a per-shop job for later.
+# A keeper appears in the room when the room is built, and goes away with it. Each one stands behind his own shop's
+# counter and faces the customer side: the cafe's counter is at the door end of the room, the konbini's runs along the
+# back of the shop, so the spot is per shop (KEEPER_AT).
 func on_enter(kind: String, it: Node3D) -> void:
 	if not OWNERS.has(kind) or it == null: return
 	var ch = load("res://actors/character.gd").new()
@@ -73,11 +77,16 @@ func on_enter(kind: String, it: Node3D) -> void:
 		ch.queue_free(); return
 	var sp: Dictionary = m.interior_specs[kind]
 	var dx := float(sp.get("door_x", 0.0)); var hz := float(sp.get("hz", 3.0))
-	ch.position = Vector3(dx - 1.55, 0.0, -hz + 2.35)
+	ch.position = KEEPER_AT.get(kind, Vector3(dx - 1.55, 0.0, -hz + 2.35))
 	ch.rotation.y = 0.0                       # body front is local -Z: this faces the door
 	var lb := Label3D.new(); lb.name = "Say"
 	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lb.font = load(FONT); lb.font_size = 64; lb.pixel_size = 0.0012; lb.outline_size = 20
+	# Set the direction instead of leaving it to the text server's guess. For pure Arabic this changes nothing - the
+	# server already lays the line out right to left, checked against a flat on-screen reference of the same string at
+	# the same size. It matters for a line that starts with a digit or a Latin word, which the server would otherwise
+	# lay out left to right and drag the Arabic around it with it. Keep it: it is cheap and it is the case that breaks.
+	lb.text_direction = TextServer.DIRECTION_RTL
 	lb.outline_modulate = Color(0.07, 0.07, 0.09, 0.9)
 	lb.position = Vector3(0, BUBBLE_Y, 0)
 	lb.visible = false
