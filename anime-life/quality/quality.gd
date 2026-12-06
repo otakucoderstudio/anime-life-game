@@ -50,6 +50,11 @@ func cam_pick(i: int) -> void:
 func cam_dist() -> float:
 	return float(CAM_DISTS[clampi(cam, 0, CAM_DISTS.size() - 1)])
 
+# Loose props (world/props.gd). They spawn asleep, so the knob is not about frame cost while a room is quiet - it is the
+# escape hatch: AL_PROPS=0 removes them from every room if a phone turns out to be unable to afford even a settled body.
+func props_on() -> bool:
+	return OS.get_environment("AL_PROPS") != "0"
+
 func perf_pick(on: bool) -> void:
 	perf_overlay = on
 	_save_manual()
