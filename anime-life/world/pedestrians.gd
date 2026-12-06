@@ -154,6 +154,7 @@ func _physics_process(dt: float) -> void:
 		if ch.visible != near: ch.visible = near
 		if not near: continue
 		if _talk_tick(p, ch, dt): continue      # stopped and talking: no walking this frame
+		if _blocked_by_player(ch): ch.animate(0.0, dt); continue   # he is standing in the way: wait, do not walk into him
 		var path: Array = p.path
 		var target: Vector3 = _pt(path[int(p.i)])
 		var to: Vector3 = target - ch.global_position
@@ -172,6 +173,16 @@ func _physics_process(dt: float) -> void:
 		else:
 			ch.global_position += to.normalized() * step
 		ch.animate(float(p.speed), dt)
+
+# The player is solid (player.gd _block_by_people), so a pedestrian that keeps walking into him would grind against
+# something that pushes back. Standing still for the half second it takes him to pass reads as a person.
+func _blocked_by_player(ch: Node3D) -> bool:
+	var pl := _player()
+	if pl == null: return false
+	var d: Vector3 = ch.global_position - pl.global_position; d.y = 0.0
+	if d.length() > 0.72: return false
+	var fwd := Vector3(-sin(ch.rotation.y), 0.0, -cos(ch.rotation.y))
+	return fwd.dot(-d.normalized()) > 0.2      # only when he is in front of them, not when they walk away from him
 
 # Talking. Returns true while the body is stopped for a line, so the caller skips its walk this frame.
 func _talk_tick(p: Dictionary, ch: Node3D, dt: float) -> bool:
