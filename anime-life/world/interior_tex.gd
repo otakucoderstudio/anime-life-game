@@ -129,6 +129,22 @@ func apply(room: Node3D) -> bool:
 			st.add_vertex(v)
 		t += 1
 	print("kept_own=", kept_own)
+	if OS.get_environment("AL_DIAG") == "1":
+		var pale := 0
+		var zones := {}
+		var t2 := 0
+		while t2 < tri_cls.size():
+			var c2: String = tri_cls[t2]
+			var i2 := t2 * 3
+			var sc2: Color = src_col[idx[i2]]
+			var l2: float = 0.2126 * sc2.r + 0.7152 * sc2.g + 0.0722 * sc2.b
+			if l2 > 0.45:
+				pale += 1
+				var ctr2: Vector3 = tri_ctr[t2]
+				var key := "%s y%.2f" % [c2, snappedf(ctr2.y, 0.25)]
+				zones[key] = int(zones.get(key, 0)) + 1
+			t2 += 1
+		print("pale tris=", pale, " zones=", zones)
 	var fm := StandardMaterial3D.new()
 	fm.albedo_texture = load(FLOOR_TEX)
 	fm.texture_repeat = true
@@ -175,7 +191,9 @@ func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float) -> String:
 					return "table_top"
 			return "seat"
 		return "other"
-	if nrm.y < -0.75: return "ceiling"
+	# downward-facing: only the room's own ceiling is up there. Everything below it is the underside of furniture, and
+	# painting those cream is what turned the chairs and the stool frames pale grey.
+	if nrm.y < -0.75: return "ceiling" if ctr.y > 2.90 else "own"
 	# vertical surfaces
 	var near_wall: bool = absf(ctr.x) > hx - WALL_EDGE or absf(ctr.z) > hz - WALL_EDGE
 	if near_wall:
