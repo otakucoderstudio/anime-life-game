@@ -52,7 +52,7 @@ const PAL := {
 	"pendant_inner": "d6c3a1",
 	"other": "9a938a",       # anything not classified: keep it close to the room's own value so it does not shout
 }
-const FLOOR_TEX := "res://assets/textures/cafe/floor_grid_1200_2048.png"
+const FLOOR_TEX := "res://assets/textures/cafe/floor_var_lifted.png"
 const WALL_TEX := "res://assets/textures/cafe/wall_plaster_2m_1024.png"
 
 var built := false
