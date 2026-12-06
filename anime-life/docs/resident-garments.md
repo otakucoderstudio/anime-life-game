@@ -44,6 +44,24 @@ Sliding would only start outside the clamp.
 So: sweep the whole cycle once, at 1.0 if that is convenient, and spend the frames you saved on the two transitions
 (idle to walk, walk to idle) at the game's own 0.15 s blend.
 
+## Known defect: ShopWorker apron against the trouser leg (installed in #458)
+
+Measured by Hotaru on the final file: the trouser leg is in front of the apron panel in all 67 walk frames, worst 23.4%
+of the apron footprint at frame 29. The wrap's four centre columns are pinned to the hips at zero thigh weight, which is
+what keeps the overlap from opening, and it is also what lets the leg walk past the panel. The fix is Hotaru's and comes
+in her next batch with the hand UV fix. Do not use the apron as a showcase image until then.
+
+## Constraint: do not repack a CLOTH atlas until the hand UVs are fixed
+
+All five residents have exactly 316 CLOTH vertices at UV (0,0): the hands. They are not pointed at the skin swatch. They
+point at the atlas corner pixel, which is skin-coloured by accident (234/198/174, against a skin swatch of 227/192/168,
+so the hands are 5 to 8 counts lighter than the rest of the skin on every body). Counts read from the five GLBs in
+`assets/models/chars/`: OlderWoman, Salaryman, Shopper, ShopWorker and Student all show 316. One generator code path
+builds them, so the fix is one batch in the generator, not five file edits.
+
+Any repack, resample or change to the border fill changes the hand colour on every body. When the UVs are fixed the hands
+will get slightly darker (the 5 to 8 counts); that is the fix working, not a new defect.
+
 ## Status
 
 ShopWorker: fixed and re-checked. Salaryman, Shopper, Student: clean at 3 m. OlderWoman: checked before acceptance, coat
