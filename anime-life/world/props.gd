@@ -25,7 +25,23 @@ const BIN_MASS := 1.1
 # room is the thing that reads as unfinished.
 const COUNT := [2, 3, 5, 5]
 
-var props: Array = []      # [{body, home}]
+var props: Array = []      # [{body, home, still}]
+const STILL_V := 0.06      # m/s below which a prop counts as not moving
+const STILL_SPIN := 0.35   # rad/s
+const STILL_S := 0.7       # and after this long it is put to sleep by hand
+
+# A prop resting on a 5 cm plinth or wedged against another box can sit just above Godot's own sleep threshold and
+# never sleep, which would cost the physics server a body for as long as the room is loaded - the opposite of what this
+# file promises. This puts a body to sleep once it has been effectively still for STILL_S, whatever the engine thinks.
+func _physics_process(dt: float) -> void:
+	for p in props:
+		var b: RigidBody3D = p.body
+		if b == null or not is_instance_valid(b) or b.sleeping: continue
+		if b.linear_velocity.length() < STILL_V and b.angular_velocity.length() < STILL_SPIN:
+			p.still = float(p.still) + dt
+			if float(p.still) >= STILL_S: b.sleeping = true
+		else:
+			p.still = 0.0
 
 # Called by world/interior.gd once the room's own static boxes exist. `solids` is [{p: Vector3, s: Vector3}] in room
 # space, so a prop is placed on floor the room actually has instead of at a guessed height.
@@ -109,4 +125,4 @@ func _finish(b: RigidBody3D, home: Vector3) -> void:
 	# Sleeping has to be set once the body is in the tree, and a body that spawns 2 mm above the floor wakes on the
 	# contact, so the sleep is deferred one frame: a room nobody has touched must cost the physics server nothing.
 	b.set_deferred("sleeping", true)
-	props.append({"body": b, "home": home})
+	props.append({"body": b, "home": home, "still": 0.0})
