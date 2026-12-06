@@ -6,6 +6,7 @@ var sbtn: Button
 var mbtn: Button      # menu (opens the quality menu, same as the Quality button)
 var pbtn: Button      # phone (opens the map)
 const SMALL_D := 88.0
+const SAFE := preload("res://ui/safe.gd")
 signal quality_pressed
 signal sit_pressed
 signal sleep_pressed
@@ -114,16 +115,18 @@ func _notification(what: int) -> void:
 
 func _layout() -> void:
 	var s := get_viewport().get_visible_rect().size
+	var m: Vector2 = SAFE.insets(self)          # below the status bar and the camera cutout
+	var top := m.y
 	base.position = _origin() - Vector2(BASE_D, BASE_D) * 0.5
 	knob.position = _origin() - Vector2(KNOB_D, KNOB_D) * 0.5
-	btn.position = Vector2(s.x - BTN_D - 30, 24)
-	qbtn.position = Vector2(s.x - 260, 24 + BTN_D + 10)
-	sitbtn.position = Vector2(s.x - 380, 24 + BTN_D + 90); slpbtn.position = Vector2(s.x - 260, 24 + BTN_D + 90); dncbtn.position = Vector2(s.x - 140, 24 + BTN_D + 90); vbtn.position = Vector2(s.x - 500, 24 + BTN_D + 90); cbtn.position = Vector2(s.x - 620, 24 + BTN_D + 90)
+	btn.position = Vector2(s.x - BTN_D - 30, top)
+	qbtn.position = Vector2(s.x - 260, top + BTN_D + 10)
+	sitbtn.position = Vector2(s.x - 380, top + BTN_D + 90); slpbtn.position = Vector2(s.x - 260, top + BTN_D + 90); dncbtn.position = Vector2(s.x - 140, top + BTN_D + 90); vbtn.position = Vector2(s.x - 500, top + BTN_D + 90); cbtn.position = Vector2(s.x - 620, top + BTN_D + 90)
 	sbtn.position = Vector2(s.x - 100 - 40, s.y * 0.5 - 20)
-	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, 40)
-	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, 40)
-	hint.position = Vector2(24, 24)
-	perf.position = Vector2(24, 160); perf.size = Vector2(s.x - 48, 60)
+	mbtn.position = Vector2(s.x - BTN_D - 30 - SMALL_D - 12, top + 16)
+	pbtn.position = Vector2(s.x - BTN_D - 30 - 2.0 * SMALL_D - 24, top + 16)
+	hint.position = Vector2(m.x, top)
+	perf.position = Vector2(m.x, top + 136); perf.size = Vector2(s.x - 2.0 * m.x, 60)
 	obtn.position = Vector2(s.x - BTN_D - 30, s.y - BTN_D - 30)
 	obtn2.position = Vector2(s.x - BTN_D - 30, s.y - 2.0 * BTN_D - 44)
 
