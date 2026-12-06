@@ -14,6 +14,11 @@ extends Node3D
 #   car_taxi 2.45 x 0.98 | car_hatch 2.03 x 1.15 | car_suv 2.43 x 1.08 | car_kei_van 1.92 x 0.83
 #   van_micro 2.68 x 1.09 | truck_pickup 2.79 x 1.07 | emerg_police 2.47 x 1.00 | truck_box 3.36 x 1.35
 #   emerg_ambulance 3.10 x 1.12 | emerg_firetruck 4.12 x 1.38 | bus_city v11 5.84 x 1.76 | bus_city old 5.51 x 1.41
+# THE VEHICLE HALF OF THE KNOCK CANNOT FIRE YET, AND THAT IS WORLD DESIGN, NOT PHYSICS. Residents walk fixed pavement
+# paths at x = +-9.6 and the roads are 13 m wide, so the closest a traffic car came to a resident over 90 frames was
+# 9.8 m (measured in tests/knocktest.gd). The only vehicle that can reach a pedestrian today is the player's own driven
+# car, which can leave the road. Whoever gives residents a road crossing - living-town phase 1 or later - makes the
+# vehicle trigger live; do not widen the trigger to make traffic look busy in the meantime, fix the paths.
 # A handful of people on the Main Street pavements, so the street is not empty. Not a crowd and not AI: each one walks
 # a fixed path at a fixed speed, turns to face the way it is going, and turns round at the end of its path.
 # Main Street (data/district.json, axis z at x 0) has its pavement 6.9 to 12.3 m off the centre line at 0.35 m high,
