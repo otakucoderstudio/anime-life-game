@@ -26,7 +26,9 @@ const RADIUS := 80.0
 var base: TextureRect
 var knob: TextureRect
 var _olabel: Label   # text of the interact prompt (the art is an icon only)
-const UI := "res://assets/ui/touch/"
+# Icon set switch. false = current touch icons (default). Set true to use the gold set from PR #135 (assets/ui/gold).
+const USE_GOLD_ICONS := false
+const UI := "res://assets/ui/gold/" if USE_GOLD_ICONS else "res://assets/ui/touch/"
 const BASE_D := 240.0   # joystick ring size on screen (art is 512 px)
 const KNOB_D := 80.0    # knob size on screen (art is 256 px); travel stays RADIUS so the knob stays inside the ring
 const BTN_D := 120.0    # round action buttons (art is 256 px)
