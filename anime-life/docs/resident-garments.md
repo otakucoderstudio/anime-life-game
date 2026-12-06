@@ -35,7 +35,7 @@ them in wall-clock. So the sweep at 1.0 samples exactly the phases the game show
 ones. The rate is not a variable in garment crossing.
 
 Where the 0.76 to 0.97 comes from, since the number is still worth knowing: the walk clip's authored speed is 1.477273 m/s
-(read from the asset's own metadata; the table in `character.gd` says 1.4 and the asset overrides it), residents walk at
+(read from the asset's own metadata, and the table in `character.gd` carries the same number), residents walk at
 1.12 to 1.44 m/s, and the ratio is clamped to 0.7 to 1.6. Inside that clamp the clamp never binds, and because the rate
 is the ratio itself, the feet travel at exactly the body's world speed. Hip translation lives inside the clip and is never
 scaled by code (`world/pedestrians.gd`), so the stride is the authored stride and the rate is what keeps it on the ground.
