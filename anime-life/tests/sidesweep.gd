@@ -20,6 +20,7 @@ func _initialize():
 	for ci in m.find_children("*", "CanvasItem", true, false): ci.visible = false
 	m.player.set_process(false); m.player.set_physics_process(false)
 	if kinds.is_empty(): kinds = m.interior_specs.keys(); kinds.sort()
+	print("KINDS ", kinds.size(), " ", ",".join(kinds))
 	var cam := Camera3D.new(); m.add_child(cam); cam.fov = 90.0; cam.current = true
 	for kind in kinds:
 		await m._enter_fade(kind, Vector3(9.72, 0, -15.02))
