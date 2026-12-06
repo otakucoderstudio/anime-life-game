@@ -117,7 +117,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		o.shadow_enabled = Quality.cfg().int_shadows
 		var m := get_parent()
 		if m != null and m.get("env") != null and m.get("inside_kind") != "":
-			m.env.ambient_light_energy = float(Quality.cfg().int_ambient)
+			# 0.7 is main.gd's IN_AMBIENT_SCALE. Spelled out because Object.get() does not read a const, and a missing
+			# const would have made this 0.0 - a room with no ambient at all whenever the Quality button changes tier.
+			m.env.ambient_light_energy = float(Quality.cfg().int_ambient) * 0.7
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
