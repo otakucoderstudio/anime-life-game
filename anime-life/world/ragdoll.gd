@@ -141,6 +141,11 @@ func _hold() -> void:
 	for bi in _frozen:
 		sk.set_bone_global_pose(bi, _frozen[bi])
 
+# True once a body has been knocked down and has not been put back: while it is simulating, and after it settles.
+# Nothing stands a body up again yet - getting up is a separate decision.
+func is_down() -> bool:
+	return running or not _frozen.is_empty()
+
 func body_count() -> int:
 	var n := 0
 	if sim == null: return 0

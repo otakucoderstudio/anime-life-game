@@ -22,6 +22,32 @@ extends Node3D
 # own pick. Zero frees the bodies rather than hiding them, so the slowest phone gets its frames back.
 const PAVEMENT_Y := 0.35
 const WALK := 1.25            # m/s, an unhurried walk: the fallback speed if SPEEDS ever comes up short
+
+# KNOCK: WHEN A RESIDENT GOES DOWN. Two sources, and no others.
+#   A vehicle that reaches them - always.
+#   The player on foot - only above KNOCK_PLAYER_SPEED. A walking bump turning every accidental brush into a body on the
+#   floor stops being funny within a minute, so below that speed the existing _blocked_by_player distance test still
+#   just stops the resident, exactly as it did before this.
+# A knocked body stays down: getting up again is a separate decision and is not in this.
+const KNOCK_PLAYER_SPEED := 6.0   # m/s. player.gd walks at 4.46 (SPEED 5.0 * K) and sprints at 7.589 (SPRINT_MUL 1.7),
+                                  # so 6.0 sits between a walk and a sprint: sprint into somebody and they go down, walk
+                                  # into them and they only stop. THIS IS THE ONE NUMBER TO TUNE after Marwan sees it.
+# m between the player's centre and the resident's centre. THIS IS NOT THE CAPSULE RADIUS: player.gd _block_by_people
+# stops the player 0.675 m from a person's centre (measured when #441 landed), so a reach below that could never fire -
+# the player is held further away than the knock test looks. 0.80 sits just outside the block, so a sprint that is being
+# stopped still counts as a hit.
+const KNOCK_PLAYER_REACH := 0.80
+const KNOCK_CAR_PAD := 0.40       # m added to the measured footprint: the bodywork, not the wing mirrors
+const KNOCK_CAR_MIN_SPEED := 0.4  # m/s. A parked or crawling car is not a hit
+# Measured half length along the car's local Z and half width along its local X, from the footprint table at the top of
+# this file, with the 5 cm mirror allowance already taken off the width.
+const CAR_HALF := {
+	"car_taxi": Vector2(2.45, 0.93), "car_hatch": Vector2(2.03, 1.10), "car_suv": Vector2(2.43, 1.03),
+	"car_kei_van": Vector2(1.92, 0.78), "van_micro": Vector2(2.68, 1.04), "truck_pickup": Vector2(2.79, 1.02),
+	"emerg_police": Vector2(2.47, 0.95), "truck_box": Vector2(3.36, 1.30), "emerg_ambulance": Vector2(3.10, 1.07),
+	"emerg_firetruck": Vector2(4.12, 1.33), "bus_city": Vector2(5.84, 1.71),
+}
+const CAR_HALF_DEFAULT := Vector2(2.45, 0.93)
 # THE FIVE WALK SPEEDS, one per resident body. Every one of them sits under the clip's own design_speed of 1.477273 m/s
 # (read from each GLB's animation extras), so the walk clip always plays at rate 0.76-0.97 and the stride is never
 # longer than the frame the garment fixes were tested against - the Student waistband, the ShopWorker apron and the
@@ -132,7 +158,14 @@ func _spawn(i: int) -> void:
 	var start: Vector3 = _pt(path[0])
 	ch.global_position = start
 	ch.rotation.y = _face(start, _pt(path[1]))
-	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null})
+	# The ragdoll is built once and never simulates until something knocks the body over: nine PhysicalBone3D bodies
+	# that cost nothing while the resident walks. AL_RAGDOLL=0 makes build() return false and the resident simply
+	# cannot be knocked down, which is the fallback the props carry too.
+	var rd = load("res://world/ragdoll.gd").new()
+	rd.name = "Ragdoll"
+	ch.add_child(rd)
+	if not rd.build(ch): rd = null
+	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
@@ -153,7 +186,10 @@ func _physics_process(dt: float) -> void:
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
 		if ch.visible != near: ch.visible = near
 		if not near: continue
-		if _talk_tick(p, ch, dt): continue      # stopped and talking: no walking this frame
+		# The knock is checked BEFORE the talk: a player sprinting into somebody was being greeted instead of knocked
+		# over, because _talk_tick returns true and the loop skipped the hit test entirely. Caught by the shot test.
+		if _knock_tick(p, ch, dt): continue       # knocked down (or already down): no walking, no animation
+		if _talk_tick(p, ch, dt): continue        # stopped and talking: no walking this frame
 		if _blocked_by_player(ch): ch.animate(0.0, dt); continue   # he is standing in the way: wait, do not walk into him
 		var path: Array = p.path
 		var target: Vector3 = _pt(path[int(p.i)])
@@ -173,6 +209,59 @@ func _physics_process(dt: float) -> void:
 		else:
 			ch.global_position += to.normalized() * step
 		ch.animate(float(p.speed), dt)
+
+# Does anything knock this resident over this frame? Returns true when the body is down, so the caller skips its walk.
+# ONE HIT TEST, TWO SOURCES, as the note at the top of this file asks: the player on foot and the vehicles are the same
+# geometric test, so the two mechanics cannot disagree about who counts.
+func _knock_tick(p: Dictionary, ch: Node3D, dt: float) -> bool:
+	var rd = p.get("rd")
+	if rd == null: return false
+	if rd.is_down():
+		ch.animate(0.0, dt)           # a body on the floor is not animated: it stays where it landed
+		return true
+	var pl := _player()
+	if pl != null:
+		var d: Vector3 = ch.global_position - pl.global_position
+		d.y = 0.0
+		# The player's speed, from whichever record is live this frame: player.gd keeps its intended horizontal velocity
+		# in _h (move_and_slide zeroes velocity against walls, so _h is the honest push) and the body's own velocity is
+		# in velocity. Taking the larger means a sprint counts either way, and a player standing still reads zero.
+		var sp := 0.0
+		var hv = pl.get("_h")
+		if hv is Vector2: sp = (hv as Vector2).length()
+		var vv = pl.get("velocity")
+		if vv is Vector3: sp = maxf(sp, Vector2((vv as Vector3).x, (vv as Vector3).z).length())
+		if sp >= KNOCK_PLAYER_SPEED and d.length() <= KNOCK_PLAYER_REACH and d.length() > 0.01:
+			rd.knock(d.normalized(), sp)      # the hit travels from the player into the body
+			return true
+	var m := get_parent()
+	if m == null: return false
+	var tr = m.get("traffic")
+	if tr != null:
+		var cars = tr.get("cars")
+		if cars is Array:
+			for c in cars:
+				var n = c.get("n")
+				if n is Node3D and _car_reaches(n as Node3D, String(c.get("model", "")), ch.global_position, float(c.get("v", 0.0)), rd):
+					return true
+	var car = m.get("car")
+	if car is Node3D:
+		if _car_reaches(car as Node3D, "car_hatch", ch.global_position, float(car.get("speed")), rd):
+			return true
+	return false
+
+# One car against one body, in the car's own frame: half length along its local Z, half width along its local X.
+func _car_reaches(v: Node3D, model: String, at: Vector3, speed: float, rd) -> bool:
+	if speed < KNOCK_CAR_MIN_SPEED: return false
+	var half: Vector2 = CAR_HALF.get(model, CAR_HALF_DEFAULT)
+	var local: Vector3 = v.global_transform.basis.inverse() * (at - v.global_position)
+	local.y = 0.0
+	if absf(local.x) > half.y + KNOCK_CAR_PAD: return false
+	if absf(local.z) > half.x + KNOCK_CAR_PAD: return false
+	var dir := Vector3(local.x, 0.0, local.z)
+	if dir.length() < 0.01: dir = Vector3(0.0, 0.0, 1.0)
+	rd.knock(-dir.normalized(), speed)        # the hit travels from the car into the body
+	return true
 
 # The player is solid (player.gd _block_by_people), so a pedestrian that keeps walking into him would grind against
 # something that pushes back. Standing still for the half second it takes him to pass reads as a person.
