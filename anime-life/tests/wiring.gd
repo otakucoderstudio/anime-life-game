@@ -99,3 +99,37 @@ func _runtime() -> void:
 		if String((n as MeshInstance3D).name).contains("interior_") and (n as MeshInstance3D).is_visible_in_tree():
 			shell_visible = true
 	if shell_visible: failures.append("runtime: the old shell is still drawn on top of the textured one")
+	# THE WALK-IN PASS. Everything above entered the cafe by calling _enter_fade, which is the TAP path: it would pass
+	# with walking broken, which is the same shape of failure as a test that integrates the thing it claims to test.
+	# So leave, then reach a different interior the way a player does - walk at its door with touch input only.
+	m._leave_fade()
+	for i in 90:
+		await process_frame
+		if not m._fading and String(m.inside_kind) == "": break
+	if String(m.inside_kind) != "":
+		failures.append("walk-in: could not leave the cafe, so the walk test cannot start")
+	else:
+		var dr = null
+		for d in m.doors:
+			if String(d.kind) == "konbini": dr = d
+		if dr == null:
+			failures.append("walk-in: no konbini door in the map")
+		else:
+			var p := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+			var outward := Vector3(float(dr.get("side", 1)), 0.0, 0.0)
+			if dr.has("ret"):
+				var r := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+				if r.distance_to(p) > 0.01: outward = (r - p).normalized()
+			m.player.teleport(p + outward * 2.2)
+			m.player.yaw = 0.0
+			for i in 4: await process_frame
+			m.player.touch.move = Vector2(-outward.x, -outward.z)
+			var frames := 0
+			for i in 240:
+				await physics_frame
+				frames += 1
+				if String(m.inside_kind) != "": break
+			m.player.touch.move = Vector2.ZERO
+			print("runtime: walk-in reached '", String(m.inside_kind), "' after ", frames, " physics frames")
+			if String(m.inside_kind) != "konbini":
+				failures.append("walk-in: walking at the konbini door did not enter it (inside='" + String(m.inside_kind) + "')")
