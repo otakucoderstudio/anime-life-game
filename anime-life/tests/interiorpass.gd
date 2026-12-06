@@ -28,10 +28,19 @@ func _initialize():
 		print("NO SHELL"); quit(); return
 	for c in CAMS:
 		await _shot(cam, c[1], c[2], "res://before_" + c[0] + ".png")
+	if OS.get_environment("AL_UNSHADED") == "1":
+		pass
 	var it = load("res://world/interior_tex.gd").new()
 	room.add_child(it)
 	var ok: bool = it.apply(room)
 	print("applied=", ok, " classes=", it.classes, " shell_visible=", shell.visible)
+	if OS.get_environment("AL_UNSHADED") == "1":
+		# encoding check: with shading off, a surface shows its albedo. If the palette stores hex-to-linear into a linear
+		# field the counter must read as #6B4A38 on screen; if it reads near black, the conversion is being applied twice.
+		for nm2 in ["TexFloor", "TexWall", "TexPalette"]:
+			var mi2 := room.get_node_or_null(nm2) as MeshInstance3D
+			if mi2 != null and mi2.material_override is StandardMaterial3D:
+				(mi2.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for c in CAMS:
 		await _shot(cam, c[1], c[2], "res://after_" + c[0] + ".png")
 	for nm in ["TexFloor", "TexWall", "TexPalette"]:

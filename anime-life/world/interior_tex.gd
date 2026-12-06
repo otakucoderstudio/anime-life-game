@@ -109,7 +109,11 @@ func apply(room: Node3D) -> bool:
 		var st: SurfaceTool = st_pal
 		if cls == "floor": st = st_floor
 		elif cls == "wall_upper": st = st_wall
-		var col: Color = Color(String(PAL.get(cls, PAL["other"]))).srgb_to_linear()
+		# THE HEX GOES IN UNCONVERTED. Measured, unshaded, on the counter: raw #6B4A38 in the vertex colour reads back as
+		# #6B4A37 on screen, while the same hex converted to linear first reads back as #230D04. So the vertex colour path
+		# is sRGB in and sRGB out on this renderer, and converting is a double conversion that darkens every palette colour
+		# by about 2.2 in linear - which is what made the whole room dark and the counter near black, not the lighting.
+		var col: Color = Color(String(PAL.get(cls, PAL["other"])))
 		for k in 3:
 			var v := verts[idx[i0 + k]]
 			var uv := Vector2.ZERO
