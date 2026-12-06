@@ -80,7 +80,10 @@ func _runtime() -> void:
 	if room == null:
 		failures.append("runtime: the cafe never built")
 		return
-	# the passes that are supposed to change what the player sees, as nodes the room must own
+	# the passes that are supposed to change what the player sees, as nodes the room must own.
+	# ADDING A PASS? ADD IT TO THIS LIST IN THE SAME PR. A pass that runs and does nothing passes the static half and only
+	# this list catches it; the reason this test exists is that a module shipped once with no caller at all and every test
+	# passed, so the list is the part that has to grow with the room.
 	for want in ["InteriorTex", "PoolDecals", "CounterLight"]:
 		var n = room.get_node_or_null(want)
 		print("runtime: ", want, " present=", n != null)
