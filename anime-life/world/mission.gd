@@ -82,8 +82,10 @@ func on_enter(kind: String, it: Node3D) -> void:
 	var lb := Label3D.new(); lb.name = "Say"
 	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lb.font = load(FONT); lb.font_size = 64; lb.pixel_size = 0.0012; lb.outline_size = 20
-	# Arabic laid out left to right renders every word's letters backwards, which reads as mirrored text. Left to the
-	# text server's own guess, one line came out that way and the next came out right, so the direction is set here.
+	# Set the direction instead of leaving it to the text server's guess. For pure Arabic this changes nothing - the
+	# server already lays the line out right to left, checked against a flat on-screen reference of the same string at
+	# the same size. It matters for a line that starts with a digit or a Latin word, which the server would otherwise
+	# lay out left to right and drag the Arabic around it with it. Keep it: it is cheap and it is the case that breaks.
 	lb.text_direction = TextServer.DIRECTION_RTL
 	lb.outline_modulate = Color(0.07, 0.07, 0.09, 0.9)
 	lb.position = Vector3(0, BUBBLE_Y, 0)
