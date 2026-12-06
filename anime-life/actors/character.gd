@@ -111,6 +111,7 @@ func _has_alpha(tex: Texture2D) -> bool:
 var _lit_sh: Shader
 
 func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
+	add_to_group("people")
 	# pick_model lets a caller choose the body (pedestrians use all of them); the player keeps the env var
 	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
 	# female had no branch at all, so "female" fell through to the hero body: the cycle never showed her

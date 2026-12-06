@@ -236,6 +236,7 @@ func _physics_process(dt: float) -> void:
 			if not test_move(global_transform.translated(Vector3(0, hh * K + 0.03, 0)), hprobe): lift = hh * K + 0.03; break  # +3 cm so the body clears the edge, not skims it
 		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)):
 			global_position.y += lift
+	_block_by_people()
 	move_and_slide()
 	_bump_props()
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
@@ -259,6 +260,27 @@ func _physics_process(dt: float) -> void:
 # mannequin on a trolley. The clip is played at the part of the travel that lies along the body's own forward, so the
 # feet keep up with the ground they can actually cover; the sideways part of a hard turn is the only slide left, and
 # it lasts as long as the turn does.
+const PERSON_R := 0.26
+var _bp_dbg := 0
+func _block_by_people() -> void:
+	if OS.get_environment("AL_NOPEOPLE") == "1": return
+	var mv := Vector3(velocity.x, 0.0, velocity.z)
+	if mv.length() < 0.05: return
+	var dir := mv.normalized()
+	var mine := 0.30
+	for n in get_tree().get_nodes_in_group("people"):
+		var o := n as Node3D
+		if o == null or o == body or o.is_ancestor_of(self): continue
+		var d: Vector3 = global_position - o.global_position; d.y = 0.0
+		var dist := d.length()
+		var need: float = PERSON_R + mine
+		if dist >= need + 0.15 or dist < 0.001: continue
+		var to: Vector3 = -d.normalized()          # from the player towards the person
+		if dir.dot(to) <= 0.0: continue            # walking away from them: nothing to block
+		var vn: float = velocity.dot(to)
+		if vn > 0.0: velocity -= to * vn           # stop closing the gap, keep the sideways part: he slides past
+		if dist < need: global_position += d.normalized() * (need - dist)
+
 # Loose objects (world/props.gd). move_and_slide stops the player against a RigidBody3D and the body never learns it was
 # touched, so the push has to be applied here from the contacts it just slid along. The impulse carries the player's own
 # speed, capped, so a walk nudges a can and a run sends it off the counter - and a prop that is already asleep is woken
