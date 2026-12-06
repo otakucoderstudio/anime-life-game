@@ -46,7 +46,11 @@ func setup(main: Node3D) -> void:
 		hud.add_theme_color_override("font_color", Color(1, 1, 1))
 		hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		hud.add_theme_constant_override("outline_size", 6)
-		hud.position = Vector2(24, 96)
+		hud.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hud.offset_top = 96.0
+		hud.offset_left = 0.0
+		hud.offset_right = 0.0
 		hud.visible = false
 		t.add_child(hud)
 
