@@ -217,6 +217,10 @@ func stop_dance() -> void:
 # than 3% is logged loudly at load. This table is the fallback and the cross-check, not a second truth.
 const CLIP_AUTHORED := {
 	"walk": {"speed": 1.477273, "rate_min": 0.7, "rate_max": 1.6},
+	# The run row is 5.0 because four of the five residents and four of the five street bodies declare 5.0 or
+	# close to it. ren_v7 declares 4.470, which is a real 10.6% disagreement and logs one informational line
+	# at every load. That line is expected: a per-file run override would be the only way to silence it, and
+	# 4.47 would be the wrong default for the four residents that declare 5.059. Leave it.
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
 # WITHDRAWN 2026-12-05, and the record needs to say why. This table briefly carried per-model run speeds
