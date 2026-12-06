@@ -29,6 +29,8 @@ var kind: String
 var hx := 3.0
 var hz := 3.0
 var door_x := 0.0
+var door_tex: Texture2D = null   # the street from the door (set by main.gd before build): fills the doorway hole
+var _holes: Array = []           # [x0, x1, ytop, z] per opening in the model's own -Z wall (door and windows)
 var stands: Array = []   # phone shop display boxes (islands, counter, cabinets): {id, p: world centre, hx, hz}
 var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
 
@@ -38,6 +40,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if FILES.has(k) or spec.has("glb"):
 		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst)
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
+		if door_tex != null: _holes = _find_wall_holes(inst)
 		var bb := _bounds(inst, inst)
 		#v1.1 model closes the wall: patch off
 		if k == "home":
@@ -87,6 +90,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
+	_door_backdrop()
 	return true
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
@@ -282,3 +286,91 @@ func _phone_stands() -> void:
 		for b in col.boxes:
 			var c: Array = b.shop_local.center; var sz: Array = b.shop_local.size
 			_solid(Vector3(c[0], c[1], c[2]), Vector3(sz[0], sz[1], sz[2]))
+
+# THE DOORWAY. Every interior model has a real hole in its -Z wall where the door is; the room is built 300 m out
+# where the world is bare, so that hole showed green ground and sky. These three functions find the hole in the
+# model's own vertices and put a picture of the street in it.
+
+# Measure the openings in the model's -Z wall: the wall is the plane at the model's min z, and every gap in x is a hole
+# in it (the door, and the shop windows either side of it). Each one gets the street picture, so nothing in that wall
+# shows the bare ground the rooms are built on. Returns [[x0, x1, ytop, z], ...], the door first.
+func _find_wall_holes(inst: Node3D) -> Array:
+	var holes: Array = []
+	var pts: Array[Vector3] = []
+	_collect_verts(inst, pts)
+	if pts.size() < 16: return holes
+	var zmin := INF
+	for p in pts: zmin = minf(zmin, p.z)
+	var xs: Array[float] = []
+	for p in pts:
+		if p.z < zmin + 0.06: xs.append(p.x)
+	if xs.size() < 8: return holes
+	xs.sort()
+	var cols: Array[float] = []
+	for x in xs:
+		if cols.is_empty() or absf(x - cols[cols.size() - 1]) > 0.02: cols.append(x)
+	for i in range(cols.size() - 1):
+		var x0 := cols[i]; var x1 := cols[i + 1]
+		# A doorway or a shop window is between 0.35 and 2.6 m wide and its head is under 3.6 m. The column list also
+		# carries panel seams and the ends of wall runs, and those are not openings; a picture in front of solid wall
+		# costs a draw and is hidden by the wall itself, so this filter is about the draw count, not about looks.
+		if x1 - x0 < 0.35 or x1 - x0 > 3.2: continue
+		var ys: Array[float] = []
+		for p in pts:
+			if p.z < zmin + 0.06 and absf(p.x - x0) < 0.05: ys.append(p.y)
+		var ytop := 2.8
+		if not ys.is_empty():
+			ys.sort()
+			var wtop: float = ys[ys.size() - 1]
+			var best := 0.0
+			for y in ys:
+				if y < wtop - 0.15 and y > best: best = y
+			if best > 0.5: ytop = best
+		if ytop > 3.6: continue
+		holes.append([x0, x1, ytop, zmin])
+	# the door (the gap the spec's door_x sits in) goes first
+	holes.sort_custom(func(a, b): return absf((float(a[0]) + float(a[1])) * 0.5 - door_x) < absf((float(b[0]) + float(b[1])) * 0.5 - door_x))
+	if holes.size() > 6: holes = holes.slice(0, 6)      # the door and the windows near it, not every seam in the wall
+	return holes
+
+# The picture, in the hole, facing into the room. Unshaded so the street keeps the daylight it was photographed in.
+func _door_backdrop() -> void:
+	if door_tex == null: return
+	for h in _holes: _door_picture(h[0], h[1], h[2], h[3])
+
+func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
+	var w := x1 - x0
+	var h := maxf(ytop, 1.0)
+	var q := MeshInstance3D.new(); q.name = "DoorView"
+	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
+	q.rotation.x = -PI / 2.0                    # PlaneMesh lies flat; this stands it up facing +Z, into the room
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_texture = door_tex
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# the photo is 16:9 and a doorway is tall, so show the middle strip of it rather than squashing the street
+	var ta := float(door_tex.get_width()) / maxf(float(door_tex.get_height()), 1.0)
+	var qa := w / h
+	var sx := 1.0; var sy := 1.0; var ox := 0.0; var oy := 0.0
+	if ta > qa:
+		sx = qa / ta; ox = (1.0 - sx) * 0.5
+	else:
+		sy = ta / qa; oy = (1.0 - sy) * 0.5
+	# a PlaneMesh stands up with its picture upside down (the first render showed the street's awning under the shop),
+	# so the v axis is flipped here: v' = (1 - v) * sy + oy
+	mat.uv1_scale = Vector3(sx, -sy, 1.0)
+	mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
+	q.material_override = mat
+	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.01)
+	add_child(q)
+
+func _collect_verts(n: Node, out: Array[Vector3]) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and c.mesh != null:
+			var xf: Transform3D = global_transform.affine_inverse() * (c as Node3D).global_transform
+			for s in c.mesh.get_surface_count():
+				var arr: Array = c.mesh.surface_get_arrays(s)
+				if arr.size() <= Mesh.ARRAY_VERTEX: continue
+				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				for p in v: out.append(xf * p)
+		_collect_verts(c, out)
