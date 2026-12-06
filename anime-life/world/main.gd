@@ -22,6 +22,8 @@ var inside_kind := ""
 var return_pos := Vector3.ZERO
 var interior_specs := {}
 var doors: Array = []
+var _fading := false        # a door fade is running: no second entry, no prompts acted on
+var fade_rect: ColorRect
 var kind_idx := {}
 var colliders := {}
 var street_lights_on := true
@@ -168,6 +170,7 @@ func _ready():
 	var tc = TouchScript.new()
 	tc.dance_pressed.connect(dance_pressed)
 	tc.name = "Touch"
+	_build_fade()
 	add_child(tc)
 	player.touch = tc
 	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
@@ -260,7 +263,18 @@ func _stats():
 	print("STATS draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	get_tree().quit()
 
-const OPEN_R := 1.6   # an Open button appears this close to a door; nothing opens until it is tapped
+# ENTERING A SHOP. Walking in is the normal way now; the Open button is still there for a tap, and for anyone who
+# would rather not walk through. Three numbers do the work:
+#   DOOR_SHOW_R  how far away the prompt appears - the same 3.5 m the shop's own door leaves slide open at, so the
+#                doorway starts reading as a doorway before you reach it
+#   WALK_IN_R    how close the body has to be to the door point to count as crossing the threshold
+#   WALK_IN_V    how fast it has to be MOVING TOWARD the door. The pavement is 5.4 m wide and the doors sit on its
+#                centre line, so distance alone would suck the player into every shop they walk past. Direction is
+#                what separates crossing a doorway from walking along the street in front of it.
+const DOOR_SHOW_R := 3.5
+const WALK_IN_R := 0.75
+const WALK_IN_V := 0.2
+const FADE_T := 0.18        # seconds out, seconds back in: long enough to read as entering, short enough not to feel like a load
 
 # Dance car: the Dance button appears while the player stands in the dance car. The first tap starts the default
 # track (techno_128, Marwan's pick) with the first dance loop; each tap after that moves to the next track, and
@@ -330,15 +344,17 @@ func _physics_process(_dt: float) -> void:
 			return
 	if inside_kind == "":
 		var near: Dictionary = {}
+		var best: float = DOOR_SHOW_R
 		for dr in doors:
-			if player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2])) < OPEN_R: near = dr; break
+			var dd: float = player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2]))
+			if dd < best: best = dd; near = dr
 		t.hint.text = ""
 		if not near.is_empty():
-			want = true; t.show_open("Open " + String(near.get("label", near.kind)))
-			if t.take_open():
-				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
-				if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
-				enter(near.kind, ret)
+			want = true; t.show_open("Enter " + String(near.get("label", near.kind)))
+			var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
+			if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
+			if not _fading and (_crossing_in(near) or t.take_open()):
+				_enter_fade(String(near.kind), ret)
 		if player.sitting:   # outdoors: sit on any bench, Stand up (or just walk) to leave
 			want = true; t.show_open("Stand up")
 			if t.take_open(): player.stand_up()
@@ -367,8 +383,11 @@ func _physics_process(_dt: float) -> void:
 						enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
 					return
 		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
-			want = true; t.show_open("Open door (go out)")
-			if t.take_open(): exit_interior()
+			want = true; t.show_open("Go outside")
+			# the same rule on the way out: stand at the door and walk through it, or tap
+			var out_walk: bool = lp.z < -float(sp.hz) + 0.3 and player.input_dir().z < -WALK_IN_V
+			if not _fading and (out_walk or t.take_open()):
+				_leave_fade()
 	if inside_kind != "" and interior != null:   # sit on a chair: a Sit button near any chair, Stand up while seated
 		if player.sitting:
 			want = true; t.show_open("Stand up")
@@ -401,6 +420,54 @@ func _physics_process(_dt: float) -> void:
 				if t.take_open(): player.sit_on(bs.p)
 	if not want:
 		t.hide_open(); t._open = false
+
+# ---- walking through a doorway -----------------------------------------------------------------------------------
+# The room is built 300 m away with the district hidden, so the swap itself is instant; the fade is what makes it
+# read as a doorway rather than a teleport. It is also the only thing on screen for two frames, so it stays a plain
+# black rect and costs one draw while it is up.
+func _build_fade() -> void:
+	var layer := CanvasLayer.new(); layer.name = "Fade"; layer.layer = 128; add_child(layer)
+	fade_rect = ColorRect.new(); fade_rect.name = "FadeRect"
+	fade_rect.color = Color(0, 0, 0, 0)
+	fade_rect.anchor_right = 1.0; fade_rect.anchor_bottom = 1.0
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(fade_rect)
+
+func _fade_to(a: float) -> void:
+	if fade_rect == null: return
+	var tw := create_tween(); tw.tween_property(fade_rect, "color:a", a, FADE_T)
+	await tw.finished
+
+func _enter_fade(kind: String, ret: Vector3) -> void:
+	if _fading: return
+	_fading = true
+	await _fade_to(1.0)
+	enter(kind, ret)
+	await _fade_to(0.0)
+	_fading = false
+
+func _leave_fade() -> void:
+	if _fading: return
+	_fading = true
+	await _fade_to(1.0)
+	exit_interior()
+	await _fade_to(0.0)
+	_fading = false
+
+# Is the player crossing this threshold, as opposed to standing near it or walking past it? Close to the door point
+# AND moving toward the shop. The inward direction is the door point minus the spot the player is put back on when
+# they come out, which every door in the map already carries; the fallback is the side flag.
+func _crossing_in(dr: Dictionary) -> bool:
+	var p := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	var flat := Vector3(player.global_position.x, 0.0, player.global_position.z)
+	if flat.distance_to(p) > WALK_IN_R: return false
+	# outward = the way the door faces; every door carries the spot the player is put back on when they come out,
+	# 1.9 m along that line, so the vector between the two is the door's own normal.
+	var outward := Vector3(float(dr.get("side", 1)), 0.0, 0.0)
+	if dr.has("ret"):
+		var r := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+		if r.distance_to(p) > 0.01: outward = (r - p).normalized()
+	return player.input_dir().dot(-outward) > WALK_IN_V
 
 func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()

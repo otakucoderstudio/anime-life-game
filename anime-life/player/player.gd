@@ -158,6 +158,12 @@ func set_fly(on: bool) -> void:
 		teleport(hit.position + Vector3(0, 0.1, 0) if not hit.is_empty() else Vector3(global_position.x, 0.1, global_position.z))
 func request_jump() -> void:
 	jump_queued = true
+# What the player is asking for this frame, in world space, before anything collides: the smoothed walk vector.
+# Doors use this rather than velocity because a body pressed against a shop wall has zero velocity while it is still
+# walking into the doorway, and velocity would also miss the frame where it starts.
+func input_dir() -> Vector3:
+	return Vector3(_h.x, 0.0, _h.y)
+
 func _physics_process(dt: float) -> void:
 	if body != null: body.visible = _tp_active()
 	if skip_frames > 0:
