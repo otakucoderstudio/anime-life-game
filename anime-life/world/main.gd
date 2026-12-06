@@ -471,8 +471,20 @@ func _snap_door_view(ret: Vector3, yaw: float) -> void:
 	sv.add_child(cam)
 	cam.global_position = Vector3(ret.x, ret.y + 1.55, ret.z)
 	cam.global_rotation = Vector3(-0.04, yaw, 0.0)
+	# NOBODY IN THE PICTURE. A walking body caught in this one still frame reads as a statue standing in the doorway, and the
+	# player's own body can stand in it too. Every character root is hidden for the frame and put back afterwards, whatever
+	# the frame ends up holding: this runs under the fade, so the street is never seen without them.
+	var hidden: Array = []
+	var ped := get_node_or_null("Pedestrians")
+	if ped is Node3D: hidden.append(ped)
+	if player is Node3D: hidden.append(player)
+	for g in ["characters", "actors"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n is Node3D and not hidden.has(n): hidden.append(n)
+	for n in hidden: (n as Node3D).visible = false
 	for i in 4: await get_tree().process_frame
 	var img: Image = sv.get_texture().get_image()
+	for n in hidden: (n as Node3D).visible = true
 	if img != null and img.get_width() > 0: _door_tex = ImageTexture.create_from_image(img)
 	sv.queue_free()
 
