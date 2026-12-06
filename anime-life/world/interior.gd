@@ -86,6 +86,8 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# before the lights, and AL_INTERIOR_TEX=0 turns it off.
 	if kind == "cafe":
 		var it = preload("res://world/interior_tex.gd").new(); it.name = "InteriorTex"; add_child(it); it.apply(self)
+		# The menu board: its own quad with her board texture, 5 mm proud of the wall face. AL_BOARD=0 removes it.
+		var bd = preload("res://world/cafe_board.gd").new(); bd.name = "BoardFace"; add_child(bd); bd.build()
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	# CAFE LIGHTING, first pass. The room had one omni at 0.75 energy doing all of it, which is why the floor read dark and
 	# cool and why a floor colour could not be judged in it. Two lights, not three: this one drops to ambient duty, and a
