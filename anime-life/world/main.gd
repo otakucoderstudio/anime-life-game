@@ -24,6 +24,7 @@ var interior_specs := {}
 var doors: Array = []
 var _fading := false        # a door fade is running: no second entry, no prompts acted on
 var _door_tex: ImageTexture = null   # the street seen from the door, photographed on the way in and put in the doorway
+var mission: Node3D                  # the one mission (world/mission.gd): keepers, the countdown, the two ways to fail
 var fade_rect: ColorRect
 var kind_idx := {}
 var colliders := {}
@@ -179,6 +180,7 @@ func _ready():
 	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
 	var ped := preload("res://world/pedestrians.gd").new(); ped.name = "Pedestrians"; add_child(ped)
+	mission = load("res://world/mission.gd").new(); add_child(mission); mission.setup(self)
 	var grb := preload("res://world/grab.gd").new(); grb.name = "Grab"; grb.player = player; grb.net = np; grb.touch = tc
 	add_child(grb)
 	# V2.0 section 5: districts are registered with their world rectangle and stop being drawn when the player is far
@@ -504,6 +506,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	if not it.build(kind, interior_specs[kind], colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
+	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
 	sun.light_energy = 0.5
 	env.ambient_light_energy = float(Quality.cfg().int_ambient)
@@ -544,6 +547,7 @@ func exit_interior() -> void:
 	env.fog_enabled = true
 	if interior != null: interior.queue_free()
 	interior = null; inside_kind = ""
+	if mission != null: mission.on_exit()
 
 
 # invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
