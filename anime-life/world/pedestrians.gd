@@ -72,6 +72,19 @@ const PATHS := [
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself.
 const TIER_COUNT := [1, 2, 4, 5]
+# SCHEDULE: when each resident is out on the street, in game hours (world/daynight.gd `hour`, 60 real seconds to the
+# hour). A resident is only spawned inside one of its own windows, so the street changes through the day and empties at
+# night instead of the same five people walking at 03:00. Windows are [from, to) and a resident can have several, which
+# is how a commute reads: out in the morning, home in the middle of the day, out again in the evening.
+# THIS IS CONTENT, NOT A MEASUREMENT. It is a first pass and it is one table to change; he redirects it the way he
+# redirected the lines. Nothing else in this file depends on the particular hours.
+const SCHEDULE := {
+	"res_salaryman": [[6.0, 10.0], [17.0, 21.0]],
+	"res_shopworker": [[7.0, 21.5]],
+	"res_olderwoman": [[7.5, 12.5], [16.0, 19.0]],
+	"res_shopper": [[9.0, 14.5], [17.0, 20.0]],
+	"res_student": [[7.5, 9.0], [13.0, 18.0], [20.0, 22.0]],
+}
 # TALK. A resident stops, turns to the player and says one short line when the player walks up AND is looking at them,
 # then walks on. Proximity alone is not enough: that would make every body the player brushes past talk at him.
 const TALK_R := 2.6           # metres: close enough to be talking to them
@@ -131,22 +144,60 @@ func want() -> int:
 		n = TIER_COUNT[clampi(Quality.tier, 0, TIER_COUNT.size() - 1)]
 	return clampi(n, 0, PATHS.size())
 
-func _apply() -> void:
+# The world clock, in game hours. -1 means there is no world clock (a bare test scene), and then every resident is
+# treated as on shift, which is exactly what this file did before the schedule existed.
+func _hour() -> float:
+	var m := get_parent()
+	if m == null: return -1.0
+	var dn = m.get("daynight")
+	if dn == null: return -1.0
+	return float(dn.hour)
+
+func on_shift(i: int) -> bool:
+	var h := _hour()
+	if h < 0.0: return true
+	var w: Array = SCHEDULE.get(String(MODELS[i % MODELS.size()]), [])
+	for pair in w:
+		if h >= float(pair[0]) and h < float(pair[1]): return true
+	return false
+
+# The path slots walking this hour: the first `want()` paths whose own resident is on shift. The count stays the cap;
+# the schedule takes residents out of it, it never adds one.
+func slots() -> Array:
+	var out := []
 	var n: int = want()
-	# free the bodies past the count: the point of "none" is that they cost nothing, so they must not stay in the tree
-	while peds.size() > n:
-		var p: Dictionary = peds.pop_back()
-		var ch: Node = p.node
-		ch.get_parent().remove_child(ch)
-		ch.queue_free()
-	while peds.size() < n:
+	for i in n:
+		if on_shift(i): out.append(i)
+	return out
+
+func _has_slot(i: int) -> bool:
+	for p in peds:
+		if int(p.slot) == i: return true
+	return false
+
+func _apply() -> void:
+	var live: Array = slots()
+	# free the bodies whose slot is not walking this hour, and the ones past the count: the point of "none" is that they
+	# cost nothing, so they must not stay in the tree
+	var keep := []
+	for p in peds:
+		if int(p.slot) in live:
+			keep.append(p)
+		else:
+			var ch: Node = p.node
+			ch.get_parent().remove_child(ch)
+			ch.queue_free()
+	peds = keep
+	for i in live:
+		if _has_slot(int(i)): continue
 		var before := peds.size()
-		_spawn(peds.size())
+		_spawn(int(i))
 		# a body whose model fails to load must not spin this loop forever
 		if peds.size() == before: break
 	# a body that was hidden by the distance cull must come back at the right place when it is re-enabled
 	for p in peds:
 		(p.node as Node3D).visible = true
+	_sig = str(live)
 
 func _spawn(i: int) -> void:
 	var ch = load("res://actors/character.gd").new()
@@ -165,7 +216,7 @@ func _spawn(i: int) -> void:
 	rd.name = "Ragdoll"
 	ch.add_child(rd)
 	if not rd.build(ch): rd = null
-	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
+	peds.append({"slot": i, "node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
@@ -177,7 +228,17 @@ func _pt(a: Array) -> Vector3:
 func _face(from: Vector3, to: Vector3) -> float:
 	return atan2(to.x - from.x, to.z - from.z) + PI
 
+# Re-apply only when the set of walking slots changes: an hour boundary, a quality change or the player's pick. The
+# check is five table lookups a frame, and _apply is the expensive part (it builds ragdolls), so it must not run often.
+var _sig := ""
+func _schedule_tick() -> void:
+	var s := str(slots())
+	if s != _sig:
+		_sig = s
+		_apply()
+
 func _physics_process(dt: float) -> void:
+	_schedule_tick()
 	if peds.is_empty(): return
 	var cam := get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
