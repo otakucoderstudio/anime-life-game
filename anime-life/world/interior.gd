@@ -81,7 +81,28 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# them, which is the fallback if a phone cannot afford the transparency.
 	if kind == "cafe":
 		var pd = preload("res://world/pool_decals.gd").new(); pd.name = "PoolDecals"; add_child(pd); pd.build()
+	# THE TEXTURE PASS HAS TO BE CALLED. It shipped in #450 as a module with nothing calling it, so the room in the build was
+	# still the old vertex-coloured shell while the tests rendered the textured one. It runs here, after the shell exists and
+	# before the lights, and AL_INTERIOR_TEX=0 turns it off.
+	if kind == "cafe":
+		var it = preload("res://world/interior_tex.gd").new(); it.name = "InteriorTex"; add_child(it); it.apply(self)
 	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
+	# CAFE LIGHTING, first pass. The room had one omni at 0.75 energy doing all of it, which is why the floor read dark and
+	# cool and why a floor colour could not be judged in it. Two lights, not three: this one drops to ambient duty, and a
+	# warm light goes over the counter at pendant height. A third light waits for a render that shows it is needed.
+	if kind == "cafe":
+		o.light_energy = 0.22                     # ambient duty: enough to stop the room going black, not enough to be the key
+		o.light_color = Color(1.0, 0.96, 0.90)    # near neutral: the warm light belongs over the counter, not overhead
+		var cl := OmniLight3D.new()
+		cl.name = "CounterLight"
+		# counter runs x -3.38..2.15 with its top at 1.030; the pendants over it hang at z 1.94. The light sits at the
+		# pendant line so the pools on the counter top are lit from where a person sees light coming from.
+		cl.position = Vector3(-0.6, 2.55, 1.885)
+		cl.light_color = Color(1.0, 0.84, 0.64)
+		cl.light_energy = 1.7
+		cl.omni_range = 4.5
+		cl.omni_attenuation = 1.2
+		add_child(cl)
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
 	add_child(o)

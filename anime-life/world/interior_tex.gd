@@ -18,6 +18,11 @@ extends Node
 #
 # THE FLOOR IS AT y = -0.12 AND THE STREET TERRAIN IS AT y = 0. Measured. Anything that draws the floor on its own has
 # to know that, and the floor material has no depth trick to hide behind.
+# HOW TO WRITE A CLASS IN THIS ROOM: KEY IT ON GEOMETRY, NEVER ON A TRIANGLE COUNT. This file took three attempts at the
+# wall class because each test was checked against how many triangles it caught rather than against the render. The wall is
+# a handful of large faces with most of the triangles near it belonging to furniture, so 464 "wall" triangles was the whole
+# wall and 2,473 was the wall plus every shelf and chair in front of it. Both numbers looked reasonable and one was wrong.
+# Render the room and look at it before believing a count.
 const WALL_M := 2.00        # metres per repeat of the wall plaster (Hotaru's scale)
 const FLOOR_M := 1.20       # metres per repeat of the floor grid (2x2 of 600 mm tiles, grout on the repeat)
 const WALL_EDGE := 0.45     # a wall triangle is one within this of the inner wall plane: chairs and tables are vertical too
