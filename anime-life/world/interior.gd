@@ -33,15 +33,37 @@ var door_tex: Texture2D = null   # the street from the door (set by main.gd befo
 var _holes: Array = []           # [x0, x1, ytop, z] per opening in the model's own -Z wall (door and windows)
 var stands: Array = []   # phone shop display boxes (islands, counter, cabinets): {id, p: world centre, hx, hz}
 var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
+var shell: Node3D = null   # the room's own model, kept for the side-panel colour
+var _front_z := 0.0        # front-most plane of the model: where a fallback doorway picture has to sit to be seen
+var _front_span := Vector2.ZERO   # the model's own x extent on that plane: a fallback doorway goes on the wall the player faces
+var _wall_inner_z := 0.0   # the front wall's inner face: the front-most plane is its outer face, and a picture on it is buried
+var _front_close: Array = []   # gaps on the front wall that are not the door: closed with wall colour, not with the street
 var solids: Array = []  # {p, s} room-space centre and size of every collision box this room built: world/props.gd places loose objects on them
 
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
 	if FILES.has(k) or spec.has("glb"):
-		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst)
+		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
-		if door_tex != null: _holes = _find_wall_holes(inst)
+		_holes = _find_wall_holes(inst)
+		# THE DOOR MUST ALWAYS BE ACCOUNTED FOR. If the finder saw no opening at the door, one is placed where the spec says
+		# the door is, and the fact is logged: an open doorway onto empty ground is the worst-looking thing a room can do,
+		# and it must never happen quietly.
+		var has_door := false
+		for h in _holes:
+			if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0: has_door = true
+		if not has_door:
+			# NOTHING TO PUT THE PICTURE IN: the doorway is painted on the wall the player faces, and it has to go on that
+			# wall's INNER face. The front-most plane is the wall's OUTER face, and a picture placed on it is buried inside the
+			# slab, which is what left a sliver of bare ground at the door of six of the nine informal kits. It also goes where
+			# the spec says the door is: the door is not in the middle of the wall.
+			var dw := 1.4
+			var cx := door_x
+			if _front_span != Vector2.ZERO:
+				cx = clampf(door_x, _front_span.x + dw * 0.5, _front_span.y - dw * 0.5)
+			_holes.push_front([cx - dw * 0.5, cx + dw * 0.5, 2.4, _wall_inner_z + 0.03])
+			push_warning("interior %s: no front-wall opening at the door; doorway painted on the wall's inner face at x %.2f (%.1f m wide)" % [k, cx, dw])
 		var bb := _bounds(inst, inst)
 		#v1.1 model closes the wall: patch off
 		if k == "home":
@@ -329,15 +351,115 @@ func _phone_stands() -> void:
 # in it (the door, and the shop windows either side of it). Each one gets the street picture, so nothing in that wall
 # shows the bare ground the rooms are built on. Returns [[x0, x1, ytop, z], ...], the door first.
 func _find_wall_holes(inst: Node3D) -> Array:
-	var holes: Array = []
 	var pts: Array[Vector3] = []
 	_collect_verts(inst, pts)
-	if pts.size() < 16: return holes
-	var zmin := INF
-	for p in pts: zmin = minf(zmin, p.z)
+	if pts.size() < 16: return []
+	var zmin := INF; var zmax := -INF
+	for p in pts:
+		zmin = minf(zmin, p.z); zmax = maxf(zmax, p.z)
+	_front_z = zmin
+	_wall_inner_z = _wall_inner(pts)
+	var fx0 := INF; var fx1 := -INF
+	for p in pts:
+		if p.z < zmin + 0.06:
+			fx0 = minf(fx0, p.x); fx1 = maxf(fx1, p.x)
+	if fx1 > fx0: _front_span = Vector2(fx0, fx1)
+	# FIRST TRY: the front-most plane, which is what found the door in 23 of the 31 rooms. It is kept first on purpose: a
+	# change that fixed the eight and moved the twenty-three would be a worse trade than the bug.
+	var holes := _scan_wall_plane(pts, zmin)
+	if _has_door_hole(holes): return _finish_holes(holes)
+	# SECOND TRY: the wall is not always the front-most thing in the model (a stoop, a sign, an awning or a plinth can
+	# stand proud of it). The wall is the z plane carrying the most vertices in the front third of the model.
+	var cut := zmin + (zmax - zmin) * 0.35
+	var hist := {}
+	for p in pts:
+		if p.z > cut: continue
+		var k := int(round(p.z * 50.0))
+		hist[k] = int(hist.get(k, 0)) + 1
+	var best_k := int(round(zmin * 50.0)); var best_n := -1
+	for k in hist.keys():
+		if int(hist[k]) > best_n: best_n = int(hist[k]); best_k = int(k)
+	var wz := float(best_k) / 50.0
+	if absf(wz - zmin) > 0.02:
+		var h2 := _scan_wall_plane(pts, wz)
+		if _has_door_hole(h2):
+			# only the door from this plane: the other gaps on it are glazing seams, and pictures in them show as a row of
+			# street scenes across the front of the room (which is exactly what the school gym did)
+			push_warning("interior %s: no opening on the front-most plane; wall plane at z %.2f used instead" % [kind, wz])
+			return _finish_holes(_near_door(h2))
+	# FOURTH TRY: the gap the door sits in, even though its head cannot be read as a door. These shells are unfinished: the
+	# strip where the door belongs is missing from the floor to the storey above, so the head measured on its jamb is the floor
+	# slab at 4.2 m. Every gap on that wall was then thrown away as too tall to be a hole, the doorway fell through to the
+	# paint fallback, and the paint fallback sat inside the wall slab: a sliver of bare ground at the door of six of the nine
+	# informal kits. A gap the door sits in IS the door, whatever its head measures; its height is the gap's own. This runs
+	# before the back-plane try: a door gap on the wall the player faces beats a guess that the model is turned round.
+	for wz2 in [zmin, wz]:
+		var h4 := _scan_wall_plane(pts, wz2, 9.0, 0.35, true)
+		var d4 := _door_gap(h4)
+		if d4.size() == 4:
+			# IN THE THROAT OF THE OPENING, not in front of the wall. A gap in the vertices at a plane is not a hole: these
+			# models carry an outer skin whose triangles span the gap, and a picture 1 cm outside that plane was covered by it
+			# (measured: 157 pixels of a 0.75 x 1.95 doorway visible at the outer face, 18,209 at 5 cm inside it). The picture
+			# goes just inside the wall's inner face, where the opening is open.
+			d4 = [d4[0], d4[1], d4[2], _wall_inner_z + 0.02]
+			push_warning("interior %s: door gap on the front plane at z %.2f, head %.2f m (unfinished wall); doorway placed in the gap" % [kind, wz2, float(d4[2])])
+			# every other gap on that plane is closed with the wall's own colour: a row of copies of the same street across the
+			# front of the room is what the school gym did, and bare ground through them is worse than a plain wall.
+			for h in h4:
+				if h != d4: _front_close.append(h)
+			return _finish_holes([d4])
+	# THIRD TRY: the back-most plane. Some models are turned round relative to the room convention - the informal kits put
+	# their shopfront on the far side of the room - and the door is then on the wall the player has their back to.
+	var h3 := _scan_wall_plane(pts, zmax)
+	if _has_door_hole(h3):
+		push_warning("interior %s: door found on the back plane at z %.2f; the model faces the other way" % [kind, zmax])
+		return _finish_holes(_near_door(h3))
+	return _finish_holes(holes)
+
+# The one gap on a wall plane that the spec's door sits in.
+func _door_gap(holes: Array) -> Array:
+	for h in holes:
+		if door_x > float(h[0]) - 0.3 and door_x < float(h[1]) + 0.3: return h
+	return []
+
+# The front wall is a slab: the front-most plane is its OUTER face and the next populated plane behind it is the inner one,
+# which is the face a picture painted on the wall has to sit on.
+func _wall_inner(pts: Array[Vector3]) -> float:
+	var hist := {}
+	for p in pts:
+		if p.z < _front_z + 0.02 or p.z > _front_z + 0.40: continue
+		var k := int(round(p.z * 100.0))
+		hist[k] = int(hist.get(k, 0)) + 1
+	var best := _front_z; var best_n := 0
+	for k in hist.keys():
+		if int(hist[k]) > best_n: best_n = int(hist[k]); best = float(k) / 100.0
+	return best
+
+# Only the single opening nearest the door. A wall plane found by the fallback searches is usually a glazed front, and every
+# gap in it would otherwise get its own street picture: the school gym showed three copies of the same street across its face.
+func _near_door(holes: Array) -> Array:
+	var x0 := INF; var x1 := -INF; var yt := 0.0; var z := 0.0
+	for h in holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) > 2.5: continue
+		x0 = minf(x0, float(h[0])); x1 = maxf(x1, float(h[1])); yt = maxf(yt, float(h[2])); z = float(h[3])
+	if x1 <= x0: return []
+	return [[x0, x1, yt, z]]
+
+func _has_door_hole(holes: Array) -> bool:
+	for h in holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0: return true
+	return false
+
+func _finish_holes(holes: Array) -> Array:
+	holes.sort_custom(func(a, b): return absf((float(a[0]) + float(a[1])) * 0.5 - door_x) < absf((float(b[0]) + float(b[1])) * 0.5 - door_x))
+	if holes.size() > 6: holes = holes.slice(0, 6)
+	return holes
+
+func _scan_wall_plane(pts: Array[Vector3], wz: float, max_top := 3.6, min_w := 0.35, low_head := false) -> Array:
+	var holes: Array = []
 	var xs: Array[float] = []
 	for p in pts:
-		if p.z < zmin + 0.06: xs.append(p.x)
+		if absf(p.z - wz) < 0.06: xs.append(p.x)
 	if xs.size() < 8: return holes
 	xs.sort()
 	var cols: Array[float] = []
@@ -345,39 +467,107 @@ func _find_wall_holes(inst: Node3D) -> Array:
 		if cols.is_empty() or absf(x - cols[cols.size() - 1]) > 0.02: cols.append(x)
 	for i in range(cols.size() - 1):
 		var x0 := cols[i]; var x1 := cols[i + 1]
-		# A doorway or a shop window is between 0.35 and 2.6 m wide and its head is under 3.6 m. The column list also
-		# carries panel seams and the ends of wall runs, and those are not openings; a picture in front of solid wall
-		# costs a draw and is hidden by the wall itself, so this filter is about the draw count, not about looks.
-		if x1 - x0 < 0.35 or x1 - x0 > 3.2: continue
+		# The door is the one gap that must always be found, so the 3.2 m cap does not apply to the gap the spec's door_x
+		# sits in: the metro's station doorway is 3 m wide and was being filtered out of a room with no other opening.
+		var is_door := door_x > x0 - 0.3 and door_x < x1 + 0.3
+		if x1 - x0 < min_w or (x1 - x0 > 3.2 and not is_door) or (is_door and x1 - x0 > 5.0): continue
 		var ys: Array[float] = []
 		for p in pts:
-			if p.z < zmin + 0.06 and absf(p.x - x0) < 0.05: ys.append(p.y)
+			if absf(p.z - wz) < 0.06 and absf(p.x - x0) < 0.05: ys.append(p.y)
 		var ytop := 2.8
-		if not ys.is_empty():
+		if low_head:
+			ytop = _gap_head(pts, wz, x0, x1)
+		elif not ys.is_empty():
 			ys.sort()
 			var wtop: float = ys[ys.size() - 1]
 			var best := 0.0
 			for y in ys:
 				if y < wtop - 0.15 and y > best: best = y
 			if best > 0.5: ytop = best
-		if ytop > 3.6: continue
-		holes.append([x0, x1, ytop, zmin])
-	# the door (the gap the spec's door_x sits in) goes first
-	holes.sort_custom(func(a, b): return absf((float(a[0]) + float(a[1])) * 0.5 - door_x) < absf((float(b[0]) + float(b[1])) * 0.5 - door_x))
-	if holes.size() > 6: holes = holes.slice(0, 6)      # the door and the windows near it, not every seam in the wall
+		if ytop > max_top: continue
+		holes.append([x0, x1, ytop, wz])
 	return holes
 
+# The head of a gap: the LOWEST thing above it, measured inside the gap and then on its jambs. The highest-edge rule above
+# reads the floor slab of the storey over an unfinished shell's doorway (4.2 m) or the top of the wall (8.4 m) as the head,
+# which is what threw every one of those doorways away as too tall to be a hole.
+func _gap_head(pts: Array[Vector3], wz: float, x0: float, x1: float) -> float:
+	var inside := INF
+	var jamb := INF
+	for p in pts:
+		if absf(p.z - wz) > 0.06 or p.y < 0.5: continue
+		if p.x > x0 + 0.05 and p.x < x1 - 0.05: inside = minf(inside, p.y)
+		if absf(p.x - x0) < 0.05 or absf(p.x - x1) < 0.05: jamb = minf(jamb, p.y)
+	if inside < INF: return inside
+	if jamb < INF: return jamb
+	return 2.4
+
 # The picture, in the hole, facing into the room. Unshaded so the street keeps the daylight it was photographed in.
+# SIDE AND BACK OPENINGS. Nine rooms have an opening in a side wall, and the room is built 300 m out on bare ground with the
+# street hidden, so through those openings you see the ground plane and the sky at three metres from your face. Measured by
+# standing in the middle of each room and counting outside pixels on the back and both side walls.
+# A shop window keeps its frame: the opening is filled with a pale luminous panel that reads as frosted glass, so the frame
+# still reads as a window and the room still gets light from it. Where the wall is simply missing (the kiosk's whole right
+# side), it is closed with the shell's own wall colour, because there is no frame there to keep.
+# The street never shares the frame with a room, so none of this is visible from outside.
+func _shell_wall_colour(inst: Node3D) -> Color:
+	var cs: Array = []
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mm: Mesh = (mi as MeshInstance3D).mesh
+		if mm == null or mm.get_surface_count() == 0: continue
+		var arr = mm.surface_get_arrays(0)
+		var vc = arr[Mesh.ARRAY_COLOR]
+		if vc == null: continue
+		var step := maxi(1, int(vc.size() / 400))
+		var i := 0
+		while i < vc.size():
+			cs.append(vc[i]); i += step
+	if cs.is_empty(): return Color(0.86, 0.84, 0.80)
+	cs.sort_custom(func(a, b): return (a as Color).get_luminance() < (b as Color).get_luminance())
+	return cs[int(cs.size() * 0.7)]      # upper-middle: wall, not floor and not trim
+
 func _door_backdrop() -> void:
-	if door_tex == null: return
+	# the front-wall gaps that are not the door: closed with the wall's own colour, so nothing of the bare world shows through
+	for h in _front_close: _wall_patch(h[0], h[1], 0.0, h[2], h[3] - 0.02)
+	if door_tex == null:
+		# NO PICTURE. Rather than leave a hole onto the empty world, every opening is filled with the frosted panel: the room
+		# reads as a room with blind windows, which is unremarkable, and the failure is logged so it is not silent.
+		for h in _holes: _frosted_panel(h[0], h[1], h[2], h[3])
+		if not _holes.is_empty():
+			push_warning("interior %s: no street picture; %d opening(s) filled with frosted glass" % [kind, _holes.size()])
+		return
 	for h in _holes: _door_picture(h[0], h[1], h[2], h[3])
+
+# A frosted panel in an opening, for when there is no street picture. Pale, faintly luminous, so the frame still reads as a
+# window and the room still gets light from it, and nothing of the empty world shows through.
+func _frosted_panel(x0: float, x1: float, ytop: float, z: float) -> void:
+	var w := x1 - x0; var h := maxf(ytop, 1.0)
+	if w < 0.05: return
+	var q := MeshInstance3D.new(); q.name = "Frosted"
+	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
+	q.rotation.x = -PI / 2.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.88, 0.91, 0.94); m.roughness = 0.9
+	m.emission_enabled = true; m.emission = Color(0.87, 0.91, 0.96); m.emission_energy_multiplier = 0.30
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.02)
+	add_child(q)
 
 func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
 	var w := x1 - x0
-	var h := maxf(ytop, 1.0)
+	# A doorway picture stops at door height. The unfinished shells leave the strip above the door open to the storey above
+	# (head at 4.2 m), and a picture that stopped there would put bare sky over the door, so the rest of the gap is wall.
+	var h := minf(maxf(ytop, 1.0), 2.8)
+	if ytop > 2.9: _wall_patch(x0, x1, h, ytop, z)
 	var q := MeshInstance3D.new(); q.name = "DoorView"
 	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
-	q.rotation.x = -PI / 2.0                    # PlaneMesh lies flat; this stands it up facing +Z, into the room
+	# PlaneMesh lies flat; this stands it up. A hole on the front wall (negative z) faces +Z into the room; a hole on the
+	# back wall faces the other way, and its picture is mirrored so the street is not printed backwards.
+	if z > 0.0:
+		q.rotation.x = PI / 2.0
+	else:
+		q.rotation.x = -PI / 2.0
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_texture = door_tex
@@ -392,10 +582,29 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
 		sy = ta / qa; oy = (1.0 - sy) * 0.5
 	# a PlaneMesh stands up with its picture upside down (the first render showed the street's awning under the shop),
 	# so the v axis is flipped here: v' = (1 - v) * sy + oy
-	mat.uv1_scale = Vector3(sx, -sy, 1.0)
-	mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
+	if z > 0.0:
+		mat.uv1_scale = Vector3(-sx, sy, 1.0)
+		mat.uv1_offset = Vector3(1.0 - ox, oy, 0.0)
+	else:
+		mat.uv1_scale = Vector3(sx, -sy, 1.0)
+		mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
 	q.material_override = mat
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.01)
+	add_child(q)
+
+# The wall above a doorway picture, in the room's own wall colour.
+func _wall_patch(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
+	if x1 - x0 < 0.02 or y1 - y0 < 0.02: return
+	var q := MeshInstance3D.new(); q.name = "WallPatch"
+	var pm := PlaneMesh.new(); pm.size = Vector2(x1 - x0, y1 - y0); q.mesh = pm
+	q.rotation.x = -PI / 2.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = _shell_wall_colour(shell) if shell != null else Color(0.86, 0.84, 0.80)
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, z - 0.005)
 	add_child(q)
 
 func _collect_verts(n: Node, out: Array[Vector3]) -> void:
