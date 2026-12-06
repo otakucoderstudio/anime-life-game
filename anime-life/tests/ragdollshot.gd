@@ -16,14 +16,13 @@ func _initialize():
 	room.add_child(ch)
 	if not ch.setup(1.0, "res_shopworker"):
 		print("NO BODY"); quit(); return
-	ch.global_position = org + Vector3(0.6, 0.0, -1.2)
+	ch.global_position = org + Vector3(-0.6, 0.0, 0.2)
 	ch.rotation.y = PI
-	var cam: Camera3D = root.get_camera_3d()
-	if cam == null:
-		cam = Camera3D.new(); room.add_child(cam)
+	m.player.set_process(false); m.player.set_physics_process(false)
+	var cam := Camera3D.new(); cam.fov = 55.0; room.add_child(cam)
 	cam.current = true
-	cam.global_position = ch.global_position + Vector3(1.5, 1.15, 1.9)
-	cam.look_at(ch.global_position + Vector3(0, 0.75, 0), Vector3.UP)
+	cam.global_position = ch.global_position + Vector3(0.35, 1.5, 1.95)
+	cam.look_at(ch.global_position + Vector3(0, 0.55, 0), Vector3.UP)
 	for i in 10: await physics_frame
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png("res://ragdoll_before.png")
@@ -38,5 +37,5 @@ func _initialize():
 	for i in 6: await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png("res://ragdoll_after.png")
-	print("done running=", rd.running)
+	print("done running=", rd.running, " cam=", cam.global_position, " ch=", ch.global_position)
 	quit()

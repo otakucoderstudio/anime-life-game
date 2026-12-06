@@ -20,6 +20,7 @@ const BONES := [
 	{"name": "J_Bip_C_Hips", "r": 0.115, "h": 0.20},
 	{"name": "J_Bip_C_Spine", "r": 0.095, "h": 0.18},
 	{"name": "J_Bip_C_Chest", "r": 0.105, "h": 0.20},
+	{"name": "J_Bip_C_Neck", "r": 0.055, "h": 0.10},
 	{"name": "J_Bip_C_Head", "r": 0.095, "h": 0.22},
 	{"name": "J_Bip_L_UpperLeg", "r": 0.075, "h": 0.34},
 	{"name": "J_Bip_R_UpperLeg", "r": 0.075, "h": 0.34},
@@ -60,6 +61,14 @@ func build(character: Node3D) -> bool:
 		pb.angular_damp = 1.2
 		pb.collision_layer = 1
 		pb.collision_mask = 1
+		# Joint types are not optional. Bodies created without one are independent free rigid bodies, not a chain:
+		# measured in the render, the resident's head lay on the floor while the torso stood, because the head's parent
+		# bone (the neck) had no body and nothing tied it to the chest. Hips stay free, everything else is a cone joint
+		# to its nearest physical ancestor.
+		if String(b.name).ends_with("Hips"):
+			pb.joint_type = PhysicalBone3D.JOINT_TYPE_NONE
+		else:
+			pb.joint_type = PhysicalBone3D.JOINT_TYPE_CONE
 		var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new()
 		cap.radius = float(b.r); cap.height = float(b.h)
 		cs.shape = cap
