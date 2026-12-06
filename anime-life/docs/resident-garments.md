@@ -51,6 +51,11 @@ of the apron footprint at frame 29. The wrap's four centre columns are pinned to
 what keeps the overlap from opening, and it is also what lets the leg walk past the panel. The fix is Hotaru's and comes
 in her next batch with the hand UV fix. Do not use the apron as a showcase image until then.
 
+Overlap, corrected 2026-12-06 in her erratum: her minimum overlap is **65.4 mm**, not the 61.3 mm in the first note,
+which carried a stray 0.937 factor. Her centre-line depth order of 1.87 mm is read at the vertex nearest the centre
+only; a full-overlap check on the same panels reads -4.3 mm the other way. Both figures are hers, and the record copy
+of the corrected notes is `docs/hotaru/resident-bodies-v1/00-final_notes.md`.
+
 ## Constraint: do not repack a CLOTH atlas until the hand UVs are fixed
 
 All five residents have exactly 316 CLOTH vertices at UV (0,0): the hands. They are not pointed at the skin swatch. They
