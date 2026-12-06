@@ -28,6 +28,8 @@ const BAND_H := 0.90        # wainscot line, real-world 90 cm
 const TABLES := [Vector2(-2.35, -1.95), Vector2(-0.90, -1.95), Vector2(-2.35, 0.30), Vector2(-0.90, 0.30)]
 const TABLE_HALF := 0.40
 const TABLE_TOL := 0.02
+const WALL_PLANE := 0.09     # metres from the inner wall plane
+const WALL_FACE_AREA := 0.003 # m2: a wall face is bigger than this, a bottle on a shelf is not
 const PLASTER_LUM := 0.30    # below this a wall triangle is something hung on the wall (board, frame, picture) and keeps its colour
 
 # Hotaru's palette, as specified. Values are hers, not invented.
@@ -78,7 +80,8 @@ func apply(room: Node3D) -> bool:
 		var a := verts[idx[i]]; var b := verts[idx[i + 1]]; var c := verts[idx[i + 2]]
 		var nrm := (b - a).cross(c - a).normalized()
 		var ctr := (a + b + c) / 3.0
-		var cls := _classify(nrm, ctr, hx, hz)
+		var area: float = 0.5 * (b - a).cross(c - a).length()
+		var cls := _classify(nrm, ctr, hx, hz, area)
 		tri_cls.append(cls); tri_ctr.append(ctr); tri_nrm.append(nrm)
 		if cls == "wall_upper" and src_col.size() > 0:
 			wall_cols.append(src_col[idx[i]])
@@ -182,7 +185,7 @@ func _add(room: Node3D, nm: String, mesh: ArrayMesh, mat: Material) -> void:
 
 # One triangle, one class. Order matters: the board and the counter are inside the room and would otherwise be called
 # walls or seats.
-func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float) -> String:
+func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float, area: float) -> String:
 	# horizontal surfaces
 	if nrm.y > 0.75:
 		if ctr.y > 2.90: return "ceiling"
@@ -200,6 +203,11 @@ func _classify(nrm: Vector3, ctr: Vector3, hx: float, hz: float) -> String:
 	if nrm.y < -0.75: return "ceiling" if ctr.y > 2.90 else "own"
 	# vertical surfaces
 	var near_wall: bool = absf(ctr.x) > hx - WALL_EDGE or absf(ctr.z) > hz - WALL_EDGE
+	# Plaster is a wall face: on the inner wall plane (hx and hz ARE the inner clear face, measured) and big enough to be
+	# wall rather than a bottle standing on a shelf. Anything else inside the band is something in front of the wall and
+	# keeps the colour the shell gave it.
+	var on_plane: bool = absf(hx - absf(ctr.x)) < WALL_PLANE or absf(hz - absf(ctr.z)) < WALL_PLANE
+	if near_wall and ctr.y > BAND_H and not (on_plane and area > WALL_FACE_AREA): return "own"
 	if near_wall:
 		if ctr.y < BAND_H: return "wall_band"
 		return "wall_upper"
