@@ -48,7 +48,16 @@ func setup(main: Node3D) -> void:
 		hud.add_theme_constant_override("outline_size", 6)
 		hud.set_anchors_preset(Control.PRESET_TOP_WIDE)
 		hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hud.offset_top = 96.0
+		# A phone has a status bar, and often a camera cutout, across the top of the screen, and the game draws full
+		# bleed underneath it. Sit the line below whatever the device says is unusable, and never lower than the
+		# 96 px that reads right in a desktop window.
+		var top := 96.0
+		var safe := DisplayServer.get_display_safe_area()
+		var win := DisplayServer.window_get_size()
+		if win.y > 0 and safe.size.y > 0:
+			var vh := get_viewport().get_visible_rect().size.y
+			top = maxf(top, float(safe.position.y) * vh / float(win.y) + 8.0)
+		hud.offset_top = top
 		hud.offset_left = 0.0
 		hud.offset_right = 0.0
 		hud.visible = false
@@ -68,7 +77,7 @@ func on_enter(kind: String, it: Node3D) -> void:
 	ch.rotation.y = 0.0                       # body front is local -Z: this faces the door
 	var lb := Label3D.new(); lb.name = "Say"
 	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lb.font = load(FONT); lb.font_size = 64; lb.pixel_size = 0.0034; lb.outline_size = 20
+	lb.font = load(FONT); lb.font_size = 64; lb.pixel_size = 0.0012; lb.outline_size = 20
 	lb.outline_modulate = Color(0.07, 0.07, 0.09, 0.9)
 	lb.position = Vector3(0, BUBBLE_Y, 0)
 	lb.visible = false
@@ -78,10 +87,26 @@ func on_enter(kind: String, it: Node3D) -> void:
 func on_exit() -> void:
 	keepers.clear()
 
+# A keeper's line is a whole sentence, not the two or three words a pedestrian says, so it is wrapped: one long line
+# runs off both edges of a phone screen at reading size.
+func _wrap(t: String) -> String:
+	var out := PackedStringArray()
+	var line := ""
+	for w in t.split(" ", false):
+		if line.length() > 0 and line.length() + 1 + w.length() > 28:
+			out.append(line); line = w
+		else:
+			line = w if line.length() == 0 else line + " " + w
+	out.append(line)
+	var r := ""
+	for i in out.size():
+		r += ("\n" if i > 0 else "") + "\u200F" + out[i]
+	return r
+
 func _say(kind: String, text: String) -> void:
 	if not keepers.has(kind): return
 	var lb: Label3D = keepers[kind]["bubble"]
-	lb.text = "\u200F" + text
+	lb.text = _wrap(text)
 	lb.visible = true
 	keepers[kind]["cd"] = TALK_CD
 
