@@ -36,6 +36,7 @@ var seats: Array = []   # {id, p: world-space seat centre} for every chair, stoo
 var shell: Node3D = null   # the room's own model, kept for the side-panel colour
 var _front_z := 0.0        # front-most plane of the model: where a fallback doorway picture has to sit to be seen
 var _front_span := Vector2.ZERO   # the model's own x extent on that plane: a fallback doorway goes on the wall the player faces
+var _bb := AABB()   # the model's own bounds, kept for the wall seal
 var _wall_inner_z := 0.0   # the front wall's inner face: the front-most plane is its outer face, and a picture on it is buried
 var _front_close: Array = []   # gaps on the front wall that are not the door: closed with wall colour, not with the street
 var solids: Array = []  # {p, s} room-space centre and size of every collision box this room built: world/props.gd places loose objects on them
@@ -64,7 +65,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 				cx = clampf(door_x, _front_span.x + dw * 0.5, _front_span.y - dw * 0.5)
 			_holes.push_front([cx - dw * 0.5, cx + dw * 0.5, 2.4, _wall_inner_z + 0.03])
 			push_warning("interior %s: no front-wall opening at the door; doorway painted on the wall's inner face at x %.2f (%.1f m wide)" % [k, cx, dw])
-		var bb := _bounds(inst, inst)
+		var bb := _bounds(inst, inst); _bb = bb
 		#v1.1 model closes the wall: patch off
 		if k == "home":
 			_home_upstairs()
@@ -146,6 +147,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
 	_door_backdrop()
+	_wall_seal(k, _bb, wh)
 	return true
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
@@ -510,6 +512,54 @@ func _gap_head(pts: Array[Vector3], wz: float, x0: float, x1: float) -> float:
 # still reads as a window and the room still gets light from it. Where the wall is simply missing (the kiosk's whole right
 # side), it is closed with the shell's own wall colour, because there is no frame there to keep.
 # The street never shares the frame with a room, so none of this is visible from outside.
+# A PANEL ACROSS A WHOLE WALL, INSIDE ITS THICKNESS. Measured with the magenta-box sweep (tests/sidesweep.gd): these rooms have
+# a real opening that is not the door, and through it the room showed bare green ground and sky, because every room is built 300 m
+# out where the world is bare. The panel spans the wall and sits inside it, so the wall hides the panel where the wall exists and
+# the opening is covered where it does not: no opening coordinates to drift when a model changes. The phone shop's two big front
+# windows get a frosted panel rather than the street picture, because a picture that size stops reading as a street.
+const WALL_SEAL := {
+	"inf3_b_blue_kiosk": [["back", "wall"]],
+	"inf3_g_yellow_tin_shop": [["back", "wall"]],
+	"inf3_d_mint_tin_low": [["back", "wall"]],
+	"home": [["left", "wall"]],
+	"phone": [["front", "glass"], ["right", "glass"], ["back", "wall"], ["left", "wall"]],
+}
+
+func _wall_seal(k: String, bb: AABB, wh: float) -> void:
+	for seal in WALL_SEAL.get(k, []):
+		_seal_side(String(seal[0]), String(seal[1]) == "glass", bb, wh)
+
+func _seal_side(side: String, glass: bool, bb: AABB, wh: float) -> void:
+	var h: float = maxf(wh, 1.0)
+	var wz: float = maxf(bb.end.z - bb.position.z, 0.5)
+	var wx: float = maxf(bb.end.x - bb.position.x, 0.5)
+	var q := MeshInstance3D.new(); q.name = "WallSeal"
+	var pm := PlaneMesh.new(); q.mesh = pm
+	match side:
+		"back":
+			pm.size = Vector2(wx, h); q.rotation.x = PI / 2.0
+			q.position = Vector3((bb.position.x + bb.end.x) * 0.5, h * 0.5, bb.end.z - 0.03)
+		"front":
+			pm.size = Vector2(wx, h); q.rotation.x = -PI / 2.0
+			q.position = Vector3((bb.position.x + bb.end.x) * 0.5, h * 0.5, _front_z + maxf(0.02, (_wall_inner_z - _front_z) * 0.5))
+		"left":
+			pm.size = Vector2(wz, h); q.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+			q.position = Vector3(bb.position.x + 0.03, h * 0.5, (bb.position.z + bb.end.z) * 0.5)
+		_:
+			pm.size = Vector2(wz, h); q.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+			q.position = Vector3(bb.end.x - 0.03, h * 0.5, (bb.position.z + bb.end.z) * 0.5)
+	var m := StandardMaterial3D.new()
+	if glass:
+		m.albedo_color = Color(0.87, 0.91, 0.94); m.roughness = 0.85
+		m.emission_enabled = true; m.emission = Color(0.86, 0.90, 0.95); m.emission_energy_multiplier = 0.35
+	else:
+		m.albedo_color = _shell_wall_colour(shell) if shell != null else Color(0.86, 0.84, 0.80)
+		m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(q)
+
 func _shell_wall_colour(inst: Node3D) -> Color:
 	var cs: Array = []
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
@@ -555,10 +605,21 @@ func _frosted_panel(x0: float, x1: float, ytop: float, z: float) -> void:
 	add_child(q)
 
 func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
+	# THE PICTURE IS A LITTLE WIDER THAN THE HOLE IT SITS IN. A gap is measured between vertex columns and the model's skin can
+	# leave the opening a few centimetres wider than that, which showed as a sliver of bare world down the edge of the doorway
+	# (measured with the magenta-box sweep: 352 pixels at the brick row's door). Where the picture sits inside the wall the wall
+	# hides the overlap; where it sits just outside, the overlap is a thin border of the street on the wall, which is nothing
+	# next to a sliver of empty ground.
+	# behind the wall face the picture is only seen through the hole, so spare width costs nothing and covers the finder's
+	# own offset on the wide shells; in front of the face it would read as a border, so it stays tight there
+	var over := 0.02 if z > _front_z + 0.005 else 0.60
+	x0 -= over; x1 += over
 	var w := x1 - x0
 	# A doorway picture stops at door height. The unfinished shells leave the strip above the door open to the storey above
 	# (head at 4.2 m), and a picture that stopped there would put bare sky over the door, so the rest of the gap is wall.
-	var h := minf(maxf(ytop, 1.0), 2.8)
+	# the measured head can be under the real one by a hand's width on these shells, and a strip of bare world over the door is
+	# the same defect as a strip down its side, so the picture runs a little past the head too
+	var h := minf(maxf(ytop, 1.0), 2.8) + (0.20 if z > _front_z + 0.005 else 0.04)
 	if ytop > 2.9: _wall_patch(x0, x1, h, ytop, z)
 	var q := MeshInstance3D.new(); q.name = "DoorView"
 	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
