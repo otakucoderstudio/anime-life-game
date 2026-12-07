@@ -37,6 +37,7 @@ const KNOCK_PLAYER_SPEED := 6.0   # m/s. player.gd walks at 4.46 (SPEED 5.0 * K)
 # the player is held further away than the knock test looks. 0.80 sits just outside the block, so a sprint that is being
 # stopped still counts as a hit.
 const KNOCK_PLAYER_REACH := 0.80
+const SPEECH := preload("res://world/speech.gd")
 const KNOCK_CAR_PAD := 0.40       # m added to the measured footprint: the bodywork, not the wing mirrors
 const KNOCK_CAR_MIN_SPEED := 0.4  # m/s. A parked or crawling car is not a hit
 # Measured half length along the car's local Z and half width along its local X, from the footprint table at the top of
@@ -422,7 +423,8 @@ func _say(p: Dictionary, text: String) -> void:
 		return
 	if p.bubble == null:
 		var lb := Label3D.new(); lb.name = "Say"
-		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		# Facing is set by hand when the line is shown, not by the billboard: see world/speech.gd.
+		lb.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		lb.font = load(FONT)
 		lb.font_size = 64
 		lb.pixel_size = 0.0034
@@ -433,4 +435,8 @@ func _say(p: Dictionary, text: String) -> void:
 		p.bubble = lb
 	var b := p.bubble as Label3D
 	b.text = "\u200F" + text          # RLM: makes the paragraph read right to left whatever comes before it
+	# FACE IT AT THE PLAYER WHEN IT IS SHOWN. The label inherits the walker's rotation, so from one side of the street its
+	# back was to the camera and the line came out mirrored; see world/speech.gd for the measurement.
+	var mp := get_parent()
+	if mp != null and mp.get("player") != null: SPEECH.face(b, (mp.get("player") as Node3D).global_position)
 	b.visible = true
