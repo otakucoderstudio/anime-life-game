@@ -25,18 +25,30 @@ func _initialize():
 					pts[Vector2(jx + sx * 7.197, jz + sz * 7.197)] = true
 	for k in (load("res://world/roadfx.gd") as GDScript).corners():
 		pts[Vector2(float(k[0]) + float(k[2]) * 7.197, float(k[1]) + float(k[3]) * 7.197)] = true
-	var tested := 0; var worst := 99.0; var near_list := []
+	var hers := []
+	var tj = JSON.parse_string(FileAccess.get_file_as_string("res://data/lights_v2_town.json"))
+	if typeof(tj) == TYPE_DICTIONARY and tj.has("designs"):
+		for a in tj["designs"]:
+			for r in tj["designs"][a]: hers.append(Vector2(float(r[0]), float(r[1])))
+	var kept := []
 	for p in pts:
+		var skip := false
+		for h in hers:
+			if p.distance_to(h) <= 3.0: skip = true; break
+		if not skip: kept.append(p)
+	print("CORNERDOOR candidates=%d kept_after_her_rows=%d" % [pts.size(), kept.size()])
+	var tested := 0; var worst := 99.0; var near_list := []
+	for p in kept:
 		tested += 1
 		var best := 99.0
 		for d in [Vector3(1,0,0), Vector3(-1,0,0), Vector3(0,0,1), Vector3(0,0,-1), Vector3(1,0,1).normalized(), Vector3(-1,0,1).normalized(), Vector3(1,0,-1).normalized(), Vector3(-1,0,-1).normalized()]:
-			var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 1.2, p.y), Vector3(p.x, 1.2, p.y) + d * 6.0)
+			var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 2.5, p.y), Vector3(p.x, 2.5, p.y) + d * 6.0)
 			var hit := space.intersect_ray(q)
 			if hit.size() == 0: continue
 			var c = hit.get("collider")
 			var nm := String(c.name) if c != null else "?"
 			if nm.contains("Ground") or nm == "SeaWall": continue
-			var dist: float = Vector3(p.x, 1.2, p.y).distance_to(hit.get("position"))
+			var dist: float = Vector3(p.x, 2.5, p.y).distance_to(hit.get("position"))
 			if dist < best: best = dist
 		if best < 3.0: near_list.append([best, p])
 		worst = minf(worst, best)
