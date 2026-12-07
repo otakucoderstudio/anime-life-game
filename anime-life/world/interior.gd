@@ -120,7 +120,16 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		var it = preload("res://world/interior_tex.gd").new(); it.name = "InteriorTex"; add_child(it); it.apply(self)
 		# The menu board: its own quad with her board texture, 5 mm proud of the wall face. AL_BOARD=0 removes it.
 		var bd = preload("res://world/cafe_board.gd").new(); bd.name = "BoardFace"; add_child(bd); bd.build()
-	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
+	# A LIGHT ABOVE THE CEILING LIGHTS NOTHING. The spec's light_y is a default of 3.40, and the classroom's own ceiling is
+	# at 3.26, so its only light sat outside the room and the ceiling read as a dirty brown plane. Measured from the model
+	# that is actually loaded, and only moved when the spec would put it outside: a room whose light is already under its
+	# ceiling keeps the height it was tuned at.
+	var ceil_y := _model_ceil()
+	var light_y: float = float(spec.get("light_y", 3.4))
+	if ceil_y > 0.5 and light_y > ceil_y - 0.45:
+		print("LIGHT %s clamped %.2f -> %.2f (ceiling %.2f)" % [kind, light_y, ceil_y - 0.45, ceil_y])
+		light_y = ceil_y - 0.45
+	var o := OmniLight3D.new(); o.position = Vector3(0, light_y, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	# CAFE LIGHTING, first pass. The room had one omni at 0.75 energy doing all of it, which is why the floor read dark and
 	# cool and why a floor colour could not be judged in it. Two lights, not three: this one drops to ambient duty, and a
 	# warm light goes over the counter at pendant height. A third light waits for a render that shows it is needed.
@@ -145,7 +154,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# middle. Three things, all cheap and all identical on every tier because none of them is a light: a warm emissive
 	# fixture at the light, a soft radial pool on the ceiling that fades to nothing before the walls, and a warmer room
 	# light so the pool is what lights the middle of the room.
-	_ceiling_pool(hx, hz, float(spec.get("light_y", 3.4)) - 0.42, o.position)
+	_ceiling_pool(hx, hz, minf(light_y - 0.42, ceil_y - 0.12) if ceil_y > 0.5 else light_y - 0.42, o.position)
 	o.light_color = Color(1.0, 0.90, 0.76)
 	o.light_energy = maxf(o.light_energy, 0.75) * 1.15
 	o.omni_attenuation = 1.25
@@ -260,27 +269,168 @@ func _grain_texture() -> ImageTexture:
 # the ceiling, reads as three separate boxes stacked rather than one room. This lays a soft darkening band along both:
 # vertex colours only, one merged mesh for every wall in the room, so it is one draw and no texture. It is the cheapest
 # honest substitute for the ambient occlusion GL Compatibility cannot do.
+# THE BANDS GO ON THE FACES THE PLAYER CAN TOUCH, MEASURED. Placing them at the spec's nominal half sizes put them inside
+# her walls and no frame showed them; placing them from her wall boxes worked on the right wall (2.76 against a nominal
+# 2.85) and had nothing to stand on where her boxes are absent. So the faces are raycast after the room is built: four rays
+# from the middle of the room at head height, first hit each way, and the bands are drawn on those four surfaces.
+var _junction_band: Array = []
+
+func _junctions_later() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if _junction_band.size() != 2: return
+	var y0: float = float(_junction_band[0]); var y1: float = float(_junction_band[1])
+	var space := get_world_3d().direct_space_state
+	var o := global_position + Vector3(0, y0 + 2.2, 0)
+	var f := [0.0, 0.0, 0.0, 0.0]     # x0, x1, z0, z1
+	for i in 4:
+		var d: Vector3 = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK][i]
+		var q := PhysicsRayQueryParameters3D.create(o, o + d * 12.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty(): continue
+		var p: Vector3 = hit["position"] - global_position
+		match i:
+			0: f[0] = p.x
+			1: f[1] = p.x
+			2: f[2] = p.z
+			3: f[3] = p.z
+	print("JUNCTION raycast faces x[%.2f..%.2f] z[%.2f..%.2f]" % [f[0], f[1], f[2], f[3]])
+	if f[1] - f[0] < 1.0 or f[3] - f[2] < 1.0:
+		print("JUNCTION raycast incomplete, bands skipped")
+		return
+	_junctions(f[0], f[1], f[2], f[3], y0, y1)
+
+# CONTACT UNDER THE FURNITURE. With no shadow map, a piece of furniture floats: the floor under it is as bright as the
+# floor beside it, so the eye reads a cut-out rather than an object standing on a surface. One soft dark quad per piece,
+# merged into a single mesh, is one draw for the whole room.
+func _contact_quads(mi: Node3D, y: float) -> void:
+	# THE PIECES COME FROM THE MESH, NOT FROM HER BOX LIST. Her collider set for this room has no box under the sofa or the
+	# table, so a box-driven pass put quads under the back-wall cabinets and none under the furniture in the frame. The
+	# objects are the mesh's connected pieces (triangles sharing a vertex position), the same instrument as tests/etpieces.gd.
+	var verts := PackedVector3Array()
+	var tris: Array = []
+	for m2 in mi.find_children("*", "MeshInstance3D", true, false):
+		var mm := m2 as MeshInstance3D
+		for si in mm.mesh.get_surface_count():
+			var arr = mm.mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx = arr[Mesh.ARRAY_INDEX]
+			var base := verts.size()
+			for i3 in v.size(): verts.append(mm.transform * v[i3])
+			if idx != null:
+				for i3 in range(0, idx.size(), 3): tris.append([base + idx[i3], base + idx[i3 + 1], base + idx[i3 + 2]])
+			else:
+				for i3 in range(0, v.size(), 3): tris.append([base + i3, base + i3 + 1, base + i3 + 2])
+	if tris.is_empty(): return
+	var par := []
+	par.resize(verts.size())
+	for i3 in verts.size(): par[i3] = i3
+	var weld := {}
+	for i3 in verts.size():
+		var k := "%.4f_%.4f_%.4f" % [verts[i3].x, verts[i3].y, verts[i3].z]
+		if weld.has(k):
+			var a2: int = i3; var b2: int = int(weld[k])
+			while par[a2] != a2: a2 = par[a2]
+			while par[b2] != b2: b2 = par[b2]
+			if a2 != b2: par[b2] = a2
+		else: weld[k] = i3
+	for t in tris:
+		var a3: int = t[0]; var b3: int = t[1]
+		while par[a3] != a3: a3 = par[a3]
+		while par[b3] != b3: b3 = par[b3]
+		if a3 != b3: par[b3] = a3
+		var c3: int = t[2]
+		while par[c3] != c3: c3 = par[c3]
+		var r3: int = t[0]
+		while par[r3] != r3: r3 = par[r3]
+		if r3 != c3: par[c3] = r3
+	var comp := {}
+	for t in tris:
+		var r4: int = t[0]
+		while par[r4] != r4: r4 = par[r4]
+		if not comp.has(r4): comp[r4] = {"min": Vector3(999, 999, 999), "max": Vector3(-999, -999, -999)}
+		var c4 = comp[r4]
+		for i4 in t:
+			var p4: Vector3 = verts[i4]
+			c4["min"] = Vector3(minf(c4["min"].x, p4.x), minf(c4["min"].y, p4.y), minf(c4["min"].z, p4.z))
+			c4["max"] = Vector3(maxf(c4["max"].x, p4.x), maxf(c4["max"].y, p4.y), maxf(c4["max"].z, p4.z))
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 0
+	for k2 in comp:
+		var c5 = comp[k2]
+		var lo: Vector3 = c5["min"]; var hi: Vector3 = c5["max"]
+		if hi.y - y < 0.30 or hi.y - y > 1.60: continue            # a slab, a skirting or a wall
+		if hi.x - lo.x < 0.30 or hi.z - lo.z < 0.30: continue      # a leg or a trim
+		if lo.y > y + 0.08:
+			# A TOP ON LEGS. The table's top is one piece and its legs are four thin ones, so a rule that wants the piece
+			# itself to reach the floor would put a quad under the sofa and none under the table in the same frame. A piece
+			# is supported when a thin floor-standing piece ends just under it, inside its footprint.
+			var sup := false
+			for k3 in comp:
+				var c6 = comp[k3]
+				var l6: Vector3 = c6["min"]; var h6: Vector3 = c6["max"]
+				if l6.y > y + 0.08: continue
+				if h6.y < lo.y - 0.12 or h6.y > lo.y + 0.02: continue
+				if (h6.x - l6.x) > 0.30 and (h6.z - l6.z) > 0.30: continue
+				var lx: float = (l6.x + h6.x) * 0.5; var lz: float = (l6.z + h6.z) * 0.5
+				if lx >= lo.x - 0.05 and lx <= hi.x + 0.05 and lz >= lo.z - 0.05 and lz <= hi.z + 0.05: sup = true; break
+			if not sup: continue
+		var cx: float = (lo.x + hi.x) * 0.5; var cz: float = (lo.z + hi.z) * 0.5
+		var hx: float = (hi.x - lo.x) * 0.5 + 0.07; var hz: float = (hi.z - lo.z) * 0.5 + 0.07
+		var yy: float = y + 0.004
+		# A GRID, NOT FOUR STRIPS. Four quads with a colour at each corner gave a hard rectangle: the alpha jumped at every
+		# strip seam. A small grid with the alpha evaluated per vertex hugs the footprint and has no seam to see.
+		const NG := 8
+		for iz in NG:
+			for ix in NG:
+				var q := []
+				for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+					var u: float = float(ix + corner.x) / float(NG) * 2.0 - 1.0
+					var v: float = float(iz + corner.y) / float(NG) * 2.0 - 1.0
+					var r: float = maxf(absf(u), absf(v))
+					var a: float = pow(maxf(0.0, 1.0 - r), 1.6) * 0.40
+					st.set_color(Color(0.05, 0.042, 0.035, a))
+					st.add_vertex(Vector3(cx + u * hx, yy, cz + v * hz))
+				n += 1
+	if n == 0: return
+	var out := MeshInstance3D.new(); out.name = "Contacts"; out.mesh = st.commit()
+	var m3 := StandardMaterial3D.new()
+	m3.vertex_color_use_as_albedo = true
+	m3.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m3.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m3.cull_mode = BaseMaterial3D.CULL_DISABLED
+	out.material_override = m3
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(out)
+
 func _junctions(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float) -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var band := 0.34
-	var dark := Color(0.05, 0.04, 0.035, 0.55)
+	# A BAND ON THE WALL FIGHTS THE WALL. Drawn in the wall's own plane it z-fought it, and the fight shows as a speckle
+	# along the floor line - static on a wall, worse than no darkening. Every band is pushed 6 mm into the room, along its
+	# own wall's normal, so it is a decal with room to breathe rather than two surfaces at the same depth.
+	var band_floor := 0.34
+	var band_ceil := 0.16
+	var dark_f := Color(0.05, 0.04, 0.035, 0.55)
+	var dark_c := Color(0.05, 0.04, 0.035, 0.42)
 	var clear := Color(0.05, 0.04, 0.035, 0.0)
-	# each wall: x0,z0 -> x1,z1 in plan, drawn twice (floor band and ceiling band)
+	# a, b in plan and the wall's inward normal
 	var walls := [
-		[Vector2(x0, z0), Vector2(x1, z0)],
-		[Vector2(x0, z1), Vector2(x1, z1)],
-		[Vector2(x0, z0), Vector2(x0, z1)],
-		[Vector2(x1, z0), Vector2(x1, z1)],
+		[Vector2(x0, z0), Vector2(x1, z0), Vector3(0, 0, 1)],
+		[Vector2(x0, z1), Vector2(x1, z1), Vector3(0, 0, -1)],
+		[Vector2(x0, z0), Vector2(x0, z1), Vector3(1, 0, 0)],
+		[Vector2(x1, z0), Vector2(x1, z1), Vector3(-1, 0, 0)],
 	]
 	for w in walls:
-		var a: Vector2 = w[0]; var b: Vector2 = w[1]
+		var a: Vector2 = w[0]; var b: Vector2 = w[1]; var nrm: Vector3 = w[2]
 		for up in [true, false]:
-			var ya: float = y0 + 0.004 if up else y1 - band
-			var yb: float = y0 + band if up else y1 - 0.004
-			var ca: Color = dark if up else clear
-			var cb: Color = clear if up else dark
-			var p0 := Vector3(a.x, ya, a.y); var p1 := Vector3(b.x, ya, b.y)
-			var p2 := Vector3(b.x, yb, b.y); var p3 := Vector3(a.x, yb, a.y)
+			var band: float = band_floor if up else band_ceil
+			var ya: float = y0 + 0.006 if up else y1 - band
+			var yb: float = y0 + band if up else y1 - 0.006
+			var ca: Color = dark_f if up else clear
+			var cb: Color = clear if up else dark_c
+			var o: Vector3 = nrm * 0.006
+			var p0 := Vector3(a.x, ya, a.y) + o; var p1 := Vector3(b.x, ya, b.y) + o
+			var p2 := Vector3(b.x, yb, b.y) + o; var p3 := Vector3(a.x, yb, a.y) + o
 			for v in [[p0, ca], [p1, ca], [p2, cb], [p0, ca], [p2, cb], [p3, cb]]:
 				st.set_color(v[1]); st.add_vertex(v[0])
 	var mi := MeshInstance3D.new(); mi.name = "Junctions"; mi.mesh = st.commit()
@@ -289,6 +439,8 @@ func _junctions(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.dither_enabled = false
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.roughness = 1.0
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -296,7 +448,10 @@ func _junctions(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float
 
 func _floor_grain(hx: float, hz: float, y: float) -> void:
 	var q := MeshInstance3D.new(); q.name = "FloorGrain"
-	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 2.0, maxf(hz, 1.0) * 2.0); q.mesh = pm
+	# THE POOL'S EDGE GOES BEHIND THE WALL, not into the room. Sized to the room, its outer edge is seen almost edge-on and
+	# compresses into a bright line across the top of the wall - a rim round the ceiling. Sized past the walls, the grazing
+	# part of the quad is behind the wall and depth-tested away, and the part you see is the middle of the gradient.
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 1.6, maxf(hz, 1.0) * 1.6); q.mesh = pm
 	# PlaneMesh is already flat with its face up; rotating it stands it on end, which put a wall of grain across the frame.
 	q.rotation = Vector3.ZERO
 	var m := StandardMaterial3D.new()
@@ -310,9 +465,20 @@ func _floor_grain(hx: float, hz: float, y: float) -> void:
 	q.position = Vector3(0.0, y + 0.003, 0.0)
 	add_child(q)
 
+func _model_ceil() -> float:
+	# the top of the room's own geometry, before any of my decals exist
+	var top := 0.0
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var ab: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		top = maxf(top, ab.end.y)
+	return top
+
 func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
 	var q := MeshInstance3D.new(); q.name = "CeilingPool"
-	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 2.0, maxf(hz, 1.0) * 2.0); q.mesh = pm
+	# THE POOL'S EDGE GOES BEHIND THE WALL, not into the room. Sized to the room, its outer edge is seen almost edge-on and
+	# compresses into a bright line across the top of the wall - a rim round the ceiling. Sized past the walls, the grazing
+	# part of the quad is behind the wall and depth-tested away, and the part you see is the middle of the gradient.
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 1.6, maxf(hz, 1.0) * 1.6); q.mesh = pm
 	# PlaneMesh is already flat: rotating it stood the pool on end, which the AABB caught (y span 4.5 m, z span 0).
 	q.rotation = Vector3.ZERO
 	var m := StandardMaterial3D.new()
@@ -320,7 +486,9 @@ func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.albedo_texture = _pool_texture()
-	m.albedo_color = Color(1.0, 0.82, 0.58)
+	# A DIM POOL, because her rooms have a lit strip along the top of every wall: additive at full strength took that strip
+	# from 188 to 255 and it read as a blown rim round the ceiling. At 0.7 the ceiling is lit and the strip stays a strip.
+	m.albedo_color = Color(0.62, 0.51, 0.36)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material_override = m
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -960,8 +1128,11 @@ func _raw_build(spec: Dictionary) -> bool:
 		# Her rooms are slabs stacked, so the ceiling of the ground storey is the next level's underside.
 		var cy: float = (float(levels[li + 1]) - 0.06) if li + 1 < levels.size() else ly + 2.6
 		_ceiling_pool(hx, hz, cy, Vector3(0.0, cy, 0.0))
-		if li == 0: _floor_grain(hx, hz, ly)
-		_junctions(fx[0], fx[1], fx[2], fx[3], ly, cy)
+		if li == 0:
+			_floor_grain(hx, hz, ly)
+			_junction_band = [ly, cy]
+			_junctions_later.call_deferred()
+			_contact_quads(inst, ly)
 	var sp: Array = spec.get("spawn", [])
 	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
 	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no

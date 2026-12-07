@@ -565,13 +565,23 @@ var nested_back := Vector3.ZERO
 var link_block := ""
 
 # Rooms linked from another interior (school corridor -> classroom, gym). Wiring choice by me, Hotaru left the stitching open.
+var nested_busy := false
+
 func enter_nested(kind: String, back_local: Vector3) -> void:
+	if nested_busy: return
+	nested_busy = true
 	var parent := inside_kind; var ret := return_pos
+	# THE ROOM YOU ARE LEAVING IS THE PICTURE IN THE NEXT ROOM'S DOOR. Without this the classroom's doorway shows the street
+	# outside the building, because the photo is only taken when entering from the street. One extra frame, under the fade.
+	if interior != null:
+		var at: Vector3 = interior.global_position + back_local
+		await _snap_door_view(at, player.yaw + PI)
 	interior.queue_free(); interior = null; inside_kind = ""
 	enter(kind, ret)
 	if interior == null:   # the room failed to build (missing model): put the player back outside instead of leaving them
 		nested_parent = ""; exit_interior(); return   # standing at the interior origin with the district hidden
 	nested_parent = parent; nested_back = back_local
+	nested_busy = false
 
 func exit_interior() -> void:
 	if nested_parent != "":
