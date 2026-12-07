@@ -846,10 +846,14 @@ func _lights_v2(body: StaticBody3D) -> void:
 			if lit: break
 		if not lit: corner_skipped_dark += 1; continue
 		var px := jx + sx * 7.197; var pz := jz + sz * 7.197
+		# HER ROWS WIN A CORNER. Her file already stands 30 corner poles, at 1.7 m from the position this rule computes, so a
+		# 3 m test against her rows keeps one lamp per corner: hers stands, the computed one is dropped. Against the whole-map
+		# rows the ordinary 1 m test is enough - those were placed without any corner rule.
 		var dup := false
 		for a in ds:
+			var lim := 3.0 if town.has(a) else 1.0
 			for r in ds[a]:
-				if absf(float(r[0]) - px) <= 1.0 and absf(float(r[1]) - pz) <= 1.0: dup = true; break
+				if absf(float(r[0]) - px) <= lim and absf(float(r[1]) - pz) <= lim: dup = true; break
 			if dup: break
 		if dup: corner_dup += 1; continue
 		var des := "streetlight_main_7m" if (absf(jx) < 0.01 or absf(jz + 38.75) < 0.01) else "streetlight_standard_5m"
