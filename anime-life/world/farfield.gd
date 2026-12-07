@@ -772,10 +772,37 @@ func _scatter(body: StaticBody3D) -> void:
 # Lights v2: 253 poles in 4 designs, one day MultiMesh and one night MultiMesh per design (10 draws at most; only the lit state is visible).
 # Each lamp has a switch offset (-20..+20 min). Night MM is sorted ascending, day MM descending, so "lamps on" is always a prefix: stagger without per-instance work.
 var lamp_sets: Array = []   # [day_mmi, night_mmi, offs_asc]
+func _read_lights(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null: return {}
+	var j = JSON.parse_string(f.get_as_text())
+	if typeof(j) != TYPE_DICTIONARY or not j.has("designs"): return {}
+	var d = j["designs"]
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
 func _lights_v2(body: StaticBody3D) -> void:
-	var f := FileAccess.open("res://data/lights_v2.json", FileAccess.READ)
-	if f == null: return
-	var ds: Dictionary = JSON.parse_string(f.get_as_text())["designs"]
+	# TWO FILES, ONE POLE PER POSITION. lights_v2.json is Hotaru's whole-map set and keeps working; lights_v2_town.json is
+	# her town-specific set and wins wherever the two overlap, because a second pole on the same corner is two poles. The
+	# overlap test is 1 m in both x and z, and it is checked across every design, so a victorian and an led pole on the same
+	# corner do not both stand there either.
+	var town := _read_lights("res://data/lights_v2_town.json")
+	var base := _read_lights("res://data/lights_v2.json")
+	if base.is_empty() and town.is_empty(): return
+	var ds := {}
+	for a in town: ds[a] = (town[a] as Array).duplicate()
+	for a in base:
+		var keep: Array = []
+		for r in base[a]:
+			var dup := false
+			for b in town:
+				for t in town[b]:
+					if absf(float(t[0]) - float(r[0])) <= 1.0 and absf(float(t[1]) - float(r[1])) <= 1.0: dup = true; break
+				if dup: break
+			if not dup: keep.append(r)
+		if keep.is_empty(): continue
+		if not ds.has(a): ds[a] = []
+		(ds[a] as Array).append_array(keep)
 	for a in ds:
 		var pms := []
 		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
