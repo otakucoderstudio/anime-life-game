@@ -49,3 +49,14 @@ The same swatches under the room's own light, for the difference between rendere
 Red 204,31,31 renders as 255,47,39: the red channel is clipped. Any judgement about a saturated red surface in an interior is being made on a colour the renderer could not show, and the note that goes with the frame should say so. Same for anything else that reaches 255 on a channel.
 
 Test: `tests/etcolour.gd`, which prints the environment and both passes.
+
+## Speckle on a slope or an edge-on wall: check shadow bias before hunting for a second surface
+
+A stipple that appears on a raked face, or on a wall seen at a grazing angle, is usually shadow bias rather than two surfaces fighting. (Hotaru's rule, and the one to try first.)
+
+It is worth knowing both cases, because the fix is different and one of them looks like the other:
+
+- **Two surfaces at the same depth** - a decal drawn in the wall's own plane, for instance. The speckle follows the seam, stays put as the light moves, and disappears the moment the decal is offset a few millimetres along the surface normal. That was our junction bands: pushed 6 mm into the room, the static went away.
+- **Shadow bias** - the speckle moves when the light or the camera moves, appears on slopes and grazing angles, and is fixed by bias settings on the light, not by moving geometry.
+
+If offsetting the surface does nothing, stop looking for a duplicate and look at the light.
