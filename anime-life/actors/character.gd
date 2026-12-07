@@ -76,6 +76,35 @@ void light() {
 #   - an image with an alpha channel uses that alpha as shipped (every PNG Hotaru sends);
 #   - an image without one rebuilds alpha from luminance, because a JPEG card has no alpha and would otherwise draw
 #     as one filled polygon.
+# THE OUTLINE. The quality tiers have carried an "outline" flag since they were written - true on High and Ultra, and the
+# settings screen has been printing "Outline on" for it - with nothing behind it. This is the thing behind it: an inverted
+# hull, the classic toon outline, drawn as a second pass on the same material so it costs one extra draw per surface and
+# nothing else. The hull is the same mesh pushed out along its normals and drawn with front faces culled, so only the
+# silhouette shows. It is unshaded and does not cast shadows: an outline that changed with the sun would flicker.
+const OUTLINE_SHADER := """shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled;
+uniform float width = 0.030;
+uniform vec4 line_color : source_color = vec4(0.06, 0.06, 0.08, 1.0);
+void vertex() {
+	VERTEX += NORMAL * width;
+}
+void fragment() {
+	ALBEDO = line_color.rgb;
+}
+"""
+var _out_sh: Shader
+
+# Behind the flag the tiers already carry, so High and Ultra get the outline and Economy and Balanced do not - which is
+# exactly what the settings screen promises. Only opaque surfaces get a hull: an alpha card (hair, lashes) has no closed
+# silhouette to push out, and a hull on one shows as a black smear rather than a line.
+func _apply_outline(m: Material) -> void:
+	if m == null: return
+	if not bool(Quality.cfg().get("outline", false)): return
+	if _out_sh == null: _out_sh = Shader.new(); _out_sh.code = OUTLINE_SHADER
+	var om := ShaderMaterial.new(); om.shader = _out_sh
+	om.set_shader_parameter("width", 0.030)
+	m.next_pass = om
+
 const CARD_SHADER := """shader_type spatial;
 render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -167,6 +196,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 			sm.set_shader_parameter("has_tex", has_tex)
 			sm.set_shader_parameter("use_vcol", mat.vertex_color_use_as_albedo)
 			sm.set_shader_parameter("albedo_color", mat.albedo_color)
+			_apply_outline(sm)
 			m.set_surface_override_material(i, sm)
 	_play("idle")
 	return true
