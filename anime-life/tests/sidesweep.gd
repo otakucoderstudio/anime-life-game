@@ -65,7 +65,10 @@ func _initialize():
 					x += 2
 				y += 2
 			line += "  %s=%d" % [d[0], n]
-			if n > 0 and OS.get_environment("SWEEP_SHOT") == "1":
+			# ALWAYS save when asked, including on a zero. Saving only when something was counted left a stale frame from an
+			# earlier run on disk, and a stale frame that still shows a defect next to a zero in the log reads as the counter
+			# disagreeing with the picture - which is exactly how it was read once already.
+			if OS.get_environment("SWEEP_SHOT") == "1":
 				img.save_png("/tmp/al/anime-life/sw_%s_%s.png" % [kind, d[0]])
 		print("SWEEP ", line)
 		for q in box: q.queue_free()
