@@ -140,6 +140,15 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
 	add_child(o); room_lights.append([o, o.light_energy])   # after every per-kind change, so the base energy is the final one
+	# THE LAMP HAS A SHAPE. A bare omni in a beige box lights the ceiling evenly and the room reads as a blockout: the
+	# brightest thing in the frame is a flat rectangle of ceiling with no falloff and the corners are as bright as the
+	# middle. Three things, all cheap and all identical on every tier because none of them is a light: a warm emissive
+	# fixture at the light, a soft radial pool on the ceiling that fades to nothing before the walls, and a warmer room
+	# light so the pool is what lights the middle of the room.
+	_ceiling_pool(hx, hz, float(spec.get("light_y", 3.4)) - 0.42, o.position)
+	o.light_color = Color(1.0, 0.90, 0.76)
+	o.light_energy = maxf(o.light_energy, 0.75) * 1.15
+	o.omni_attenuation = 1.25
 	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
 	o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
 	var vp := get_viewport()
@@ -207,6 +216,127 @@ func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array
 	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.30, 0.28, 0.26); mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 	return mi
+
+# A radial pool under the ceiling and a warm fixture at the lamp. One generated texture shared by every room, two draws.
+# Unshaded and alpha-blended, so it costs no lighting work and looks the same at Economy as at Ultra.
+var _pool_tex: GradientTexture2D = null
+
+func _pool_texture() -> GradientTexture2D:
+	if _pool_tex != null: return _pool_tex
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.72])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.95), Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g; t.width = 128; t.height = 128
+	t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5)
+	_pool_tex = t
+	return t
+
+# THE FLOOR IS THE LARGEST SURFACE IN THE FRAME. Her floor slab is one flat colour, so the room reads as a blockout no
+# matter what the light does. This lays a grain over it: a generated texture, one draw, shaded so it takes the room light
+# like the floor does, at 30% opacity so her own tone still shows through. Boards run along x, seams every 0.62 m, fine
+# noise along the grain, and a slight darkening toward the wall so the junction is not a hard line.
+var _grain_tex: ImageTexture = null
+
+func _grain_texture() -> ImageTexture:
+	if _grain_tex != null: return _grain_tex
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var seams := 2
+	for y in n:
+		var board := y * seams / n
+		var seam := (y % (n / seams)) < 3
+		for x in n:
+			var h := float(((x * 73856093) ^ (y * 19349663) ^ (board * 83492791)) & 0xFFFF) / 65535.0
+			var v := 0.80 + (h - 0.5) * 0.07
+			var a := 0.26
+			if seam:
+				v = 0.62; a = 0.38
+			img.set_pixel(x, y, Color(v, v * 0.98, v * 0.95, a))
+	_grain_tex = ImageTexture.create_from_image(img)
+	return _grain_tex
+
+# THE JUNCTION IS WHERE A ROOM GIVES ITSELF AWAY. A hard seam where the wall meets the floor, and again where it meets
+# the ceiling, reads as three separate boxes stacked rather than one room. This lays a soft darkening band along both:
+# vertex colours only, one merged mesh for every wall in the room, so it is one draw and no texture. It is the cheapest
+# honest substitute for the ambient occlusion GL Compatibility cannot do.
+func _junctions(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var band := 0.34
+	var dark := Color(0.05, 0.04, 0.035, 0.55)
+	var clear := Color(0.05, 0.04, 0.035, 0.0)
+	# each wall: x0,z0 -> x1,z1 in plan, drawn twice (floor band and ceiling band)
+	var walls := [
+		[Vector2(x0, z0), Vector2(x1, z0)],
+		[Vector2(x0, z1), Vector2(x1, z1)],
+		[Vector2(x0, z0), Vector2(x0, z1)],
+		[Vector2(x1, z0), Vector2(x1, z1)],
+	]
+	for w in walls:
+		var a: Vector2 = w[0]; var b: Vector2 = w[1]
+		for up in [true, false]:
+			var ya: float = y0 + 0.004 if up else y1 - band
+			var yb: float = y0 + band if up else y1 - 0.004
+			var ca: Color = dark if up else clear
+			var cb: Color = clear if up else dark
+			var p0 := Vector3(a.x, ya, a.y); var p1 := Vector3(b.x, ya, b.y)
+			var p2 := Vector3(b.x, yb, b.y); var p3 := Vector3(a.x, yb, a.y)
+			for v in [[p0, ca], [p1, ca], [p2, cb], [p0, ca], [p2, cb], [p3, cb]]:
+				st.set_color(v[1]); st.add_vertex(v[0])
+	var mi := MeshInstance3D.new(); mi.name = "Junctions"; mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _floor_grain(hx: float, hz: float, y: float) -> void:
+	var q := MeshInstance3D.new(); q.name = "FloorGrain"
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 2.0, maxf(hz, 1.0) * 2.0); q.mesh = pm
+	# PlaneMesh is already flat with its face up; rotating it stands it on end, which put a wall of grain across the frame.
+	q.rotation = Vector3.ZERO
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _grain_texture()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 1.0; m.metallic = 0.0
+	m.uv1_scale = Vector3(maxf(hz, 1.0) * 0.8, maxf(hx, 1.0) * 0.8, 1.0)   # boards run away from the door, not across the room
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0.0, y + 0.003, 0.0)
+	add_child(q)
+
+func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
+	var q := MeshInstance3D.new(); q.name = "CeilingPool"
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 2.0, maxf(hz, 1.0) * 2.0); q.mesh = pm
+	# PlaneMesh is already flat: rotating it stood the pool on end, which the AABB caught (y span 4.5 m, z span 0).
+	q.rotation = Vector3.ZERO
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _pool_texture()
+	m.albedo_color = Color(1.0, 0.82, 0.58)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0.0, y, 0.0)
+	add_child(q)
+	var f := MeshInstance3D.new(); f.name = "LampFixture"
+	var cm := CylinderMesh.new(); cm.top_radius = 0.24; cm.bottom_radius = 0.24; cm.height = 0.035; cm.radial_segments = 16
+	f.mesh = cm
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.92, 0.78)
+	fm.emission_enabled = true; fm.emission = Color(1.0, 0.90, 0.74); fm.emission_energy_multiplier = 1.6
+	f.material_override = fm
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.position = Vector3(at.x, y + 0.02, at.z)
+	add_child(f)
 
 func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -801,12 +931,37 @@ func _raw_build(spec: Dictionary) -> bool:
 	for w in runs:
 		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
 			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+	# THE INNER FACES COME FROM HER WALL BOXES, NOT FROM THE SPEC. A band placed at the nominal half sizes sat inside her
+	# walls and never showed in a frame. Every wall in her set is a tall thin box; its face toward the middle of the room is
+	# the surface the player sees, so that is where the junction bands go.
+	var fx := [-hx, hx, -hz, hz]
+	for b in spec.get("boxes", []):
+		var bc: Array = b.center; var bs: Array = b.size
+		if float(bs[1]) < 1.5: continue
+		var cx: float = float(bc[0]); var cz: float = float(bc[2])
+		if float(bs[0]) < 0.2 and float(bs[2]) > 0.5:      # wall running along z, thin in x
+			var xi: float = cx + (float(bs[0]) * 0.5 if cx < 0.0 else -float(bs[0]) * 0.5)
+			if xi < 0.0: fx[0] = maxf(fx[0], xi)
+			else: fx[1] = minf(fx[1], xi)
+		elif float(bs[2]) < 0.2 and float(bs[0]) > 0.5:    # wall running along x, thin in z
+			var zi: float = cz + (float(bs[2]) * 0.5 if cz < 0.0 else -float(bs[2]) * 0.5)
+			if zi < 0.0: fx[2] = maxf(fx[2], zi)
+			else: fx[3] = minf(fx[3], zi)
+	print("JUNCTION faces x[%.2f..%.2f] z[%.2f..%.2f] (nominal +/-%.2f, +/-%.2f)" % [fx[0], fx[1], fx[2], fx[3], hx, hz])
 	# a light per storey: one omni for a two-storey room leaves the top floor black
-	for ly in levels:
-		var o := OmniLight3D.new(); o.position = Vector3(0, float(ly) + 1.6, 0)
+	for li in range(levels.size()):
+		var ly: float = float(levels[li])
+		var o := OmniLight3D.new(); o.position = Vector3(0, ly + 1.6, 0)
 		o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 2.2
 		o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
+		o.light_color = Color(1.0, 0.90, 0.76)
 		add_child(o); room_lights.append([o, o.light_energy])
+		# the lamp gets a shape: a pool on the ceiling of this storey (the slab above it) and a warm fixture at the light.
+		# Her rooms are slabs stacked, so the ceiling of the ground storey is the next level's underside.
+		var cy: float = (float(levels[li + 1]) - 0.06) if li + 1 < levels.size() else ly + 2.6
+		_ceiling_pool(hx, hz, cy, Vector3(0.0, cy, 0.0))
+		if li == 0: _floor_grain(hx, hz, ly)
+		_junctions(fx[0], fx[1], fx[2], fx[3], ly, cy)
 	var sp: Array = spec.get("spawn", [])
 	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
 	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no
