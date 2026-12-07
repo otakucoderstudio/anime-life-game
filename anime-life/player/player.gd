@@ -108,7 +108,7 @@ func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3 * K; cap.height = 1.7 * K
 	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs); _cs = cs
 	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
-	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
+	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 8; safe_margin = 0.008
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 # Switch views. Creates the body the first time it is needed, and refuses (staying in first person) if the body
