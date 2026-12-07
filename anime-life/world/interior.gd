@@ -767,6 +767,12 @@ func _raw_build(spec: Dictionary) -> bool:
 			push_warning("raw room %s: shell %s is missing, not building half a room" % [String(spec.get("kind", "?")), shell_glb])
 			return false
 		var outer: Node3D = (load(shell_glb) as PackedScene).instantiate(); add_child(outer); outer_shell = outer
+		# THE SHELL'S WALLS NEED COLLISION. A GLB is meshes, not bodies: without this the room is closed to the eye and open
+		# to the capsule, so the player walks out through a wall he can see. One trimesh per shell mesh, and at these counts
+		# (a few thousand triangles a house) it is nothing on a phone. Her box sets stay authoritative where she authored
+		# them: stairs, guards, rails.
+		for mi in outer.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).create_trimesh_collision()
 	_bb = _bounds(inst, inst)
 	var levels: Array = spec.get("levels_slab_top_y", [])
 	var runs: Array = spec.get("walk_surfaces", [])
