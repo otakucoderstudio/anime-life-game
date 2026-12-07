@@ -1,0 +1,770 @@
+{
+ "et_house_5_int": {
+  "room": null,
+  "note": "v6 mesh-derived (int). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). furniture merged to budget | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged | v2.3: levels_slab_top_y carries the slab tops [0.2, 3.38, 6.38]; level on all 30 boxes and 2 run(s); walk_surfaces ends on the slab top (1 row(s) adjusted); box id, centre and size unchanged from v2.1 | v2.4: walk_surfaces re-cut to the stair axis (x 2.36225 centre, 0.8677 wide, z footprint 4.4259, slopes 35.182, 34.131); boxes untouched, walk rows only | v2.5: ground surface 0.260 (finish floor) in the four interior files, 0.200 kept in the four exteriors; level rule states the lowest surface as default; 0 box level flips | v2.6: 2 walk row(s) re-ended at the landing front face; boxes, levels and stairs_runs untouched | v2.7: 5 guard boxes added (outer stair guard 3, landing-side return 1, front rail line 1); the 30 pre-existing boxes, levels, walk rows and stairs_runs untouched | v2.7: 3 more boxes for the guard on the internal run's open left side (8 added in this file in total) | v2.7: walk row fields restated to the mesh (14 treads + landing as the 15th riser); geometry, boxes and levels untouched | v2.9: every walk row restated to the standing surface (first riser, nosing ramp at riser-over-pitch, last tread flat, last riser); boxes, levels, stairs_runs and kit assignments untouched | v2.9.1: the stairs_runs ramp marked superseded, superseded_by and status; no coordinate or slope edited | v2.9.3: the chest moved to the south wall, south-east corner (plinth centre 2.15895, 0.5100, 2.97715) and turned 90 deg so its long axis runs along the wall; the six rough chest boxes et_house_5_int_b18,et_house_5_int_b20,et_house_5_int_b21,et_house_5_int_b23,et_house_5_int_b24,et_house_5_int_b27 replaced by two exact ones (et_house_5_int_b38, et_house_5_int_b39) matching the mesh tiers to the millimetre; 38 boxes -> 34 | v2.9.3: b11 (the stair-foot box) overshot the inner wall face by 0.0099 and so laid a 1 cm lip across the west 0.1939 of the door opening at sill height; its z trimmed from -2.2767..0.0735 to -2.2668..0.0735 so the opening is clear to the wall face",
+  "levels_slab_top_y": [
+   0.26,
+   3.38,
+   6.38
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     1.7163,
+     0.23,
+     -1.6793
+    ],
+    "top": [
+     2.5069,
+     3.26,
+     -5.8507
+    ],
+    "width": 1.157,
+    "slope_deg": 36.0,
+    "steps": 34,
+    "level": 0,
+    "superseded": true,
+    "superseded_by": "et_house_5_int_walk0",
+    "status": "do not build collision from this entry",
+    "superseded_note": "v2.1 pre-bake provenance: coordinates are pre-bake and slope_deg is pre-bake. Its slope carries the same one-riser error the walk rows had (36.0 external, 34.9 internal against riser-over-pitch 35.302 and 34.249). Kept for history, not edited. Read et_house_5_int_walk0 instead."
+   },
+   {
+    "kind": "ramp",
+    "bottom": [
+     2.2176,
+     3.58,
+     2.5704
+    ],
+    "top": [
+     2.5069,
+     6.38,
+     -1.4443
+    ],
+    "width": 0.5785,
+    "slope_deg": 34.9,
+    "steps": 32,
+    "level": 1,
+    "superseded": true,
+    "superseded_by": "et_house_5_int_walk1",
+    "status": "do not build collision from this entry",
+    "superseded_note": "v2.1 pre-bake provenance: coordinates are pre-bake and slope_deg is pre-bake. Its slope carries the same one-riser error the walk rows had (36.0 external, 34.9 internal against riser-over-pitch 35.302 and 34.249). Kept for history, not edited. Read et_house_5_int_walk1 instead."
+   }
+  ],
+  "boxes": [
+   {
+    "id": "et_house_5_int_b0",
+    "center": [
+     -2.6698,
+     0.55,
+     2.9963
+    ],
+    "size": [
+     0.3481,
+     0.6,
+     0.6365
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b1",
+    "center": [
+     -2.6698,
+     2.15,
+     3.1432
+    ],
+    "size": [
+     0.3481,
+     0.7,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b2",
+    "center": [
+     -1.2775,
+     0.685,
+     -0.6267
+    ],
+    "size": [
+     0.241,
+     0.85,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b3",
+    "center": [
+     -0.5062,
+     0.485,
+     -0.6267
+    ],
+    "size": [
+     0.1157,
+     0.45,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b4",
+    "center": [
+     0.5737,
+     0.61,
+     -0.6512
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.3917
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b5",
+    "center": [
+     0.5737,
+     0.61,
+     2.9963
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.6365
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b6",
+    "center": [
+     0.5737,
+     1.51,
+     3.0208
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.5875
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b7",
+    "center": [
+     1.4656,
+     1.06,
+     3.0208
+    ],
+    "size": [
+     0.4242,
+     1.6,
+     0.5875
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b8",
+    "center": [
+     1.4656,
+     3.71,
+     -0.847
+    ],
+    "size": [
+     0.4242,
+     0.7,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b9",
+    "center": [
+     1.4656,
+     3.71,
+     2.9963
+    ],
+    "size": [
+     0.4242,
+     0.7,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b10",
+    "center": [
+     1.4656,
+     4.71,
+     2.9963
+    ],
+    "size": [
+     0.4242,
+     1.2,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b11",
+    "center": [
+     1.9274,
+     0.475,
+     -1.09665
+    ],
+    "size": [
+     0.4416,
+     0.55,
+     2.3402
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b12",
+    "center": [
+     1.9274,
+     2.925,
+     -5.459
+    ],
+    "size": [
+     0.4416,
+     0.55,
+     1.175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b13",
+    "center": [
+     1.9274,
+     3.85,
+     -6.022
+    ],
+    "size": [
+     0.4416,
+     0.9,
+     0.2448
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b14",
+    "center": [
+     1.9274,
+     3.65,
+     -0.1714
+    ],
+    "size": [
+     0.4416,
+     0.5,
+     0.4896
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b15",
+    "center": [
+     1.9274,
+     6.85,
+     -1.6157
+    ],
+    "size": [
+     0.4416,
+     0.9,
+     0.2448
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b16",
+    "center": [
+     1.9274,
+     6.75,
+     0.4162
+    ],
+    "size": [
+     0.4416,
+     0.7,
+     0.3917
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b17",
+    "center": [
+     1.9274,
+     6.65,
+     1.1016
+    ],
+    "size": [
+     0.4416,
+     0.5,
+     0.4896
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b19",
+    "center": [
+     2.2996,
+     3.585,
+     -0.8568
+    ],
+    "size": [
+     0.3182,
+     0.45,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b22",
+    "center": [
+     2.6756,
+     4.45,
+     2.9865
+    ],
+    "size": [
+     0.3375,
+     1.7,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b25",
+    "center": [
+     -1.7114,
+     3.735,
+     -0.9058
+    ],
+    "size": [
+     1.6873,
+     0.75,
+     0.3133
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b26",
+    "center": [
+     2.3623,
+     5.86,
+     -0.9058
+    ],
+    "size": [
+     0.8678,
+     0.6,
+     0.3133
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b28",
+    "center": [
+     1.9284,
+     4.11,
+     -0.0147
+    ],
+    "size": [
+     0.4821,
+     0.6,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b29",
+    "center": [
+     2.3623,
+     5.26,
+     -0.0147
+    ],
+    "size": [
+     0.8678,
+     0.6,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b30",
+    "center": [
+     2.7768,
+     1.4129,
+     -2.3152
+    ],
+    "size": [
+     0.0386,
+     1.8898,
+     1.3696
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b31",
+    "center": [
+     2.7768,
+     2.3245,
+     -3.7
+    ],
+    "size": [
+     0.0386,
+     2.049,
+     1.4
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b32",
+    "center": [
+     2.7768,
+     3.32,
+     -5.0715
+    ],
+    "size": [
+     0.0386,
+     1.96,
+     1.343
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b33",
+    "center": [
+     2.7768,
+     3.84,
+     -5.8997
+    ],
+    "size": [
+     0.0386,
+     0.92,
+     0.3133
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b34",
+    "center": [
+     -0.0241,
+     3.84,
+     -6.0367
+    ],
+    "size": [
+     5.6405,
+     0.92,
+     0.0391
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b35",
+    "center": [
+     1.9477,
+     4.4066,
+     2.0873
+    ],
+    "size": [
+     0.0386,
+     2.0533,
+     1.3774
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b36",
+    "center": [
+     1.9477,
+     5.3734,
+     0.7099
+    ],
+    "size": [
+     0.0386,
+     1.9867,
+     1.3774
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b37",
+    "center": [
+     1.9477,
+     6.3333,
+     -0.6577
+    ],
+    "size": [
+     0.0386,
+     1.9067,
+     1.3578
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b38",
+    "center": [
+     2.15895,
+     0.51,
+     2.97715
+    ],
+    "size": [
+     1.3709,
+     0.5,
+     0.6749
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b39",
+    "center": [
+     2.15895,
+     1.085,
+     3.02535
+    ],
+    "size": [
+     1.0771,
+     0.65,
+     0.4821
+    ],
+    "level": 0
+   }
+  ],
+  "walk_surfaces": [
+   {
+    "id": "et_house_5_int_walk0",
+    "kind": "ramp",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     2.36225,
+     0.468,
+     -1.6304
+    ],
+    "top": [
+     2.36225,
+     3.172,
+     -5.4492
+    ],
+    "width": 0.8677,
+    "slope_deg": 35.301,
+    "steps": 14,
+    "axis": "z",
+    "slope_basis": "nosing line, first tread top to last tread top",
+    "derived_from": "mesh",
+    "v21_row": {
+     "bottom": [
+      1.7163,
+      0.23,
+      -1.6793
+     ],
+     "top": [
+      2.5069,
+      3.26,
+      -5.8507
+     ],
+     "width": 1.157,
+     "slope_deg": 36.0,
+     "steps": 34
+    },
+    "dz": 3.8188,
+    "rise": 2.704,
+    "run_length": 4.6792,
+    "landing_front_face_z": -5.743,
+    "top_edge_prior_v25": -6.0563,
+    "risers": 15,
+    "riser_y": 0.208,
+    "pitches": 14,
+    "pitch_z": 0.29375,
+    "last_pitch_z": 0.2938,
+    "tread_tops_y": [
+     0.468,
+     0.676,
+     0.884,
+     1.092,
+     1.3,
+     1.508,
+     1.716,
+     1.924,
+     2.132,
+     2.34,
+     2.548,
+     2.756,
+     2.964,
+     3.172
+    ],
+    "nosing_front_z": [
+     -1.6304,
+     -1.9241,
+     -2.2179,
+     -2.5116,
+     -2.8054,
+     -3.0991,
+     -3.3929,
+     -3.6867,
+     -3.9804,
+     -4.2742,
+     -4.5679,
+     -4.8617,
+     -5.1554,
+     -5.4492
+    ],
+    "dz_basis": "13 pitches of 0.29375 from the first nosing z -1.6304 to the last nosing z -5.4492; the last tread adds one more pitch to the landing front face at -5.7429",
+    "steps_basis": "14 treads; the landing block is the fifteenth riser, 3.1720 to 3.3800 at z -5.4492 to -5.7429",
+    "surface": [
+     {
+      "kind": "riser",
+      "z": -1.6304,
+      "y_from": 0.26,
+      "y_to": 0.468,
+      "height": 0.208
+     },
+     {
+      "kind": "ramp",
+      "z_from": -1.6304,
+      "y_from": 0.468,
+      "z_to": -5.4492,
+      "y_to": 3.172,
+      "slope_deg": 35.301,
+      "plan_run": 3.8188,
+      "rise": 2.704
+     },
+     {
+      "kind": "tread",
+      "y": 3.172,
+      "z_from": -5.4492,
+      "z_to": -5.7429,
+      "depth": 0.2937
+     },
+     {
+      "kind": "riser",
+      "z": -5.7429,
+      "y_from": 3.172,
+      "y_to": 3.38,
+      "height": 0.208
+     }
+    ]
+   },
+   {
+    "id": "et_house_5_int_walk1",
+    "kind": "ramp",
+    "walkable": true,
+    "level": 1,
+    "run": 1,
+    "bottom": [
+     2.36225,
+     3.58,
+     2.776
+    ],
+    "top": [
+     2.36225,
+     6.18,
+     -1.0428
+    ],
+    "width": 0.8677,
+    "slope_deg": 34.249,
+    "steps": 14,
+    "axis": "z",
+    "slope_basis": "nosing line, first tread top to last tread top",
+    "derived_from": "mesh",
+    "v21_row": {
+     "bottom": [
+      2.2176,
+      3.58,
+      2.5704
+     ],
+     "top": [
+      2.5069,
+      6.38,
+      -1.4443
+     ],
+     "width": 0.5785,
+     "slope_deg": 34.9,
+     "steps": 32
+    },
+    "dz": 3.8188,
+    "rise": 2.6,
+    "run_length": 4.6199,
+    "landing_front_face_z": -1.3366,
+    "top_edge_prior_v25": -1.6499,
+    "risers": 15,
+    "riser_y": 0.2,
+    "pitches": 14,
+    "pitch_z": 0.29375,
+    "last_pitch_z": 0.2938,
+    "tread_tops_y": [
+     3.58,
+     3.78,
+     3.98,
+     4.18,
+     4.38,
+     4.58,
+     4.78,
+     4.98,
+     5.18,
+     5.38,
+     5.58,
+     5.78,
+     5.98,
+     6.18
+    ],
+    "nosing_front_z": [
+     2.776,
+     2.4823,
+     2.1885,
+     1.8947,
+     1.601,
+     1.3072,
+     1.0135,
+     0.7197,
+     0.4259,
+     0.1322,
+     -0.1616,
+     -0.4553,
+     -0.7491,
+     -1.0428
+    ],
+    "dz_basis": "13 pitches of 0.29375 from the first nosing z 2.7760 to the last nosing z -1.0428; the last tread adds one more pitch to the landing front face at -1.3366",
+    "steps_basis": "14 treads; the level-2 floor edge is the fifteenth riser, 6.1800 to 6.3800 at z -1.0428 to -1.3366",
+    "surface": [
+     {
+      "kind": "riser",
+      "z": 2.776,
+      "y_from": 3.38,
+      "y_to": 3.58,
+      "height": 0.2
+     },
+     {
+      "kind": "ramp",
+      "z_from": 2.776,
+      "y_from": 3.58,
+      "z_to": -1.0428,
+      "y_to": 6.18,
+      "slope_deg": 34.249,
+      "plan_run": 3.8188,
+      "rise": 2.6
+     },
+     {
+      "kind": "tread",
+      "y": 6.18,
+      "z_from": -1.0428,
+      "z_to": -1.3366,
+      "depth": 0.2938
+     },
+     {
+      "kind": "riser",
+      "z": -1.3366,
+      "y_from": 6.18,
+      "y_to": 6.38,
+      "height": 0.2
+     }
+    ]
+   }
+  ],
+  "walk_surfaces_note": "v2.9: a ramp row is the nosing line, not the floor-to-landing diagonal. Each row now states four elements in surface[]: the riser at the foot, the ramp from the first tread top to the last tread top, the last tread flat, and the riser onto the landing. bottom/top are the ramp ends, so bottom is the first tread top, not the floor. External: riser 0.2080 at z -1.6304, ramp (z -1.6304, y 0.4680) to (z -5.4492, y 3.1720), plan run 3.8188, 35.302 deg, last tread to z -5.7429, riser to the landing 3.3800. tall_rust internal: riser 0.2000 at z 2.7760, ramp (z 2.7760, y 3.5800) to (z -1.0428, y 6.1800), plan run 3.8188, 34.250 deg, last tread to z -1.3366, riser to the floor 6.3800. The old rows ran floor to landing over 14 pitches, folding both end risers into the diagonal: 37.186 and 36.109 deg, which put the surface 0.208 below the first tread and 0.015 below the last one.",
+  "collider_version": 2.9,
+  "level_rule": "levels_slab_top_y lists the walkable surfaces per file. The lowest listed surface is the default level: a box whose bottom face sits at or below it is level 0. Above that, level = the highest listed surface at or below the box bottom face, 2 cm tolerance. Interior files carry the finish floor 0.260, not the structural slab 0.200; the four exteriors carry 0.200 because nothing stands on a finish floor in a shell.",
+  "guard_note": "v2.7: 5 boxes added for the outer stair guard, its landing-side return and the front rail line (terrace 30 balusters + the landing rail). Outer guard x 2.7575..2.7961, three boxes stepping with the pitch from the bottom nosing z -1.6304 to the top riser z -5.7430; each box spans from the tread under its low end up to the rail top at its high end, so no gap opens under the rail. Return z -5.7430..-6.0563 and the front rail line x -2.8444..2.7961 at z -6.0563..-6.0172, both y 3.3800..4.3000. No box for the inner handrail beam (post0..post4) by request. Rail top follows the nosings at +0.900 centreline, +0.020 half section.",
+  "internal_guard_note": "v2.7: 3 boxes added for the guard on the open left side of tall_rust's internal run, x 1.9284..1.9670, stepping with its nosings from the foot z 2.7760 to the landing front face z -1.3366. Each box runs from the tread top under its low end to the rail top over its high end, so no gap opens under the rail. Level 1, the level of the internal run's own walk row. The right side of that run needs nothing: the shell's inner wall face stands at x 2.9167 for the run's whole length, 0.12 m outboard of the run edge."
+ }
+}

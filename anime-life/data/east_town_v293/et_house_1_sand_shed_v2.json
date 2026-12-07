@@ -1,0 +1,170 @@
+{
+ "et_house_1_sand_shed_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 21->8 (file budget 12) | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged | v2.3: levels_slab_top_y carries the slab tops [0.2]; level on all 8 boxes and 0 run(s); walk_surfaces ends on the slab top (0 row(s) adjusted); box id, centre and size unchanged from v2.1 | v2.4: walk_surfaces re-cut to the stair axis (x 2.36225 centre, 0.8677 wide, z footprint 4.4259, slopes ); boxes untouched, walk rows only | v2.5: ground surface 0.260 (finish floor) in the four interior files, 0.200 kept in the four exteriors; level rule states the lowest surface as default; 0 box level flips | v2.6: 0 walk row(s) re-ended at the landing front face; boxes, levels and stairs_runs untouched | v2.9.3: the north wall re-cut to the mesh - b2 and b3 removed (they sat inside the door opening, so the door was a wall in collision from v2.1 until now), b8 west segment, b9 door header, b10 stair header, b11 east pier, b12 the entry apron; the stair opening x 1.9284..2.7961 y 0.26..2.92 is passable in collision as it is in the mesh; 8 boxes -> 11 (budget 12)",
+  "levels_slab_top_y": [
+   0.2
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_1_sand_shed_v2_b0",
+    "center": [
+     -2.8926,
+     1.875,
+     -0.9449
+    ],
+    "size": [
+     0.3085,
+     1.25,
+     3.1334
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b1",
+    "center": [
+     -2.8926,
+     3.5,
+     -0.9449
+    ],
+    "size": [
+     0.3085,
+     1.8,
+     3.1334
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b4",
+    "center": [
+     2.8926,
+     2.225,
+     0.5288
+    ],
+    "size": [
+     0.511,
+     1.9,
+     0.1958
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b5",
+    "center": [
+     2.8926,
+     4.25,
+     0.5288
+    ],
+    "size": [
+     0.511,
+     1.85,
+     0.1958
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b6",
+    "center": [
+     0.0241,
+     2.4,
+     3.3635
+    ],
+    "size": [
+     0.1446,
+     1.55,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b7",
+    "center": [
+     0.0241,
+     3.95,
+     3.3635
+    ],
+    "size": [
+     0.1446,
+     1.45,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b8",
+    "center": [
+     -0.9642,
+     3.2,
+     -2.3403
+    ],
+    "size": [
+     4.0496,
+     6.0,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b9",
+    "center": [
+     1.4945,
+     4.2,
+     -2.3403
+    ],
+    "size": [
+     0.8678,
+     4.0,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b10",
+    "center": [
+     2.3622,
+     4.56,
+     -2.3403
+    ],
+    "size": [
+     0.8677,
+     3.28,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b11",
+    "center": [
+     2.8925,
+     3.2,
+     -2.3403
+    ],
+    "size": [
+     0.1929,
+     6.0,
+     0.1469
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_1_sand_shed_v2_b12",
+    "center": [
+     1.5427,
+     0.2,
+     -3.0502
+    ],
+    "size": [
+     1.6392,
+     0.08,
+     1.273
+    ],
+    "level": 0
+   }
+  ],
+  "walk_surfaces": [],
+  "walk_surfaces_note": "v2.6: a ramp row ends at the landing block front face, not at the landing outer edge. Past the front face the surface is under the landing block and 0.221 m below the floor it lands on, which stalls a capsule short of the top step. External runs: footprint z -1.6304 to -5.7430, dz 4.1126, rise 3.120, slope 37.186. tall_rust's internal run: footprint z 2.7760 to -1.3366, dz 4.1126, rise 3.000, slope 36.109. Centre, width, levels and steps unchanged from v2.4/v2.5.",
+  "collider_version": "2.6",
+  "level_rule": "levels_slab_top_y lists the walkable surfaces per file. The lowest listed surface is the default level: a box whose bottom face sits at or below it is level 0. Above that, level = the highest listed surface at or below the box bottom face, 2 cm tolerance. Interior files carry the finish floor 0.260, not the structural slab 0.200; the four exteriors carry 0.200 because nothing stands on a finish floor in a shell."
+ }
+}

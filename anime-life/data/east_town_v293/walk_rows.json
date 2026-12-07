@@ -1,0 +1,309 @@
+{
+  "et_house_1_int.json": {
+    "sha256": "2f863510377d9977de24d1f75e5064d894186b4b0ea28f0a3cf965520d099f6d",
+    "rows": [
+      {
+        "id": "et_house_1_int_walk0",
+        "old": {
+          "bottom": [
+            2.36225,
+            0.26,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.38,
+            -5.743
+          ],
+          "slope_deg": 37.186,
+          "rise": 3.12,
+          "dz": 4.1126,
+          "run_length": 5.1622
+        },
+        "new": {
+          "bottom": [
+            2.36225,
+            0.468,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.172,
+            -5.4492
+          ],
+          "slope_deg": 35.301,
+          "rise": 2.704,
+          "dz": 3.8188,
+          "run_length": 4.6792,
+          "surface": [
+            {
+              "kind": "riser",
+              "z": -1.6304,
+              "y_from": 0.26,
+              "y_to": 0.468,
+              "height": 0.208
+            },
+            {
+              "kind": "ramp",
+              "z_from": -1.6304,
+              "y_from": 0.468,
+              "z_to": -5.4492,
+              "y_to": 3.172,
+              "slope_deg": 35.301,
+              "plan_run": 3.8188,
+              "rise": 2.704
+            },
+            {
+              "kind": "tread",
+              "y": 3.172,
+              "z_from": -5.4492,
+              "z_to": -5.7429,
+              "depth": 0.2937
+            },
+            {
+              "kind": "riser",
+              "z": -5.7429,
+              "y_from": 3.172,
+              "y_to": 3.38,
+              "height": 0.208
+            }
+          ]
+        },
+        "treads": 14,
+        "risers": 15,
+        "riser_y": 0.208,
+        "pitch_z": 0.29375,
+        "implied_slope_deg": 35.302
+      }
+    ]
+  },
+  "et_house_2_int.json": {
+    "sha256": "78b3878b60841ca01ff65a33874f93ba721e4cd7cc3c04222f301f60fa05def7",
+    "rows": [
+      {
+        "id": "et_house_2_int_walk0",
+        "old": {
+          "bottom": [
+            2.36225,
+            0.26,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.38,
+            -5.743
+          ],
+          "slope_deg": 37.186,
+          "rise": 3.12,
+          "dz": 4.1126,
+          "run_length": 5.1622
+        },
+        "new": {
+          "bottom": [
+            2.36225,
+            0.468,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.172,
+            -5.4492
+          ],
+          "slope_deg": 35.301,
+          "rise": 2.704,
+          "dz": 3.8188,
+          "run_length": 4.6792,
+          "surface": [
+            {
+              "kind": "riser",
+              "z": -1.6304,
+              "y_from": 0.26,
+              "y_to": 0.468,
+              "height": 0.208
+            },
+            {
+              "kind": "ramp",
+              "z_from": -1.6304,
+              "y_from": 0.468,
+              "z_to": -5.4492,
+              "y_to": 3.172,
+              "slope_deg": 35.301,
+              "plan_run": 3.8188,
+              "rise": 2.704
+            },
+            {
+              "kind": "tread",
+              "y": 3.172,
+              "z_from": -5.4492,
+              "z_to": -5.7429,
+              "depth": 0.2937
+            },
+            {
+              "kind": "riser",
+              "z": -5.7429,
+              "y_from": 3.172,
+              "y_to": 3.38,
+              "height": 0.208
+            }
+          ]
+        },
+        "treads": 14,
+        "risers": 15,
+        "riser_y": 0.208,
+        "pitch_z": 0.29375,
+        "implied_slope_deg": 35.302
+      }
+    ]
+  },
+  "et_house_5_int.json": {
+    "sha256": "ebef526e8ea36037fb74726677d5ed7140e399f4cd6cd380955d14ad1c4c1137",
+    "rows": [
+      {
+        "id": "et_house_5_int_walk0",
+        "old": {
+          "bottom": [
+            2.36225,
+            0.26,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.38,
+            -5.743
+          ],
+          "slope_deg": 37.186,
+          "rise": 3.12,
+          "dz": 4.1126,
+          "run_length": 5.1622
+        },
+        "new": {
+          "bottom": [
+            2.36225,
+            0.468,
+            -1.6304
+          ],
+          "top": [
+            2.36225,
+            3.172,
+            -5.4492
+          ],
+          "slope_deg": 35.301,
+          "rise": 2.704,
+          "dz": 3.8188,
+          "run_length": 4.6792,
+          "surface": [
+            {
+              "kind": "riser",
+              "z": -1.6304,
+              "y_from": 0.26,
+              "y_to": 0.468,
+              "height": 0.208
+            },
+            {
+              "kind": "ramp",
+              "z_from": -1.6304,
+              "y_from": 0.468,
+              "z_to": -5.4492,
+              "y_to": 3.172,
+              "slope_deg": 35.301,
+              "plan_run": 3.8188,
+              "rise": 2.704
+            },
+            {
+              "kind": "tread",
+              "y": 3.172,
+              "z_from": -5.4492,
+              "z_to": -5.7429,
+              "depth": 0.2937
+            },
+            {
+              "kind": "riser",
+              "z": -5.7429,
+              "y_from": 3.172,
+              "y_to": 3.38,
+              "height": 0.208
+            }
+          ]
+        },
+        "treads": 14,
+        "risers": 15,
+        "riser_y": 0.208,
+        "pitch_z": 0.29375,
+        "implied_slope_deg": 35.302
+      },
+      {
+        "id": "et_house_5_int_walk1",
+        "old": {
+          "bottom": [
+            2.36225,
+            3.38,
+            2.776
+          ],
+          "top": [
+            2.36225,
+            6.38,
+            -1.3366
+          ],
+          "slope_deg": 36.109,
+          "rise": 3.0,
+          "dz": 4.1126,
+          "run_length": 5.0905
+        },
+        "new": {
+          "bottom": [
+            2.36225,
+            3.58,
+            2.776
+          ],
+          "top": [
+            2.36225,
+            6.18,
+            -1.0428
+          ],
+          "slope_deg": 34.249,
+          "rise": 2.6,
+          "dz": 3.8188,
+          "run_length": 4.6199,
+          "surface": [
+            {
+              "kind": "riser",
+              "z": 2.776,
+              "y_from": 3.38,
+              "y_to": 3.58,
+              "height": 0.2
+            },
+            {
+              "kind": "ramp",
+              "z_from": 2.776,
+              "y_from": 3.58,
+              "z_to": -1.0428,
+              "y_to": 6.18,
+              "slope_deg": 34.249,
+              "plan_run": 3.8188,
+              "rise": 2.6
+            },
+            {
+              "kind": "tread",
+              "y": 6.18,
+              "z_from": -1.0428,
+              "z_to": -1.3366,
+              "depth": 0.2938
+            },
+            {
+              "kind": "riser",
+              "z": -1.3366,
+              "y_from": 6.18,
+              "y_to": 6.38,
+              "height": 0.2
+            }
+          ]
+        },
+        "treads": 14,
+        "risers": 15,
+        "riser_y": 0.2,
+        "pitch_z": 0.29375,
+        "implied_slope_deg": 34.249
+      }
+    ]
+  }
+}
