@@ -419,6 +419,11 @@ func _lots() -> void:
 		if l.kind == "numbered" or l.kind == "school":
 			_place_model(holder, l)
 		else:
+			# A GENERATED BLOCK GETS A SHELL, NOT A MASSING BOX. The box is what the shell replaces, so a lot that will carry
+			# one is set aside here and the installer places it after the loop, when every lot has its height class.
+			if l.kind == "generated" and SHELLS_ON:
+				shell_lots.append(l)
+				continue
 			var ck := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
 			if not cells.has(ck):
 				var nst := SurfaceTool.new(); nst.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck] = nst
@@ -427,6 +432,7 @@ func _lots() -> void:
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	_install_shells(holder)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	for ck in cells:
@@ -437,6 +443,26 @@ func _lots() -> void:
 	apply_quality()
 
 # distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
+# SHELL INSTALLATION. Hotaru designs the shells; world/shells.gd puts them on the blocks, gives each block its door trigger
+# and its interior layout from the height class. With no GLB delivered yet every block gets a stand-in through the same path,
+# so her first asset is a file drop. SHELLS_ON false puts the massing boxes back.
+const SHELLS_ON := true
+var shell_lots: Array = []
+var shell_doors: Array = []
+var shell_specs: Dictionary = {}
+func _install_shells(holder: Node3D) -> void:
+	if not SHELLS_ON or shell_lots.is_empty(): return
+	var inst: Node = load("res://world/shells.gd").new()
+	inst.name = "ShellInstaller"
+	add_child(inst)
+	inst.plan_lots(shell_lots)
+	for e in inst.plan:
+		inst.place(holder, e)
+		shell_doors.append(inst.door_for(e))
+		var sp: Dictionary = inst.spec_for(e)
+		shell_specs[String(sp.kind)] = sp
+	print("SHELLS installed=%d stand_in=%d of %d blocks" % [inst.installed, inst.stand_ins, inst.plan.size()])
+
 var far_nodes: Array = []
 func apply_quality() -> void:
 	var d: float = float(Quality.cfg().draw_dist)

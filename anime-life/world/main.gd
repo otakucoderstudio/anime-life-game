@@ -154,6 +154,9 @@ func _ready():
 		var rp := dp + fdir * 1.9
 		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
 		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
+	# shell blocks: the installer reports a door trigger per block and one interior spec per layout class
+	for dr in district.shell_doors: doors.append(dr)
+	for kd in district.shell_specs: interior_specs[kd] = district.shell_specs[kd]
 	colliders = JSON.parse_string(FileAccess.get_file_as_string("res://docs/hotaru/colliders-v1/colliders.json"))
 	var ffs: Dictionary = ff.inf_specs(); var ffc: Dictionary = ff.inf_colliders()
 	for kd in ffs: interior_specs[kd] = ffs[kd]; colliders[kd] = ffc[kd]
