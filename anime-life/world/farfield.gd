@@ -400,7 +400,11 @@ func _et_interior(kit: int) -> void:
 		boxes.append({"id": String(b.get("id", "")), "center": b.center, "size": b.size})
 	var ws: Array = []
 	for w in d.get("walk_surfaces", []):
-		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width)})
+		# EVERY FIELD THE BUILDER NEEDS TO JUDGE A ROW. A whitelist that drops a field turns "this row is a
+		# descriptor, not a surface" into "build a surface anyway", and nothing errors.
+		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width),
+			"id": String(w.get("id", "")), "kind": String(w.get("kind", "")),
+			"walkable": bool(w.get("walkable", true)), "slope_basis": String(w.get("slope_basis", ""))})
 	var lv: Array = d.get("levels_slab_top_y", [0.0])
 	# HER OPENINGS PASS THROUGH TOO. level_openings states where the mesh leaves the floor out (house 1's stairwell).
 	# The builder cannot honour a field that never reaches it, and this whitelist is where it was being dropped.
