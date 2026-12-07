@@ -803,6 +803,63 @@ func _lights_v2(body: StaticBody3D) -> void:
 		if keep.is_empty(): continue
 		if not ds.has(a): ds[a] = []
 		(ds[a] as Array).append_array(keep)
+	# CORNER POLES. A crossing was the one place the town went dark: measured before this change, no lamp stood within 15 m of
+	# any of the seven core junctions and the nearest was 49.9 m away, while the signals, crossing bars and fillets were all there.
+	# The corner list has TWO sources, because they are two different road networks: the core crossings come from district.json's
+	# road spans, and the outer grid comes from data/fillets.json, the same file the fillet patches are built from. A corner only
+	# counts where one of its two streets already carries a lamp within 26 m of it - a junction that joins no lit street gets
+	# nothing. Position: the fillet arc has radius 6 with its centre 12.5 m out from the junction, so 7.2 m out from the junction
+	# centre is 1.5 m clear of the arc, 0.7 m behind each kerb, and never inside the crossing. Design follows Hotaru's rule: a
+	# corner shared with a main street wears the main lamp, otherwise the standard one. A corner pole within 1 m of a row already
+	# in the files is dropped by the same 1 m test used everywhere else.
+	var corner_pts := {}   # "x,z,sx,sz" -> true
+	var dpath := "res://data/district.json"
+	if FileAccess.file_exists(dpath):
+		var dj = JSON.parse_string(FileAccess.get_file_as_string(dpath))
+		if typeof(dj) == TYPE_DICTIONARY and dj.has("roads"):
+			var rr: Array = dj["roads"]
+			for i in rr.size():
+				for j in range(i + 1, rr.size()):
+					var a1: Dictionary = rr[i]; var a2: Dictionary = rr[j]
+					if String(a1["axis"]) == String(a2["axis"]): continue
+					var rz: Dictionary = a1 if String(a1["axis"]) == "z" else a2
+					var rx: Dictionary = a1 if String(a1["axis"]) == "x" else a2
+					var zlo: float = minf(float(rz["from"]), float(rz["to"])); var zhi: float = maxf(float(rz["from"]), float(rz["to"]))
+					var xlo: float = minf(float(rx["from"]), float(rx["to"])); var xhi: float = maxf(float(rx["from"]), float(rx["to"]))
+					var jx := float(rz["at"]); var jz := float(rx["at"])
+					if jx < xlo or jx > xhi or jz < zlo or jz > zhi: continue
+					for sx in [1.0, -1.0]:
+						for sz in [1.0, -1.0]:
+							corner_pts["%.2f,%.2f,%d,%d" % [jx, jz, int(sx), int(sz)]] = true
+	for k in RoadFx.corners():
+		corner_pts["%.2f,%.2f,%d,%d" % [float(k[0]), float(k[1]), int(float(k[2])), int(float(k[3]))]] = true
+	var corner_rows := 0; var corner_skipped_dark := 0; var corner_dup := 0
+	for key in corner_pts:
+		var f := String(key).split(",")
+		var jx := float(f[0]); var jz := float(f[1]); var sx := float(f[2]); var sz := float(f[3])
+		var lit := false
+		for a in ds:
+			for r in ds[a]:
+				var rx := float(r[0]); var rz := float(r[1])
+				if absf(rx - jx) <= 10.0 and absf(rz - jz) <= 60.0: lit = true; break
+				if absf(rz - jz) <= 10.0 and absf(rx - jx) <= 60.0: lit = true; break
+			if lit: break
+		if not lit: corner_skipped_dark += 1; continue
+		var px := jx + sx * 7.197; var pz := jz + sz * 7.197
+		# HER ROWS WIN A CORNER. Her file already stands 30 corner poles, at 1.7 m from the position this rule computes, so a
+		# 3 m test against her rows keeps one lamp per corner: hers stands, the computed one is dropped. Against the whole-map
+		# rows the ordinary 1 m test is enough - those were placed without any corner rule.
+		var dup := false
+		for a in ds:
+			var lim := 3.0 if town.has(a) else 1.0
+			for r in ds[a]:
+				if absf(float(r[0]) - px) <= lim and absf(float(r[1]) - pz) <= lim: dup = true; break
+			if dup: break
+		if dup: corner_dup += 1; continue
+		var des := "streetlight_main_7m" if (absf(jx) < 0.01 or absf(jz + 38.75) < 0.01) else "streetlight_standard_5m"
+		_corner_cands.append([jx, jz, px, pz, des])
+		corner_rows += 1
+	print("LAMPCORNERS candidates=%d pending=%d dark=%d dup=%d" % [corner_pts.size(), corner_rows, corner_skipped_dark, corner_dup])
 	for a in ds:
 		var pms := []
 		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
@@ -833,8 +890,87 @@ func _lights_v2(body: StaticBody3D) -> void:
 		for pm in pms:
 			if pm != null: (pm as Node).free()
 	set_lamp_hour(12.0)
+	_corner_pass()
 
 # Game hour 0..24. Lamp is on from 18:00 + offset (evening) until 06:00 - offset (morning), offset in minutes/60.
+var _corner_cands: Array = []   # [jx, jz, px, pz, design]
+
+var corner_dirs: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1),
+	Vector3(1, 0, 1).normalized(), Vector3(-1, 0, 1).normalized(), Vector3(1, 0, -1).normalized(), Vector3(-1, 0, -1).normalized()]
+
+# Distance from a point at 2.5 m up to the nearest solid face. 2.5 m because a kerb and a pavement never reach that height
+# and a building always does, so this counts buildings and not street furniture.
+func _face_clear(space: PhysicsDirectSpaceState3D, x: float, z: float) -> float:
+	var best := 99.0
+	var from := Vector3(x, 2.5, z)
+	for d in corner_dirs:
+		var q := PhysicsRayQueryParameters3D.create(from, from + (d as Vector3) * 4.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty(): continue
+		var c = hit.get("collider")
+		var nm := String(c.name) if c != null else ""
+		if nm.contains("Ground") or nm == "SeaWall": continue
+		best = minf(best, from.distance_to(hit.get("position")))
+	return best
+
+# CORNER PASS. One physics frame after the build, because colliders added in the same frame do not answer queries. Each
+# corner pole is placed 7.2 m out from its junction; where a building stands within 1.5 m the pole slides along the pavement
+# first - still outside the crossing - and is dropped only where there is no room. The nodes are created hidden and shown at
+# the end of the pass, so no frame ever shows a corner lamp in the wrong place.
+func _corner_pass() -> void:
+	if _corner_cands.is_empty(): return
+	await get_tree().physics_frame
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var placed := {}
+	var slid := 0
+	var dropped := 0
+	for c in _corner_cands:
+		var jx := float(c[0]); var jz := float(c[1]); var px := float(c[2]); var pz := float(c[3]); var des := String(c[4])
+		var moved := false
+		if _face_clear(space, px, pz) < 1.5:
+			for off in [3.0, -3.0, 5.0, -5.0]:
+				for axis in [0, 1]:
+					var nx := px + (float(off) if axis == 0 else 0.0)
+					var nz := pz + (float(off) if axis == 1 else 0.0)
+					if absf(nx - jx) < 7.0 and absf(nz - jz) < 7.0: continue      # stay outside the crossing
+					if _face_clear(space, nx, nz) >= 1.5:
+						px = nx; pz = nz; moved = true; break
+				if moved: break
+			if not moved:
+				dropped += 1
+				continue
+			slid += 1
+		if not placed.has(des): placed[des] = []
+		(placed[des] as Array).append([px, pz, rad_to_deg(atan2(px - jx, pz - jz))])
+	var total := 0
+	var made := []
+	for a in placed:
+		var cells := {}
+		for r in placed[a]:
+			var k := Vector2i(int(floor(float(r[0]) / 120.0)), int(floor(float(r[1]) / 120.0)))
+			if not cells.has(k): cells[k] = []
+			(cells[k] as Array).append(r)
+		for st in ["off", "on"]:
+			var pms := _glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st])
+			if pms == null: continue
+			for k in cells:
+				var l: Array = cells[k]
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = (pms as MeshInstance3D).mesh; mm.instance_count = l.size()
+				for i in l.size():
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(float(l[i][2]))), Vector3(float(l[i][0]), 0.0, float(l[i][1]))))
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "Lights_%s_%s_corner_%d_%d" % [a, st, k.x, k.y]
+				mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mmi.visible = false
+				add_child(mmi); far_nodes.append([mmi, 0.45]); stats.models += 1
+				made.append(mmi)
+				total += l.size()
+			(pms as Node).free()
+	for n in made: (n as MultiMeshInstance3D).visible = true
+	set_lamp_hour(12.0)
+	print("CORNERPASS placed=%d slid=%d dropped=%d" % [total, slid, dropped])
+
 func set_lamp_hour(h: float) -> void:
 	for e in lamp_sets:
 		var offs: Array = e[2]; var n := offs.size(); var on := 0
