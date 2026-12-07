@@ -283,6 +283,14 @@ const WALK_IN_V := 0.2
 const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
 const IN_AMBIENT_SCALE := 0.7                 # ... and dimmer than the world's, so the room's own lights dominate the floor
 var _out_ambient := Color(0.85, 0.88, 0.95)   # the world's ambient, put back on the way out
+# A ROOM AT NIGHT IS LIT BY ITS OWN LAMPS. Entering an interior used to pin it to one look - a 0.42 warm ambient and a 0.5
+# sun fill that never moved - so 13:00 and 23:00 were the same picture while the street outside was telling the player it
+# was dark. No new light and no new shadow map: the same room lights and the same ambient, with the sky's share following
+# the hour and the lamps taking over as it goes.
+const IN_AMBIENT_NIGHT := Color(1.0, 0.87, 0.74)   # what is left in the room at night: a warm, dim bounce, not the sky
+const IN_AMB_NIGHT := 0.30                          # ... at 30% of the daytime energy
+const IN_SUN_NIGHT := 0.10                          # the sun fill inside drops to a tenth
+const IN_SUN_DAY := 0.5                             # what enter() used to pin it at, kept as the daytime value
 var _amb_saved := false
 const FADE_T := 0.18        # seconds out, seconds back in: long enough to read as entering, short enough not to feel like a load
 
@@ -514,6 +522,17 @@ func _crossing_in(dr: Dictionary) -> bool:
 		if r.distance_to(p) > 0.01: outward = (r - p).normalized()
 	return player.input_dir().dot(-outward) > WALK_IN_V
 
+# The interior's light for the current hour. Called on entry and from daynight.apply() while the player is inside, so a room
+# changes with the clock the same way the street does. Quality's indoor ambient knob still scales the daytime level.
+func apply_interior_light() -> void:
+	if interior == null or inside_kind == "": return
+	var d: float = 1.0
+	if daynight != null and daynight.get("daylight") != null: d = clampf(float(daynight.daylight), 0.0, 1.0)
+	env.ambient_light_color = IN_AMBIENT.lerp(IN_AMBIENT_NIGHT, 1.0 - d)
+	env.ambient_light_energy = float(Quality.cfg().int_ambient) * IN_AMBIENT_SCALE * lerpf(IN_AMB_NIGHT, 1.0, d)
+	sun.light_energy = IN_SUN_DAY * lerpf(IN_SUN_NIGHT, 1.0, d)
+	if interior.has_method("set_daylight"): interior.set_daylight(d)
+
 func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
@@ -527,15 +546,13 @@ func enter(kind: String, ret: Vector3) -> void:
 	interior = it; inside_kind = kind; return_pos = ret
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
-	sun.light_energy = 0.5
 	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
 	# is why daylight whites are not yellow. Indoors there is no sky, and at 0.45 it was the strongest light on the floor:
 	# it pulled every floor texture cool, so three tan variants rendered blue and 2 counts apart. Warm it toward neutral
 	# and drop it so the room's own lights do the work, and put the world colour back on the way out, since it is the
 	# same Environment object the street is lit by.
 	if not _amb_saved: _out_ambient = env.ambient_light_color; _amb_saved = true
-	env.ambient_light_color = IN_AMBIENT
-	env.ambient_light_energy = float(Quality.cfg().int_ambient) * IN_AMBIENT_SCALE
+	apply_interior_light()
 	env.fog_enabled = false
 	player.indoor = true
 	player.teleport(it.spawn_point())
