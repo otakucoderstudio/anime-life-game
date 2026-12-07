@@ -431,6 +431,7 @@ func _refit_door_gap(holes: Array, pts: Array[Vector3]) -> Array:
 		var cx := (float(h[0]) + float(h[1])) * 0.5
 		if absf(cx - door_x) > 1.0: out.append(h); continue
 		var best: Array = []
+		var best_d := INF
 		var z := _front_z
 		while z <= _front_z + 0.45:
 			# low_head: a wall column on a tall shell runs its full height, so the default head rule reads the top of the wall
@@ -439,7 +440,12 @@ func _refit_door_gap(holes: Array, pts: Array[Vector3]) -> Array:
 				var w0 := float(w[0]); var w1 := float(w[1])
 				if door_x < w0 - 0.02 or door_x > w1 + 0.02: continue
 				if w1 - w0 > 1.6: continue
-				if best.is_empty() or (w1 - w0) > (float(best[1]) - float(best[0])): best = w
+				# THE GAP WHOSE CENTRE IS NEAREST door_x, because door_x IS the door's centre. Widest is not enough: a plane
+				# carrying an awning or a sign reports a gap of its own that can be wider than the doorway and still bracket
+				# door_x, and taking it paints the street across the wall (brick_row read 1.29 m against a 1.00 m doorway).
+				var dc := absf((w0 + w1) * 0.5 - door_x)
+				if dc < best_d - 0.005 or (absf(dc - best_d) <= 0.005 and not best.is_empty() and (w1 - w0) > (float(best[1]) - float(best[0]))):
+					best = w; best_d = dc
 			z += 0.01
 		if best.is_empty(): out.append(h); continue
 		var nx0 := float(best[0]); var nx1 := float(best[1])
