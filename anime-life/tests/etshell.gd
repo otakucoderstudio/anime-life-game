@@ -1,46 +1,44 @@
 extends SceneTree
-# EAST TOWN: THE INTERIOR AGAINST ITS SHELL, in one frame and with the numbers. Both models are loaded as they ship, set on
-# the ground side by side, and measured from their own bounds; the camera looks along the front wall so the two front faces
-# can be compared in the picture as well as in the print.
-func _initialize():
-	var world := Node3D.new(); root.add_child(world)
-	var env := WorldEnvironment.new(); var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.55, 0.62, 0.7)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(1, 1, 1); e.ambient_light_energy = 1.0
-	env.environment = e; world.add_child(env)
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-50, -35, 0); sun.light_energy = 1.2; world.add_child(sun)
-	var pairs := [
-		["res://assets/models/easttown/et_house_1_sand_shed.glb", "res://assets/models/interiors_v3/interior_house_a_v1.glb", 0.0],
-		["res://assets/models/easttown/et_house_4_green_bungalow.glb", "res://assets/models/interiors_v3/interior_house_b_v1.glb", 12.0],
-	]
-	for pr in pairs:
-		var shell: Node3D = (load(pr[0]) as PackedScene).instantiate()
-		shell.position = Vector3(float(pr[2]), 0, 0); world.add_child(shell)
-		var inter: Node3D = (load(pr[1]) as PackedScene).instantiate()
-		inter.position = Vector3(float(pr[2]) + 6.0, 0, 0); world.add_child(inter)
-		await process_frame
-		var sb := _bounds(shell); var ib := _bounds(inter)
-		print("ETSHELL %s shell z %.2f..%.2f x %.2f..%.2f | %s interior z %.2f..%.2f x %.2f..%.2f" % [
-			String(pr[0]).get_file(), sb.position.z, sb.position.z + sb.size.z, sb.position.x, sb.position.x + sb.size.x,
-			String(pr[1]).get_file(), ib.position.z, ib.position.z + ib.size.z, ib.position.x, ib.position.x + ib.size.x])
-		print("ETSHELL   front gap (interior front minus shell front) = %.2f m, rear = %.2f m" % [
-			(ib.position.z - sb.position.z), ((ib.position.z + ib.size.z) - (sb.position.z + sb.size.z))])
-	var cam := Camera3D.new(); world.add_child(cam)
-	cam.fov = 50.0
-	cam.global_position = Vector3(9.0, 9.0, 27.0)
-	cam.look_at(Vector3(9.0, 2.2, 0.0), Vector3.UP)
-	cam.current = true
-	for i in 10: await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_viewport().get_texture().get_image().save_png("/tmp/al/scratch_png/etshell_pair.png")
-	quit()
+# WHY THE ROOM IS NOT AROUND HIM. Prints the shell node the room built, its AABB, how many mesh instances it holds and
+# whether the walls are there in collision, so "no walls in the picture" is answered by the room and not by the camera.
+var m: Node
 
-func _bounds(n: Node3D) -> AABB:
-	var out := AABB(); var first := true
-	for g in n.find_children("*", "MeshInstance3D", true, false):
-		var mi := g as MeshInstance3D
-		if mi.mesh == null: continue
-		var b: AABB = mi.global_transform * mi.mesh.get_aabb()
-		if first: out = b; first = false
-		else: out = out.merge(b)
-	return out
+func _initialize():
+	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	for i in 45: await process_frame
+	m.enter("et_house_1_int", Vector3(0, 0, -40))
+	for i in 25: await physics_frame
+	var it = m.interior
+	var org: Vector3 = it.global_position
+	print("SHELL kind %s raw %s, bb %s .. %s" % [str(it.kind), str(it.get("raw")), str(it._bb.position), str(it._bb.end)])
+	var sp: Dictionary = m.interior_specs["et_house_1_int"]
+	print("SHELL spec keys %s" % str(sp.keys()))
+	print("SHELL spec shell_glb '%s' exists %s" % [str(sp.get("shell_glb", "")), str(ResourceLoader.exists(String(sp.get("shell_glb", "")))) if sp.has("shell_glb") else "-"])
+	print("SHELL outer_shell %s" % str(it.get("outer_shell")))
+	var sh = it.get("shell")
+	print("SHELL shell node %s children %d" % [str(sh), sh.get_child_count() if sh != null else -1])
+	var meshes := 0; var aabb := AABB()
+	var first := true
+	if sh != null:
+		var stack: Array = [sh]
+		while stack.size() > 0:
+			var n = stack.pop_back()
+			for c in n.get_children(): stack.append(c)
+			if n is MeshInstance3D:
+				meshes += 1
+				var a: AABB = (n as MeshInstance3D).global_transform * (n as MeshInstance3D).get_aabb()
+				aabb = a if first else aabb.merge(a); first = false
+	print("SHELL mesh instances %d, merged aabb %s .. %s, visible %s" % [meshes, str(aabb.position - org), str(aabb.end - org), str(sh.visible) if sh != null else "-"])
+	var os = it.get("outer_shell")
+	if os != null:
+		var mi: Array = os.find_children("*", "MeshInstance3D", true, false)
+		print("SHELL outer meshes %d" % mi.size())
+		for m2 in mi:
+			var mm := m2 as MeshInstance3D
+			print("   mesh %s visible %s layers %d aabb %s .. %s" % [String(mm.name), str(mm.visible), mm.layers, str((mm.global_transform * mm.get_aabb()).position - org), str((mm.global_transform * mm.get_aabb()).end - org)])
+	var st: PhysicsDirectSpaceState3D = it.get_world_3d().direct_space_state
+	for d in [Vector3(1,0,0), Vector3(-1,0,0), Vector3(0,0,1), Vector3(0,0,-1)]:
+		var q := PhysicsRayQueryParameters3D.create(org + Vector3(2.36225, 1.55, -3.55), org + Vector3(2.36225, 1.55, -3.55) + d * 8.0)
+		var hit: Dictionary = st.intersect_ray(q)
+		print("SHELL wall ray %s -> %s" % [str(d), ("hit at %s" % str(hit.position - org)) if not hit.is_empty() else "nothing"])
+	quit()

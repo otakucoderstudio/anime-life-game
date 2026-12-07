@@ -403,8 +403,12 @@ func _et_interior(kit: int) -> void:
 		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width)})
 	var lv: Array = d.get("levels_slab_top_y", [0.0])
 	var dx := float(ET_DOOR_X[kit])
+	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
+	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
+	# exactly what house 1 looked like. The shell is named here so the builder cannot be handed half a room.
 	_et_specs[k] = {"kind": k, "raw": true,
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
+		"shell_glb": "res://assets/models/easttown/%s.glb" % ET_HOUSES[kit],
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes,
 		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}

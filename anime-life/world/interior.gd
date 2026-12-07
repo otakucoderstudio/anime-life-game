@@ -214,6 +214,7 @@ func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	solids.append({"p": c, "s": size})
 	return body
 
+var outer_shell: Node3D = null   # raw mode: the shell that carries the walls, loaded with the interior
 var _spawn := Vector3.ZERO   # raw mode: where the player stands on entry, in room space (the shell's door, inside the front wall)
 
 func spawn_point() -> Vector3:
@@ -754,6 +755,18 @@ func _raw_build(spec: Dictionary) -> bool:
 	if glb == "" or not ResourceLoader.exists(glb): return false
 	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
 	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
+	# THE OTHER HALF OF THE ROOM. An interior kit carries no walls; the shell does. Both load at identity, same origin, so
+	# the shell's door opening and the interior's genkan line up by construction (house 1: opening x 1.0606..2.0248 and
+	# genkan x 1.0124..2.0730 share centre 1.5427; the shell's north wall inner face z -2.2668 is the interior slab start,
+	# and the wall is 0.1469 thick). A room whose shell is missing is NOT built: half a room is worse than a shut door.
+	# The interior keeps its own extent for bounds, floors and runs - the shell must never clip it (house 1's flight runs
+	# to z -6.0857, past every shell bbox, which stops at z -4.0).
+	var shell_glb := String(spec.get("shell_glb", ""))
+	if shell_glb != "":
+		if not ResourceLoader.exists(shell_glb):
+			push_warning("raw room %s: shell %s is missing, not building half a room" % [String(spec.get("kind", "?")), shell_glb])
+			return false
+		var outer: Node3D = (load(shell_glb) as PackedScene).instantiate(); add_child(outer); outer_shell = outer
 	_bb = _bounds(inst, inst)
 	var levels: Array = spec.get("levels_slab_top_y", [])
 	var runs: Array = spec.get("walk_surfaces", [])
