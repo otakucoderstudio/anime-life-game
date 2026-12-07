@@ -857,10 +857,9 @@ func _lights_v2(body: StaticBody3D) -> void:
 			if dup: break
 		if dup: corner_dup += 1; continue
 		var des := "streetlight_main_7m" if (absf(jx) < 0.01 or absf(jz + 38.75) < 0.01) else "streetlight_standard_5m"
-		if not ds.has(des): ds[des] = []
-		(ds[des] as Array).append([px, pz, rad_to_deg(atan2(sx, sz)), 0])
+		_corner_cands.append([jx, jz, px, pz, des])
 		corner_rows += 1
-	print("LAMPCORNERS candidates=%d added=%d dark=%d dup=%d" % [corner_pts.size(), corner_rows, corner_skipped_dark, corner_dup])
+	print("LAMPCORNERS candidates=%d pending=%d dark=%d dup=%d" % [corner_pts.size(), corner_rows, corner_skipped_dark, corner_dup])
 	for a in ds:
 		var pms := []
 		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
@@ -891,8 +890,87 @@ func _lights_v2(body: StaticBody3D) -> void:
 		for pm in pms:
 			if pm != null: (pm as Node).free()
 	set_lamp_hour(12.0)
+	_corner_pass()
 
 # Game hour 0..24. Lamp is on from 18:00 + offset (evening) until 06:00 - offset (morning), offset in minutes/60.
+var _corner_cands: Array = []   # [jx, jz, px, pz, design]
+
+var corner_dirs: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1),
+	Vector3(1, 0, 1).normalized(), Vector3(-1, 0, 1).normalized(), Vector3(1, 0, -1).normalized(), Vector3(-1, 0, -1).normalized()]
+
+# Distance from a point at 2.5 m up to the nearest solid face. 2.5 m because a kerb and a pavement never reach that height
+# and a building always does, so this counts buildings and not street furniture.
+func _face_clear(space: PhysicsDirectSpaceState3D, x: float, z: float) -> float:
+	var best := 99.0
+	var from := Vector3(x, 2.5, z)
+	for d in corner_dirs:
+		var q := PhysicsRayQueryParameters3D.create(from, from + (d as Vector3) * 4.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty(): continue
+		var c = hit.get("collider")
+		var nm := String(c.name) if c != null else ""
+		if nm.contains("Ground") or nm == "SeaWall": continue
+		best = minf(best, from.distance_to(hit.get("position")))
+	return best
+
+# CORNER PASS. One physics frame after the build, because colliders added in the same frame do not answer queries. Each
+# corner pole is placed 7.2 m out from its junction; where a building stands within 1.5 m the pole slides along the pavement
+# first - still outside the crossing - and is dropped only where there is no room. The nodes are created hidden and shown at
+# the end of the pass, so no frame ever shows a corner lamp in the wrong place.
+func _corner_pass() -> void:
+	if _corner_cands.is_empty(): return
+	await get_tree().physics_frame
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var placed := {}
+	var slid := 0
+	var dropped := 0
+	for c in _corner_cands:
+		var jx := float(c[0]); var jz := float(c[1]); var px := float(c[2]); var pz := float(c[3]); var des := String(c[4])
+		var moved := false
+		if _face_clear(space, px, pz) < 1.5:
+			for off in [3.0, -3.0, 5.0, -5.0]:
+				for axis in [0, 1]:
+					var nx := px + (float(off) if axis == 0 else 0.0)
+					var nz := pz + (float(off) if axis == 1 else 0.0)
+					if absf(nx - jx) < 7.0 and absf(nz - jz) < 7.0: continue      # stay outside the crossing
+					if _face_clear(space, nx, nz) >= 1.5:
+						px = nx; pz = nz; moved = true; break
+				if moved: break
+			if not moved:
+				dropped += 1
+				continue
+			slid += 1
+		if not placed.has(des): placed[des] = []
+		(placed[des] as Array).append([px, pz, rad_to_deg(atan2(px - jx, pz - jz))])
+	var total := 0
+	var made := []
+	for a in placed:
+		var cells := {}
+		for r in placed[a]:
+			var k := Vector2i(int(floor(float(r[0]) / 120.0)), int(floor(float(r[1]) / 120.0)))
+			if not cells.has(k): cells[k] = []
+			(cells[k] as Array).append(r)
+		for st in ["off", "on"]:
+			var pms := _glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st])
+			if pms == null: continue
+			for k in cells:
+				var l: Array = cells[k]
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = (pms as MeshInstance3D).mesh; mm.instance_count = l.size()
+				for i in l.size():
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(float(l[i][2]))), Vector3(float(l[i][0]), 0.0, float(l[i][1]))))
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "Lights_%s_%s_corner_%d_%d" % [a, st, k.x, k.y]
+				mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mmi.visible = false
+				add_child(mmi); far_nodes.append([mmi, 0.45]); stats.models += 1
+				made.append(mmi)
+				total += l.size()
+			(pms as Node).free()
+	for n in made: (n as MultiMeshInstance3D).visible = true
+	set_lamp_hour(12.0)
+	print("CORNERPASS placed=%d slid=%d dropped=%d" % [total, slid, dropped])
+
 func set_lamp_hour(h: float) -> void:
 	for e in lamp_sets:
 		var offs: Array = e[2]; var n := offs.size(); var on := 0
