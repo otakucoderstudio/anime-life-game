@@ -379,7 +379,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 # raw mode, where nothing procedural is added.
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
-const ET_INT_DIR := "res://data/east_town_v26/"
+const ET_INT_DIR := "res://data/east_town_v293/"
 const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
 var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
 var _et_specs := {}

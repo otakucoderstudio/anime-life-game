@@ -1,0 +1,57 @@
+{
+ "pack": "east town colliders v2.9.3",
+ "generated": "2026-12-07",
+ "software_only": true,
+ "boxes": {
+  "et_house_1_int": 32,
+  "et_house_1_sand_shed_v2": 11,
+  "et_house_2_brick_dormer_v2": 11,
+  "et_house_2_int": 31,
+  "et_house_4_green_bungalow_v2": 11,
+  "et_house_4_int": 24,
+  "et_house_5_int": 34,
+  "et_house_5_tall_rust_v2": 11
+ },
+ "boxes_total": 165,
+ "boxes_v292_total": 167,
+ "walk_rows": {
+  "count": 4,
+  "changed_from_v292": 0,
+  "external_slope_deg": 35.301,
+  "internal_slope_deg": 34.249
+ },
+ "files": [
+  {
+   "file": "colliders/et_house_1_int.json",
+   "sha256": "1bf05aae2a0d616fd8e93734ed19b82645e854caeb5ce71f676ecc6dd50f2db2"
+  },
+  {
+   "file": "colliders/et_house_1_sand_shed_v2.json",
+   "sha256": "d6622863601e09c96c1747195412442df483283664ce76543997cf9c645fbde2"
+  },
+  {
+   "file": "colliders/et_house_2_brick_dormer_v2.json",
+   "sha256": "778d5c7eefa9629d7956ec0bc4e8a79912350418e7104009881bae9b6816b849"
+  },
+  {
+   "file": "colliders/et_house_2_int.json",
+   "sha256": "ee17de1ab6c5827dc70032b8eb9e89eb2a013c39d65f9e9ca71692f45aa6a23a"
+  },
+  {
+   "file": "colliders/et_house_4_green_bungalow_v2.json",
+   "sha256": "812fc016c5a4f68ac662479d82d5367a4ee5de2df70da5a3111d6943d55db3a2"
+  },
+  {
+   "file": "colliders/et_house_4_int.json",
+   "sha256": "813175444babec69fdb009b9deac7be33ef272a236985c5bc5feb61ce71c0e33"
+  },
+  {
+   "file": "colliders/et_house_5_int.json",
+   "sha256": "b221dc35631d5ac123d21595a0198433d7c2af95aa32270fafdc97f3fae88776"
+  },
+  {
+   "file": "colliders/et_house_5_tall_rust_v2.json",
+   "sha256": "fc1adc812fb7dceb6e25af374c04b97c07d82b35b161b91c881341cc5aaa6873"
+  }
+ ]
+}
