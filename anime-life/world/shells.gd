@@ -34,14 +34,15 @@ const BAND_LAYOUT := {
 # Interior half-extents per layout. A shell room has to fit inside its tower: the tower interiors measure 6.30 x 9.05 to
 # 9.16 deep, so 9.0 deep is the whole interior with no wall left over. Flagged, not silently used.
 # ROOM SIZE, and these are the builder's HALF extents: the layout names a 4.0 x 3.5 m room, the builder wants 2.0 x 1.75.
-# The room has to fit inside a tower: the tower interiors measure 6.30 x 9.05 to 9.16, so a 9.0 x 7.0 room is the whole
-# depth with 2 m to spare and the 9.0 side has to come in from the 6.30. Flagged below, not silently used.
+# A room bigger than its tower's interior is FINE and is not a constraint: the room is built 300 m away on bare ground with the
+# street hidden, so the tower and the room are never on screen together and nothing can see the overlap. The only real limits
+# on a shell are the camera and the 6,000 tri budget. The note below is information for whoever reads a log, never a gate.
 const LAYOUT_SPEC := {
 	"small_shop": {"hx": 2.0, "hz": 1.75, "door_x": 0.0},
 	"office": {"hx": 3.0, "hz": 2.5, "door_x": 0.0},
 	"shop_floor": {"hx": 4.5, "hz": 3.5, "door_x": 0.0},
 }
-const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres
+const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: reported, never enforced
 
 const PALETTES := [
 	[Color(0.86, 0.82, 0.74), Color(0.62, 0.58, 0.52)],
@@ -153,7 +154,9 @@ func spec_for(e: Dictionary) -> Dictionary:
 	s["palette"] = int(e.palette)
 	var w: float = float(s.hx) * 2.0; var depth: float = float(s.hz) * 2.0
 	if depth >= TOWER_INNER.y - 0.4 or w >= TOWER_INNER.x - 0.4:
-		push_warning("shells: layout %s is %.1f x %.1f m against a %.2f x %.2f tower interior - it will not fit" % [String(e.layout), w, depth, TOWER_INNER.x, TOWER_INNER.y])
+		# INFORMATION ONLY. A room larger than its tower is invisible to the player (see the note above), so this never blocks
+		# a layout and the room is never shrunk to satisfy it. It is here so the number is in the log when someone asks.
+		push_warning("shells: note, not a limit - layout %s is %.1f x %.1f m against a %.2f x %.2f tower interior" % [String(e.layout), w, depth, TOWER_INNER.x, TOWER_INNER.y])
 	return s
 
 func _collect(n: Node, out: Array[Vector3]) -> void:
