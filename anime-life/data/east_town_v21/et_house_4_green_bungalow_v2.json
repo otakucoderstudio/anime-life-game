@@ -1,0 +1,155 @@
+{
+ "et_house_4_green_bungalow_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_4_green_bungalow_v2_b0",
+    "center": [
+     -2.9629,
+     0.5,
+     -3.295
+    ],
+    "size": [
+     0.3211,
+     0.6,
+     0.6854
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b1",
+    "center": [
+     -2.9629,
+     0.5,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     0.6,
+     6.022
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b2",
+    "center": [
+     -2.9629,
+     1.9,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     1.2,
+     6.022
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b3",
+    "center": [
+     -2.9629,
+     3.025,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     0.85,
+     6.022
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b4",
+    "center": [
+     3.0034,
+     0.425,
+     0.5288
+    ],
+    "size": [
+     0.241,
+     0.45,
+     6.022
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b5",
+    "center": [
+     3.0034,
+     2.15,
+     0.5532
+    ],
+    "size": [
+     0.241,
+     2.2,
+     5.9731
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b6",
+    "center": [
+     0.0,
+     0.535,
+     -2.4382
+    ],
+    "size": [
+     6.1226,
+     0.75,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b7",
+    "center": [
+     -1.7355,
+     1.535,
+     -2.4382
+    ],
+    "size": [
+     2.6515,
+     1.25,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b8",
+    "center": [
+     1.7596,
+     1.535,
+     -2.4382
+    ],
+    "size": [
+     2.6033,
+     1.25,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b9",
+    "center": [
+     0.0,
+     2.685,
+     -2.4382
+    ],
+    "size": [
+     6.1226,
+     1.05,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b10",
+    "center": [
+     0.0,
+     1.725,
+     3.4614
+    ],
+    "size": [
+     6.1226,
+     3.05,
+     0.1469
+    ]
+   }
+  ]
+ }
+}

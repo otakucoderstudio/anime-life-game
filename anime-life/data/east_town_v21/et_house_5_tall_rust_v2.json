@@ -1,0 +1,116 @@
+{
+ "et_house_5_tall_rust_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 21->8 (file budget 12) | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_5_tall_rust_v2_b0",
+    "center": [
+     -2.8926,
+     1.875,
+     -0.9449
+    ],
+    "size": [
+     0.3085,
+     1.25,
+     3.1334
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b1",
+    "center": [
+     -2.8926,
+     3.5,
+     -0.9449
+    ],
+    "size": [
+     0.3085,
+     1.8,
+     3.1334
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b2",
+    "center": [
+     0.7955,
+     0.71,
+     -2.5116
+    ],
+    "size": [
+     3.6157,
+     0.45,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b3",
+    "center": [
+     0.0723,
+     1.535,
+     -2.5116
+    ],
+    "size": [
+     2.1694,
+     1.2,
+     0.3427
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b4",
+    "center": [
+     2.8926,
+     2.225,
+     0.5288
+    ],
+    "size": [
+     0.511,
+     1.9,
+     0.1958
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b5",
+    "center": [
+     2.8926,
+     4.275,
+     0.5288
+    ],
+    "size": [
+     0.511,
+     1.9,
+     0.1958
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b6",
+    "center": [
+     0.0241,
+     2.4,
+     3.3635
+    ],
+    "size": [
+     0.1446,
+     1.55,
+     0.1469
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_v2_b7",
+    "center": [
+     0.0241,
+     3.975,
+     3.3635
+    ],
+    "size": [
+     0.1446,
+     1.5,
+     0.1469
+    ]
+   }
+  ]
+ }
+}
