@@ -342,12 +342,15 @@ func _house(chunks: Dictionary, l: Array) -> void:
 			xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
 			key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
 	else:
-		# East town model is 9.3 m deep on an 8 m lot: shift back by 0.65 m. Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift.
-		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if front0 else -0.65)
-		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
+		# Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift. East town: see below.
 		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
+		# EAST TOWN v2.1 shells are lot-sized (7.000 x 8.000, measured from the GLBs), so the 0.65 m push-back that the
+		# old 9.3 m deep model needed is gone for the four fit kits. The two shop kits (2 and 5) are still the old model,
+		# so they keep it until her shop shells arrive.
+		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if (key == "et:2" or key == "et:5") else 0.0)
+		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
-		var half_d := 3.95 if not l[1].begins_with("East") else 4.19
+		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
 		var wall := xf.origin + lx * Vector3(2.55, 1.3, -half_d)
 		lantern_xf.append(Transform3D(lx * Basis(Vector3.UP, PI), wall))
@@ -403,8 +406,18 @@ func _process(dt: float) -> void:
 		var t: float = move_toward(fl.t, 1.0 if near else 0.0, dt * 2.5)
 		if t != fl.t:
 			fl.t = t; (fl.node as Node3D).position = fl.closed + Vector3(fl.dx * t, 0, 0)
-	if inf_leaf.is_empty(): return
 	var pp: Vector3 = (pl as Node3D).global_position
+	for rec in et_leaf:
+		var lmm2: MultiMesh = rec[0]; var lb: Array = rec[1]; var lo: Array = rec[2]
+		for i in lb.size():
+			var b: Transform3D = lb[i]
+			var d2 := pp.distance_squared_to(b.origin)
+			if d2 > 400.0 and lo[i] == 0.0: continue
+			var tgt2 := 1.0 if d2 < 10.0 else 0.0
+			if lo[i] == tgt2: continue
+			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
+			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)))
+	if inf_leaf.is_empty(): return
 	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
 	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
 	_inf_last_pp = pp; _inf_busy = false
@@ -421,6 +434,31 @@ func _process(dt: float) -> void:
 			if o != tgt: _inf_busy = true
 			mm.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(0.85 * o, 0, 0)))
 
+# EAST TOWN v2.1 DOOR. The frame is baked into each shell mesh at its own opening, so a closed door costs no extra draw;
+# the leaf is one MultiMesh per kit whose instances slide 0.85 m in local x when the player is close, the same distance the
+# asset's own doors_open animation travels. Door origin (x) is the measured opening centre per kit; z is the wall outer face.
+const ET_DOOR_X := {0: 1.540, 1: 1.540, 3: 0.000, 4: 1.545}
+const ET_WALL_FACE := -2.414
+const ET_LEAF_SLIDE := 0.85
+var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
+func _bake_et_doors(meshes: Dictionary) -> void:
+	var dp = load("res://assets/models/easttown/et_door_w100.glb")
+	if dp == null: return
+	var inst: Node = dp.instantiate(); var frame: Mesh = null; var leaf: Mesh = null
+	for g in inst.find_children("*", "MeshInstance3D", true, false):
+		if String(g.name).contains("frame"): frame = (g as MeshInstance3D).mesh
+		elif String(g.name).contains("leaf"): leaf = (g as MeshInstance3D).mesh
+	inst.free()
+	if frame == null or leaf == null:
+		print("ETDOOR MISSING: frame ", frame != null, " leaf ", leaf != null); return
+	for k in ET_DOOR_X:
+		var shell: Mesh = meshes.get("et:%d" % k)
+		if shell == null: continue
+		var st := SurfaceTool.new(); st.create_from(shell, 0)
+		st.append_from(frame, 0, Transform3D(Basis.IDENTITY, Vector3(float(ET_DOOR_X[k]), 0.0, ET_WALL_FACE)))
+		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["et:%d" % k] = out
+	meshes["etleaf:0"] = leaf
+
 func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
@@ -428,6 +466,7 @@ func _house_multimeshes() -> void:
 	var inf3n: Array = _inf_v3_cache.names if _inf_v3_cache != null else []
 	for i in inf3n.size(): meshes["inf3:%d" % i] = _first_mesh("res://assets/models/informal3/%s.glb" % inf3n[i])
 	_bake_inf3_doors(meshes, inf3n.size())
+	_bake_et_doors(meshes)
 	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
 		for key in house_xf[k]:
@@ -448,6 +487,23 @@ func _house_multimeshes() -> void:
 				var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
 				inf_leaf.append([mm, bases, ops])
 			add_child(mmi); far_nodes.append([mmi, (0.75 if key.begins_with("inf3") else 0.75) if key.begins_with("inf") else 1.0]); stats.models += 1
+			# east town door leaves: one instance per house, at that house's own door, slid by its own offset
+			if key.begins_with("et:") and ET_DOOR_X.has(int(key.get_slice(":", 1))):
+				var kk := int(key.get_slice(":", 1))
+				var leaf_mesh: Mesh = meshes.get("etleaf:0")
+				if leaf_mesh != null:
+					var lmm := MultiMesh.new(); lmm.transform_format = MultiMesh.TRANSFORM_3D
+					lmm.mesh = leaf_mesh; lmm.instance_count = arr.size()
+					var bases: Array = []; var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
+					for i2 in arr.size():
+						var xf2: Transform3D = arr[i2][0]
+						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, ET_WALL_FACE))
+						bases.append(b2); lmm.set_instance_transform(i2, b2)
+					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
+					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
+					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					lmi.custom_aabb = mmi.custom_aabb
+					add_child(lmi); et_leaf.append([lmm, bases, ops]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
