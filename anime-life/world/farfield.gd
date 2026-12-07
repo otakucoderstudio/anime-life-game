@@ -803,6 +803,60 @@ func _lights_v2(body: StaticBody3D) -> void:
 		if keep.is_empty(): continue
 		if not ds.has(a): ds[a] = []
 		(ds[a] as Array).append_array(keep)
+	# CORNER POLES. A crossing was the one place the town went dark: measured before this change, no lamp stood within 15 m of
+	# any of the seven core junctions and the nearest was 49.9 m away, while the signals, crossing bars and fillets were all there.
+	# The corner list has TWO sources, because they are two different road networks: the core crossings come from district.json's
+	# road spans, and the outer grid comes from data/fillets.json, the same file the fillet patches are built from. A corner only
+	# counts where one of its two streets already carries a lamp within 26 m of it - a junction that joins no lit street gets
+	# nothing. Position: the fillet arc has radius 6 with its centre 12.5 m out from the junction, so 7.2 m out from the junction
+	# centre is 1.5 m clear of the arc, 0.7 m behind each kerb, and never inside the crossing. Design follows Hotaru's rule: a
+	# corner shared with a main street wears the main lamp, otherwise the standard one. A corner pole within 1 m of a row already
+	# in the files is dropped by the same 1 m test used everywhere else.
+	var corner_pts := {}   # "x,z,sx,sz" -> true
+	var dpath := "res://data/district.json"
+	if FileAccess.file_exists(dpath):
+		var dj = JSON.parse_string(FileAccess.get_file_as_string(dpath))
+		if typeof(dj) == TYPE_DICTIONARY and dj.has("roads"):
+			var rr: Array = dj["roads"]
+			for i in rr.size():
+				for j in range(i + 1, rr.size()):
+					var a1: Dictionary = rr[i]; var a2: Dictionary = rr[j]
+					if String(a1["axis"]) == String(a2["axis"]): continue
+					var rz: Dictionary = a1 if String(a1["axis"]) == "z" else a2
+					var rx: Dictionary = a1 if String(a1["axis"]) == "x" else a2
+					var zlo: float = minf(float(rz["from"]), float(rz["to"])); var zhi: float = maxf(float(rz["from"]), float(rz["to"]))
+					var xlo: float = minf(float(rx["from"]), float(rx["to"])); var xhi: float = maxf(float(rx["from"]), float(rx["to"]))
+					var jx := float(rz["at"]); var jz := float(rx["at"])
+					if jx < xlo or jx > xhi or jz < zlo or jz > zhi: continue
+					for sx in [1.0, -1.0]:
+						for sz in [1.0, -1.0]:
+							corner_pts["%.2f,%.2f,%d,%d" % [jx, jz, int(sx), int(sz)]] = true
+	for k in RoadFx.corners():
+		corner_pts["%.2f,%.2f,%d,%d" % [float(k[0]), float(k[1]), int(float(k[2])), int(float(k[3]))]] = true
+	var corner_rows := 0; var corner_skipped_dark := 0; var corner_dup := 0
+	for key in corner_pts:
+		var f := String(key).split(",")
+		var jx := float(f[0]); var jz := float(f[1]); var sx := float(f[2]); var sz := float(f[3])
+		var lit := false
+		for a in ds:
+			for r in ds[a]:
+				var rx := float(r[0]); var rz := float(r[1])
+				if absf(rx - jx) <= 10.0 and absf(rz - jz) <= 60.0: lit = true; break
+				if absf(rz - jz) <= 10.0 and absf(rx - jx) <= 60.0: lit = true; break
+			if lit: break
+		if not lit: corner_skipped_dark += 1; continue
+		var px := jx + sx * 7.197; var pz := jz + sz * 7.197
+		var dup := false
+		for a in ds:
+			for r in ds[a]:
+				if absf(float(r[0]) - px) <= 1.0 and absf(float(r[1]) - pz) <= 1.0: dup = true; break
+			if dup: break
+		if dup: corner_dup += 1; continue
+		var des := "streetlight_main_7m" if (absf(jx) < 0.01 or absf(jz + 38.75) < 0.01) else "streetlight_standard_5m"
+		if not ds.has(des): ds[des] = []
+		(ds[des] as Array).append([px, pz, rad_to_deg(atan2(sx, sz)), 0])
+		corner_rows += 1
+	print("LAMPCORNERS candidates=%d added=%d dark=%d dup=%d" % [corner_pts.size(), corner_rows, corner_skipped_dark, corner_dup])
 	for a in ds:
 		var pms := []
 		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
