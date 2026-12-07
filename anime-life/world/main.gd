@@ -283,7 +283,7 @@ const DOOR_SHOW_R := 3.5
 const WALK_IN_R := 0.75
 const WALK_IN_V := 0.2
 const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
-const IN_AMBIENT_SCALE := 0.7                 # ... and dimmer than the world's, so the room's own lights dominate the floor
+const IN_AMBIENT_SCALE := 0.55                # ... and dimmer than the world's, so the room's own lights dominate the floor
 var _out_ambient := Color(0.85, 0.88, 0.95)   # the world's ambient, put back on the way out
 # A ROOM AT NIGHT IS LIT BY ITS OWN LAMPS. Entering an interior used to pin it to one look - a 0.42 warm ambient and a 0.5
 # sun fill that never moved - so 13:00 and 23:00 were the same picture while the street outside was telling the player it
