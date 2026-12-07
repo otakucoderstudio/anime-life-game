@@ -402,9 +402,14 @@ func _et_interior(kit: int) -> void:
 	for w in d.get("walk_surfaces", []):
 		# EVERY FIELD THE BUILDER NEEDS TO JUDGE A ROW. A whitelist that drops a field turns "this row is a
 		# descriptor, not a surface" into "build a surface anyway", and nothing errors.
-		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width),
-			"id": String(w.get("id", "")), "kind": String(w.get("kind", "")),
-			"walkable": bool(w.get("walkable", true)), "slope_basis": String(w.get("slope_basis", ""))})
+		# A descriptor row (her v10 flight rows) carries no bottom and no top: reading them here is a missing-key
+		# crash that stops the whole room registering, with no bail warning to show for it. Copy what is there.
+		var row := {"id": String(w.get("id", "")), "kind": String(w.get("kind", "")),
+			"walkable": bool(w.get("walkable", true)), "slope_basis": String(w.get("slope_basis", ""))}
+		if w.has("bottom"): row["bottom"] = w.bottom
+		if w.has("top"): row["top"] = w.top
+		if w.has("width"): row["width"] = float(w.width)
+		ws.append(row)
 	var lv: Array = d.get("levels_slab_top_y", [0.0])
 	# HER OPENINGS PASS THROUGH TOO. level_openings states where the mesh leaves the floor out (house 1's stairwell).
 	# The builder cannot honour a field that never reaches it, and this whitelist is where it was being dropped.

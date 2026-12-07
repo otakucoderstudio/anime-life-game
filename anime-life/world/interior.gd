@@ -1096,6 +1096,9 @@ func _raw_build(spec: Dictionary) -> bool:
 	for ly in levels:
 		var rects: Array = [[_bb.position.x, _bb.end.x, _bb.position.z, _bb.end.z]]
 		for w in runs:
+			# A descriptor row carries no bottom or top (her v10 flight rows describe a nosing line and point at
+			# their treads). Reading w.top on one of those is a crash, not a miss, so guard before touching it.
+			if not w.has("top") or not w.has("bottom"): continue
 			if absf(float(w.top[1]) - float(ly)) > 0.02: continue
 			var hx0: float = minf(float(w.bottom[0]), float(w.top[0])) - float(w.width) * 0.5
 			var hx1: float = maxf(float(w.bottom[0]), float(w.top[0])) + float(w.width) * 0.5
@@ -1129,7 +1132,7 @@ func _raw_build(spec: Dictionary) -> bool:
 		var wb: bool = bool(w.get("walkable", true))
 		var sb: String = String(w.get("slope_basis", "")).to_lower()
 		var kd: String = String(w.get("kind", "")).to_lower()
-		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0:
+		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0 or not w.has("bottom") or not w.has("top"):
 			print("INTERIOR %s: not building a ramp for row %s (kind '%s', walkable %s, slope_basis '%s') - it describes a nosing line over treads that are already in the mesh" % [String(spec.get("kind", "?")), String(w.get("id", "?")), kd, str(wb), sb])
 			continue
 		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
