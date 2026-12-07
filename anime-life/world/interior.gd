@@ -462,7 +462,10 @@ func _floor_grain(hx: float, hz: float, y: float) -> void:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material_override = m
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.position = Vector3(0.0, y + 0.003, 0.0)
+	# TEN MILLIMETRES CLEAR OF THE FLOOR MESH, NOT THREE. The visible floor is her interior's own faces at exactly 0.260, so a
+	# decal 3 mm above it is a coplanar pair close enough to shimmer under the room light; 10 mm is under the eye's ability
+	# to read a step at walking height and well outside the depth buffer's trouble. Sitting it ON the floor would be worse.
+	q.position = Vector3(0.0, y + 0.010, 0.0)
 	add_child(q)
 
 func _model_ceil() -> float:
@@ -1090,6 +1093,18 @@ func _raw_build(spec: Dictionary) -> bool:
 		for r in rects:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+	# AN OPEN FLOOR EDGE GETS A GUARD. Her v3 interiors run the level-1 floor out past the shell's front wall (the balcony
+	# strip, 3.636 m on house 1) and her box set guards its far edge and its east side but not its west side, so a player who
+	# walks west on that floor falls the height of the storey. Her rail does not cover it either. One box per upper level,
+	# on the interior's own west edge, 0.920 above the floor to match her back rail top at 4.300, and outboard of the floor
+	# edge by nothing so no walkable width is lost. Collision only: the visible rail is her art, not ours.
+	var sbb := _bounds(outer_shell, outer_shell) if outer_shell != null else AABB()
+	if sbb.size.z > 0.1 and _bb.position.z < sbb.position.z - 0.05:
+		for j in range(1, levels.size()):
+			var ly := float(levels[j])
+			var z0: float = _bb.position.z
+			var z1: float = sbb.position.z
+			_solid(Vector3(_bb.position.x + 0.020, ly + 0.460, (z0 + z1) * 0.5), Vector3(0.040, 0.920, z1 - z0))
 	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
 	# bottom face is at or below it is level 0.
 	for b in spec.get("boxes", []):
