@@ -1076,6 +1076,7 @@ func _raw_build(spec: Dictionary) -> bool:
 	_bb = _bounds(inst, inst)
 	var levels: Array = spec.get("levels_slab_top_y", [])
 	var runs: Array = spec.get("walk_surfaces", [])
+	var openings: Array = spec.get("level_openings", [])
 	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
 	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
 	for ly in levels:
@@ -1087,6 +1088,15 @@ func _raw_build(spec: Dictionary) -> bool:
 			var hz0: float = minf(float(w.bottom[2]), float(w.top[2]))
 			var hz1: float = maxf(float(w.bottom[2]), float(w.top[2]))
 			rects = _slab_rects(rects, [hx0, hx1, hz0, hz1])
+		# AND EVERY OPENING SHE RECORDS. level_openings is the mesh's own statement that the floor is not there - the
+		# stairwell the player has to climb into and fall through. A run arriving at a level and an opening at that level
+		# are the same rectangle described from two directions, so both cut. Cutting only from runs laid a lid over the
+		# stairwell of house 1: the capsule climbed the lower flight and stopped with its head on a plane at 3.0800,
+		# 0.0001 under its own top, 0.0571 short of the top tread. The mesh said that rectangle was open; we covered it.
+		for o in openings:
+			if absf(float(o.get("y", -999.0)) - float(ly)) > 0.02: continue
+			var ox: Array = o.get("x", [0.0, 0.0]); var oz: Array = o.get("z", [0.0, 0.0])
+			rects = _slab_rects(rects, [float(ox[0]), float(ox[1]), float(oz[0]), float(oz[1])])
 		for r in rects:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
