@@ -462,7 +462,10 @@ func _floor_grain(hx: float, hz: float, y: float) -> void:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material_override = m
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.position = Vector3(0.0, y + 0.003, 0.0)
+	# TEN MILLIMETRES CLEAR OF THE FLOOR MESH, NOT THREE. The visible floor is her interior's own faces at exactly 0.260, so a
+	# decal 3 mm above it is a coplanar pair close enough to shimmer under the room light; 10 mm is under the eye's ability
+	# to read a step at walking height and well outside the depth buffer's trouble. Sitting it ON the floor would be worse.
+	q.position = Vector3(0.0, y + 0.010, 0.0)
 	add_child(q)
 
 func _model_ceil() -> float:
@@ -1090,6 +1093,25 @@ func _raw_build(spec: Dictionary) -> bool:
 		for r in rects:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+	# AN OPEN FLOOR EDGE GETS A GUARD, AND THE GUARD IS BUILT, NOT INVISIBLE. Her v3 interiors run the level-1 floor out past
+	# the shell's front wall (the balcony strip, 3.636 m on house 1) and her box set guards its far edge and its east side
+	# but not its west side, so a player who walks west on that floor falls the height of the storey. Her rail does not cover
+	# it either. One guard per upper level, on the interior's own west edge, 0.920 high and 0.040 thick to match her back
+	# parapet (top 4.300 = floor 3.380 + 0.920), outboard of the floor edge by nothing so no walkable width is lost.
+	# A player stopped by a wall he cannot see reads it as a bug, so the guard is a mesh in her own vertex-colour material,
+	# tinted from her back parapet's vertices. If her timber rail lands on this edge it replaces ours.
+	var sbb := _bounds(outer_shell, outer_shell) if outer_shell != null else AABB()
+	if sbb.size.z > 0.1 and _bb.position.z < sbb.position.z - 0.05:
+		var tint := _strip_tint(inst, float(levels[1]), sbb.position.z)
+		for j in range(1, levels.size()):
+			var ly := float(levels[j])
+			var z0: float = _bb.position.z
+			var z1: float = sbb.position.z
+			var gc := Vector3(_bb.position.x + 0.020, ly + 0.460, (z0 + z1) * 0.5)
+			var gs := Vector3(0.040, 0.920, z1 - z0)
+			_solid(gc, gs)
+			_guard_mesh(gc, gs, tint)
+			print("WESTGUARD level %.3f box x %.4f..%.4f y %.4f..%.4f z %.4f..%.4f tint %s" % [ly, gc.x - gs.x * 0.5, gc.x + gs.x * 0.5, gc.y - gs.y * 0.5, gc.y + gs.y * 0.5, gc.z - gs.z * 0.5, gc.z + gs.z * 0.5, tint.to_html(false)])
 	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
 	# bottom face is at or below it is level 0.
 	for b in spec.get("boxes", []):
@@ -1144,6 +1166,44 @@ func _raw_build(spec: Dictionary) -> bool:
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	return true
+
+# Her interior carries one vertex-colour material, so a built guard matches her parapet by sampling its vertices rather
+# than by guessing a grey. Band: level floor +0.10 to +1.06, out on the strip past the shell's front face.
+func _strip_tint(node: Node3D, ly: float, z_near: float) -> Color:
+	var acc := Color(0.0, 0.0, 0.0, 1.0); var n := 0
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null or mesh.get_surface_count() == 0: continue
+		var arr := mesh.surface_get_arrays(0)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var cs: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		if cs.size() != vs.size(): continue
+		for i in vs.size():
+			var p: Vector3 = vs[i]
+			if p.y < ly + 0.10 or p.y > ly + 1.06: continue
+			if p.z > z_near - 0.05: continue
+			acc += cs[i]; n += 1
+	if n == 0: return Color(0.62, 0.60, 0.56)
+	return Color(acc.r / n, acc.g / n, acc.b / n, 1.0)
+
+# One built box in her material family: six faces, vertex colour, cull off so a thin plate reads from either side.
+func _guard_mesh(c: Vector3, size: Vector3, col: Color) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var x0 := c.x - size.x * 0.5; var x1 := c.x + size.x * 0.5
+	var y0 := c.y - size.y * 0.5; var y1 := c.y + size.y * 0.5
+	var z0 := c.z - size.z * 0.5; var z1 := c.z + size.z * 0.5
+	var v := [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x0, y0, z1),
+		Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1)]
+	for f in [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]:
+		var a: Vector3 = v[f[0]]; var b: Vector3 = v[f[1]]; var d: Vector3 = v[f[2]]
+		st.set_normal((b - a).cross(d - b).normalized())
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_color(col); st.add_vertex(v[f[i]])
+	var mi := MeshInstance3D.new(); mi.name = "WestGuard"; mi.mesh = st.commit()
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	add_child(mi)
 
 # One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
 func _slab_rects(rects: Array, hole: Array) -> Array:

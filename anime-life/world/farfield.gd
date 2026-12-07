@@ -380,6 +380,10 @@ func _house(chunks: Dictionary, l: Array) -> void:
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"
+# v3 shells she has delivered, by kit index. Absent index = keep the v2 exterior. House 5 is deliberately absent: her v3
+# shell for it is withdrawn.
+const ET_SHELL_V3 := {0: "res://assets/models/easttown/et_house_1_sand_shed_v3.glb",
+	1: "res://assets/models/easttown/et_house_2_brick_dormer_v3.glb"}
 const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
 var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
 var _et_specs := {}
@@ -406,9 +410,16 @@ func _et_interior(kit: int) -> void:
 	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
 	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
 	# exactly what house 1 looked like. The shell is named here so the builder cannot be handed half a room.
+	# THE SHELL THAT PAIRS WITH THE INTERIOR, NOT THE ONE THE STREET WAS BUILT FROM. Her v3 interiors are built against
+	# her v3 shells, and pairing them with a v2 exterior leaves the old front wall standing on the new floor - a window
+	# panel in the middle of the balcony. A v3 shell is preferred wherever one has been delivered and the v2 exterior
+	# stays the fallback, so houses 3, 4, 5 and 6 keep working and her next packs drop in with no code change here.
+	var shell_p: String = String(ET_SHELL_V3.get(kit, ""))
+	if shell_p == "" or not ResourceLoader.exists(shell_p):
+		shell_p = "res://assets/models/easttown/%s.glb" % ET_HOUSES[kit]
 	_et_specs[k] = {"kind": k, "raw": true,
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
-		"shell_glb": "res://assets/models/easttown/%s.glb" % ET_HOUSES[kit],
+		"shell_glb": shell_p,
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes,
 		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
