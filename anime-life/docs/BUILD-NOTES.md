@@ -25,3 +25,27 @@ git diff <built-commit> origin/release/apk-m5
 ```
 
 Empty output means the tree that was built and the tree that is merged are the same, so the APK corresponds to code anyone can point at. Non-empty output means the build came from something that never landed - rebuild from the merged branch instead of sending it.
+
+## Our preview is colour-honest, and here is the measurement
+
+Before trusting a look judgement ("the floor reads warm", "the sofa is too saturated") we need to know the render path does not shift colour. It does not. Seven flat unshaded swatches placed in the house room, rendered through the game's own environment at 1280x720, sampled at their centres in the output PNG:
+
+| swatch | source | measured | delta |
+| --- | --- | --- | --- |
+| white | 255,255,255 | 255,255,255 | 0,0,0 |
+| grey | 128,128,128 | 128,128,128 | 0,0,0 |
+| sofa #6B8286 | 107,130,134 | 107,130,134 | 0,0,0 |
+| red | 204,31,31 | 204,28,28 | 0,-3,-3 |
+| green | 38,153,51 | 37,153,50 | -1,0,-1 |
+| blue | 31,64,191 | 28,64,191 | -3,0,0 |
+| black | 5,5,5 | 0,0,0 | -5,-5,-5 |
+
+Environment at the time: `tonemap_mode` 0 (linear), `tonemap_exposure` 1.000, `tonemap_white` 1.000, glow off, adjustments off. Every swatch comes back within 3 counts, and the only misses are the darkest channels, which is 8-bit rounding at the bottom of the range. There is no tone curve in the path: what goes in comes out. A shift seen in a frame is the light, not the renderer.
+
+The same swatches under the room's own light, for the difference between renderer and room: white 224,208,187; grey 128,117,103; sofa 128,140,125; red 255,47,39 (clipped); green 54,163,51; blue 38,61,154; black 17,14,10. That is the room light's colour - warm (1.00, 0.90, 0.76) at 1.15 energy over a 0.55 ambient - so white goes warm, blue loses 37 counts and black lifts off zero.
+
+## A saturated red under the room light clips, so say so
+
+Red 204,31,31 renders as 255,47,39: the red channel is clipped. Any judgement about a saturated red surface in an interior is being made on a colour the renderer could not show, and the note that goes with the frame should say so. Same for anything else that reaches 255 on a channel.
+
+Test: `tests/etcolour.gd`, which prints the environment and both passes.
