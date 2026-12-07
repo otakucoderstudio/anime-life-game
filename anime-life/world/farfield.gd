@@ -402,6 +402,11 @@ func _et_interior(kit: int) -> void:
 	for w in d.get("walk_surfaces", []):
 		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width)})
 	var lv: Array = d.get("levels_slab_top_y", [0.0])
+	# HER OPENINGS PASS THROUGH TOO. level_openings states where the mesh leaves the floor out (house 1's stairwell).
+	# The builder cannot honour a field that never reaches it, and this whitelist is where it was being dropped.
+	var ops: Array = []
+	for o in d.get("level_openings", []):
+		ops.append({"level": o.get("level", 0), "y": float(o.get("y", 0.0)), "x": o.get("x", [0.0, 0.0]), "z": o.get("z", [0.0, 0.0])})
 	var dx := float(ET_DOOR_X[kit])
 	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
 	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
@@ -410,7 +415,7 @@ func _et_interior(kit: int) -> void:
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
 		"shell_glb": "res://assets/models/easttown/%s.glb" % ET_HOUSES[kit],
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
-		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes,
+		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
 		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
