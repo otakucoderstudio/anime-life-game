@@ -1186,9 +1186,27 @@ func _strip_tint(node: Node3D, ly: float, z_near: float) -> Color:
 	if n == 0: return Color(0.62, 0.60, 0.56)
 	return Color(acc.r / n, acc.g / n, acc.b / n, 1.0)
 
-# One built box in her material family: six faces, vertex colour, cull off so a thin plate reads from either side.
+# Her railing is eight 0.0560 square posts on a 0.2625 pitch plus a top rail. A plain plate next to her open posts read as
+# two different elements bolted together, so ours is built the same way and reads as the same element round the corner.
 func _guard_mesh(c: Vector3, size: Vector3, col: Color) -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pw := 0.056                      # her post section, along z
+	var top := c.y + size.y * 0.5
+	var z0 := c.z - size.z * 0.5 + pw * 0.5
+	var z1 := c.z + size.z * 0.5 - pw * 0.5
+	var pitch := (z1 - z0) / 7.0
+	for i in 8:
+		_box_into(st, Vector3(c.x, c.y, z0 + pitch * float(i)), Vector3(size.x, size.y, pw), col)
+	_box_into(st, Vector3(c.x, top - pw * 0.5, c.z), Vector3(size.x, pw, size.z), col)
+	print("WESTGUARD posts 8 pitch %.4f z %.4f..%.4f rail top %.4f" % [pitch, z0, z1, top])
+	var mi := MeshInstance3D.new(); mi.name = "WestGuard"; mi.mesh = st.commit()
+	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	add_child(mi)
+
+# Six faces of one box, appended to a SurfaceTool that is already begun.
+func _box_into(st: SurfaceTool, c: Vector3, size: Vector3, col: Color) -> void:
 	var x0 := c.x - size.x * 0.5; var x1 := c.x + size.x * 0.5
 	var y0 := c.y - size.y * 0.5; var y1 := c.y + size.y * 0.5
 	var z0 := c.z - size.z * 0.5; var z1 := c.z + size.z * 0.5
@@ -1199,11 +1217,6 @@ func _guard_mesh(c: Vector3, size: Vector3, col: Color) -> void:
 		st.set_normal((b - a).cross(d - b).normalized())
 		for i in [0, 1, 2, 0, 2, 3]:
 			st.set_color(col); st.add_vertex(v[f[i]])
-	var mi := MeshInstance3D.new(); mi.name = "WestGuard"; mi.mesh = st.commit()
-	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = m
-	add_child(mi)
 
 # One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
 func _slab_rects(rects: Array, hole: Array) -> Array:
