@@ -637,25 +637,27 @@ func _door_backdrop() -> void:
 	if door_tex == null:
 		# NO PICTURE. Rather than leave a hole onto the empty world, every opening is filled with the frosted panel: the room
 		# reads as a room with blind windows, which is unremarkable, and the failure is logged so it is not silent.
-		for h in _holes: _frosted_panel(h[0], h[1], h[2], h[3])
+		for h in _holes: _door_shade(h[0], h[1], h[2], h[3])
 		if not _holes.is_empty():
-			push_warning("interior %s: no street picture; %d opening(s) filled with frosted glass" % [kind, _holes.size()])
+			push_warning("interior %s: no street picture; %d opening(s) filled with a dark door shade" % [kind, _holes.size()])
 		return
 	for h in _holes: _door_picture(h[0], h[1], h[2], h[3])
 
-# A frosted panel in an opening, for when there is no street picture. Pale, faintly luminous, so the frame still reads as a
-# window and the room still gets light from it, and nothing of the empty world shows through.
-func _frosted_panel(x0: float, x1: float, ytop: float, z: float) -> void:
+# A dark shade in an opening, for when there is no street picture. It used to be a frosted glass panel - pale and faintly
+# luminous - and in a frame it read as a lit white board hanging where the door is, the most obvious placeholder in the
+# room. A doorway with no picture behind it is a dark room, not a lightbox: no emission, a near-black albedo with a little
+# warmth so it does not read as a hole punched in the world, and roughness 1 so it takes no specular from the room light.
+func _door_shade(x0: float, x1: float, ytop: float, z: float) -> void:
 	var w := x1 - x0; var h := maxf(ytop, 1.0)
 	if w < 0.05: return
-	var q := MeshInstance3D.new(); q.name = "Frosted"
+	var q := MeshInstance3D.new(); q.name = "DoorShade"
 	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
 	q.rotation.x = -PI / 2.0
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.88, 0.91, 0.94); m.roughness = 0.9
-	m.emission_enabled = true; m.emission = Color(0.87, 0.91, 0.96); m.emission_energy_multiplier = 0.30
+	m.albedo_color = Color(0.055, 0.048, 0.042); m.roughness = 1.0; m.metallic = 0.0
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.02)
 	add_child(q)
 

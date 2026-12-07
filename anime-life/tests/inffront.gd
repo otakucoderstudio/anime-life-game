@@ -26,9 +26,9 @@ func _initialize():
 		for n in ins.find_children("DoorView", "MeshInstance3D", true, false):
 			var pm: PlaneMesh = n.mesh
 			print("   DoorView local=%s world=%s size=%s" % [str(n.position), str(n.global_position - ip), str(pm.size)])
-		for n in ins.find_children("Frosted", "MeshInstance3D", true, false):
+		for n in ins.find_children("DoorShade", "MeshInstance3D", true, false):
 			var pm2: PlaneMesh = n.mesh
-			print("   Frosted  local=%s world=%s size=%s" % [str(n.position), str(n.global_position - ip), str(pm2.size)])
+			print("   DoorShade local=%s world=%s size=%s" % [str(n.position), str(n.global_position - ip), str(pm2.size)])
 		cam.global_position = Vector3(ip.x, 1.6, ip.z + hz - 0.45)
 		cam.look_at(Vector3(ip.x, 1.2, ip.z - hz), Vector3.UP)
 		for i2 in 5: await process_frame
