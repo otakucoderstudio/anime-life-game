@@ -161,6 +161,8 @@ func _ready():
 	var ffs: Dictionary = ff.inf_specs(); var ffc: Dictionary = ff.inf_colliders()
 	for kd in ffs: interior_specs[kd] = ffs[kd]; colliders[kd] = ffc[kd]
 	for dr in ff.inf_enter_doors: doors.append(dr)
+	for kd in ff.et_specs(): interior_specs[kd] = ff.et_specs()[kd]
+	for dr in ff.et_enter_doors: doors.append(dr)
 	for dr in ff.far_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
 	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
