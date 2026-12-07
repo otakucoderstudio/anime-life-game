@@ -1,0 +1,170 @@
+{
+ "et_house_4_green_bungalow_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged | v2.3: levels_slab_top_y carries the slab tops [0.2]; level on all 11 boxes and 0 run(s); walk_surfaces ends on the slab top (0 row(s) adjusted); box id, centre and size unchanged from v2.1 | v2.4: walk_surfaces re-cut to the stair axis (x 2.36225 centre, 0.8677 wide, z footprint 4.4259, slopes ); boxes untouched, walk rows only | v2.5: ground surface 0.260 (finish floor) in the four interior files, 0.200 kept in the four exteriors; level rule states the lowest surface as default; 0 box level flips | v2.6: 0 walk row(s) re-ended at the landing front face; boxes, levels and stairs_runs untouched",
+  "levels_slab_top_y": [
+   0.2
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_4_green_bungalow_v2_b0",
+    "center": [
+     -2.9629,
+     0.5,
+     -3.295
+    ],
+    "size": [
+     0.3211,
+     0.6,
+     0.6854
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b1",
+    "center": [
+     -2.9629,
+     0.5,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     0.6,
+     6.022
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b2",
+    "center": [
+     -2.9629,
+     1.9,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     1.2,
+     6.022
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b3",
+    "center": [
+     -2.9629,
+     3.025,
+     0.5483
+    ],
+    "size": [
+     0.3211,
+     0.85,
+     6.022
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b4",
+    "center": [
+     3.0034,
+     0.425,
+     0.5288
+    ],
+    "size": [
+     0.241,
+     0.45,
+     6.022
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b5",
+    "center": [
+     3.0034,
+     2.15,
+     0.5532
+    ],
+    "size": [
+     0.241,
+     2.2,
+     5.9731
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b6",
+    "center": [
+     0.0,
+     0.535,
+     -2.4382
+    ],
+    "size": [
+     6.1226,
+     0.75,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b7",
+    "center": [
+     -1.7355,
+     1.535,
+     -2.4382
+    ],
+    "size": [
+     2.6515,
+     1.25,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b8",
+    "center": [
+     1.7596,
+     1.535,
+     -2.4382
+    ],
+    "size": [
+     2.6033,
+     1.25,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b9",
+    "center": [
+     0.0,
+     2.685,
+     -2.4382
+    ],
+    "size": [
+     6.1226,
+     1.05,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_green_bungalow_v2_b10",
+    "center": [
+     0.0,
+     1.725,
+     3.4614
+    ],
+    "size": [
+     6.1226,
+     3.05,
+     0.1469
+    ],
+    "level": 0
+   }
+  ],
+  "walk_surfaces": [],
+  "walk_surfaces_note": "v2.6: a ramp row ends at the landing block front face, not at the landing outer edge. Past the front face the surface is under the landing block and 0.221 m below the floor it lands on, which stalls a capsule short of the top step. External runs: footprint z -1.6304 to -5.7430, dz 4.1126, rise 3.120, slope 37.186. tall_rust's internal run: footprint z 2.7760 to -1.3366, dz 4.1126, rise 3.000, slope 36.109. Centre, width, levels and steps unchanged from v2.4/v2.5.",
+  "collider_version": "2.6",
+  "level_rule": "levels_slab_top_y lists the walkable surfaces per file. The lowest listed surface is the default level: a box whose bottom face sits at or below it is level 0. Above that, level = the highest listed surface at or below the box bottom face, 2 cm tolerance. Interior files carry the finish floor 0.260, not the structural slab 0.200; the four exteriors carry 0.200 because nothing stands on a finish floor in a shell."
+ }
+}

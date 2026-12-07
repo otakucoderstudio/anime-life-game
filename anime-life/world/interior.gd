@@ -48,6 +48,11 @@ var solids: Array = []  # {p, s} room-space centre and size of every collision b
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
+	# RAW MODE (east town): the authored GLB is the room, and everything the player can touch comes from the artist's own
+	# collider set - her boxes for walls and furniture, a floor slab at every surface she lists, and a walkable surface for
+	# every run in her walk_surfaces. Nothing procedural is added: no four walls, no ceiling, no placeholder. This is the
+	# first multi-storey interior, and any future one needs this path rather than the box.
+	if bool(spec.get("raw", false)): return _raw_build(spec)
 	if FILES.has(k) or spec.has("glb"):
 		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
@@ -169,13 +174,9 @@ func _levels(spec: Dictionary) -> void:
 		for r in [[-hx, x0, -hz, hz], [x1, hx, -hz, hz], [x0, x1, -hz, st.hole0], [x0, x1, st.hole1, hz]]:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			_solid(Vector3((r[0] + r[1]) / 2.0, cy, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
-		# the run up to this floor
-		var y0: float = lv[j - 1]; var rise := top - y0; var run := zt - zb
-		var ang := atan2(rise, run); var length := sqrt(rise * rise + run * run)
-		var nrm := Vector3(0, cos(ang), -sin(ang))
-		var mid := Vector3((x0 + x1) / 2.0, y0 + rise / 2.0, zb + run / 2.0) - nrm * 0.1
-		var body := _solid(mid, Vector3(x1 - x0, 0.2, length))
-		body.rotation.x = -ang
+		# the run up to this floor: the same box the shared builder makes, so both paths walk the same way
+		var y0: float = lv[j - 1]
+		_ramp(Vector3((x0 + x1) / 2.0, y0, zb), Vector3((x0 + x1) / 2.0, top, zt), x1 - x0)
 		var o := OmniLight3D.new(); o.position = Vector3(0, top + 2.4, 0); o.light_energy = 0.7; o.omni_range = maxf(hx, hz) * 1.8; add_child(o)
 		room_lights.append([o, o.light_energy])
 
@@ -213,7 +214,10 @@ func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	solids.append({"p": c, "s": size})
 	return body
 
+var _spawn := Vector3.ZERO   # raw mode: where the player stands on entry, in room space (the shell's door, inside the front wall)
+
 func spawn_point() -> Vector3:
+	if _spawn != Vector3.ZERO: return global_position + _spawn
 	return global_position + Vector3(door_x, 0.1, -hz + 0.7)
 
 # Plain labelled box room for buildings whose Hotaru interior has not arrived yet. No furniture, no design.
@@ -728,3 +732,81 @@ func _collect_verts(n: Node, out: Array[Vector3]) -> void:
 				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 				for p in v: out.append(xf * p)
 		_collect_verts(c, out)
+
+
+# ---- Shared walkable run: one box whose TOP face passes through bottom -> top. Used by _levels() for the informal kits and
+# by raw mode for every run in her walk_surfaces, so a stair is built one way in this game. Works whichever way the run
+# climbs: east town's external flights run in -z, the informal kits' in +z.
+func _ramp(bottom: Vector3, top: Vector3, width: float, thick := 0.2) -> StaticBody3D:
+	var d := (top - bottom)
+	var length := d.length()
+	if length < 0.01: return null
+	var dir := d / length
+	var n := Vector3(0, absf(dir.z), -signf(dir.z) * dir.y).normalized()   # upward normal of the ramp plane
+	var mid := (bottom + top) * 0.5 - n * (thick * 0.5)
+	var body := _solid(mid, Vector3(width, thick, length))
+	body.transform = Transform3D(Basis(n.cross(dir), n, dir), mid)   # room space: _solid placed it locally, this replaces that
+	return body
+
+# ---- Raw mode. Her files are the authority: boxes, levels and walk surfaces straight out of the collider JSON.
+func _raw_build(spec: Dictionary) -> bool:
+	var glb := String(spec.get("glb", ""))
+	if glb == "" or not ResourceLoader.exists(glb): return false
+	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
+	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
+	_bb = _bounds(inst, inst)
+	var levels: Array = spec.get("levels_slab_top_y", [])
+	var runs: Array = spec.get("walk_surfaces", [])
+	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
+	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
+	for ly in levels:
+		var rects: Array = [[_bb.position.x, _bb.end.x, _bb.position.z, _bb.end.z]]
+		for w in runs:
+			if absf(float(w.top[1]) - float(ly)) > 0.02: continue
+			var hx0: float = minf(float(w.bottom[0]), float(w.top[0])) - float(w.width) * 0.5
+			var hx1: float = maxf(float(w.bottom[0]), float(w.top[0])) + float(w.width) * 0.5
+			var hz0: float = minf(float(w.bottom[2]), float(w.top[2]))
+			var hz1: float = maxf(float(w.bottom[2]), float(w.top[2]))
+			rects = _slab_rects(rects, [hx0, hx1, hz0, hz1])
+		for r in rects:
+			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
+			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
+	# bottom face is at or below it is level 0.
+	for b in spec.get("boxes", []):
+		var c: Array = b.center; var sz: Array = b.size
+		_solid(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(sz[0]), float(sz[1]), float(sz[2])))
+	# the runs themselves
+	for w in runs:
+		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
+			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+	# a light per storey: one omni for a two-storey room leaves the top floor black
+	for ly in levels:
+		var o := OmniLight3D.new(); o.position = Vector3(0, float(ly) + 1.6, 0)
+		o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 2.2
+		o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
+		add_child(o); room_lights.append([o, o.light_energy])
+	var sp: Array = spec.get("spawn", [])
+	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no
+	# picture) goes on the front-wall line at the shell's own door. An open hole onto empty ground is the worst thing a room
+	# can do, and raw mode must not be the exception.
+	var fz := float(spec.get("front_z", 0.0))
+	_holes = [[door_x - 0.51, door_x + 0.51, 2.12, fz]]
+	_door_backdrop()
+	var vp := get_viewport()
+	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
+	return true
+
+# One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
+func _slab_rects(rects: Array, hole: Array) -> Array:
+	var out: Array = []
+	for r in rects:
+		if hole[0] >= r[1] or hole[1] <= r[0] or hole[2] >= r[3] or hole[3] <= r[2]:
+			out.append(r); continue
+		if hole[0] > r[0]: out.append([r[0], hole[0], r[2], r[3]])
+		if hole[1] < r[1]: out.append([hole[1], r[1], r[2], r[3]])
+		var x0: float = maxf(r[0], hole[0]); var x1: float = minf(r[1], hole[1])
+		if hole[2] > r[2]: out.append([x0, x1, r[2], hole[2]])
+		if hole[3] < r[3]: out.append([x0, x1, hole[3], r[3]])
+	return out

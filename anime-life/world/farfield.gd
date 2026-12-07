@@ -349,6 +349,17 @@ func _house(chunks: Dictionary, l: Array) -> void:
 		# so they keep it until her shop shells arrive.
 		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if (key == "et:2" or key == "et:5") else 0.0)
 		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
+		# EAST TOWN INTERIORS: the four fit kits have an authored interior, so each of their houses gets a door trigger.
+		# The interior sits inside the shell at zero offset and no yaw - proven by her own placement row, whose stair tip
+		# lands 2.144 m past the lot line and matches the model at zero offset exactly.
+		var ekk := int(key.get_slice(":", 1))
+		if l[1].begins_with("East") and ET_INT.has(ekk):
+			_et_interior(ekk)
+			var edw: Vector3 = xf * Vector3(float(ET_DOOR_X[ekk]), 0.0, ET_WALL_FACE)
+			var efr: Vector3 = xf.basis * Vector3(0, 0, -1)
+			et_enter_doors.append({"kind": ET_INT[ekk], "label": "east town house",
+				"p": [edw.x, 0.0, edw.z], "side": 1 if efr.x >= 0.0 else -1,
+				"ret": [edw.x + efr.x * 1.9, 0.0, edw.z + efr.z * 1.9]})
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
 		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
@@ -363,7 +374,40 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+# EAST TOWN INTERIORS (Hotaru). Her collider files are the authority and are read at runtime, not copied into code: boxes
+# for walls and furniture, levels_slab_top_y for the floors, walk_surfaces for the stairs. The room builder takes them in
+# raw mode, where nothing procedural is added.
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
+const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
+const ET_INT_DIR := "res://data/east_town_v26/"
+const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
+var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
+var _et_specs := {}
+func et_specs() -> Dictionary: return _et_specs
+
+func _et_interior(kit: int) -> void:
+	var k: String = ET_INT[kit]
+	if _et_specs.has(k): return
+	var f := FileAccess.open(ET_INT_DIR + k + ".json", FileAccess.READ)
+	if f == null:
+		push_warning("east town interior %s: collider file missing, house stays shut" % k); return
+	var j = JSON.parse_string(f.get_as_text())
+	if not (j is Dictionary) or not j.has(k):
+		push_warning("east town interior %s: collider file unreadable, house stays shut" % k); return
+	var d: Dictionary = j[k]
+	var boxes: Array = []
+	for b in d.get("boxes", []):
+		boxes.append({"id": String(b.get("id", "")), "center": b.center, "size": b.size})
+	var ws: Array = []
+	for w in d.get("walk_surfaces", []):
+		ws.append({"bottom": w.bottom, "top": w.top, "width": float(w.width)})
+	var lv: Array = d.get("levels_slab_top_y", [0.0])
+	var dx := float(ET_DOOR_X[kit])
+	_et_specs[k] = {"kind": k, "raw": true,
+		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
+		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
+		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes,
+		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
 func _first_mesh(path: String) -> Mesh:
