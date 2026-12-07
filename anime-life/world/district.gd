@@ -398,6 +398,9 @@ func _lots() -> void:
 				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
 				tbs.size = Vector3(l.size_x, hcls, l.size_z)
 				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+				# THE TOWER STAYS. The lot is set aside for a shell: the room behind its ground-floor door, and the entry
+				# trigger at the doorway it already has. Nothing about this mesh or this collider changes.
+				shell_lots.append(l)
 				continue
 		elif l.kind == "generated":
 			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
@@ -450,18 +453,20 @@ const SHELLS_ON := true
 var shell_lots: Array = []
 var shell_doors: Array = []
 var shell_specs: Dictionary = {}
-func _install_shells(holder: Node3D) -> void:
+func _install_shells(_holder: Node3D) -> void:
 	if not SHELLS_ON or shell_lots.is_empty(): return
 	var inst: Node = load("res://world/shells.gd").new()
 	inst.name = "ShellInstaller"
 	add_child(inst)
-	inst.plan_lots(shell_lots)
+	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
+	inst.plan_lots(shell_lots, tg)
+	var ready := 0
 	for e in inst.plan:
-		inst.place(holder, e)
 		shell_doors.append(inst.door_for(e))
 		var sp: Dictionary = inst.spec_for(e)
 		shell_specs[String(sp.kind)] = sp
-	print("SHELLS installed=%d stand_in=%d of %d blocks" % [inst.installed, inst.stand_ins, inst.plan.size()])
+		if bool(e.ready): ready += 1
+	print("SHELLS planned=%d with_asset=%d door_measured=%d" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size()])
 
 var far_nodes: Array = []
 func apply_quality() -> void:

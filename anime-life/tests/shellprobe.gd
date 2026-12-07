@@ -1,54 +1,41 @@
 extends SceneTree
-# THE SHELL INSTALLER AGAINST A STAND-IN. No shell GLB exists yet, so this puts the installer on a synthetic street of twelve
-# blocks, one per height class in turn, and prints what it decided for each: shell, palette, layout, the asset it will ask for,
-# and the door trigger it hands to the game. Then it shoots the street so the stand-ins can be looked at.
-# The point is that the day Hotaru's first GLB lands at res://assets/models/shells/<shell>_<layout>.glb the same code instantiates
-# it with no change here: the only difference is stand_in going false.
+# SHELL INSTALLATION, checked on the real district: a shell bound to every generated lot, and an entry trigger at each tower's
+# modelled doorway. The check that matters is geometric - the trigger has to land on the lot's street edge, where the painted
+# door is, not somewhere in the middle of the block.
 var m
 func _initialize():
-	var street := Node3D.new(); street.name = "Street"; root.add_child(street)
-	var ground := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(90, 24)
-	ground.mesh = pm
-	var gm := StandardMaterial3D.new(); gm.albedo_color = Color(0.55, 0.56, 0.55); gm.roughness = 1.0
-	ground.material_override = gm; street.add_child(ground)
-	var sun := DirectionalLight3D.new(); sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
-	sun.light_energy = 1.1; street.add_child(sun)
-	var env := WorldEnvironment.new(); var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.62, 0.74, 0.88)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.7, 0.75, 0.82)
-	e.ambient_light_energy = 0.9
-	env.environment = e; street.add_child(env)
-	# twelve blocks: 6 m wide, 12 m deep, walking the five classes so every band and the neighbour rule are exercised
-	var lots: Array = []
-	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
-	for i in 12:
-		var h: float = classes[i % 5]
-		lots.append({"id": "synth_%02d" % i, "kind": "generated", "cx": -33.0 + i * 6.0, "cz": 0.0,
-			"x0": -36.0 + i * 6.0, "x1": -30.0 + i * 6.0, "z0": -6.0, "z1": 6.0,
-			"size_x": 6.0, "size_z": 12.0, "yaw": 0, "height": h})
-	var inst = load("res://world/shells.gd").new()
-	inst.name = "ShellInstaller"; street.add_child(inst)
-	inst.plan_lots(lots)
-	for e2 in inst.plan: inst.place(street, e2)
-	print("SHELLPROBE plan=%d installed=%d stand_in=%d" % [inst.plan.size(), inst.installed, inst.stand_ins])
-	for e3 in inst.plan:
-		var dr: Dictionary = inst.door_for(e3)
-		print("  %s h=%.0f shell=%s pal=%d layout=%s stand_in=%s door=(%.2f,%.2f) ret=(%.2f,%.2f)" % [
-			String(e3.l.id), float(e3.l.height), e3.shell, e3.palette, e3.layout, e3.stand_in,
-			dr.p[0], dr.p[2], dr.ret[0], dr.ret[2]])
-	# neighbour rule: no two adjacent blocks may share shell AND palette
+	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	for i in 30: await process_frame
+	var d = m.district
+	var inst = d.get_node_or_null("ShellInstaller")
+	print("SHELLPROBE lots=%d doors=%d layouts=%s" % [d.shell_lots.size(), d.shell_doors.size(), str(d.shell_specs.keys())])
+	if inst == null: print("SHELLPROBE no installer"); quit(); return
+	var on_edge := 0; var measured := 0
+	for e in inst.plan:
+		if bool(e.door.measured): measured += 1
+	for i in inst.plan.size():
+		var e = inst.plan[i]
+		var dr: Dictionary = d.shell_doors[i]
+		var l: Dictionary = e.l
+		var px := float(dr.p[0]); var pz := float(dr.p[2])
+		var dx: float = minf(absf(px - float(l.x0)), absf(px - float(l.x1)))
+		var dz: float = minf(absf(pz - float(l.z0)), absf(pz - float(l.z1)))
+		if minf(dx, dz) < 1.2: on_edge += 1
+	print("SHELLPROBE doorways measured from the tower mesh: %d of %d" % [measured, inst.plan.size()])
+	print("SHELLPROBE triggers within 1.2 m of a lot edge: %d of %d" % [on_edge, inst.plan.size()])
+	for i in mini(6, inst.plan.size()):
+		var e = inst.plan[i]
+		var dr: Dictionary = d.shell_doors[i]
+		print("  %s h=%.0f shell=%s pal=%d layout=%s rot=%d door_local=(%.2f,%.2f) face=%d -> world=(%.2f,%.2f) ret=(%.2f,%.2f) asset=%s" % [
+			String(e.l.id), float(e.l.height), e.shell, e.palette, e.layout, int(e.rot),
+			float(e.door.x), float(e.door.z), int(e.door.face), dr.p[0], dr.p[2], dr.ret[0], dr.ret[2],
+			"ready" if bool(e.ready) else "waiting"])
 	var bad := 0
 	for i in range(1, inst.plan.size()):
 		var a = inst.plan[i - 1]; var b = inst.plan[i]
-		if String(a.shell) == String(b.shell) and int(a.palette) == int(b.palette): bad += 1
+		if String(a.shell) == String(b.shell) and int(a.palette) == int(b.palette) \
+				and absf(float(a.l.cx) - float(b.l.cx)) < 22.0 and absf(float(a.l.cz) - float(b.l.cz)) < 22.0: bad += 1
 	print("SHELLPROBE adjacent clashes=%d (must be 0)" % bad)
-	var specs := {}
-	for e4 in inst.plan: specs[String(e4.layout)] = inst.spec_for(e4)
-	for k in specs: print("  SPEC %s hx=%.1f hz=%.1f door_x=%.1f" % [k, specs[k].hx, specs[k].hz, specs[k].door_x])
-	var cam := Camera3D.new(); cam.fov = 42.0; cam.position = Vector3(-2.0, 16.0, 62.0)
-	cam.look_at(Vector3(-2.0, 7.0, 0.0)); street.add_child(cam); cam.current = true
-	for i2 in 6: await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_viewport().get_texture().get_image().save_png("/tmp/al/anime-life/shells_street.png")
-	print("SHELLPROBE frame written")
+	for k in d.shell_specs: print("  SPEC %s hx=%.1f hz=%.1f shell=%s asset=%s" % [k, d.shell_specs[k].hx, d.shell_specs[k].hz, d.shell_specs[k].shell, d.shell_specs[k].shell_asset])
+	print("SHELLPROBE main doors=%d interior_specs=%d" % [m.doors.size(), m.interior_specs.size()])
 	quit()
