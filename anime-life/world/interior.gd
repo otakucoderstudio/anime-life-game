@@ -1,4 +1,8 @@
 extends Node3D
+# The room's own lights and the energy each was built with. Nothing new is created for night: the same lights carry more of
+# the room as the sky's share drops, which is why a night interior costs no extra light and no extra shadow map.
+var room_lights: Array = []
+const NIGHT_LAMP_GAIN := 1.45
 # One interior room (Hotaru GLB + collider boxes from colliders.json). Built far from the street at room_org.
 # Rules from STREET-SYSTEM / COLLIDERS: origin = floor centre, door on the -Z wall, lighting 0.8 / 0.5 / 0.75.
 const FILES := {
@@ -127,10 +131,10 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		cl.light_energy = 1.7
 		cl.omni_range = 4.5
 		cl.omni_attenuation = 1.2
-		add_child(cl)
+		add_child(cl); room_lights.append([cl, cl.light_energy])
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
-	add_child(o)
+	add_child(o); room_lights.append([o, o.light_energy])   # after every per-kind change, so the base energy is the final one
 	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
 	o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
 	var vp := get_viewport()
@@ -139,16 +143,21 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	var apply := func():
 		o.shadow_enabled = Quality.cfg().int_shadows
 		var m := get_parent()
-		if m != null and m.get("env") != null and m.get("inside_kind") != "":
-			# 0.7 is main.gd's IN_AMBIENT_SCALE. Spelled out because Object.get() does not read a const, and a missing
-			# const would have made this 0.0 - a room with no ambient at all whenever the Quality button changes tier.
-			m.env.ambient_light_energy = float(Quality.cfg().int_ambient) * 0.7
+		# The ambient is the interior's, not this script's: main.apply_interior_light() owns the hour and the tier knob
+		# together, so a Quality switch mid-room lands on the same number the hour would have set.
+		if m != null and m.get("inside_kind") != "" and m.has_method("apply_interior_light"): m.apply_interior_light()
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
 	_door_backdrop()
 	_wall_seal(k, _bb, wh)
 	return true
+
+# How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
+func set_daylight(d: float) -> void:
+	var k: float = lerpf(NIGHT_LAMP_GAIN, 1.0, clampf(d, 0.0, 1.0))
+	for e in room_lights:
+		(e[0] as OmniLight3D).light_energy = float(e[1]) * k
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
 # walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
@@ -168,6 +177,7 @@ func _levels(spec: Dictionary) -> void:
 		var body := _solid(mid, Vector3(x1 - x0, 0.2, length))
 		body.rotation.x = -ang
 		var o := OmniLight3D.new(); o.position = Vector3(0, top + 2.4, 0); o.light_energy = 0.7; o.omni_range = maxf(hx, hz) * 1.8; add_child(o)
+		room_lights.append([o, o.light_energy])
 
 # Hotaru interiors come without a ceiling or roof (the sky showed through). One flat plane at the top of the model, one draw call, lit by the room light, seen from below only.
 func _bounds(n: Node, root: Node3D) -> AABB:
