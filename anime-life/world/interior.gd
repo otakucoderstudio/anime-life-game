@@ -409,7 +409,7 @@ func _find_wall_holes(inst: Node3D) -> Array:
 			# front of the room is what the school gym did, and bare ground through them is worse than a plain wall.
 			for h in h4:
 				if h != d4: _front_close.append(h)
-			return _finish_holes([d4])
+			return _finish_holes(_refit_door_gap([d4], pts))
 	# THIRD TRY: the back-most plane. Some models are turned round relative to the room convention - the informal kits put
 	# their shopfront on the far side of the room - and the door is then on the wall the player has their back to.
 	var h3 := _scan_wall_plane(pts, zmax)
@@ -417,6 +417,40 @@ func _find_wall_holes(inst: Node3D) -> Array:
 		push_warning("interior %s: door found on the back plane at z %.2f; the model faces the other way" % [kind, zmax])
 		return _finish_holes(_near_door(h3))
 	return _finish_holes(holes)
+
+# THE OPENING'S REAL EDGES, read off the wall's own plane. A scan reports the gap between the two nearest vertex columns on
+# its plane, and on the tall shells the columns it lands on sit inside the hole: the wall's own planes carry -2.000 and
+# -1.000 for a 1.00 m doorway, while a skin plane in front of them carries -1.770 and -0.980, so the finder reported 0.75 m
+# with the left edge 0.25 m short. That 0.25 m was open to the world: a 15-16 px bar of the void down the jamb of all six tall
+# shells. So the door gap is re-read on every plane through the wall and the widest gap that brackets door_x wins - widest
+# because a plane carrying only a few vertices reports a gap far wider than the door, and narrow planes cut inside the hole.
+# Both edges are taken together: a short right edge would sit against a symmetrical doorway and never show in a frame.
+func _refit_door_gap(holes: Array, pts: Array[Vector3]) -> Array:
+	var out: Array = []
+	for h in holes:
+		var cx := (float(h[0]) + float(h[1])) * 0.5
+		if absf(cx - door_x) > 1.0: out.append(h); continue
+		var best: Array = []
+		var z := _front_z
+		while z <= _front_z + 0.45:
+			# low_head: a wall column on a tall shell runs its full height, so the default head rule reads the top of the wall
+			# as the head and throws the doorway away. _gap_head measures the lowest thing above the gap instead.
+			for w in _scan_wall_plane(pts, z, 9.0, 0.35, true, 0.004):
+				var w0 := float(w[0]); var w1 := float(w[1])
+				if door_x < w0 - 0.02 or door_x > w1 + 0.02: continue
+				if w1 - w0 > 1.6: continue
+				if best.is_empty() or (w1 - w0) > (float(best[1]) - float(best[0])): best = w
+			z += 0.01
+		if best.is_empty(): out.append(h); continue
+		var nx0 := float(best[0]); var nx1 := float(best[1])
+		# ASSERT THE READ. A picture that comes out much wider than the hole it fills is a failed read, not a wide door, and
+		# it would hide the defect by covering the wall rather than by finding the opening.
+		if (nx1 - nx0) - (float(h[1]) - float(h[0])) > 0.30:
+			push_error("interior %s: door gap read %.2f..%.2f (%.2f m) against a %.2f m hole; keeping the hole" % [kind, nx0, nx1, nx1 - nx0, float(h[1]) - float(h[0])])
+			out.append(h); continue
+		push_warning("interior %s: door gap refit %.2f..%.2f (%.2f m) to %.2f..%.2f (%.2f m)" % [kind, float(h[0]), float(h[1]), float(h[1]) - float(h[0]), nx0, nx1, nx1 - nx0])
+		out.append([nx0, nx1, float(h[2]), float(h[3])])
+	return out
 
 # The one gap on a wall plane that the spec's door sits in.
 func _door_gap(holes: Array) -> Array:
@@ -457,11 +491,11 @@ func _finish_holes(holes: Array) -> Array:
 	if holes.size() > 6: holes = holes.slice(0, 6)
 	return holes
 
-func _scan_wall_plane(pts: Array[Vector3], wz: float, max_top := 3.6, min_w := 0.35, low_head := false) -> Array:
+func _scan_wall_plane(pts: Array[Vector3], wz: float, max_top := 3.6, min_w := 0.35, low_head := false, ztol := 0.06) -> Array:
 	var holes: Array = []
 	var xs: Array[float] = []
 	for p in pts:
-		if absf(p.z - wz) < 0.06: xs.append(p.x)
+		if absf(p.z - wz) < ztol: xs.append(p.x)
 	if xs.size() < 8: return holes
 	xs.sort()
 	var cols: Array[float] = []
@@ -475,7 +509,7 @@ func _scan_wall_plane(pts: Array[Vector3], wz: float, max_top := 3.6, min_w := 0
 		if x1 - x0 < min_w or (x1 - x0 > 3.2 and not is_door) or (is_door and x1 - x0 > 5.0): continue
 		var ys: Array[float] = []
 		for p in pts:
-			if absf(p.z - wz) < 0.06 and absf(p.x - x0) < 0.05: ys.append(p.y)
+			if absf(p.z - wz) < ztol and absf(p.x - x0) < 0.05: ys.append(p.y)
 		var ytop := 2.8
 		if low_head:
 			ytop = _gap_head(pts, wz, x0, x1)
