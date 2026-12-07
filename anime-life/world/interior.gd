@@ -1054,6 +1054,20 @@ func _raw_build(spec: Dictionary) -> bool:
 	var glb := String(spec.get("glb", ""))
 	if glb == "" or not ResourceLoader.exists(glb): return false
 	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
+	# HER INTERIOR MESH NEEDS COLLISION TOO. Only the shell got a trimesh (see below), so every tread, rail, guard and
+	# panel she drew was visual-only and the player stood on our generated boxes instead: the level slabs, her boxes
+	# array, and a chord box over each flight. That is the 0.1950 hover on the stairs, and it is why the chord had to
+	# exist. With the mesh solid, the chord is skipped (see the walk_surfaces loop) and he stands on her treads.
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi3 := mi as MeshInstance3D
+		if mi3.mesh == null: continue
+		var ntri := 0
+		for si in mi3.mesh.get_surface_count():
+			var arr := mi3.mesh.surface_get_arrays(si)
+			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null:
+				ntri += int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+		mi3.create_trimesh_collision()
+		print("INTERIOR %s: interior mesh %s now in collision, %d triangles" % [String(spec.get("kind", "?")), String(mi3.name), ntri])
 	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
 	# THE OTHER HALF OF THE ROOM. An interior kit carries no walls; the shell does. Both load at identity, same origin, so
 	# the shell's door opening and the interior's genkan line up by construction (house 1: opening x 1.0606..2.0248 and
@@ -1082,6 +1096,9 @@ func _raw_build(spec: Dictionary) -> bool:
 	for ly in levels:
 		var rects: Array = [[_bb.position.x, _bb.end.x, _bb.position.z, _bb.end.z]]
 		for w in runs:
+			# A descriptor row carries no bottom or top (her v10 flight rows describe a nosing line and point at
+			# their treads). Reading w.top on one of those is a crash, not a miss, so guard before touching it.
+			if not w.has("top") or not w.has("bottom"): continue
 			if absf(float(w.top[1]) - float(ly)) > 0.02: continue
 			var hx0: float = minf(float(w.bottom[0]), float(w.top[0])) - float(w.width) * 0.5
 			var hx1: float = maxf(float(w.bottom[0]), float(w.top[0])) + float(w.width) * 0.5
@@ -1107,6 +1124,17 @@ func _raw_build(spec: Dictionary) -> bool:
 		_solid(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(sz[0]), float(sz[1]), float(sz[2])))
 	# the runs themselves
 	for w in runs:
+		# A ROW THAT IS NOT A WALKABLE PLANE MUST NOT BECOME ONE. A flight row that describes the nosing line of a
+		# flight whose treads are already in the mesh (and already in collision above) is a descriptor, not a surface:
+		# building a chord box over it floats the player up to 0.1950 above the treads he can see. Skip it, and say so
+		# out loud - a row that disables our code by being quietly misunderstood is the same defect as a whitelist
+		# that drops a field.
+		var wb: bool = bool(w.get("walkable", true))
+		var sb: String = String(w.get("slope_basis", "")).to_lower()
+		var kd: String = String(w.get("kind", "")).to_lower()
+		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0 or not w.has("bottom") or not w.has("top"):
+			print("INTERIOR %s: not building a ramp for row %s (kind '%s', walkable %s, slope_basis '%s') - it describes a nosing line over treads that are already in the mesh" % [String(spec.get("kind", "?")), String(w.get("id", "?")), kd, str(wb), sb])
+			continue
 		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
 			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
 	# THE INNER FACES COME FROM HER WALL BOXES, NOT FROM THE SPEC. A band placed at the nominal half sizes sat inside her
