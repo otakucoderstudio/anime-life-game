@@ -81,6 +81,7 @@ func _initialize() -> void:
 				k, g2.tris, g2.area, g2.lo.y, g2.hi.y, g2.ysum / float(g2.tris),
 				g2.lo.x, g2.hi.x, g2.lo.z, g2.hi.z])
 		_report_components(m3, gt, org, key)
+		_report_groups(m3, gt, org, key)
 	print("SURF total %.2f m2 of surface in the room" % total_area)
 	quit()
 
@@ -136,6 +137,76 @@ func _report_components(mi: MeshInstance3D, gt: Transform3D, org: Vector3, key: 
 			if int(g.face[f]) > bn: bn = int(g.face[f]); best = f
 		print("SURF   piece %6.2f m2 %4d tris  face %-8s  y %5.2f..%5.2f  x %5.2f..%5.2f  z %5.2f..%5.2f" % [
 			g.area, g.tris, best, g.lo.y, g.hi.y, g.lo.x, g.hi.x, g.lo.z, g.hi.z])
+
+
+# The same pieces, grouped by shape and facing, because that is the form a material brief takes: "six of these,
+# 0.90 by 0.30 by 0.25, top facing up" is one decision for a designer; six separate rows are six.
+func _report_groups(mi: MeshInstance3D, gt: Transform3D, org: Vector3, key: String) -> void:
+	var arr := mi.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx = arr[Mesh.ARRAY_INDEX]
+	var order: PackedInt32Array = PackedInt32Array()
+	if idx != null: order = idx
+	else:
+		order.resize(v.size())
+		for i in v.size(): order[i] = i
+	var parent := PackedInt32Array(); parent.resize(v.size())
+	for i in v.size(): parent[i] = i
+	var seen := {}
+	for i in v.size():
+		var k := "%.3f,%.3f,%.3f" % [v[i].x, v[i].y, v[i].z]
+		if seen.has(k): parent[i] = seen[k]
+		else: seen[k] = i
+	for t in range(0, order.size() - 2, 3):
+		_union(parent, order[t], order[t + 1]); _union(parent, order[t], order[t + 2])
+	var comps := {}
+	for t in range(0, order.size() - 2, 3):
+		var a: int = order[t]; var b: int = order[t + 1]; var c: int = order[t + 2]
+		var r := _find(parent, a)
+		var pa: Vector3 = gt * v[a] - org
+		var pb: Vector3 = gt * v[b] - org
+		var pc: Vector3 = gt * v[c] - org
+		var n: Vector3 = (pb - pa).cross(pc - pa)
+		var ar: float = n.length() * 0.5
+		if ar < 1e-9: continue
+		n = n.normalized()
+		if not comps.has(r): comps[r] = {"tris": 0, "area": 0.0, "lo": Vector3(1e9,1e9,1e9), "hi": Vector3(-1e9,-1e9,-1e9), "face": {}}
+		var g: Dictionary = comps[r]
+		g.tris += 1; g.area += ar
+		var f := _facing(n)
+		g.face[f] = int(g.face.get(f, 0)) + 1
+		for q in [pa, pb, pc]:
+			g.lo = Vector3(minf(g.lo.x,q.x), minf(g.lo.y,q.y), minf(g.lo.z,q.z))
+			g.hi = Vector3(maxf(g.hi.x,q.x), maxf(g.hi.y,q.y), maxf(g.hi.z,q.z))
+	var groups := {}
+	for r in comps:
+		var g2: Dictionary = comps[r]
+		if float(g2.area) < 0.05: continue
+		var d: Vector3 = g2.hi - g2.lo
+		var best := "?"; var bn := -1
+		for f in g2.face:
+			if int(g2.face[f]) > bn: bn = int(g2.face[f]); best = f
+		var gk := "%s %4.2f x %4.2f x %4.2f  %s" % [_shape(d), d.x, d.y, d.z, best]
+		if not groups.has(gk): groups[gk] = {"n": 0, "area": 0.0, "tris": 0, "lo": g2.lo, "hi": g2.hi}
+		var gg: Dictionary = groups[gk]
+		gg.n += 1; gg.area += g2.area; gg.tris += g2.tris
+		gg.lo = Vector3(minf(gg.lo.x,g2.lo.x), minf(gg.lo.y,g2.lo.y), minf(gg.lo.z,g2.lo.z))
+		gg.hi = Vector3(maxf(gg.hi.x,g2.hi.x), maxf(gg.hi.y,g2.hi.y), maxf(gg.hi.z,g2.hi.z))
+	print("SURF GROUPS %s" % key)
+	var ks := groups.keys()
+	ks.sort()
+	for gk in ks:
+		var gg2: Dictionary = groups[gk]
+		print("SURF   %-30s x%-3d %7.2f m2 %5d tris   y %5.2f..%5.2f  x %5.2f..%5.2f  z %5.2f..%5.2f" % [
+			gk, gg2.n, gg2.area, gg2.tris, gg2.lo.y, gg2.hi.y, gg2.lo.x, gg2.hi.x, gg2.lo.z, gg2.hi.z])
+
+func _shape(d: Vector3) -> String:
+	var mn := minf(d.x, minf(d.y, d.z))
+	var mx := maxf(d.x, maxf(d.y, d.z))
+	if mn <= 0.06 and mx >= 0.4: return "plate"
+	if d.y >= 0.3 and d.x <= 0.2 and d.z <= 0.2: return "post"
+	if d.y <= 0.4 and d.x >= 0.4 and d.z >= 0.4: return "slab"
+	return "block"
 
 func _find(parent: PackedInt32Array, i: int) -> int:
 	while parent[i] != i:
