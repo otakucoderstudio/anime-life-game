@@ -38,3 +38,21 @@ the bake silently rewrites its colour. `world/interior.gd` builds Contacts (line
 grain (541) with `vertex_color_use_as_albedo = true`, and the bake writes AO into COLOR_0 on every mesh it bakes, so on
 a baked frame those overlays are painted with the occlusion value. The unbaked frame has no COLOR_0 and reads 1.0,
 which is why the defect only appears after a bake.
+
+## Lighting: the paired-frame distribution
+
+Every lighting change is judged against an unbaked reference frame of the same camera, and the numbers go in the PR body.
+Shoot a pair in one session, never across sessions. Over the room crop, in linear light, per channel:
+
+- **median** of after/reference. The invariant: unoccluded surfaces sit at 1.000 in all three channels. A median away
+  from 1.000 means the light model is wrong by that factor, and the factor is the correction to apply.
+- **p10**, the dark tail. This is where occlusion and shaping show up.
+- **clamped fraction**: share of pixels within 2 sRGB of an albedo-only pass. This is the ceiling. A high number means
+  the ceiling is hiding the model's real response; it says nothing about colour.
+- **floor fraction**: share of pixels within 2 sRGB of albedo x 0.40. Same reading for the bottom end.
+
+Measured on H1 v21, camera fixed, 132,105 sampled pixels: before the ceiling lift the median was 1.000/1.000/1.000 with
+84.0 percent clamped, which was the clamp, not the model. With the ceiling lifted the median came out 1.261/1.067/1.000,
+so the light was 26 percent hot in red and 7 percent in green. Correcting the three light colours by that ratio in linear
+light brought the median to 1.015/1.000/1.000, the clamped fraction to 5.9 percent, p10 to 0.278/0.341/0.346 and the room
+mean luma from 94.70 to 106.79 against a reference of 110.83.
