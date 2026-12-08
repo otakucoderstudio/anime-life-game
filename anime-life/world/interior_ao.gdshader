@@ -33,13 +33,35 @@ uniform vec2 well_x = vec2(0.95, 2.75);
 uniform vec2 well_z = vec2(-1.20, 1.80);
 uniform float well_y = 3.38;
 uniform float well_soft = 0.12;
+// THE STAIR CASTS A SHADOW. The well mask alone lets the key run under the stair, because it knows the opening and not
+// the geometry between the opening and the floor. These three boxes are the stair's own volumes, taken from the spec's
+// walk rows and not from the mesh: the lower flight is walk0's treads 1..7, x 0.95..1.85, z -0.30..1.80, up to the last
+// tread top 1.625; the landing is walk1, x 0.95..2.75, y 0.26..1.82, z -1.20..-0.30; the upper flight is walk2's treads,
+// x 1.85..2.75, y 1.82..3.185, z -0.30..1.80. They are boxes and the stair is stepped, so the shadow edge is the box's
+// edge: a tread-accurate shadow needs one box per tread and is the next refinement, not this one.
+const vec3 OCC_MIN[3] = {vec3(0.95, 0.26, -0.30), vec3(0.95, 0.26, -1.20), vec3(1.85, 1.82, -0.30)};
+const vec3 OCC_MAX[3] = {vec3(1.85, 1.625, 1.80), vec3(2.75, 1.82, -0.30), vec3(2.75, 3.185, 1.80)};
 varying vec3 v_local;
+
+bool hits_box(vec3 o, vec3 d, vec3 bmin, vec3 bmax, float tmax) {
+	vec3 inv = 1.0 / d;
+	vec3 t0 = (bmin - o) * inv;
+	vec3 t1 = (bmax - o) * inv;
+	vec3 tn = min(t0, t1);
+	vec3 tf = max(t0, t1);
+	float tenter = max(max(tn.x, tn.y), tn.z);
+	float texit = min(min(tf.x, tf.y), tf.z);
+	return texit > max(tenter, 0.02) && tenter < tmax;
+}
 
 float well_mask(vec3 p) {
 	vec3 L = normalize(sun_dir);
 	if (L.y <= 0.001) return 1.0;
 	float s = (well_y - p.y) / L.y;
 	if (s <= 0.0) return 1.0;
+	for (int i = 0; i < 3; i++) {
+		if (hits_box(p, L, OCC_MIN[i], OCC_MAX[i], s)) return 0.0;
+	}
 	vec3 q = p + L * s;
 	float mx = smoothstep(well_x.x - well_soft, well_x.x + well_soft, q.x) * (1.0 - smoothstep(well_x.y - well_soft, well_x.y + well_soft, q.x));
 	float mz = smoothstep(well_z.x - well_soft, well_z.x + well_soft, q.z) * (1.0 - smoothstep(well_z.y - well_soft, well_z.y + well_soft, q.z));
