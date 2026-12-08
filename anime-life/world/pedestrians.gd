@@ -37,6 +37,7 @@ const KNOCK_PLAYER_SPEED := 6.0   # m/s. player.gd walks at 4.46 (SPEED 5.0 * K)
 # the player is held further away than the knock test looks. 0.80 sits just outside the block, so a sprint that is being
 # stopped still counts as a hit.
 const KNOCK_PLAYER_REACH := 0.80
+const SPEECH := preload("res://world/speech.gd")
 const KNOCK_CAR_PAD := 0.40       # m added to the measured footprint: the bodywork, not the wing mirrors
 const KNOCK_CAR_MIN_SPEED := 0.4  # m/s. A parked or crawling car is not a hit
 # Measured half length along the car's local Z and half width along its local X, from the footprint table at the top of
@@ -72,6 +73,23 @@ const PATHS := [
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself.
 const TIER_COUNT := [1, 2, 4, 5]
+# SCHEDULE: when each resident is out on the street, in game hours (world/daynight.gd `hour`, 60 real seconds to the
+# hour). A resident is only spawned inside one of its own windows, so the street changes through the day and empties at
+# night instead of the same five people walking at 03:00. Windows are [from, to) and a resident can have several, which
+# is how a commute reads: out in the morning, home in the middle of the day, out again in the evening.
+# THIS IS CONTENT, NOT A MEASUREMENT. It is a first pass and it is one table to change; he redirects it the way he
+# redirected the lines. Nothing else in this file depends on the particular hours.
+const SCHEDULE := {
+	"res_salaryman": [[6.0, 10.0], [17.0, 21.0]],
+	"res_shopworker": [[7.0, 21.5]],
+	"res_olderwoman": [[7.5, 12.5], [16.0, 19.0]],
+	"res_shopper": [[9.0, 14.5], [17.0, 20.0]],
+	"res_student": [[7.5, 9.0], [13.0, 18.0], [20.0, 22.0]],
+}
+# A resident whose window closes does not blink out where he is standing: he walks to the nearer end of his own path and
+# is freed there, so he leaves down the pavement instead of vanishing in front of the player. LEAVE_T is the cap for a
+# body that never gets there (blocked by the player, or culled while leaving).
+const LEAVE_T := 60.0
 # TALK. A resident stops, turns to the player and says one short line when the player walks up AND is looking at them,
 # then walks on. Proximity alone is not enough: that would make every body the player brushes past talk at him.
 const TALK_R := 2.6           # metres: close enough to be talking to them
@@ -119,7 +137,7 @@ const PICK_COUNT := [0, 2, 4, 5]
 var peds: Array = []          # one dictionary per walking body, in path order
 
 func _ready() -> void:
-	Quality.people_changed.connect(_apply)
+	Quality.people_changed.connect(func(): _apply(true))
 	_apply()
 
 # The count in force: the player's pick if he has made one, otherwise the quality tier's.
@@ -131,22 +149,80 @@ func want() -> int:
 		n = TIER_COUNT[clampi(Quality.tier, 0, TIER_COUNT.size() - 1)]
 	return clampi(n, 0, PATHS.size())
 
-func _apply() -> void:
+# The world clock, in game hours. -1 means there is no world clock (a bare test scene), and then every resident is
+# treated as on shift, which is exactly what this file did before the schedule existed.
+func _hour() -> float:
+	var m := get_parent()
+	if m == null: return -1.0
+	var dn = m.get("daynight")
+	if dn == null: return -1.0
+	return float(dn.hour)
+
+func on_shift(i: int) -> bool:
+	var h := _hour()
+	if h < 0.0: return true
+	var w: Array = SCHEDULE.get(String(MODELS[i % MODELS.size()]), [])
+	for pair in w:
+		if h >= float(pair[0]) and h < float(pair[1]): return true
+	return false
+
+# The path slots walking this hour: the first `want()` paths whose own resident is on shift. The count stays the cap;
+# the schedule takes residents out of it, it never adds one.
+func slots() -> Array:
+	var out := []
 	var n: int = want()
-	# free the bodies past the count: the point of "none" is that they cost nothing, so they must not stay in the tree
-	while peds.size() > n:
-		var p: Dictionary = peds.pop_back()
-		var ch: Node = p.node
-		ch.get_parent().remove_child(ch)
-		ch.queue_free()
-	while peds.size() < n:
+	for i in n:
+		if on_shift(i): out.append(i)
+	return out
+
+func _free_node(p: Dictionary) -> void:
+	var ch: Node = p.node
+	if ch.get_parent() != null: ch.get_parent().remove_child(ch)
+	ch.queue_free()
+
+# Aim a body at the nearer end of its own path. The walk loop frees it when it arrives there.
+func _start_leaving(p: Dictionary) -> void:
+	var ch: Node3D = p.node
+	var path: Array = p.path
+	var a: Vector3 = _pt(path[0])
+	var b: Vector3 = _pt(path[path.size() - 1])
+	p.leaving = true
+	p.leave_t = LEAVE_T
+	p.i = 0 if ch.global_position.distance_to(a) < ch.global_position.distance_to(b) else path.size() - 1
+	p.dir = 1
+
+func _has_slot(i: int) -> bool:
+	for p in peds:
+		if int(p.slot) == i: return true
+	return false
+
+# `hard` frees at once, which is what the player's own count change wants (picking "none" should empty the street now,
+# not over the next minute). A schedule boundary is not hard: that body walks to the end of its path first.
+func _apply(hard := false) -> void:
+	var live: Array = slots()
+	var keep := []
+	var drop := []
+	for p in peds:
+		if int(p.slot) in live:
+			p.leaving = false
+			keep.append(p)
+		elif hard:
+			drop.append(p)
+		else:
+			if not bool(p.leaving): _start_leaving(p)
+			keep.append(p)
+	for p in drop: _free_node(p)
+	peds = keep
+	for i in live:
+		if _has_slot(int(i)): continue
 		var before := peds.size()
-		_spawn(peds.size())
+		_spawn(int(i))
 		# a body whose model fails to load must not spin this loop forever
 		if peds.size() == before: break
 	# a body that was hidden by the distance cull must come back at the right place when it is re-enabled
 	for p in peds:
 		(p.node as Node3D).visible = true
+	_sig = str(live)
 
 func _spawn(i: int) -> void:
 	var ch = load("res://actors/character.gd").new()
@@ -165,7 +241,7 @@ func _spawn(i: int) -> void:
 	rd.name = "Ragdoll"
 	ch.add_child(rd)
 	if not rd.build(ch): rd = null
-	peds.append({"node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
+	peds.append({"slot": i, "leaving": false, "leave_t": 0.0, "node": ch, "path": path, "i": 1, "dir": 1, "speed": float(SPEEDS[i % SPEEDS.size()]), "model": String(MODELS[i % MODELS.size()]), "talk_t": 0.0, "talk_cd": 0.0, "line_i": i % 4, "bubble": null, "rd": rd})
 
 func _pt(a: Array) -> Vector3:
 	return Vector3(float(a[0]), PAVEMENT_Y, float(a[1]))
@@ -177,14 +253,30 @@ func _pt(a: Array) -> Vector3:
 func _face(from: Vector3, to: Vector3) -> float:
 	return atan2(to.x - from.x, to.z - from.z) + PI
 
+# Re-apply only when the set of walking slots changes: an hour boundary, a quality change or the player's pick. The
+# check is five table lookups a frame, and _apply is the expensive part (it builds ragdolls), so it must not run often.
+var _sig := ""
+func _schedule_tick() -> void:
+	var s := str(slots())
+	if s != _sig:
+		_sig = s
+		_apply()
+
 func _physics_process(dt: float) -> void:
+	_schedule_tick()
 	if peds.is_empty(): return
 	var cam := get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
+	var retire := []
 	for p in peds:
 		var ch: Node3D = p.node
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
 		if ch.visible != near: ch.visible = near
+		# a leaving body that is culled or has run out of time goes now: nothing of it is on screen
+		if bool(p.leaving):
+			p.leave_t = float(p.leave_t) - dt
+			if not near or float(p.leave_t) <= 0.0:
+				retire.append(p); continue
 		if not near: continue
 		# The knock is checked BEFORE the talk: a player sprinting into somebody was being greeted instead of knocked
 		# over, because _talk_tick returns true and the loop skipped the hit test entirely. Caught by the shot test.
@@ -199,6 +291,7 @@ func _physics_process(dt: float) -> void:
 		var step: float = float(p.speed) * dt
 		if to.length() <= maxf(step, REACH):
 			ch.global_position = target
+			if bool(p.leaving): retire.append(p); continue     # he reached the end of his path: gone
 			p.i = int(p.i) + int(p.dir)
 			if int(p.i) >= path.size():
 				p.dir = -1
@@ -209,6 +302,14 @@ func _physics_process(dt: float) -> void:
 		else:
 			ch.global_position += to.normalized() * step
 		ch.animate(float(p.speed), dt)
+	if not retire.is_empty():
+		for p in retire:
+			for k in peds.size():
+				if peds[k].node == p.node:
+					peds.remove_at(k); break
+			_free_node(p)
+		# the walking set did not change, but a body left the tree: re-apply so a live slot gets its resident back
+		_sig = ""
 
 # Does anything knock this resident over this frame? Returns true when the body is down, so the caller skips its walk.
 # ONE HIT TEST, TWO SOURCES, as the note at the top of this file asks: the player on foot and the vehicles are the same
@@ -322,7 +423,8 @@ func _say(p: Dictionary, text: String) -> void:
 		return
 	if p.bubble == null:
 		var lb := Label3D.new(); lb.name = "Say"
-		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		# Facing is set by hand when the line is shown, not by the billboard: see world/speech.gd.
+		lb.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		lb.font = load(FONT)
 		lb.font_size = 64
 		lb.pixel_size = 0.0034
@@ -333,4 +435,8 @@ func _say(p: Dictionary, text: String) -> void:
 		p.bubble = lb
 	var b := p.bubble as Label3D
 	b.text = "\u200F" + text          # RLM: makes the paragraph read right to left whatever comes before it
+	# FACE IT AT THE PLAYER WHEN IT IS SHOWN. The label inherits the walker's rotation, so from one side of the street its
+	# back was to the camera and the line came out mirrored; see world/speech.gd for the measurement.
+	var mp := get_parent()
+	if mp != null and mp.get("player") != null: SPEECH.face(b, (mp.get("player") as Node3D).global_position)
 	b.visible = true

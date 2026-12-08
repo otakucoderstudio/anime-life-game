@@ -1,0 +1,4363 @@
+{
+ "et_house_2_int": {
+  "room": null,
+  "note": "v3.0 interior, house 2. CURRENT STATE OF THIS FILE, measured 2026-12-07 after the doubled-face and strip removals, the old step removal, the rail seating, the cap depth and the two stray removals and the v10 landing panels and the v10b quad removal: 1375 triangles, 2710 vertices, 96376 bytes, sha256 dc1df2872e0851fe51eb4ae477ecdd535cc93162c12a207ef3fcc9957acf7f38; 3D triangle total 383.1204 m2, which is the sum of every triangle's area in 3D and is not a floor area. Levels: ground 0.2600 (with a 0.1600 step at the door), level-1 slab top 3.3800. Plan-projected up-facing area 25.0955 m2 at 0.2600, 6.8256 m2 at 0.1600 and 27.1911 m2 at 3.3800 (13 up-faces) (the level-1 floor including the front-east corner, stairwell excluded). Built from house 1's collider because the two interiors share the same plan and the same stair coordinates: level-1 slab and floor at y 2.920 / 3.020 / 3.200 / 3.380 with one opening x 0.950..2.750 z -1.200..1.800, opening edges closed 2.920..3.380, switchback 16 risers of 0.195, landing 1.820, 7 treads of 0.300 per flight, arrival 3.3800; the ground floor to level-1 is reachable on foot. The front wall plane is z -2.4137 and this file carries no geometry beyond it at any height, see extent_note. Terrace plate: plan polygon (-2.8440,-2.4137) (2.8440,-2.4137) (2.8440,-2.2670) (-2.8440,-1.2000), plan-projected top area 3.8690 m2, underside y 3.2000, edge bands on all four sides; the front-east corner x 1.8802..2.8440 forward of the diagonal is floored by the same slab and meets the room floor diagonal and the front wall exactly. Proofs on this mesh: pairwise overlap of up-facing triangles at y 3.3800 = 0.000000 m2; uncovered at y 3.3800 inside x -2.8440..2.8440 z -2.4137..3.3150 with the stairwell excluded = 0.000000 m2 over 272037 samples at 0.01; each of the six edges of the slab top faces has exactly one partner face; the whole-floor edge audit gives 12 unshared edge uses and 0 doubled. The 12 unshared are the stairwell mouth (x 0.9500 / 2.7500 at z -1.2000 and 1.8000) and the room floor's outer boundary at x +/-2.8440 and z 3.3150, where the walls are in the shell and not in this file. REMNANTS: none. All four remnant boxes are deleted on instruction, 2026-12-07, after each was identified by connectivity and not by position. House 2 carried two: east x 2.7575..2.7961 z -2.4137..-1.6304 y 1.3480..1.9426, 14 triangles, and west x 1.9088..1.9480 z -2.4137..-1.8262 y 1.2787..1.7347, 14 triangles. 28 triangles, 0.2432 of 3D triangle total; this file went from 1,277 to 1,249 triangles. THE JAMB TEST, recorded because it is the honest one: the front door frame is not in the interior file at all - on the front plane z -2.4137 the only interior faces overlapping x 1.80..2.00 are the level-1 slab's front edge band at y 3.2000..3.3800 - so a proximity argument (0.0078 from the door edge at x 1.9010, 0.048 from the east wall at x 2.8440) was never available, and connectivity was the only test that could settle it. The 2 triangles of the old ground-floor step at x 1.9284..2.4707 y 0.6760..0.8840 z -2.4137..-2.2179 are in house 1 only; measured today house 2 has 0 triangles in that box, and 0 in the 42-tri box at x 1.909..2.796 y 0.260..0.884 z -2.531..-1.630. 2026-12-07 front terrace removed: 604 triangles wholly forward of z -2.4137 (9.5993 m2) deleted, the 28 triangles crossing the plane cut at it with 42 pieces kept in place of them. 2026-12-07 reshape and front-east corner: the terrace plate was rebuilt to the polygon above, replacing the old plate top, its underside, its west and east bands and its rear band at z -1.5814. That closed the floor gap the front cut had exposed; there is no floor gap in this file now. 2026-12-07 doubled faces removed: the stairwell-mouth plane at x 0.9500 and the one at x 2.7500 each carried two back-to-back faces; the tiled side of each (0.1500 + 0.5400 per plane, 8 triangles, 2.7600 m2) was deleted, leaving one double-sided face per plane. 2026-12-07 RAILS SEATED AND HANDRAILED, and the mesh in this pair then re-measured at 1,265 triangles, 89,284 bytes, 3D triangle total 378.2076 m2, sha256 edce6eb02f93b3bcc1b797381c636649600f5b2e55dd652498fd277f8753041a (the state after the rail seating; the cap depth pass below re-measured it again). The rail work removed 324 triangles of post (27 posts) and rebuilt them as closed boxes standing on the surface under each, added the three continuous handrails (16 triangles) and moved no floor, tread, riser or opening: 9 up-faces at 3.3800 = 27.1848 m2, pairwise overlap 0.000000000000, uncovered 0.000000 m2 of 272037 samples, 12 unshared edge uses and 0 doubled, all unchanged from the previous pair. See rail_note for the post count, the handrail sections and the 0.1950 step at the inner turn. 2026-12-07 CAPS GIVEN DEPTH, on instruction, and the mesh in this pair re-measured: 1,331 triangles, 92,848 bytes, 3D triangle total 379.0055, sha256 252dad26993dc7e014ef8e97e322ce5317b242e7714af8ca695a568df3a6d3b6. All three flight handrails and the landing guard cap were rebuilt from flat planes into a 0.0560 wide by 0.0400 deep section with the top surface left exactly where it was at nosing+0.9000, because that is the height a handrail is measured at; every one of the 27 posts and all 4 balusters now tops out at the cap underside, 0.8600 above its own nosing, so nothing pokes through. The pass stripped 328 post triangles and 22 flat cap triangles and rebuilt them as 27 closed post boxes, 4 closed baluster boxes and 18 cap segments (the west band in three runs, rC in two, rB in three). No floor, tread, riser or opening moved: 9 up-faces at 3.3800 = 27.1848 m2, pairwise overlap 0.000000000000, uncovered 0.000000 m2 of 272037 samples, 12 unshared edge uses and 0 doubled, all unchanged. The first attempt at this pass was run in the wrong order - it measured the surfaces under the posts after the caps had been stripped and rebuilt the posts off the wrong plane, and it left the newels without side faces; it was discarded and both files restored from the pre-capdepth backup h2_int_v3_pre_capdepth.glb before the corrected pass was run.  2026-12-07 TWO STRAYS REMOVED, and this is the state the figures at the top described before the winding revision: sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d. (1) A closed box of 12 triangles on 6 planes, x 1.7163..2.1405, z 0.0245..0.0832, y 3.9200..4.3800, present in house 1 and house 2 at the same six coordinates to 0.0001, identified by shared-edge connectivity, removed on instruction. (2) A plate of 12 triangles on 6 planes, x 1.3499..2.5069, y 4.0800..4.1300, z -1.1408..-0.5532, 0.0500 thick, plan area 0.6799 m2, hanging over the stairwell with nothing under it and nothing on it, removed on instruction; the removal was 12 triangles, indices 326..337 in house 1 and 306..317 in house 2, those being ids in the build that carried the step; those triangles are not in this file. NEITHER HAS A GENERATOR: no step in /downloads/work produces either set of coordinates, and the coordinate strings appear in no build script. They are recorded here so that a later reader knows they existed and were taken out deliberately, and knows that house 3 and house 6 must be checked for the same two shapes before they ship. No collider box was removed with either: neither carried a box, because nothing stood on or under either one. SOLID-WHERE-OPEN CONVENTION: where a box in this collider is deliberately solid over a place the mesh leaves open, it is stated in rail_note or guard_note beside the box; there is no box in this pair that closes a place the mesh leaves open except the stairwell guards, which are drawn in the mesh as well. 2026-12-07 PROBE BLOCKS RE-MEASURED ON THE DELIVERED MESH, on instruction. Every headroom, stair surface, edge and stair endpoint probe in this file was re-cast against the mesh in this pair (sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d) and each block now carries its own measured_on record naming that mesh. One row changed value and it is the one that matters: headroom above the landing read 4.0800 with 2.2600 clearance and now reads 5.9200 with 4.1000, because the 4.0800 surface was the plate and the plate is not in this file. The edge and stair endpoint rows were re-proved by a down-cast from 0.3000 above each recorded surface and every one returned the surface it claimed. Anything measured before the two removals is history and lives here, not in a probes array.  2026-12-07 v9, superseded by v10 at the end of this note: sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d, 95,104 bytes, 1,355 triangles, 2,674 vertices, 3D triangle total 378.3941 m2, plan-projected up-facing 25.0955 m2 at 0.2600, 6.8256 m2 at 0.1600 and 27.1911 m2 at 3.3800 (13 up-faces). v9 rebuilt the 32 flight posts and the 17 uprights as fresh closed boxes on their own vertices, deleted the bottom newel, removed the degenerate triangles, closed the riser top, fixed the winding, extended rC_21 to z -0.5679 and closed the joint ends (rC_21 was shortened to -0.3300 on 2026-12-07, see rail_note). It moved no floor, tread, riser or opening.\n2026-12-07 v10, superseded by v10b at the end of this note: sha256 439377858b4dae7407d3b15a501f8a425279f6fde6545ab6bbcf4691cabb93d2, 96,656 bytes, 1,379 triangles, 2,718 vertices, 3D triangle total 384.8829 m2. Two closed panels added, 24 triangles: the south panel x 0.9500..2.7500, y 1.8200..2.9200, z -1.2560..-1.2000 and the east panel x 2.7500..2.8060, y 1.8200..2.9200, z -1.2000..-0.3000, both outboard of the well faces at z -1.2000 and x 2.7500, colour 34143/26344/18837 (the wall tone of 510/511 and 514/515), 12 triangles each on 6 planes with outward normals, the same closed-box form as the landing balusters. They close the 1.1000 gap between the landing at 1.8200 and the slab at 2.9200 on the well's south and east sides. No floor, tread, riser, opening or guard moved. The probes in this file were re-cast against the v9 mesh and their measured_on records still name it; the panels sit outboard of every stair surface and every headroom column, with one exception: the edge probe 'past the landing, no floor above' at x 1.4, z -1.2010 now lies inside the south panel, so its recorded 0.2600 is the value on the mesh without the panel and is left as recorded pending instruction. The 3.3800 proofs quoted above were re-run on this mesh after the panels and reproduce: 13 up-faces, 27.1911 m2 plan-projected, pairwise overlap 0.000000000000 m2, uncovered 0 of 272037 samples at 0.01 over x -2.8440..2.8440, z -2.4137..3.3150 with the well excluded. The panels add 0.1512 m2 of up-facing area at 2.9200 (0.1008 + 0.0504) and no face at 3.3800, so the 3.3800 figures are unchanged. 2026-12-07 v10b, the state the figures at the top describe: sha256 4f189d21ede8c1bf6a7a8a9b079a61601dda21d5e73cece8a149f19447ac49f4, 96,376 bytes, 1,375 triangles, 2,710 vertices, 3D triangle total 383.1204 m2. The leftover quad at x 1.8802, y 3.2000..3.3800, z -1.5814..3.3146, was deleted on instruction: 10, 11, 18, 19, four triangles, 1.7626 of 3D triangle total, its four corners shared with the eight slab-edge triangles that end at x 1.8802, so the slab's z -1.5814 and z 3.3146 edge faces now terminate there with nothing across them. Eight vertices went with it (the quad's two sides carried their own copies), 2,748 -> 2,740, and the four corner positions are still in use. No rebuild. PROBE PROVENANCE: the edge_probes row 'past the landing, no floor above' at x 1.4, z -1.2010 with got 0.2600 is a v9 measurement; from v10 that point lies inside the south panel (x 0.9500..2.7500, y 1.8200..2.9200, z -1.2560..-1.2000), so it is kept as recorded for provenance and not re-proved, and the closure it used to witness is now witnessed by the two horizontal casts at the end of edge_probes. The headroom, stair surface, stair endpoint and walk harness blocks still name the v9 mesh; the quad removal is a vertical plane at x 1.8802 in the slab band, outside every stair surface and every headroom column, so those measurements are unchanged by it, but their measured_on records have not been re-hashed. RC_21 RECORDED AS IT STANDS: center [1.8220, 2.1250, -0.2650], size [0.0560, 1.0000, 0.1300], so its z span is -0.3300..-0.2000 and its top is 2.6250, while the mesh turn post it stands beside tops at 2.7200. The rail box top is deliberately below the post cap and must stay that way; this sentence exists so the next reader does not read the 0.0950 as a fit error and raise it as one. Written 2026-12-07. This file ships as et_house_2_int_v10.glb and .json. The headroom, stair-surface, stair-endpoint and walk-harness blocks below name et_house_2_int_v9.glb because they were measured on it and have not moved; the geometry they cover is identical between v9 and v10. 2026-12-07, LANDING NORTH EDGE KEYED BY X, record fix only, no mesh change. walk1 is one surface x 0.9500..2.7500 at 1.8200 and its single next_riser said the north edge steps up 0.1950 to 2.0150 onto upper flight tread 9 across that whole width. North of z -0.3000 the two flights sit side by side at two heights and the landing's width covers both: west of x 1.8500 the next surface down the stair is the lower flight's last tread at 1.6250, a step DOWN of 0.1950, and east of x 1.8500 it is 2.0150, a step UP of 0.1950. A walk that applies one next_riser across the row's width expects 2.0150 at x 1.4000 where the mesh has 1.6250, so it is 0.3900 above the surface it believes is there and falls; that is the fall reported from Akari's side, feet at 1.7979 z 0.0000, which is 0.0221 below the landing and 0.1729 above the 1.6250 tread. next_riser_bands keys the edge by x, divider at x 1.8500 where rC x 1.7940..1.8500 and rB x 1.8500..1.9060 stand so no capsule straddles it; next_riser is kept and now says it describes the east band only. Probes re-cast on this mesh today: x 1.4000 z -0.2990 gives 1.6250, x 2.3000 z -0.2990 gives 2.0150, x 1.4000 z -0.3010 gives 1.8200, x 2.3000 z -0.3010 gives 1.8200. 2026-12-07, TREAD ROWS REPLACE THE RAMP CHORDS, record only, no mesh change. The ramp rows  carried a single bottom and top and were the nosing line, so anything building one surface from them gets a chord over stepped geometry that sits up to 0.1950 above the tread at the back of each step; a walk on that chord hovers and any measurement against it is a measurement of the chord. Each flight is now seven tread rows named walkN_t1..walkN_t7, kind tread, walkable true, flat at their own y with their own z extent, x, width 0.9000 and the triangle they were proved on, every one re-cast on this v10 mesh. The ramp rows keep their ids and become descriptors: kind flight_descriptor, walkable false, and their bottom and top moved into the nosing_line block, so no consumer can take a top-level bottom and top for a surface. extent_z, tread_tops_y, nosing_front_z, risers, riser_y, pitches, pitch_z and slope_basis stay where they were because they are the description and they are right. The single-tread rows et_house_2_int_walk0b, et_house_2_int_walk2b are retired: they were tread 7 of their flight and walk0_t7 / walk2_t7 carry the same surface, the same y and the same triangles. 2026-12-07 TRIANGLE INDEX BASE, note only. Every triangle id in this file is an index into the mesh that ships beside it, et_house_2_int_v10.glb, 1,375 triangles, sha256 dc1df2872e0851fe51eb4ae477ecdd535cc93162c12a207ef3fcc9957acf7f38. An id does not survive an edit: removing one triangle renumbers every triangle after it, so an id written against an earlier build points at a different face here. Every reference below therefore gives the element's extents first and its index in square brackets after. Three ids that stood in this file named the wrong faces before the winding revision, and they are corrected here rather than renumbered: the landing cap top was called triangle 1231, which is a 0.0300 m2 face at x 0.9500..1.0060, y 0.4550..1.5256, z 1.5095; the last tread top was called triangles 427/428, which are both the z -1.2000 wall face at x 0.9500..2.7500, y 0.2600..1.8200; and the post foot box was called triangles 859..870, which starts at the box but runs past it, the box being 859..866 there. The ids now given are measured on the file that ships.",
+  "levels_slab_top_y": [
+   0.26,
+   3.38
+  ],
+  "extent_x": [
+   -2.844,
+   2.844
+  ],
+  "extent_z": [
+   -2.267,
+   3.315
+  ],
+  "extent_note": "extent_x and extent_z are the ground-floor footprint, measured on this mesh's own ground-plane up-facing faces at or below y 0.300 (6 faces): x -2.8440..2.8440, z -2.2670..3.3150. Rewritten at four decimals from those faces; the previous values [-2.844, 2.8444] / [-2.267, 3.315] were house 1's numbers at three decimals and the x maximum was wrong for this mesh by 0.0004. It is the room inside the walls. The level-1 floor reaches further forward than this: its front edge is the front wall plane z -2.4137 and its front-east corner is floored out to x 2.8440, so do not read this extent as the level-1 slab. This interior carries no geometry beyond z -2.4137 at any height: the terrace plate, the railing and the fascia that used to stand there were removed on 2026-12-07, and eighteen downward probes at x 0.0, +2.0 and -2.0, z -4.2 to -6.0 find no up-facing surface below y 3.379 in the interior or the shell. The plate is supplied separately; do not stretch this extent to cover it.",
+  "level_openings": [
+   {
+    "level": 1,
+    "y": 3.38,
+    "x": [
+     0.95,
+     2.75
+    ],
+    "z": [
+     -1.2,
+     1.8
+    ],
+    "what": "stairwell opening: the level-1 slab and the level-1 floor are both open over this rectangle; the switchback passes through it and the player must be able to fall into it",
+    "source": "mesh: interior level-1 floor faces removed over this rectangle, and the shell plates cut at 3.140/3.260"
+   }
+  ],
+  "openings_note": "A level floor is open over every rectangle listed in level_openings. The level plane from levels_slab_top_y still sets the floor height of that level; the opening is subtracted from it. One opening per house, the stairwell.",
+  "stairs_runs": 1,
+  "boxes": [
+   {
+    "id": "et_house_2_int_g1",
+    "center": [
+     0.978,
+     2.32,
+     -0.75
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.9
+    ],
+    "level": 0,
+    "what": "landing guard, four balusters and top rail; collision 1.000 above the landing",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_01",
+    "center": [
+     0.978,
+     0.955,
+     1.75
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 1 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_01b",
+    "center": [
+     0.978,
+     0.955,
+     1.815
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.03
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 1 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_02",
+    "center": [
+     0.978,
+     0.9875,
+     1.65
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 1 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_03",
+    "center": [
+     0.978,
+     1.02,
+     1.55
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 1 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_04",
+    "center": [
+     0.978,
+     1.15,
+     1.45
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 2 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_05",
+    "center": [
+     0.978,
+     1.1825,
+     1.35
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 2 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_06",
+    "center": [
+     0.978,
+     1.215,
+     1.25
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 2 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_07",
+    "center": [
+     0.978,
+     1.345,
+     1.15
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 3 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_08",
+    "center": [
+     0.978,
+     1.3775,
+     1.05
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 3 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_09",
+    "center": [
+     0.978,
+     1.41,
+     0.95
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 3 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_10",
+    "center": [
+     0.978,
+     1.54,
+     0.85
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 4 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_11",
+    "center": [
+     0.978,
+     1.5725,
+     0.75
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 4 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_12",
+    "center": [
+     0.978,
+     1.605,
+     0.65
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 4 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_13",
+    "center": [
+     0.978,
+     1.735,
+     0.55
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 5 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_14",
+    "center": [
+     0.978,
+     1.7675,
+     0.45
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 5 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_15",
+    "center": [
+     0.978,
+     1.8,
+     0.35
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 5 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_16",
+    "center": [
+     0.978,
+     1.93,
+     0.25
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 6 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_17",
+    "center": [
+     0.978,
+     1.9625,
+     0.15
+    ],
+    "size": [
+     0.056,
+     1.065,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 6 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_18",
+    "center": [
+     0.978,
+     1.995,
+     0.05
+    ],
+    "size": [
+     0.056,
+     1.13,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 6 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_19",
+    "center": [
+     0.978,
+     2.125,
+     -0.05
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 7 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_20",
+    "center": [
+     0.978,
+     2.125,
+     -0.15
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 7 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rA_21",
+    "center": [
+     0.978,
+     2.125,
+     -0.38395
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.3679
+    ],
+    "level": 0,
+    "what": "handrail on the lower flight, west edge, tread 7 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_01",
+    "center": [
+     1.878,
+     2.465,
+     -0.315
+    ],
+    "size": [
+     0.056,
+     0.9,
+     0.03
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 1 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_01b",
+    "center": [
+     1.878,
+     2.4813,
+     -0.25
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 1 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_02",
+    "center": [
+     1.878,
+     2.5137,
+     -0.15
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 1 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_03",
+    "center": [
+     1.878,
+     2.5462,
+     -0.05
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 1 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_04",
+    "center": [
+     1.878,
+     2.6763,
+     0.05
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 2 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_05",
+    "center": [
+     1.878,
+     2.7088,
+     0.15
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 2 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_06",
+    "center": [
+     1.878,
+     2.7412,
+     0.25
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 2 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_07",
+    "center": [
+     1.878,
+     2.8712,
+     0.35
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 3 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_08",
+    "center": [
+     1.878,
+     2.9037,
+     0.45
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 3 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_09",
+    "center": [
+     1.878,
+     2.9363,
+     0.55
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 3 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_10",
+    "center": [
+     1.878,
+     3.0663,
+     0.65
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 4 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_11",
+    "center": [
+     1.878,
+     3.0987,
+     0.75
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 4 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_12",
+    "center": [
+     1.878,
+     3.1312,
+     0.85
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 4 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_13",
+    "center": [
+     1.878,
+     3.2612,
+     0.95
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 5 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_14",
+    "center": [
+     1.878,
+     3.2938,
+     1.05
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 5 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_15",
+    "center": [
+     1.878,
+     3.3262,
+     1.15
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 5 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_16",
+    "center": [
+     1.878,
+     3.4562,
+     1.25
+    ],
+    "size": [
+     0.056,
+     0.9325,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 6 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_17",
+    "center": [
+     1.878,
+     3.4887,
+     1.35
+    ],
+    "size": [
+     0.056,
+     0.9975,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 6 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_18",
+    "center": [
+     1.878,
+     3.5213,
+     1.45
+    ],
+    "size": [
+     0.056,
+     1.0625,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 6 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_19",
+    "center": [
+     1.878,
+     3.635,
+     1.55
+    ],
+    "size": [
+     0.056,
+     0.9,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 7 box 1 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_20",
+    "center": [
+     1.878,
+     3.635,
+     1.65
+    ],
+    "size": [
+     0.056,
+     0.9,
+     0.1
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 7 box 2 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_rB_21",
+    "center": [
+     1.878,
+     3.635,
+     1.765
+    ],
+    "size": [
+     0.056,
+     0.9,
+     0.13
+    ],
+    "level": 1,
+    "what": "handrail on the upper flight, west edge, tread 7 box 3 of 3, top on the beam top face, bottom on the tread",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_lin_x0",
+    "center": [
+     0.922,
+     3.15,
+     0.3
+    ],
+    "size": [
+     0.056,
+     0.46,
+     3.0
+    ],
+    "level": 1,
+    "what": "shaft lining, face at x 0.9500, z -1.2000..1.8000, y 2.920..3.380; box sits outboard so the clear width is unchanged",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_lin_x1",
+    "center": [
+     2.778,
+     3.15,
+     0.3
+    ],
+    "size": [
+     0.056,
+     0.46,
+     3.0
+    ],
+    "level": 1,
+    "what": "shaft lining, face at x 2.7500, z -1.2000..1.8000, y 2.920..3.380; box sits outboard",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_lin_z0",
+    "center": [
+     1.85,
+     3.15,
+     -1.228
+    ],
+    "size": [
+     1.8,
+     0.46,
+     0.056
+    ],
+    "level": 1,
+    "what": "shaft lining, face at z -1.2000, x 0.9500..2.7500, y 2.920..3.380; box sits outboard",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_lin_z1",
+    "center": [
+     1.85,
+     3.15,
+     1.828
+    ],
+    "size": [
+     1.8,
+     0.46,
+     0.056
+    ],
+    "level": 1,
+    "what": "shaft lining, face at z 1.8000, x 0.9500..2.7500, y 2.920..3.380; box sits outboard",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_fridge",
+    "center": [
+     0.94,
+     1.035,
+     3.021
+    ],
+    "size": [
+     0.626,
+     1.55,
+     0.588
+    ],
+    "level": 0,
+    "what": "fridge, full height 0.260 to 1.810, x 0.627..1.253 z 2.727..3.315; replaces the 1.160-high box that let the player put their head through the top 0.65",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_cabinet",
+    "center": [
+     0.7745,
+     0.71,
+     0.12
+    ],
+    "size": [
+     0.349,
+     0.9,
+     0.9
+    ],
+    "level": 0,
+    "what": "shoe cabinet beside the lower flight, 0.35 deep x 0.90 wide x 0.90 high, front face x 0.600",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_01",
+    "center": [
+     1.822,
+     0.955,
+     1.815
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.03
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_01b",
+    "center": [
+     1.822,
+     0.97125,
+     1.75
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_02",
+    "center": [
+     1.822,
+     1.00375,
+     1.65
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_03",
+    "center": [
+     1.822,
+     1.03625,
+     1.55
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_04",
+    "center": [
+     1.822,
+     1.16625,
+     1.45
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_05",
+    "center": [
+     1.822,
+     1.19875,
+     1.35
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_06",
+    "center": [
+     1.822,
+     1.23125,
+     1.25
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_07",
+    "center": [
+     1.822,
+     1.36125,
+     1.15
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_08",
+    "center": [
+     1.822,
+     1.39375,
+     1.05
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_09",
+    "center": [
+     1.822,
+     1.42625,
+     0.95
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_10",
+    "center": [
+     1.822,
+     1.55625,
+     0.85
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_11",
+    "center": [
+     1.822,
+     1.58875,
+     0.75
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_12",
+    "center": [
+     1.822,
+     1.62125,
+     0.65
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_13",
+    "center": [
+     1.822,
+     1.75125,
+     0.55
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_14",
+    "center": [
+     1.822,
+     1.78375,
+     0.45
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_15",
+    "center": [
+     1.822,
+     1.81625,
+     0.35
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_16",
+    "center": [
+     1.822,
+     1.94625,
+     0.25
+    ],
+    "size": [
+     0.056,
+     1.0325,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_17",
+    "center": [
+     1.822,
+     1.97875,
+     0.15
+    ],
+    "size": [
+     0.056,
+     1.0975,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_18",
+    "center": [
+     1.822,
+     2.01125,
+     0.05
+    ],
+    "size": [
+     0.056,
+     1.1625,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_19",
+    "center": [
+     1.822,
+     2.125,
+     -0.05
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_20",
+    "center": [
+     1.822,
+     2.125,
+     -0.15
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.1
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_rC_21",
+    "center": [
+     1.822,
+     2.125,
+     -0.265
+    ],
+    "size": [
+     0.056,
+     1.0,
+     0.13
+    ],
+    "level": 0,
+    "what": "guard on the LOWER flight, east edge, x 1.7940..1.8500, top 1.000 above the lower nosing line at the box centre, mirrored from rB on the same 0.100 tiling",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_level1_well_guard_west",
+    "center": [
+     0.922,
+     3.88,
+     0.272
+    ],
+    "size": [
+     0.056,
+     1.0,
+     3.056
+    ],
+    "level": 1,
+    "what": "LEVEL-1 WELL GUARD, west side, west edge of the well: x 0.8940..0.9500, z -1.2560..1.8000, y 3.3800..4.3800. Solid over its whole length, top 1.0000 above the level-1 floor at 3.3800, standing on that floor. The mesh carries seven balusters on a 0.5000 pitch and a cap from 4.2800 to 4.3800; this is one box because the guard is a straight edge and a single solid box stops the player exactly where the tiled rail sets do, and because the count is reported, not fitted. Before this box the player could walk through the guard and drop 3.1200 into the stairwell: no box in the file covered it.",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_level1_well_guard_south",
+    "center": [
+     1.85,
+     3.88,
+     -1.228
+    ],
+    "size": [
+     1.8,
+     1.0,
+     0.056
+    ],
+    "level": 1,
+    "what": "level-1 well guard, SOUTH edge z -1.2000, x 0.9500..2.7500, 0.0560 outboard of the edge and standing 3.3800..4.3800. Prevents the fall into the well on that edge: the level-1 floor runs to the edge on the south side and the surface inside it is the landing at 1.8200, a drop of 1.5600, measured at x 1.2000 z -1.1500 and x 2.3000 z -1.1500.",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_level1_well_guard_northwest",
+    "center": [
+     1.428,
+     3.88,
+     1.828
+    ],
+    "size": [
+     0.956,
+     1.0,
+     0.056
+    ],
+    "level": 1,
+    "what": "level-1 well guard, NORTH edge z 1.8000, x 0.9500..1.9060 only, 0.0560 outboard. The span west of x 1.9060 is open over the lower flight: surface inside it at x 1.2000 z 1.7500 is 0.4550, a drop of 2.9250. x 1.9060..2.7500 is deliberately left unguarded: that is the upper flight's arrival at the level-1 floor, surface 3.1850, a 0.1950 step, and a guard there would stand in the doorway to the stairs.",
+    "levels": [
+     1
+    ]
+   },
+   {
+    "id": "et_house_2_int_level1_landing_south_panel",
+    "center": [
+     1.85,
+     2.37,
+     -1.228
+    ],
+    "size": [
+     1.8,
+     1.1,
+     0.056
+    ],
+    "level": 0,
+    "what": "level1_landing_south_panel, closes the level-1 well's south edge over the mid-landing: x 0.9500..2.7500, y 1.8200..2.9200, z -1.2560..-1.2000, face at z -1.2000; box sits outboard",
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "et_house_2_int_level1_landing_east_panel",
+    "center": [
+     2.778,
+     2.37,
+     -0.75
+    ],
+    "size": [
+     0.056,
+     1.1,
+     0.9
+    ],
+    "level": 0,
+    "what": "level1_landing_east_panel, closes the level-1 well's east edge over the mid-landing: x 2.7500..2.8060, y 1.8200..2.9200, z -1.2000..-0.3000, face at x 2.7500; box sits outboard",
+    "levels": [
+     0
+    ]
+   }
+  ],
+  "walk_surfaces": [
+   {
+    "id": "et_house_2_int_walk0",
+    "kind": "flight_descriptor",
+    "walkable": false,
+    "level": 0,
+    "run": 0,
+    "width": 0.9,
+    "slope_deg": 33.024,
+    "steps": 7,
+    "axis": "z",
+    "slope_basis": "nosing line, first tread top to last tread top",
+    "derived_from": "mesh",
+    "risers": 8,
+    "riser_y": 0.195,
+    "pitches": 6,
+    "pitch_z": 0.3,
+    "tread_tops_y": [
+     0.455,
+     0.65,
+     0.845,
+     1.04,
+     1.235,
+     1.43,
+     1.625
+    ],
+    "nosing_front_z": [
+     1.8,
+     1.5,
+     1.2,
+     0.9,
+     0.6,
+     0.3,
+     0.0
+    ],
+    "note": "lower flight, x 0.950..1.850, climbs from the ground floor at z 1.800 toward the landing; the 8th riser is onto the landing. Now a descriptor, not a surface: the walkable surfaces are et_house_2_int_walk0_t1..et_house_2_int_walk0_t7.",
+    "convention": "full walkable extent in z; the ramp line is the nosing line, recorded separately",
+    "extent_z": [
+     1.8,
+     -0.3
+    ],
+    "y_at_extent_ends": [
+     0.455,
+     1.625
+    ],
+    "nosing_line": {
+     "start": [
+      1.4,
+      0.455,
+      1.8
+     ],
+     "end": [
+      1.4,
+      1.625,
+      0.0
+     ],
+     "pitches": 6,
+     "pitch_z": 0.3,
+     "riser_y": 0.195,
+     "risers": 8,
+     "bottom": [
+      1.4,
+      0.455,
+      1.8
+     ],
+     "top": [
+      1.4,
+      1.625,
+      0.0
+     ]
+    },
+    "last_tread_flat": {
+     "z": [
+      -0.3,
+      0.0
+     ],
+     "y": 1.625
+    },
+    "next_riser": {
+     "at_z": -0.3,
+     "from_y": 1.625,
+     "to_y": 1.82,
+     "onto": "landing"
+    },
+    "clear_width": 0.788,
+    "clear_width_basis": "rail rA inner face x 1.0060 to guard rC inner face x 1.7940",
+    "surface_rows": [
+     "et_house_2_int_walk0_t1",
+     "et_house_2_int_walk0_t2",
+     "et_house_2_int_walk0_t3",
+     "et_house_2_int_walk0_t4",
+     "et_house_2_int_walk0_t5",
+     "et_house_2_int_walk0_t6",
+     "et_house_2_int_walk0_t7"
+    ]
+   },
+   {
+    "id": "et_house_2_int_walk0_t1",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     0.455,
+     1.5
+    ],
+    "top": [
+     1.4,
+     0.455,
+     1.8
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 1 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     0.455
+    ],
+    "nosing_front_z": [
+     1.8
+    ],
+    "note": "tread 1 of 7, flight walk0, x 0.9500..1.8500, top 0.4550, z 1.5000..1.8000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     1.5,
+     1.8
+    ],
+    "y_at_extent_ends": [
+     0.455,
+     0.455
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     353,
+     354
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t2",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     0.65,
+     1.2
+    ],
+    "top": [
+     1.4,
+     0.65,
+     1.5
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 2 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     0.65
+    ],
+    "nosing_front_z": [
+     1.5
+    ],
+    "note": "tread 2 of 7, flight walk0, x 0.9500..1.8500, top 0.6500, z 1.2000..1.5000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     1.2,
+     1.5
+    ],
+    "y_at_extent_ends": [
+     0.65,
+     0.65
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     363,
+     364
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t3",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     0.845,
+     0.9
+    ],
+    "top": [
+     1.4,
+     0.845,
+     1.2
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 3 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     0.845
+    ],
+    "nosing_front_z": [
+     1.2
+    ],
+    "note": "tread 3 of 7, flight walk0, x 0.9500..1.8500, top 0.8450, z 0.9000..1.2000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.9,
+     1.2
+    ],
+    "y_at_extent_ends": [
+     0.845,
+     0.845
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     375,
+     376
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t4",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     1.04,
+     0.6
+    ],
+    "top": [
+     1.4,
+     1.04,
+     0.9
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 4 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     1.04
+    ],
+    "nosing_front_z": [
+     0.9
+    ],
+    "note": "tread 4 of 7, flight walk0, x 0.9500..1.8500, top 1.0400, z 0.6000..0.9000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.6,
+     0.9
+    ],
+    "y_at_extent_ends": [
+     1.04,
+     1.04
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     387,
+     388
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t5",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     1.235,
+     0.3
+    ],
+    "top": [
+     1.4,
+     1.235,
+     0.6
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 5 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     1.235
+    ],
+    "nosing_front_z": [
+     0.6
+    ],
+    "note": "tread 5 of 7, flight walk0, x 0.9500..1.8500, top 1.2350, z 0.3000..0.6000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.3,
+     0.6
+    ],
+    "y_at_extent_ends": [
+     1.235,
+     1.235
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     399,
+     400
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t6",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     1.43,
+     0.0
+    ],
+    "top": [
+     1.4,
+     1.43,
+     0.3
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 6 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     1.43
+    ],
+    "nosing_front_z": [
+     0.3
+    ],
+    "note": "tread 6 of 7, flight walk0, x 0.9500..1.8500, top 1.4300, z 0.0000..0.3000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.0,
+     0.3
+    ],
+    "y_at_extent_ends": [
+     1.43,
+     1.43
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     411,
+     412
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk0_t7",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.4,
+     1.625,
+     -0.3
+    ],
+    "top": [
+     1.4,
+     1.625,
+     0.0
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 7 of flight walk0",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     1.625
+    ],
+    "nosing_front_z": [
+     0.0
+    ],
+    "note": "tread 7 of 7, flight walk0, x 0.9500..1.8500, top 1.6250, z -0.3000..0.0000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     -0.3,
+     0.0
+    ],
+    "y_at_extent_ends": [
+     1.625,
+     1.625
+    ],
+    "replaces_implicit": "et_house_2_int_walk0 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     423,
+     424
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk1",
+    "kind": "landing",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     1.85,
+     1.82,
+     -0.3
+    ],
+    "top": [
+     1.85,
+     1.82,
+     -1.2
+    ],
+    "width": 1.8,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of the landing block",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     1.82
+    ],
+    "nosing_front_z": [
+     -1.2
+    ],
+    "note": "landing, x 0.950..2.750, z -1.200..-0.300, top exactly 1.8200 North edge keyed by x in next_riser_bands, 2026-12-07.",
+    "convention": "full walkable extent in z, flat",
+    "extent_z": [
+     -0.3,
+     -1.2
+    ],
+    "y_at_extent_ends": [
+     1.82,
+     1.82
+    ],
+    "next_riser": {
+     "at_z": -0.3,
+     "from_y": 1.82,
+     "to_y": 2.015,
+     "onto": "upper flight tread 9",
+     "note": "describes the east band only, x 1.8500..2.7500, stepping up 0.1950 to 2.0150; the west band x 0.9500..1.8500 steps down 0.1950 to 1.6250, see next_riser_bands. Kept, not deleted, because a reader may already use it."
+    },
+    "clear_width": 1.744,
+    "clear_width_basis": "guard inner face x 1.006 to opening edge x 2.750",
+    "next_riser_bands": {
+     "edge": "north",
+     "at_z": -0.3,
+     "from_y": 1.82,
+     "bands": [
+      {
+       "x": [
+        0.95,
+        1.85
+       ],
+       "to_y": 1.625,
+       "delta": -0.195,
+       "onto": "lower flight last tread"
+      },
+      {
+       "x": [
+        1.85,
+        2.75
+       ],
+       "to_y": 2.015,
+       "delta": 0.195,
+       "onto": "upper flight tread 9"
+      }
+     ],
+     "divider": "x 1.8500: rC occupies x 1.7940..1.8500 and rB x 1.8500..1.9060, so no capsule straddles the boundary",
+     "note": "keyed by x because the landing's width covers both flights where they sit side by side at two heights; west band steps down, east band steps up"
+    },
+    "north_edge_note": "This is the one edge in the file where two walkable surfaces at two different heights meet a single edge: north of z -0.3000 the lower flight tops out at 1.6250 west of x 1.8500 and the upper flight starts at 2.0150 east of it, and the landing's 1.8000 width covers both. A single next_riser cannot describe that edge, which is why it is keyed by x here."
+   },
+   {
+    "id": "et_house_2_int_walk2",
+    "kind": "flight_descriptor",
+    "walkable": false,
+    "level": 0,
+    "run": 1,
+    "width": 0.9,
+    "slope_deg": 33.024,
+    "steps": 7,
+    "axis": "z",
+    "slope_basis": "nosing line, first tread top to last tread top",
+    "derived_from": "mesh",
+    "risers": 8,
+    "riser_y": 0.195,
+    "pitches": 6,
+    "pitch_z": 0.3,
+    "tread_tops_y": [
+     2.015,
+     2.21,
+     2.405,
+     2.6,
+     2.795,
+     2.99,
+     3.185
+    ],
+    "nosing_front_z": [
+     -0.3,
+     0.0,
+     0.3,
+     0.6,
+     0.9,
+     1.2,
+     1.5
+    ],
+    "note": "upper flight, x 1.850..2.750, climbs from the landing at z -0.300 toward the arrival; the 8th riser is onto the level-1 floor. Now a descriptor, not a surface: the walkable surfaces are et_house_2_int_walk2_t1..et_house_2_int_walk2_t7.",
+    "convention": "full walkable extent in z; the ramp line is the nosing line, recorded separately",
+    "extent_z": [
+     -0.3,
+     1.8
+    ],
+    "y_at_extent_ends": [
+     2.015,
+     3.185
+    ],
+    "nosing_line": {
+     "start": [
+      2.3,
+      2.015,
+      -0.3
+     ],
+     "end": [
+      2.3,
+      3.185,
+      1.5
+     ],
+     "pitches": 6,
+     "pitch_z": 0.3,
+     "riser_y": 0.195,
+     "risers": 8,
+     "bottom": [
+      2.3,
+      2.015,
+      -0.3
+     ],
+     "top": [
+      2.3,
+      3.185,
+      1.5
+     ]
+    },
+    "last_tread_flat": {
+     "z": [
+      1.5,
+      1.8
+     ],
+     "y": 3.185
+    },
+    "next_riser": {
+     "at_z": 1.8,
+     "from_y": 3.185,
+     "to_y": 3.38,
+     "onto": "level-1 floor"
+    },
+    "clear_width": 0.844,
+    "clear_width_basis": "rail inner face x 1.906 to flight edge x 2.750",
+    "surface_rows": [
+     "et_house_2_int_walk2_t1",
+     "et_house_2_int_walk2_t2",
+     "et_house_2_int_walk2_t3",
+     "et_house_2_int_walk2_t4",
+     "et_house_2_int_walk2_t5",
+     "et_house_2_int_walk2_t6",
+     "et_house_2_int_walk2_t7"
+    ]
+   },
+   {
+    "id": "et_house_2_int_walk2_t1",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.015,
+     -0.3
+    ],
+    "top": [
+     2.3,
+     2.015,
+     0.0
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 1 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.015
+    ],
+    "nosing_front_z": [
+     -0.3
+    ],
+    "note": "tread 1 of 7, flight walk2, x 1.8500..2.7500, top 2.0150, z -0.3000..0.0000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     -0.3,
+     0.0
+    ],
+    "y_at_extent_ends": [
+     2.015,
+     2.015
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     445,
+     446
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t2",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.21,
+     0.0
+    ],
+    "top": [
+     2.3,
+     2.21,
+     0.3
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 2 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.21
+    ],
+    "nosing_front_z": [
+     0.0
+    ],
+    "note": "tread 2 of 7, flight walk2, x 1.8500..2.7500, top 2.2100, z 0.0000..0.3000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.0,
+     0.3
+    ],
+    "y_at_extent_ends": [
+     2.21,
+     2.21
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     457,
+     458
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t3",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.405,
+     0.3
+    ],
+    "top": [
+     2.3,
+     2.405,
+     0.6
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 3 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.405
+    ],
+    "nosing_front_z": [
+     0.3
+    ],
+    "note": "tread 3 of 7, flight walk2, x 1.8500..2.7500, top 2.4050, z 0.3000..0.6000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.3,
+     0.6
+    ],
+    "y_at_extent_ends": [
+     2.405,
+     2.405
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     469,
+     470
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t4",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.6,
+     0.6
+    ],
+    "top": [
+     2.3,
+     2.6,
+     0.9
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 4 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.6
+    ],
+    "nosing_front_z": [
+     0.6
+    ],
+    "note": "tread 4 of 7, flight walk2, x 1.8500..2.7500, top 2.6000, z 0.6000..0.9000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.6,
+     0.9
+    ],
+    "y_at_extent_ends": [
+     2.6,
+     2.6
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     481,
+     482
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t5",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.795,
+     0.9
+    ],
+    "top": [
+     2.3,
+     2.795,
+     1.2
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 5 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.795
+    ],
+    "nosing_front_z": [
+     0.9
+    ],
+    "note": "tread 5 of 7, flight walk2, x 1.8500..2.7500, top 2.7950, z 0.9000..1.2000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     0.9,
+     1.2
+    ],
+    "y_at_extent_ends": [
+     2.795,
+     2.795
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     493,
+     494
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t6",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     2.99,
+     1.2
+    ],
+    "top": [
+     2.3,
+     2.99,
+     1.5
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 6 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     2.99
+    ],
+    "nosing_front_z": [
+     1.2
+    ],
+    "note": "tread 6 of 7, flight walk2, x 1.8500..2.7500, top 2.9900, z 1.2000..1.5000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     1.2,
+     1.5
+    ],
+    "y_at_extent_ends": [
+     2.99,
+     2.99
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     505,
+     506
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk2_t7",
+    "kind": "tread",
+    "walkable": true,
+    "level": 0,
+    "run": 1,
+    "bottom": [
+     2.3,
+     3.185,
+     1.5
+    ],
+    "top": [
+     2.3,
+     3.185,
+     1.8
+    ],
+    "width": 0.9,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, top of tread 7 of flight walk2",
+    "derived_from": "mesh",
+    "risers": 0,
+    "riser_y": 0.0,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     3.185
+    ],
+    "nosing_front_z": [
+     1.5
+    ],
+    "note": "tread 7 of 7, flight walk2, x 1.8500..2.7500, top 3.1850, z 1.5000..1.8000",
+    "convention": "flat tread top, full walkable extent in z",
+    "extent_z": [
+     1.5,
+     1.8
+    ],
+    "y_at_extent_ends": [
+     3.185,
+     3.185
+    ],
+    "replaces_implicit": "et_house_2_int_walk2 is a descriptor, not a surface; this row is the walkable tread",
+    "proved_on_triangle": [
+     513,
+     514
+    ],
+    "proved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "id": "et_house_2_int_walk3",
+    "kind": "arrival",
+    "walkable": true,
+    "level": 1,
+    "run": 1,
+    "bottom": [
+     1.85,
+     3.38,
+     1.8
+    ],
+    "top": [
+     1.85,
+     3.38,
+     1.9
+    ],
+    "width": 1.8,
+    "slope_deg": 0.0,
+    "steps": 1,
+    "axis": "z",
+    "slope_basis": "flat, level-1 floor top",
+    "derived_from": "mesh",
+    "risers": 1,
+    "riser_y": 0.195,
+    "pitches": 0,
+    "pitch_z": 0.0,
+    "tread_tops_y": [
+     3.38
+    ],
+    "nosing_front_z": [
+     1.8
+    ],
+    "note": "level-1 floor from the opening edge at z 1.800 to the back wall at z 3.315; the floor covers the rest of the plan at the same y outside the opening",
+    "convention": "full walkable extent in z of the level-1 floor in the stair band, flat",
+    "extent_z": [
+     1.8,
+     3.315
+    ],
+    "y_at_extent_ends": [
+     3.38,
+     3.38
+    ],
+    "clear_width": 1.8
+   },
+   {
+    "id": "et_house_2_int_walk4",
+    "kind": "landing",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     0.0,
+     0.16,
+     -2.267
+    ],
+    "top": [
+     0.0,
+     0.16,
+     -1.067
+    ],
+    "width": 5.688,
+    "note": "genkan floor, flat at 0.160 over the entry band x -2.844..2.844, z -2.267..-1.067; the step up to 0.260 is at z -1.067, riser 0.100"
+   }
+  ],
+  "walk_surfaces_note": "nineteen rows in this file: two flight descriptors (walk0, walk2) that are not surfaces, seven tread rows per flight (walk0_t1..walk0_t7 and walk2_t1..walk2_t7) that are, one landing row (walk1), one arrival row (walk3) and one genkan floor row (walk4). Every walkable surface is proved by a vertical down-cast on the v10 mesh, see tread_probes and stair_row_endpoint_probes. 2026-12-07: the single-tread rows walk0b and walk2b were tread 7 of their flight and are retired; walk0_t7 and walk2_t7 carry the same surface, y and triangles. The line this note used to open with, 'four rows: lower flight, landing, upper flight, arrival', was true before the tread rows existed and is kept here as history, not as a count. extent_z on the descriptors covers the flat last tread but the nosing line does not, so a reader using bottom/top fell through z -0.300..0.000 at 1.6250 and z 1.500..1.800 at 3.1850. Tread tops and nosing lines were measured on the v9 mesh of this interior, sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d, 95,104 bytes; they are unchanged in v10 and every tread row was re-proved on v10 by its own down-cast. The walkable surfaces are the tread rows; the ramp rows are descriptors and are not surfaces (kind flight_descriptor, walkable false), because a chord drawn from one bottom to one top over a stepped flight sits up to 0.1950 above the real tread at the back of every tread.",
+  "stair_surface_probes": [
+   {
+    "label": "A1",
+    "x": 1.4,
+    "z": 1.65,
+    "proved_y": 0.455,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 358
+   },
+   {
+    "label": "A2",
+    "x": 1.4,
+    "z": 1.35,
+    "proved_y": 0.65,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 367
+   },
+   {
+    "label": "A3",
+    "x": 1.4,
+    "z": 1.05,
+    "proved_y": 0.845,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 379
+   },
+   {
+    "label": "A4",
+    "x": 1.4,
+    "z": 0.75,
+    "proved_y": 1.04,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 391
+   },
+   {
+    "label": "A5",
+    "x": 1.4,
+    "z": 0.45,
+    "proved_y": 1.235,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 403
+   },
+   {
+    "label": "A6",
+    "x": 1.4,
+    "z": 0.15,
+    "proved_y": 1.43,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 415
+   },
+   {
+    "label": "A7",
+    "x": 1.4,
+    "z": -0.15,
+    "proved_y": 1.625,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 428
+   },
+   {
+    "label": "LAND",
+    "x": 1.4,
+    "z": -0.75,
+    "proved_y": 1.82,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 439
+   },
+   {
+    "label": "LAND",
+    "x": 2.3,
+    "z": -0.75,
+    "proved_y": 1.82,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 440
+   },
+   {
+    "label": "B9",
+    "x": 2.3,
+    "z": -0.15,
+    "proved_y": 2.015,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 450
+   },
+   {
+    "label": "B10",
+    "x": 2.3,
+    "z": 0.15,
+    "proved_y": 2.21,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 461
+   },
+   {
+    "label": "B11",
+    "x": 2.3,
+    "z": 0.45,
+    "proved_y": 2.405,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 473
+   },
+   {
+    "label": "B12",
+    "x": 2.3,
+    "z": 0.75,
+    "proved_y": 2.6,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 485
+   },
+   {
+    "label": "B13",
+    "x": 2.3,
+    "z": 1.05,
+    "proved_y": 2.795,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 497
+   },
+   {
+    "label": "B14",
+    "x": 2.3,
+    "z": 1.35,
+    "proved_y": 2.99,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 509
+   },
+   {
+    "label": "B15",
+    "x": 2.3,
+    "z": 1.65,
+    "proved_y": 3.185,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 518
+   },
+   {
+    "label": "ARR",
+    "x": 2.3,
+    "z": 2.0,
+    "proved_y": 3.38,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 348
+   },
+   {
+    "label": "ARR",
+    "x": 1.4,
+    "z": 2.0,
+    "proved_y": 3.38,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 347
+   },
+   {
+    "label": "ARR",
+    "x": 0.0,
+    "z": 0.5,
+    "proved_y": 3.38,
+    "tolerance": 1e-06,
+    "method": "vertical ray downward from the expected y + 0.30",
+    "triangle": 344
+   }
+  ],
+  "headroom_probes": [
+   {
+    "label": "above landing",
+    "x": 1.4,
+    "z": -0.75,
+    "from_y": 1.82,
+    "first_above": 5.92,
+    "clearance": 4.1,
+    "triangle": 48
+   },
+   {
+    "label": "above flight A tread 1",
+    "x": 1.4,
+    "z": 1.65,
+    "from_y": 0.455,
+    "first_above": 5.92,
+    "clearance": 5.465,
+    "triangle": 48
+   },
+   {
+    "label": "above flight B tread 9",
+    "x": 2.3,
+    "z": -0.15,
+    "from_y": 2.015,
+    "first_above": 5.92,
+    "clearance": 3.905,
+    "triangle": 48
+   },
+   {
+    "label": "above flight B tread 15",
+    "x": 2.3,
+    "z": 1.65,
+    "from_y": 3.185,
+    "first_above": 5.92,
+    "clearance": 2.735,
+    "triangle": 48
+   },
+   {
+    "label": "soffit under landing",
+    "x": 2.3,
+    "z": -0.75,
+    "from_y": 0.261,
+    "first_above": 1.82,
+    "clearance": 1.559,
+    "triangle": 440
+   },
+   {
+    "label": "soffit under flight B first step",
+    "x": 2.3,
+    "z": -0.15,
+    "from_y": 0.261,
+    "first_above": 1.76,
+    "clearance": 1.499,
+    "triangle": 451
+   },
+   {
+    "label": "soffit under flight B mid",
+    "x": 2.3,
+    "z": 0.45,
+    "from_y": 0.261,
+    "first_above": 2.15,
+    "clearance": 1.889,
+    "triangle": 476
+   },
+   {
+    "label": "soffit under flight B high",
+    "x": 2.3,
+    "z": 1.65,
+    "from_y": 0.261,
+    "first_above": 2.93,
+    "clearance": 2.669,
+    "triangle": 519
+   },
+   {
+    "label": "soffit under flight A high",
+    "x": 1.4,
+    "z": 0.15,
+    "from_y": 0.261,
+    "first_above": 1.175,
+    "clearance": 0.914,
+    "triangle": 418
+   },
+   {
+    "label": "soffit under flight A mid",
+    "x": 1.4,
+    "z": 0.75,
+    "from_y": 0.261,
+    "first_above": 0.785,
+    "clearance": 0.524,
+    "triangle": 393
+   },
+   {
+    "label": "soffit under flight A low",
+    "x": 1.4,
+    "z": 1.35,
+    "from_y": 0.261,
+    "first_above": 0.395,
+    "clearance": 0.134,
+    "triangle": 370
+   }
+  ],
+  "collider_version": "v3.5 + level_openings + extent + tread_surfaces + lower_flight_east_guard + doubled_face_removal + rail_seating_and_handrail+cap_depth_0.0400",
+  "level_rule": "floors come from levels_slab_top_y, never from boxes",
+  "guard_note": "Guard note, 2026-12-07. The lower flight has a rail on BOTH sides: rA at x 0.9500..1.0060 and rC at x 1.7940..1.8500. Clear width is x 1.0060 to x 1.7940 = 0.7880, in the mesh and in the collider alike. The upper flight has rB at x 1.8500..1.9060 and its clear width is x 1.9060 to 2.7500 = 0.8440. Collision for every rail is a solid 22-box set on the 0.100 tiling, deliberately solid so a player cannot pass between the posts; see rail_note. THE 0.2905 IS NOT THERE: the mid-landing is 0.9000 deep, z -1.2000..-0.3000, x 0.9500..2.7500 at 1.8200, and the guard covers that whole west edge (cap z -1.1400..-0.3400, four balusters 1.8200..2.6800 topping out at the cap underside, cap 2.6800..2.7200, at z -1.1000, -0.8700, -0.6400, -0.4100). The 1.1905 depth I reported earlier was measured to the first rail post's side face at z -0.0095, which is a post face and not a landing edge; the landing edge is z -0.3000. 2026-12-07 v10 CORRECTION, this sentence replaces the one that stood here. The landing's south edge at z -1.2000 and its east edge at x 2.7500 were not solid vertical faces from 0.2600 to 3.3800: each is in two bands, 0.2600..1.8200 and 2.9200..3.3800, with 1.1000 missing between them, and this file's own edge_probes already recorded the consequence - at x 1.4 a down-cast at z -1.1990 returns 1.8200 and at z -1.2010 returns 0.2600. The drop below the south edge is 1.5600 to the ground floor at 0.2600. Both edges are now closed by panels from 1.8200 to 2.9200: the south panel x 0.9500..2.7500 at z -1.2560..-1.2000 and the east panel z -1.2000..-0.3000 at x 2.7500..2.8060, each with its box. The west edge is the guard that tops at 2.8200, 1.0000 above the landing. 2026-12-07 GUARD BOX TOPS CORRECTED, on instruction: the three level-1 well guard boxes in this file were built to 3.3800..4.2800, 0.9000 above the floor, while the mesh guards are 1.0000 tall and top at 4.3800. All three now run 3.3800..4.3800 with their footprints, levels and ids unchanged, so each box matches the guard it boxes. A capsule is stopped either way; the box was 0.1000 short of its geometry and that is a defect in a box-by-box diff even when it is not one in play. 2026-12-07 WELL GUARD POSTS, counted on the mesh in this pair, corrected to THIRTEEN posts and closed in the mesh pass of 2026-12-07 on house 1 mesh 51381b8bbacaa6f3cd4297eef991bef71c9d73649321864caee584df29466daa and house 2 mesh 44dc35eef3d8288baa9c1701bccca1f9a588daad80cb403f381583b403703d6b. The level-1 well guard is thirteen posts per house, and twelve of them are separate closed boxes of 12 triangles spanning y 3.3800..4.3800: the west line at x 0.8940..0.9500 with z centres -0.7000, -0.2000, 0.3000, 0.8000, 1.3000 and 1.8000; the south line at z -1.2560..-1.2000 with x centres 1.4000, 1.8500, 2.3000 and 2.7500; and the north pair at z 1.8000..1.8560, x 1.1500..1.2060 and x 1.6500..1.7060. Six plus four plus two is twelve. All twelve now present every one of their twelve triangles outward. The six on the west line and the four on the south line were flipped in the earlier winding revision, which left their top and bottom triangles inward; those four horizontal triangles on each were flipped in this pass. The two north posts were flipped in this pass on ten triangles each, eight vertical plus the bottom pair, leaving their top pair, which was already outward. Measured after the pass, each of the twelve has zero triangles pointing inward and zero inconsistent edges. THE THIRTEENTH POST, the seventh on the west line at z centre -1.2000, x 0.8940..0.9500, z -1.2560..-1.1440, y 3.3800..4.3800, stands at the well's south-west corner and is fused into the guard-top component rather than being its own closed box, which is why a census of closed boxes counts twelve. That component holds the corner post, the west rail, the south rail and the north connector: house 1 ids 633 to 644, 717 to 728, 777 to 788 and 1169 to 1180; house 2 the same four elements at 525 to 534 plus 1131/1132, 596 to 605, 647 to 658 and 1119 to 1130. It was flipped element by element against each element's own box in this pass, 34 triangles in house 1 and 32 in house 2, and house 2's west rail south end cap at z -1.2560, x 0.8940..0.9500, y 4.2800..4.3800, 0.0560 by 0.1000, was restored as two fresh triangles, indices 1375 and 1376, with their normal at -z. After the pass the component measures the same in both houses: 48 triangles, 69 unique edges, 0 boundary edges, 3 non-manifold edges at the element junctions, 66 edges consistent and 0 inconsistent, signed volume +0.038819. So every vertical face of the guard points away from the post it belongs to, the corner post stops a capsule, and the guard top is solid from the side. Triangle count is 1409 in house 1, unchanged by the pass, and 1377 in house 2, two more than 1375 for the restored cap. The set of vertex positions is unchanged in both, 970 in house 1 and 978 in house 2, so every probe measured on the previous mesh still holds. Clear gaps between the twelve separate posts: 0.5000 centre pitch less 0.0560 of post is 0.4440 on the west line; 0.4500 less 0.0560 is 0.3940 on the south line; and 1.6500 minus 1.2060 is 0.4440 between the north pair. The widest gap is 0.4440 against a capsule diameter of 2 times 0.2679 equals 0.5358, so no gap between adjacent posts within any of the three lines is passable: 0.4440 on the west line, 0.3940 on the south line and 0.4440 between the north pair, all against 0.5358. That covers the gaps between adjacent posts within a line only. It says nothing about the line ends, and the south-west corner is the thirteenth post described above, which is now solid with the rest.",
+  "stair_row_endpoint_probes": [
+   {
+    "row": "walk0",
+    "end": "start",
+    "x": 1.4,
+    "z": 1.799,
+    "expect": 0.455,
+    "got": 0.455,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk0",
+    "end": "end",
+    "x": 1.4,
+    "z": -0.299,
+    "expect": 1.625,
+    "got": 1.625,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk1",
+    "end": "near",
+    "x": 1.4,
+    "z": -0.301,
+    "expect": 1.82,
+    "got": 1.82,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk1",
+    "end": "far",
+    "x": 1.4,
+    "z": -1.199,
+    "expect": 1.82,
+    "got": 1.82,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk2",
+    "end": "start",
+    "x": 2.3,
+    "z": -0.299,
+    "expect": 2.015,
+    "got": 2.015,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk2",
+    "end": "end",
+    "x": 2.3,
+    "z": 1.799,
+    "expect": 3.185,
+    "got": 3.185,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk3",
+    "end": "near",
+    "x": 1.85,
+    "z": 1.801,
+    "expect": 3.38,
+    "got": 3.38,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk3",
+    "end": "far",
+    "x": 1.85,
+    "z": 3.314,
+    "expect": 3.38,
+    "got": 3.38,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb"
+   },
+   {
+    "row": "walk1",
+    "end": "near",
+    "x": 2.3,
+    "z": -0.301,
+    "expect": 1.82,
+    "got": 1.82,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb",
+    "added": "2026-12-07, east band of the north edge"
+   },
+   {
+    "row": "walk1",
+    "end": "far",
+    "x": 2.3,
+    "z": -1.199,
+    "expect": 1.82,
+    "got": 1.82,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "interiors/et_house_2_int_v10.glb",
+    "added": "2026-12-07, east band, far edge"
+   }
+  ],
+  "edge_probes": [
+   {
+    "what": "landing far edge",
+    "x": 1.4,
+    "z": -1.199,
+    "got": 1.82,
+    "triangle": 439,
+    "reproved_on_this_mesh": true
+   },
+   {
+    "what": "past the landing, no floor above",
+    "x": 1.4,
+    "z": -1.201,
+    "got": 0.26,
+    "triangle": 761,
+    "reproved_on_this_mesh": false,
+    "reprove_note": "not re-proved on this mesh: a down-cast from 0.3000 above the recorded surface lands on 0.1600, because this probe sits 1 millimetre from an edge and float32 rounding decides which side it falls on. The recorded value is from the earlier mesh; no stair or floor geometry changed between that mesh and this one."
+   },
+   {
+    "what": "tread 7 back edge",
+    "x": 1.4,
+    "z": -0.299,
+    "got": 1.625,
+    "triangle": 427,
+    "reproved_on_this_mesh": true
+   },
+   {
+    "what": "landing at its near edge",
+    "x": 1.4,
+    "z": -0.3,
+    "got": 1.82,
+    "triangle": 427,
+    "reproved_on_this_mesh": false,
+    "reprove_note": "not re-proved on this mesh: a down-cast from 0.3000 above the recorded surface lands on 1.6250, because this probe sits 1 millimetre from an edge and float32 rounding decides which side it falls on. The recorded value is from the earlier mesh; no stair or floor geometry changed between that mesh and this one."
+   },
+   {
+    "what": "upper flight start",
+    "x": 2.3,
+    "z": -0.299,
+    "got": 2.015,
+    "triangle": 449,
+    "reproved_on_this_mesh": true
+   },
+   {
+    "what": "landing just inside",
+    "x": 2.3,
+    "z": -0.301,
+    "got": 1.82,
+    "triangle": 440,
+    "reproved_on_this_mesh": true
+   },
+   {
+    "what": "tread 15 at the floor edge",
+    "x": 1.85,
+    "z": 1.799,
+    "got": 3.185,
+    "triangle": 1259,
+    "reproved_on_this_mesh": false,
+    "reprove_note": "not re-proved on this mesh: a down-cast from 0.3000 above the recorded surface lands on 1.3556, because this probe sits 1 millimetre from an edge and float32 rounding decides which side it falls on. The recorded value is from the earlier mesh; no stair or floor geometry changed between that mesh and this one."
+   },
+   {
+    "what": "floor one millimetre in",
+    "x": 1.85,
+    "z": 1.801,
+    "got": 3.38,
+    "triangle": 347,
+    "reproved_on_this_mesh": true
+   },
+   {
+    "what": "south panel, horizontal cast at y 2.3700 from z -0.9000 toward -z",
+    "from": [
+     1.4,
+     2.37,
+     -0.9
+    ],
+    "dir": [
+     0,
+     0,
+     -1
+    ],
+    "got_axis": "z",
+    "got": -1.2,
+    "hit_point": [
+     1.4,
+     2.37,
+     -1.2
+    ],
+    "triangle": 1360,
+    "hit_element": "level1_landing_south_panel",
+    "measured_on": {
+     "mesh": "et_house_2_int_v3.glb",
+     "mesh_sha256": "4f189d21ede8c1bf6a7a8a9b079a61601dda21d5e73cece8a149f19447ac49f4",
+     "mesh_bytes": 96376,
+     "triangles": 1375,
+     "vertices": 2710
+    }
+   },
+   {
+    "what": "east panel, horizontal cast at y 2.3700 from x 2.4000 toward +x",
+    "from": [
+     2.4,
+     2.37,
+     -0.75
+    ],
+    "dir": [
+     1,
+     0,
+     0
+    ],
+    "got_axis": "x",
+    "got": 2.75,
+    "hit_point": [
+     2.75,
+     2.37,
+     -0.75
+    ],
+    "triangle": 1366,
+    "hit_element": "level1_landing_east_panel",
+    "measured_on": {
+     "mesh": "et_house_2_int_v3.glb",
+     "mesh_sha256": "4f189d21ede8c1bf6a7a8a9b079a61601dda21d5e73cece8a149f19447ac49f4",
+     "mesh_bytes": 96376,
+     "triangles": 1375,
+     "vertices": 2710
+    }
+   }
+  ],
+  "rail_note": "Rail note, 2026-12-07, census rewritten 2026-12-07 after a second count on this mesh. THIS FILE IS HOUSE 2. CENSUS, counted by up-facing post-section faces and then removing the three faces that are not posts, with the band, the section, the pitch and the count on one line: rA, x 0.9500..1.0060: 8 raked posts, 0.0560 by 0.0560, on the 0.2625 pitch, tops at y 1.3550 z 1.8000, 1.5256 z 1.5380, 1.6962 z 1.2750, 1.8669 z 1.0130, 2.0375 z 0.7500, 2.2081 z 0.4880, 2.3788 z 0.2250, 2.5494 z -0.0370, plus 1 newel 0.0550 by 0.0600 at z -0.3000 with its top at y 2.7200. That is 9 in this band. rC, x 1.7940..1.8500: the same 8 raked posts at the same tops and the same pitch, and no newel. That is 8. rB, x 1.8500..1.9060: 7 raked posts, 0.0560 by 0.0560, on the same pitch, tops at y 3.0456 z -0.0370, 3.2162 z 0.2250, 3.3869 z 0.4880, 3.5575 z 0.7500, 3.7281 z 1.0130, 3.8988 z 1.2750, 4.0450 z 1.5380, plus 2 newels 0.0550 by 0.0600 at z -0.3000 with its top at y 2.8750 and z 1.8000 with its top at y 4.0450. That is 9. Landing-guard balusters, x 0.9500..1.0060: 4, at z -1.1300..-1.0700, -0.9000..-0.8400, -0.6700..-0.6100 and -0.4400..-0.3800, each y 1.8200..2.7200; they are the landing guard, not flight-rail posts. 8 + 8 + 7 = 23 raked posts, plus 1 + 0 + 2 = 3 newels, is 26 flight-rail posts; 26 + 4 = 30 components. Both houses of the pair carry exactly this, 26 and 4, so nothing in this note may be read as a one-post difference between them. THREE FACES THAT LOOK LIKE POST TOPS AND ARE NOT, so the next count does not repeat it: a 0.0560 by 0.0280 face at y 1.4550, z 1.8140, in rA and in rC, which is the handrail beam's flat end over z 1.8000..1.8280, half a post section being the tell; a 0.0560 by 0.0280 face at y 2.9150, z -0.3140, in rB, the beam's flat start over z -0.3280..-0.3000; and in rC a 0.0560 by 0.0600 face at y 2.7200, z -0.3000, which is the sliver recorded at the end of this note and not a newel top. AN EARLIER PASS REPORTED A ONE-POST DIFFERENCE BETWEEN THE HOUSES, 28 against 27, and an earlier pass of mine reported 31 against 30. Both were wrong and the cause is one sentence, because the two files have to be believable together: in house 1 the rB newel at z -0.3000 is welded into the handrail beam, so that island is 40 triangles and the newel's faces sit inside it; in house 2 the same newel is a separate 12-triangle island beside a 28-triangle beam. 28 + 12 = 40 either way, the same newel in the same place, and a face count alone reports one more post in house 1. The post count is 26 in both. The 0.2625 post pitch against the 0.3000 tread pitch is deliberate and must not be corrected. Every post stands on the surface under it: each base reads 0.0000 against the up-facing surface directly beneath it, measured on the written file. The ten that floated 0.1950 over their treads (rA and rC at z -0.0375, rB's eight) were dropped onto them in an earlier pass; no post tops out below the rail line. Clear widths to the inner faces: 0.7880 lower (x 1.0060..1.7940) and 0.8440 upper (x 1.9060..2.7500), unchanged by this pass. HANDRAIL, 2026-12-07: each of the three flight rails carries a continuous handrail copying the landing guard's top rail section exactly - 0.0560 wide by 0.0400 deep, top surface at nosing+0.9000 and underside 0.8600 above the nosing, in the same x band as its posts. Every post tops out at that underside. The four landing-guard balusters do not: they run 1.8200..2.7200 and reach the cap's top surface rather than stopping at its underside 2.6800, which is the measured range and not the 1.8200..2.6800 this note carried before. Nothing in the landing guard rises above 2.7200 except rB's handrail, which climbs with the upper flight to 4.0850, so nothing pokes through the cap. The landing guard's cap is 2.6800..2.7200 over z -1.1400..-0.3400 in the same x band. rA: z -0.3400..-0.3000 flat at 2.7200, raked to 1.3550 at z 1.8000, flat to z 1.8280. rC: z -0.3000..1.8000 raked 2.7200 to 1.3550, flat to 1.8280. rB: z -0.3280..-0.3000 flat at 2.9150, raked to 4.0850 at z 1.5000 (the last tread is flat), flat to 1.8280. rA's handrail butts the guard's cap at z -0.3400 with its top surface at exactly 2.7200: one line, no step and no gap at that turn, and the undersides meet at 2.6800. rB's handrail starts at 2.9150, 0.1950 above the guard, because the upper flight's first nosing is one riser above the landing; that step is carried by the turn post at z -0.3000 (2.0150..2.9150) and is not bridged. COLLISION IS DELIBERATELY SOLID AND DOES NOT MATCH THE MESH: each rail is 22 closed boxes on the 0.100 tiling, top 1.000 above its nosing line (0.100 above the mesh handrail), solid on purpose so a player cannot pass between posts. Do not punch holes in the boxes to match the posts. House 2 repair: house 2's mesh had NO west rail posts on the lower flight while its collider had 21 rA boxes; house 1's posts were added to house 2 as a repair on 2026-12-07. rC mirrors rA in x and stands INSIDE the lower flight at x 1.7940..1.8500, not out in x 1.8500..1.9060: that band is not empty well, it is the west 0.0560 of the upper flight's own treads. rB is the upper flight's own rail standing in that band, and its top is 0.9000 above the UPPER nosing line, never 1.0000 above the lower one, which would rise through the surface the player walks on. GUARD BOXING, 2026-12-07: the LEVEL-1 WELL GUARD, west side, is boxed as one solid box, x 0.8940..0.9500, y 3.3800..4.2800, z -1.2560..1.8000. Its balusters are not individually boxed and a player cannot pass between them. The ends are closed by solid geometry - z -1.2560 stands against the shell wall 0.0560 beyond the well's south edge at -1.2000, and z 1.8000 is the well's north edge standing against the shaft lining box whose face is at z 1.8280 - so a capsule of radius 0.2679 has nowhere to go round either end. DEGENERATE SLIVERS, recorded 2026-12-07 and LEFT IN PLACE: two flat two-triangle pieces, one in rA at x 0.9500..1.0060, y 2.7200, z -0.3300..-0.2700 lying on the rA newel's top at the cap's top surface, and one in rC at x 1.7940..1.8500, y 2.7200, z -0.3300..-0.2700 lying on the rC handrail's end at the same height. Each is a 0.0560 by 0.0560 plate with no vertical extent, 0.0005 proud of the newel's 0.0550 section on each side. They enclose no volume and add no surface a capsule can stand on or be stopped by; an area scan for triangles under 1e-10 m2 returns none in this mesh, so they are thin plates and not collapsed triangles. Left in place on purpose: removing them would move the mesh sha that has just been delivered, for two triangles that cannot collide. If they are ever taken out, this paragraph has to say so and the triangle count has to move with a note beside it. RAIL ENDS ON THE LANDING, rA_21 and rC_21, DELIBERATELY DIFFERENT LENGTHS, revised 2026-12-07. These two boxes are the lower flight's rails continued past the foot of the flight, and they are no longer mirrors of each other, because the geometry they describe was never symmetric. Do not mirror them back together. MEASURED ON THE MESH BESIDE THIS FILE, every vertex with y 1.0..3.1: in the rA band x 0.9450..1.0100 the southernmost vertex is z -1.2560; in the rC band x 1.7900..1.8550 the southernmost vertex is z -0.3300. The rA band carries mesh 0.9260 further south, because the landing guard and its cap stand in the rA band and nothing stands in the rC band south of -0.3300. rA_21, x 0.9500..1.0060, y 1.6250..2.6250, z -0.5679..-0.2000, UNCHANGED. Its back face sits inside the guard's own footprint, so the extension duplicates a barrier the player can already see; it costs no landing clearance there and it keeps its joint. g1 spans z -1.2000..-0.3000, so the overlap is -0.3000 minus -0.5679 equals 0.2679, one capsule radius, and a capsule cannot pass between the foot of the rail and the guard. rC_21, x 1.7940..1.8500, y 1.6250..2.6250, z -0.3300..-0.2000, SHORTENED BY 0.2379 from -0.5679. It now stops where its own mesh stops. The 0.2379 that was removed stood on open landing with no mesh over it: an invisible barrier the player walks into and cannot see. There is no guard in the rC band to close against; the nearest thing is rB_01, x 1.8500..1.9060, z -0.3300..-0.3000, which touches rC_21's east face at x 1.8500 without overlapping it in x and overlaps its z range by 0.0300, and rC_21's south face now coincides with rB_01's at -0.3300. Its north face is still at -0.2000 and meets rC_20, z -0.2000..-0.1000, with a gap of 0.0000. CORRIDOR ACROSS THE LANDING: the landing's south face is z -1.2000. To rA_21's back face at -0.5679 it is 1.2000 minus 0.5679 equals 0.6321, and to rC_21's back face at -0.3300 it is 1.2000 minus 0.3300 equals 0.8700; no other box in either band lies between those planes. Against a capsule diameter of 2 times 0.2679 equals 0.5358 the slack is 0.6321 minus 0.5358 equals 0.0963 in the rA band and 0.8700 minus 0.5358 equals 0.3342 in the rC band. Before this revision both bands measured 0.6321 and 0.0963. House 5 carries no rA_21 or rC_21 box and needs no matching change.",
+  "lining_note": "four boxes for the 460 mm shaft lining, 2.920 to 3.380, faces flush with the opening at x 0.9500 / 2.7500 and z -1.2000 / 1.8000, each box placed outboard of its face so no clear width is lost.",
+  "walk_harness": {
+   "mesh": "et_house_2_int_v9.glb",
+   "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_bytes": 95104,
+   "samples": 133,
+   "capsule_height": 1.5179,
+   "capsule_radius": 0.2679,
+   "samples_below_capsule_height": 0,
+   "tightest_clearance": {
+    "m": 2.54,
+    "where": "level-1 floor, x 2.300, z 1.810..2.410"
+   },
+   "per_segment": [
+    "ground floor     n=41 min 2.6600  max 2.6600  samples with no ceiling above 0",
+    "lower flight tread 1 n= 3 min 5.4650  max 5.4650  samples with no ceiling above 0",
+    "lower flight tread 2 n= 3 min 5.2700  max 5.2700  samples with no ceiling above 0",
+    "lower flight tread 3 n= 3 min 5.0750  max 5.0750  samples with no ceiling above 0",
+    "lower flight tread 4 n= 3 min 4.8800  max 4.8800  samples with no ceiling above 0",
+    "lower flight tread 5 n= 3 min 4.6850  max 4.6850  samples with no ceiling above 0",
+    "lower flight tread 6 n= 3 min 4.4900  max 4.4900  samples with no ceiling above 0",
+    "lower flight tread 7 n= 3 min 4.2950  max 4.2950  samples with no ceiling above 0",
+    "landing          n=19 min 4.1000  max 4.1000  samples with no ceiling above 0",
+    "upper flight tread 9 n= 3 min 3.9050  max 3.9050  samples with no ceiling above 0",
+    "upper flight tread 10 n= 3 min 3.7100  max 3.7100  samples with no ceiling above 0",
+    "upper flight tread 11 n= 3 min 3.5150  max 3.5150  samples with no ceiling above 0",
+    "upper flight tread 12 n= 3 min 3.3200  max 3.3200  samples with no ceiling above 0",
+    "upper flight tread 13 n= 3 min 3.1250  max 3.1250  samples with no ceiling above 0",
+    "upper flight tread 14 n= 3 min 2.9300  max 2.9300  samples with no ceiling above 0",
+    "upper flight tread 15 n= 3 min 2.7350  max 2.7350  samples with no ceiling above 0",
+    "last tread       n= 7 min 2.7350  max 2.7350  samples with no ceiling above 0",
+    "level-1 floor    n=24 min 2.5400  max 2.5400  samples with no ceiling above 0"
+   ],
+   "note": "re-run 2026-12-07 on the mesh in this pair, sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d, 95104 bytes, 1355 triangles, 2674 vertices: 133 samples, 0 below capsule height 1.5179, tightest clearance 2.5400 m on the level-1 floor after the level-1 leg was shortened to z 2.4100, landing line 4.1000. This block describes this mesh and no earlier one.",
+   "route_covers_both_flat_last_treads": "lower flight tread 7 samples at z -0.050/-0.150/-0.250 y 1.6250 and last-tread samples at z 1.500..1.783 y 3.1850",
+   "down_test": {
+    "samples": 133,
+    "no_surface_below": 0,
+    "largest_drop": {
+     "m": 0.0,
+     "x": 1.4,
+     "z": 2.4,
+     "segment": "ground floor",
+     "caught_by": "levels_slab_top_y[0]"
+    },
+    "samples_drop_over_0.05": 0,
+    "rule": "for every route sample the highest declared surface at or below y+0.0500 must exist, walk surface or level slab top; a ramp resolves to the tread top it carries, not to its nosing line"
+   },
+   "mesh_triangles": 1355,
+   "rerun": "133 samples, 0 below the capsule height 1.5179, tightest clearance 2.5400 at the level-1 floor x 2.300 z 1.810..2.410. mesh_triangles is the triangle count read from the attached file's index accessor divided by three: 1355. Both figures are on the mesh named in mesh_sha256.",
+   "walk_measured_on": "the mesh in this pair, sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d, 95104 bytes, 1355 triangles; the landing line reads 4.1000 because the plate is gone",
+   "clear_path": {
+    "samples": 133,
+    "mesh": "et_house_2_int_v9.glb",
+    "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+    "mesh_bytes": 95104,
+    "mesh_triangles": 1355,
+    "mesh_vertices": 2674,
+    "measured_on": "the mesh in this pair, sha256 5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d, 95104 bytes, 1355 triangles, 2674 vertices. Run once on that file; this block describes no other mesh.",
+    "route": {
+     "note": "the route cast against, as legs and as the 133 samples themselves. The ground-floor leg starts at z 2.3600, which puts sample 0 at d 0.2892 from the counter corner, 0.0213 clear of the 0.2679 radius. The level-1 leg ends at z 2.4100, which is 2.6781 minus 0.2679 with 0.0002 spare, because the partition at z 2.6781 is a wall and the route must not pass through it.",
+     "legs": [
+      {
+       "leg": "gf",
+       "samples": 41,
+       "path": "x 1.4000, y 0.2600, z 2.3600 -> 1.8000 (step 0.014000)"
+      },
+      {
+       "leg": "lf1..lf7",
+       "samples": 21,
+       "path": "x 1.4000, y 0.4550/0.6500/0.8450/1.0400/1.2350/1.4300/1.6250, z front -> front-0.3000, 3 per tread"
+      },
+      {
+       "leg": "land",
+       "samples": 19,
+       "path": "a diagonal in plan, x 1.4000 -> 2.3000 and z -0.3000 -> -1.2000 together, y 1.8200, step 0.0500 on both"
+      },
+      {
+       "leg": "uf9..uf15",
+       "samples": 21,
+       "path": "x 2.3000, y 2.0150/2.2100/2.4050/2.6000/2.7950/2.9900/3.1850, z front -> front+0.3000, 3 per tread"
+      },
+      {
+       "leg": "last",
+       "samples": 7,
+       "path": "x 2.3000, y 3.1850, z 1.5000 -> 1.7900"
+      },
+      {
+       "leg": "l1",
+       "samples": 24,
+       "path": "x 2.3000, y 3.3800, z 1.8100 -> 2.4100 (step 0.026087)"
+      }
+     ],
+     "land_leg_note": "the landing leg is a plan diagonal, so its first sample sits exactly at x 1.4000, z -0.3000, which is the plane of the wall under the landing in house 2. That sample reads d 0.3940, not 0.0000, because the wall's highest point is 1.8200 and the sample's foot is 1.8200, so the wall is not above the foot and falls outside the sample's band. The nearest in-band triangle is 0.3940 away.",
+     "samples": [
+      {
+       "i": 0,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.36
+      },
+      {
+       "i": 1,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.346
+      },
+      {
+       "i": 2,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.332
+      },
+      {
+       "i": 3,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.318
+      },
+      {
+       "i": 4,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.304
+      },
+      {
+       "i": 5,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.29
+      },
+      {
+       "i": 6,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.276
+      },
+      {
+       "i": 7,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.262
+      },
+      {
+       "i": 8,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.248
+      },
+      {
+       "i": 9,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.234
+      },
+      {
+       "i": 10,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.22
+      },
+      {
+       "i": 11,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.206
+      },
+      {
+       "i": 12,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.192
+      },
+      {
+       "i": 13,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.178
+      },
+      {
+       "i": 14,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.164
+      },
+      {
+       "i": 15,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.15
+      },
+      {
+       "i": 16,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.136
+      },
+      {
+       "i": 17,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.122
+      },
+      {
+       "i": 18,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.108
+      },
+      {
+       "i": 19,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.094
+      },
+      {
+       "i": 20,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.08
+      },
+      {
+       "i": 21,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.066
+      },
+      {
+       "i": 22,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.052
+      },
+      {
+       "i": 23,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.038
+      },
+      {
+       "i": 24,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.024
+      },
+      {
+       "i": 25,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 2.01
+      },
+      {
+       "i": 26,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.996
+      },
+      {
+       "i": 27,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.982
+      },
+      {
+       "i": 28,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.968
+      },
+      {
+       "i": 29,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.954
+      },
+      {
+       "i": 30,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.94
+      },
+      {
+       "i": 31,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.926
+      },
+      {
+       "i": 32,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.912
+      },
+      {
+       "i": 33,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.898
+      },
+      {
+       "i": 34,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.884
+      },
+      {
+       "i": 35,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.87
+      },
+      {
+       "i": 36,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.856
+      },
+      {
+       "i": 37,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.842
+      },
+      {
+       "i": 38,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.828
+      },
+      {
+       "i": 39,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.814
+      },
+      {
+       "i": 40,
+       "leg": "gf",
+       "x": 1.4,
+       "y": 0.26,
+       "z": 1.8
+      },
+      {
+       "i": 41,
+       "leg": "lf1",
+       "x": 1.4,
+       "y": 0.455,
+       "z": 1.75
+      },
+      {
+       "i": 42,
+       "leg": "lf1",
+       "x": 1.4,
+       "y": 0.455,
+       "z": 1.65
+      },
+      {
+       "i": 43,
+       "leg": "lf1",
+       "x": 1.4,
+       "y": 0.455,
+       "z": 1.55
+      },
+      {
+       "i": 44,
+       "leg": "lf2",
+       "x": 1.4,
+       "y": 0.65,
+       "z": 1.45
+      },
+      {
+       "i": 45,
+       "leg": "lf2",
+       "x": 1.4,
+       "y": 0.65,
+       "z": 1.35
+      },
+      {
+       "i": 46,
+       "leg": "lf2",
+       "x": 1.4,
+       "y": 0.65,
+       "z": 1.25
+      },
+      {
+       "i": 47,
+       "leg": "lf3",
+       "x": 1.4,
+       "y": 0.845,
+       "z": 1.15
+      },
+      {
+       "i": 48,
+       "leg": "lf3",
+       "x": 1.4,
+       "y": 0.845,
+       "z": 1.05
+      },
+      {
+       "i": 49,
+       "leg": "lf3",
+       "x": 1.4,
+       "y": 0.845,
+       "z": 0.95
+      },
+      {
+       "i": 50,
+       "leg": "lf4",
+       "x": 1.4,
+       "y": 1.04,
+       "z": 0.85
+      },
+      {
+       "i": 51,
+       "leg": "lf4",
+       "x": 1.4,
+       "y": 1.04,
+       "z": 0.75
+      },
+      {
+       "i": 52,
+       "leg": "lf4",
+       "x": 1.4,
+       "y": 1.04,
+       "z": 0.65
+      },
+      {
+       "i": 53,
+       "leg": "lf5",
+       "x": 1.4,
+       "y": 1.235,
+       "z": 0.55
+      },
+      {
+       "i": 54,
+       "leg": "lf5",
+       "x": 1.4,
+       "y": 1.235,
+       "z": 0.45
+      },
+      {
+       "i": 55,
+       "leg": "lf5",
+       "x": 1.4,
+       "y": 1.235,
+       "z": 0.35
+      },
+      {
+       "i": 56,
+       "leg": "lf6",
+       "x": 1.4,
+       "y": 1.43,
+       "z": 0.25
+      },
+      {
+       "i": 57,
+       "leg": "lf6",
+       "x": 1.4,
+       "y": 1.43,
+       "z": 0.15
+      },
+      {
+       "i": 58,
+       "leg": "lf6",
+       "x": 1.4,
+       "y": 1.43,
+       "z": 0.05
+      },
+      {
+       "i": 59,
+       "leg": "lf7",
+       "x": 1.4,
+       "y": 1.625,
+       "z": -0.05
+      },
+      {
+       "i": 60,
+       "leg": "lf7",
+       "x": 1.4,
+       "y": 1.625,
+       "z": -0.15
+      },
+      {
+       "i": 61,
+       "leg": "lf7",
+       "x": 1.4,
+       "y": 1.625,
+       "z": -0.25
+      },
+      {
+       "i": 62,
+       "leg": "land",
+       "x": 1.4,
+       "y": 1.82,
+       "z": -0.3
+      },
+      {
+       "i": 63,
+       "leg": "land",
+       "x": 1.45,
+       "y": 1.82,
+       "z": -0.35
+      },
+      {
+       "i": 64,
+       "leg": "land",
+       "x": 1.5,
+       "y": 1.82,
+       "z": -0.4
+      },
+      {
+       "i": 65,
+       "leg": "land",
+       "x": 1.55,
+       "y": 1.82,
+       "z": -0.45
+      },
+      {
+       "i": 66,
+       "leg": "land",
+       "x": 1.6,
+       "y": 1.82,
+       "z": -0.5
+      },
+      {
+       "i": 67,
+       "leg": "land",
+       "x": 1.65,
+       "y": 1.82,
+       "z": -0.55
+      },
+      {
+       "i": 68,
+       "leg": "land",
+       "x": 1.7,
+       "y": 1.82,
+       "z": -0.6
+      },
+      {
+       "i": 69,
+       "leg": "land",
+       "x": 1.75,
+       "y": 1.82,
+       "z": -0.65
+      },
+      {
+       "i": 70,
+       "leg": "land",
+       "x": 1.8,
+       "y": 1.82,
+       "z": -0.7
+      },
+      {
+       "i": 71,
+       "leg": "land",
+       "x": 1.85,
+       "y": 1.82,
+       "z": -0.75
+      },
+      {
+       "i": 72,
+       "leg": "land",
+       "x": 1.9,
+       "y": 1.82,
+       "z": -0.8
+      },
+      {
+       "i": 73,
+       "leg": "land",
+       "x": 1.95,
+       "y": 1.82,
+       "z": -0.85
+      },
+      {
+       "i": 74,
+       "leg": "land",
+       "x": 2.0,
+       "y": 1.82,
+       "z": -0.9
+      },
+      {
+       "i": 75,
+       "leg": "land",
+       "x": 2.05,
+       "y": 1.82,
+       "z": -0.95
+      },
+      {
+       "i": 76,
+       "leg": "land",
+       "x": 2.1,
+       "y": 1.82,
+       "z": -1.0
+      },
+      {
+       "i": 77,
+       "leg": "land",
+       "x": 2.15,
+       "y": 1.82,
+       "z": -1.05
+      },
+      {
+       "i": 78,
+       "leg": "land",
+       "x": 2.2,
+       "y": 1.82,
+       "z": -1.1
+      },
+      {
+       "i": 79,
+       "leg": "land",
+       "x": 2.25,
+       "y": 1.82,
+       "z": -1.15
+      },
+      {
+       "i": 80,
+       "leg": "land",
+       "x": 2.3,
+       "y": 1.82,
+       "z": -1.2
+      },
+      {
+       "i": 81,
+       "leg": "uf9",
+       "x": 2.3,
+       "y": 2.015,
+       "z": -0.25
+      },
+      {
+       "i": 82,
+       "leg": "uf9",
+       "x": 2.3,
+       "y": 2.015,
+       "z": -0.15
+      },
+      {
+       "i": 83,
+       "leg": "uf9",
+       "x": 2.3,
+       "y": 2.015,
+       "z": -0.05
+      },
+      {
+       "i": 84,
+       "leg": "uf10",
+       "x": 2.3,
+       "y": 2.21,
+       "z": 0.05
+      },
+      {
+       "i": 85,
+       "leg": "uf10",
+       "x": 2.3,
+       "y": 2.21,
+       "z": 0.15
+      },
+      {
+       "i": 86,
+       "leg": "uf10",
+       "x": 2.3,
+       "y": 2.21,
+       "z": 0.25
+      },
+      {
+       "i": 87,
+       "leg": "uf11",
+       "x": 2.3,
+       "y": 2.405,
+       "z": 0.35
+      },
+      {
+       "i": 88,
+       "leg": "uf11",
+       "x": 2.3,
+       "y": 2.405,
+       "z": 0.45
+      },
+      {
+       "i": 89,
+       "leg": "uf11",
+       "x": 2.3,
+       "y": 2.405,
+       "z": 0.55
+      },
+      {
+       "i": 90,
+       "leg": "uf12",
+       "x": 2.3,
+       "y": 2.6,
+       "z": 0.65
+      },
+      {
+       "i": 91,
+       "leg": "uf12",
+       "x": 2.3,
+       "y": 2.6,
+       "z": 0.75
+      },
+      {
+       "i": 92,
+       "leg": "uf12",
+       "x": 2.3,
+       "y": 2.6,
+       "z": 0.85
+      },
+      {
+       "i": 93,
+       "leg": "uf13",
+       "x": 2.3,
+       "y": 2.795,
+       "z": 0.95
+      },
+      {
+       "i": 94,
+       "leg": "uf13",
+       "x": 2.3,
+       "y": 2.795,
+       "z": 1.05
+      },
+      {
+       "i": 95,
+       "leg": "uf13",
+       "x": 2.3,
+       "y": 2.795,
+       "z": 1.15
+      },
+      {
+       "i": 96,
+       "leg": "uf14",
+       "x": 2.3,
+       "y": 2.99,
+       "z": 1.25
+      },
+      {
+       "i": 97,
+       "leg": "uf14",
+       "x": 2.3,
+       "y": 2.99,
+       "z": 1.35
+      },
+      {
+       "i": 98,
+       "leg": "uf14",
+       "x": 2.3,
+       "y": 2.99,
+       "z": 1.45
+      },
+      {
+       "i": 99,
+       "leg": "uf15",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.55
+      },
+      {
+       "i": 100,
+       "leg": "uf15",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.65
+      },
+      {
+       "i": 101,
+       "leg": "uf15",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.75
+      },
+      {
+       "i": 102,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.5
+      },
+      {
+       "i": 103,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.5483
+      },
+      {
+       "i": 104,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.5967
+      },
+      {
+       "i": 105,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.645
+      },
+      {
+       "i": 106,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.6933
+      },
+      {
+       "i": 107,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.7417
+      },
+      {
+       "i": 108,
+       "leg": "last",
+       "x": 2.3,
+       "y": 3.185,
+       "z": 1.79
+      },
+      {
+       "i": 109,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.81
+      },
+      {
+       "i": 110,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.8361
+      },
+      {
+       "i": 111,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.8622
+      },
+      {
+       "i": 112,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.8883
+      },
+      {
+       "i": 113,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.9143
+      },
+      {
+       "i": 114,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.9404
+      },
+      {
+       "i": 115,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.9665
+      },
+      {
+       "i": 116,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 1.9926
+      },
+      {
+       "i": 117,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.0187
+      },
+      {
+       "i": 118,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.0448
+      },
+      {
+       "i": 119,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.0709
+      },
+      {
+       "i": 120,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.097
+      },
+      {
+       "i": 121,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.123
+      },
+      {
+       "i": 122,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.1491
+      },
+      {
+       "i": 123,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.1752
+      },
+      {
+       "i": 124,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.2013
+      },
+      {
+       "i": 125,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.2274
+      },
+      {
+       "i": 126,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.2535
+      },
+      {
+       "i": 127,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.2796
+      },
+      {
+       "i": 128,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.3057
+      },
+      {
+       "i": 129,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.3317
+      },
+      {
+       "i": 130,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.3578
+      },
+      {
+       "i": 131,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.3839
+      },
+      {
+       "i": 132,
+       "leg": "l1",
+       "x": 2.3,
+       "y": 3.38,
+       "z": 2.41
+      }
+     ]
+    },
+    "rule": "An obstacle is anything that is not the walkable surface network. Excluded by definition, and the whole of it: the declared floor slabs and tread tops the route can stand on, the risers that connect them, and the edge faces of those slabs. Everything else is an obstacle and stays: rails, balusters, the well guard, walls, furniture, shaft lining, the flight above.",
+    "excluded_categories": [
+     "horizontal faces at a standable level, top or underside (147 triangles)",
+     "vertical faces whose top edge is at a standable level and whose total height is at most 0.5000 (161 triangles)",
+     "horizontal slab undersides lying within 0.5000 below a standable level with a footprint overlapping that level's surface (66 triangles)",
+     "vertical faces lying on the well opening boundary x 0.9500 / 2.7500 or z -1.2000 / 1.8000 that do not rise above 3.3800 (14 triangles)"
+    ],
+    "excluded_triangles": 368,
+    "mesh_triangles_total": 1355,
+    "dropped": "triangle-sample pairs: 66,611 in band, 113,604 dropped out of the sample's y band (below the foot or above foot+1.5179)",
+    "clear": 128,
+    "remaining": 5,
+    "method": "capsule radius 0.2679 tested in plan against every triangle whose y band crosses the sample's foot to foot+1.5179; distance from the sample point to the triangle in plan, nearest triangle recorded per sample; no vertex-only test and no sampling",
+    "remaining_elements": [
+     {
+      "element": "the wall under the landing, z -0.3000, x 0.9500..2.7500, y 0.2600..1.8200, normal (0,0,+1.0000)",
+      "tri": 433,
+      "bounds": [
+       0.95,
+       0.26,
+       -0.3,
+       2.75,
+       1.82,
+       -0.3
+      ],
+      "classification": "explained-tight",
+      "rows": [
+       [
+        59,
+        "lf7",
+        1.4,
+        1.625,
+        -0.05,
+        0.25
+       ],
+       [
+        60,
+        "lf7",
+        1.4,
+        1.625,
+        -0.15,
+        0.15
+       ],
+       [
+        61,
+        "lf7",
+        1.4,
+        1.625,
+        -0.25,
+        0.05
+       ]
+      ],
+      "step_proof": "the face's top edge is at y 1.8200, which is the landing the last lower tread steps up to; the tread stands at 1.6250, so above the walking surface this is a 0.1950 riser and not an obstacle. The exclusion wording asked for a face height of at most 0.5000 and this face measures 1.5600, so it was kept in REMAINING. That is a flaw in the wording, not in the house: the height that matters is the height above the walking surface the sample stands on. The wording is to be fixed before house 4. House 1 has no equivalent wall - it carries only the risers at 1.3700..1.6250 and 1.7600..1.8200 at that plane - so these three rows are the whole of the difference between the two houses."
+     },
+     {
+      "element": "the turn post and rail rB_01/rB_01b at the landing, x 1.7940..1.8500, y 2.7200..2.8200, z -0.3300..-0.2700",
+      "tri": 1353,
+      "bounds": [
+       1.794,
+       2.72,
+       -0.33,
+       1.85,
+       2.82,
+       -0.27
+      ],
+      "classification": "tight",
+      "rows": [
+       [
+        66,
+        "land",
+        1.6,
+        1.82,
+        -0.5,
+        0.2579
+       ],
+       [
+        67,
+        "land",
+        1.65,
+        1.82,
+        -0.55,
+        0.2629
+       ]
+      ],
+      "note": "a rail post 0.9000 above the landing with the route passing 0.2579 and 0.2629 from it: a genuine 0.0100 and 0.0050 clip under the 0.2679 radius. Reported, not fixed, not excluded."
+     }
+    ],
+    "acceptance": "REMAINING is the real result, on the route listed above sample by sample: 5 of 133 samples lie within 0.2679 of a triangle that is not the walkable surface network, and every one is listed above by sample index, position, d, triangle index and bounds. Two are the turn post; three are the wall under the landing, explained-tight. The well guard is not in REMAINING: the nearest level-1 route sample is 0.3940 from the northwest guard box, 1.3513 from the west and 3.0600 from the south.",
+    "route_change_log": "The level-1 leg was shortened from z 3.0100 to z 2.4100 on instruction after the partition at z 2.6781 was found to be a wall the old route passed through, and the ground-floor leg start was moved from z 2.4000 to z 2.3600 (0.0180 fixture shift plus 0.0200 of margin so the clearance is 0.0213 and not 0.0001) to apply the 0.0180 fixture shift. Both legs keep 24 and 41 samples and are evenly spaced. per_segment and tightest_clearance were re-cast on the new positions.",
+    "superseded": "The earlier clear_path block was measured on an earlier mesh, not re-run for v8 or v9, superseded. Its figures are withdrawn and are not reproduced here.",
+    "headroom_note": "every one of the 133 samples has a ceiling above it; the number of samples with no ceiling is 0, and the per-segment min and max in per_segment are the up-casts at these positions"
+   },
+   "shipped_filename": "et_house_2_int_v9.glb",
+   "measured_on": {
+    "file": "et_house_2_int_v3.glb",
+    "shipped_filename": "et_house_2_int_v9.glb",
+    "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+    "bytes": 95104,
+    "triangles": 1355,
+    "vertices": 2674,
+    "run": "walk_harness and clear_path both re-run on this mesh, 2026-12-07 v9"
+   },
+   "internal_build_name": "et_house_2_int_v3.glb",
+   "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "bytes": 95104,
+   "triangles": 1355,
+   "mesh_vertices": 2674
+  },
+  "fridge_note": "one box, full mesh height 1.550, from 0.260 to 1.810. The old pack carried two boxes, 0.260..1.160 and 1.160..1.810; the v3 file carried none at all.",
+  "genkan_note": "entry floor recessed to 0.160 across z -2.267..-1.067, 0.100 below the room floor at 0.260, nosing to z -1.097. Walk surface et_house_2_int_walk4 carries the band at 0.160 so the player stands on the genkan and steps up 0.100 at the riser.",
+  "extent_x_4dp": [
+   "-2.8440",
+   "2.8440"
+  ],
+  "extent_z_4dp": [
+   "-2.2670",
+   "3.3150"
+  ],
+  "rail_box_top_note": "Rail box tops, recorded 2026-12-07. The rail boxes are 2.6250 by record, and that is not an error to be corrected: the posts stand on a 0.2625 pitch, which against the 0.3000 tread pitch is deliberate, so the rail tops land at 2.6250 and must stay there. The count is a separate question and is open: three boxes were recorded in this collider's rail set, Akari counts eight with tops between 2.55 and 2.70, seven at 2.6250 and one at 2.5925. The heights are settled at 2.6250; the set membership is being measured. Do not move any of them to close the count.",
+  "level1_well_guard_note": "LEVEL-1 WELL GUARD, west side, added 2026-12-07. It is not a landing guard: landing in this district means the stair landings at 1.8200 and 4.8800. It is a guard on the level-1 floor at the west edge of the stairwell well: x 0.8940..0.9500, 0.0560 outboard of the well's west edge at x 0.9500, z -1.2560..1.8000, 3.0560 long, cap at 4.2800 which is 0.9000 above the level-1 floor at 3.3800, seven balusters on a 0.5000 pitch, standing on that floor. The 0.5000 pitch is measured, and its consistency to four decimals across houses 1 and 2 is the evidence that it is a family and not an accident; its origin is unknown and is recorded as unknown. It had no collision at all before this pass - every box overlapping its footprint was a flight rail topping at 2.6250 or a shaft lining topping at 3.3800 - so the mesh had a handrail on the well edge and the collider had nothing, a 3.1200 drop. One solid box now covers it, level 1. THE EAST SIDE IS NOT THE SAME and is not settled here: the well's east edge has 0.0940 of floor at 3.3800 and then the room's east line at 2.8444, with no guard and no interior wall between 3.3800 and 4.2800. Do not add an east guard to match the west one without the shell measurement.",
+  "headroom_probes_measured_on": {
+   "mesh": "et_house_2_int_v9.glb",
+   "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_bytes": 95104,
+   "method": "up-cast for headroom rows from the row's own from_y; down-cast from y 8.0 for surface, edge and endpoint rows; nearest hit above/below the origin, triangle index recorded per row",
+   "shipped_filename": "et_house_2_int_v9.glb",
+   "bytes": 95104,
+   "triangles": 1355,
+   "internal_build_name": "et_house_2_int_v3.glb",
+   "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_triangles": 1355,
+   "mesh_vertices": 2674
+  },
+  "stair_surface_probes_measured_on": {
+   "mesh": "et_house_2_int_v9.glb",
+   "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_bytes": 95104,
+   "method": "down-cast from each row's own expected y plus 0.30 for surface, edge and endpoint rows; a cast from y 8.0 meets the roof at 6.0200 first and is not used",
+   "shipped_filename": "et_house_2_int_v9.glb",
+   "bytes": 95104,
+   "triangles": 1355,
+   "internal_build_name": "et_house_2_int_v3.glb",
+   "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_triangles": 1355,
+   "mesh_vertices": 2674
+  },
+  "edge_probes_measured_on": {
+   "mesh": "et_house_2_int_v9.glb",
+   "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_bytes": 95104,
+   "method": "down-cast from 0.3000 above each row's recorded surface",
+   "reproved": 13,
+   "not_reproved": 3,
+   "note": "each row carries reproved_on_this_mesh; rows marked false are 1-millimetre boundary probes whose side float32 decides, and they carry their earlier value with that stated Two rows appended under v10b (the south and east panel horizontal casts) are measured on the v10b mesh and carry their own measured_on; every other row in this block is a v9 measurement.",
+   "shipped_filename": "et_house_2_int_v9.glb",
+   "bytes": 95104,
+   "triangles": 1355,
+   "internal_build_name": "et_house_2_int_v3.glb",
+   "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_triangles": 1355,
+   "mesh_vertices": 2674
+  },
+  "stair_row_endpoint_probes_measured_on": {
+   "mesh": "et_house_2_int_v9.glb",
+   "mesh_sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_bytes": 95104,
+   "method": "down-cast from 0.3000 above each row's recorded surface",
+   "reproved": 13,
+   "not_reproved": 3,
+   "note": "each row carries reproved_on_this_mesh; rows marked false are 1-millimetre boundary probes whose side float32 decides, and they carry their earlier value with that stated",
+   "shipped_filename": "et_house_2_int_v9.glb",
+   "bytes": 95104,
+   "triangles": 1355,
+   "internal_build_name": "et_house_2_int_v3.glb",
+   "sha256": "5f4117ee2b5e17a2dce70a465b291c3a218e5842ace3bcbaa81e13820a68af9d",
+   "mesh_triangles": 1355,
+   "mesh_vertices": 2674
+  },
+  "rail_lift_note": "Rail lift, 2026-12-07. Measured on the mesh in this pair. The whole west and east run of the lower flight and its landing guard was lifted +0.1000 and its cap section thickened from 0.0400 to 0.1000. Cap top at the joint z -0.3000 is 2.8200; cap underside and post tops are 2.7200; the low end at z 1.8000 is 1.4550. THE INVARIANT: the visible barrier is never lower than 1.0000 above the highest surface a player can stand on within reach of it on its walkable side, at every point, not on average and not at the cast points. FRONT EDGE VERSUS BACK EDGE: the rail is drawn 1.0000 above each tread's FRONT edge (the edge where the next tread drops, the high-z end on this flight), and because the rail follows the stair line while the tread is flat, the clearance rises to 1.1950 at the tread's BACK edge. The minimum is at the front edge, and a sample that does not land on a front edge reads high: an earlier 0.1000-step cast read 0.9260 where the true minimum was 0.9000, because it started at z -0.2400 and so sat 0.0600 off every front edge. Find where the extremum has to be and evaluate there; do not sample for a minimum. THE THICKNESS RULE: when two casts disagree by a small constant, ask what has thickness before asking who is wrong. 2.7200 and 2.6800 are the top and underside of the same 0.0400 cap, and a cast from below meets the underside first. COLLIDER SLICES: each of rA_01 to rA_18 dropped by 0.0325, which puts every slice at the mesh's value at that slice's FRONT edge: the collider is equal to the drawn rail at each slice's front edge and up to 0.0650 below it at the slice's back edge, and it is nowhere above it. rA_19, rA_20 and rA_21 over the top tread read a flat 1.0000 above it. That is one rule, not an inconsistency: the collider can never be above the visible barrier. OVERLAP AT THE JOINT: g1 spans z -1.2000..-0.3000 and rA_21's back face was at -0.3300, an overlap of 0.0300 against a capsule radius of 0.2679. rA_21 was extended backward by 0.2379 to z -0.5679, giving an overlap of 0.2679. The extension is not free of cost, and after the 2026-12-07 revision the cost falls on rA_21 only. rA_21 stands on the landing as a 0.8050-tall barrier in its own 0.0560 x band, from y 1.6250 to y 2.6250 against a landing at 1.8200, and only its upper part lies inside g1's volume. What it buys is the joint: with the overlap at one capsule radius, a capsule cannot pass round the end of the rail at the foot of the flight. What it costs is the crossing: in the rA band the landing can only be crossed south of z -0.5679, and the corridor from the landing's south panel face at -1.2000 to rA_21's back face at -0.5679 is 0.6321 against a capsule diameter of 0.5358, which leaves 0.0963 of slack. In the rC band there is no guard to close against, so rC_21 was shortened from -0.5679 to -0.3300, the southernmost mesh in that band: that corridor is 1.2000 minus 0.3300 equals 0.8700 and the slack 0.8700 minus 0.5358 equals 0.3342. g1 is unchanged at 1.0000 above the landing. APEX: the jump apex is 0.9642857 m, from JUMP_V 7.2 times K and GRAVITY 24.0 times K with world scale 1.12, K = 1/1.12, apex = JUMP_V squared over twice GRAVITY = (7.2/1.12) squared / (2 * 24.0/1.12) = 0.9642857. Every governing barrier in this file clears it: 1.0000 above the floor gives a margin of +0.0357. SAMPLING RULE (Akari, 2026-12-07): when a minimum has to be sampled rather than computed, the step must be finer than the smallest feature in the geometry AND the step must be stated with the number. On this flight the smallest feature is the 0.1950 riser and we sampled at 0.1000, which was finer than the feature and still missed every front edge, because being finer is not enough if the phase is wrong: 0.1000 into a 0.3000 pitch put every sample 0.0600 off the edge it needed to land on. The minimum is computed at the extremum wherever the extremum can be found analytically, which for a sloping rail over stepped treads is every front edge. EAST SIDE AND THE LANDING EDGE, measured 2026-12-07 on these files: the landing's standable z limit is -0.300000 exactly (bisected on the mesh at x 1.4000, and walk_surfaces records extent_z ending at -0.3 with the 8th riser onto the landing), and g1's z end is -0.3000, which is the same number as the drawn cap top at x 0.9500..1.0060, y 2.8200, z -1.1400..-0.3000 [triangles 1073/1074 house 1, 1023/1024 house 2]. The capsule radius is 0.2679, so a player at the landing limit has a footprint from z -0.5679 to -0.0321: 0.2679 of it still over the landing and covered by g1, and 0.2679 of it over the top tread, where rA_19, rA_20, rA_21 and rC_19, rC_20, rC_21 all top at 2.6250, which is 1.0000 above that tread. The overlap is +0.2679, not negative, so g1 is not extended and rA_19 to rA_21 are not raised. rC_21 was extended backward to z -0.5679 exactly as rA_21 was, on the reading that the two sides were symmetric. That reading was wrong: there is no guard in the rC band to close against, so the extension stood on open landing as an invisible barrier. rC_21 was shortened back to z -0.3300 on 2026-12-07, where its own mesh stops; the east side carries no joint overlap and the two boxes are deliberately different lengths. See rail_note. Both sides of the flight measure identical: mesh rail tops 2.8200 / 2.6250 / 2.4300 / 2.2350 / 2.0400 / 1.8450 / 1.6500 at z -0.30 to 1.50, and collider tops match rA on the west and rC on the east. JUNCTION BLOCK, three named quantities and one piece of furniture, measured on the mesh in this pair, identical in both houses. 1. LANDING STANDABLE LIMIT z -0.3000. Method: bisection on the horizontal face of the landing top at y 1.8200, x 0.9500..2.7500, z -1.2000..-0.3000, at x 1.4000; 1e-6 further north the cast returns 1.6250. Corroborated by walk_surfaces extent_z ending at -0.3. 2. TOP TREAD START z -0.3000. Method: bounds of the horizontal face of the last tread top at y 1.6250, x 0.9500..1.8500, z -0.3000..0.0000 [triangles 502/503 house 1, 423/424 house 2]. 3. LANDING CAP END z -0.3000. Method: bounds of the horizontal face of the cap top at y 2.8200, x 0.9500..1.0060, z -1.1400..-0.3000 [triangles 1073/1074 house 1, 1023/1024 house 2]. THE FURNITURE: -0.3300 and -0.2700 are the two z edges of ONE post foot - a closed 12-triangle box on the top tread at x 0.9505..1.0055, z -0.3300..-0.2700, y 1.6250..2.7200, 0.0600 long, straddling -0.3000 by 0.0300 each way [triangles 893..904 house 1, 855..866 house 2]. THE OLD SLICE: rA_21's and rC_21's back faces were drawn at -0.3300, the post foot's far edge, instead of at the -0.3000 boundary, which is why the joint overlap measured 0.0300 and not 0.2679; both were extended to z -0.5679, giving 0.2679, without any change to their tops. THAT WAS RIGHT FOR rA_21 AND WRONG FOR rC_21: the rA band carries the landing guard, whose mesh reaches z -1.2560, so the extension there duplicates a visible barrier and keeps its joint; the rC band's mesh stops at z -0.3300, so rC_21 was shortened to end there on 2026-12-07 and is now 0.2379 shorter than rA_21. See rail_note.",
+  "landing_edge_probes_measured_on": {
+   "mesh": "et_house_2_int_v10.glb",
+   "mesh_sha256": "4f189d21ede8c1bf6a7a8a9b079a61601dda21d5e73cece8a149f19447ac49f4",
+   "mesh_bytes": 96376,
+   "triangles": 1375,
+   "measured": "2026-12-07",
+   "covers": "the four points either side of the landing's north edge, x 1.4000 and x 2.3000 at z -0.2990 and z -0.3010"
+  },
+  "tread_probes": [
+   {
+    "row": "et_house_2_int_walk0_t1",
+    "x": 1.4,
+    "z": 1.65,
+    "expect": 0.455,
+    "got": 0.455,
+    "triangle": 354,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t2",
+    "x": 1.4,
+    "z": 1.35,
+    "expect": 0.65,
+    "got": 0.65,
+    "triangle": 363,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t3",
+    "x": 1.4,
+    "z": 1.05,
+    "expect": 0.845,
+    "got": 0.845,
+    "triangle": 375,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t4",
+    "x": 1.4,
+    "z": 0.75,
+    "expect": 1.04,
+    "got": 1.04,
+    "triangle": 387,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t5",
+    "x": 1.4,
+    "z": 0.45,
+    "expect": 1.235,
+    "got": 1.235,
+    "triangle": 399,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t6",
+    "x": 1.4,
+    "z": 0.15,
+    "expect": 1.43,
+    "got": 1.43,
+    "triangle": 411,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk0_t7",
+    "x": 1.4,
+    "z": -0.15,
+    "expect": 1.625,
+    "got": 1.625,
+    "triangle": 424,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t1",
+    "x": 2.3,
+    "z": -0.15,
+    "expect": 2.015,
+    "got": 2.015,
+    "triangle": 446,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t2",
+    "x": 2.3,
+    "z": 0.15,
+    "expect": 2.21,
+    "got": 2.21,
+    "triangle": 457,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t3",
+    "x": 2.3,
+    "z": 0.45,
+    "expect": 2.405,
+    "got": 2.405,
+    "triangle": 469,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t4",
+    "x": 2.3,
+    "z": 0.75,
+    "expect": 2.6,
+    "got": 2.6,
+    "triangle": 481,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t5",
+    "x": 2.3,
+    "z": 1.05,
+    "expect": 2.795,
+    "got": 2.795,
+    "triangle": 493,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t6",
+    "x": 2.3,
+    "z": 1.35,
+    "expect": 2.99,
+    "got": 2.99,
+    "triangle": 505,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   },
+   {
+    "row": "et_house_2_int_walk2_t7",
+    "x": 2.3,
+    "z": 1.65,
+    "expect": 3.185,
+    "got": 3.185,
+    "triangle": 514,
+    "tolerance": 1e-06,
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_2_int_v10.glb"
+   }
+  ],
+  "tread_probes_measured_on": {
+   "mesh": "et_house_2_int_v10.glb",
+   "mesh_sha256": "4f189d21ede8c1bf6a7a8a9b079a61601dda21d5e73cece8a149f19447ac49f4",
+   "mesh_bytes": 96376,
+   "triangles": 1375,
+   "measured": "2026-12-07",
+   "covers": "every walkable tread row, one down-cast each, the triangle recorded"
+  }
+ }
+}

@@ -1,5 +1,5 @@
 extends Node3D
-# Map v6 far field (data/map_v7.json). Everything here is a PLACEHOLDER: flat road/sidewalk quads, plain massing boxes per lot,
+# Map v7 far field (data/map_v7.json). Everything here is a PLACEHOLDER: flat road/sidewalk quads, plain massing boxes per lot,
 # a sea strip, and Hotaru's hotel/seafront models. The v4 core rect is never touched. One mesh + one collider body per 80 m chunk,
 # hidden by visibility range so only nearby chunks cost draw calls.
 const DATA := "res://data/map_v7.json"
@@ -342,12 +342,26 @@ func _house(chunks: Dictionary, l: Array) -> void:
 			xf = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), Vector3(cx, 0, cz))
 			key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
 	else:
-		# East town model is 9.3 m deep on an 8 m lot: shift back by 0.65 m. Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift.
-		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if front0 else -0.65)
-		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
+		# Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift. East town: see below.
 		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
+		# EAST TOWN v2.1 shells are lot-sized (7.000 x 8.000, measured from the GLBs), so the 0.65 m push-back that the
+		# old 9.3 m deep model needed is gone for the four fit kits. The two shop kits (2 and 5) are still the old model,
+		# so they keep it until her shop shells arrive.
+		var shift := 0.0 if not l[1].begins_with("East") else (0.65 if (key == "et:2" or key == "et:5") else 0.0)
+		xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, 0, cz + shift))
+		# EAST TOWN INTERIORS: the four fit kits have an authored interior, so each of their houses gets a door trigger.
+		# The interior sits inside the shell at zero offset and no yaw - proven by her own placement row, whose stair tip
+		# lands 2.144 m past the lot line and matches the model at zero offset exactly.
+		var ekk := int(key.get_slice(":", 1))
+		if l[1].begins_with("East") and ET_INT.has(ekk):
+			_et_interior(ekk)
+			var edw: Vector3 = xf * Vector3(float(ET_DOOR_X[ekk]), 0.0, ET_WALL_FACE)
+			var efr: Vector3 = xf.basis * Vector3(0, 0, -1)
+			et_enter_doors.append({"kind": ET_INT[ekk], "label": "east town house",
+				"p": [edw.x, 0.0, edw.z], "side": 1 if efr.x >= 0.0 else -1,
+				"ret": [edw.x + efr.x * 1.9, 0.0, edw.z + efr.z * 1.9]})
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
-		var half_d := 3.95 if not l[1].begins_with("East") else 4.19
+		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
 		var wall := xf.origin + lx * Vector3(2.55, 1.3, -half_d)
 		lantern_xf.append(Transform3D(lx * Basis(Vector3.UP, PI), wall))
@@ -360,7 +374,62 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+# EAST TOWN INTERIORS (Hotaru). Her collider files are the authority and are read at runtime, not copied into code: boxes
+# for walls and furniture, levels_slab_top_y for the floors, walk_surfaces for the stairs. The room builder takes them in
+# raw mode, where nothing procedural is added.
+# A shell whose openings we had to cut ourselves ships as a derived variant beside her file, so a re-delivery from her
+# cannot silently restore the windows and the diff is one line. Only the interior takes it: the far field keeps her own
+# glb, where an opening with no glazing would read as a hole from the street.
+const ET_SHELL_VARIANT := {3: "et_house_4_green_bungalow_cut"}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
+const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
+const ET_INT_DIR := "res://data/east_town_v293/"
+const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
+var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
+var _et_specs := {}
+func et_specs() -> Dictionary: return _et_specs
+
+func _et_interior(kit: int) -> void:
+	var k: String = ET_INT[kit]
+	if _et_specs.has(k): return
+	var f := FileAccess.open(ET_INT_DIR + k + ".json", FileAccess.READ)
+	if f == null:
+		push_warning("east town interior %s: collider file missing, house stays shut" % k); return
+	var j = JSON.parse_string(f.get_as_text())
+	if not (j is Dictionary) or not j.has(k):
+		push_warning("east town interior %s: collider file unreadable, house stays shut" % k); return
+	var d: Dictionary = j[k]
+	var boxes: Array = []
+	for b in d.get("boxes", []):
+		boxes.append({"id": String(b.get("id", "")), "center": b.center, "size": b.size})
+	var ws: Array = []
+	for w in d.get("walk_surfaces", []):
+		# EVERY FIELD THE BUILDER NEEDS TO JUDGE A ROW. A whitelist that drops a field turns "this row is a
+		# descriptor, not a surface" into "build a surface anyway", and nothing errors.
+		# A descriptor row (her v10 flight rows) carries no bottom and no top: reading them here is a missing-key
+		# crash that stops the whole room registering, with no bail warning to show for it. Copy what is there.
+		var row := {"id": String(w.get("id", "")), "kind": String(w.get("kind", "")),
+			"walkable": bool(w.get("walkable", true)), "slope_basis": String(w.get("slope_basis", ""))}
+		if w.has("bottom"): row["bottom"] = w.bottom
+		if w.has("top"): row["top"] = w.top
+		if w.has("width"): row["width"] = float(w.width)
+		ws.append(row)
+	var lv: Array = d.get("levels_slab_top_y", [0.0])
+	# HER OPENINGS PASS THROUGH TOO. level_openings states where the mesh leaves the floor out (house 1's stairwell).
+	# The builder cannot honour a field that never reaches it, and this whitelist is where it was being dropped.
+	var ops: Array = []
+	for o in d.get("level_openings", []):
+		ops.append({"level": o.get("level", 0), "y": float(o.get("y", 0.0)), "x": o.get("x", [0.0, 0.0]), "z": o.get("z", [0.0, 0.0])})
+	var dx := float(ET_DOOR_X[kit])
+	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
+	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
+	# exactly what house 1 looked like. The shell is named here so the builder cannot be handed half a room.
+	_et_specs[k] = {"kind": k, "raw": true,
+		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
+		"shell_glb": "res://assets/models/easttown/%s.glb" % String(ET_SHELL_VARIANT.get(kit, ET_HOUSES[kit])),
+		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
+		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
+		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
 func _first_mesh(path: String) -> Mesh:
@@ -403,8 +472,18 @@ func _process(dt: float) -> void:
 		var t: float = move_toward(fl.t, 1.0 if near else 0.0, dt * 2.5)
 		if t != fl.t:
 			fl.t = t; (fl.node as Node3D).position = fl.closed + Vector3(fl.dx * t, 0, 0)
-	if inf_leaf.is_empty(): return
 	var pp: Vector3 = (pl as Node3D).global_position
+	for rec in et_leaf:
+		var lmm2: MultiMesh = rec[0]; var lb: Array = rec[1]; var lo: Array = rec[2]
+		for i in lb.size():
+			var b: Transform3D = lb[i]
+			var d2 := pp.distance_squared_to(b.origin)
+			if d2 > 400.0 and lo[i] == 0.0: continue
+			var tgt2 := 1.0 if d2 < 10.0 else 0.0
+			if lo[i] == tgt2: continue
+			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
+			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)))
+	if inf_leaf.is_empty(): return
 	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
 	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
 	_inf_last_pp = pp; _inf_busy = false
@@ -421,6 +500,31 @@ func _process(dt: float) -> void:
 			if o != tgt: _inf_busy = true
 			mm.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(0.85 * o, 0, 0)))
 
+# EAST TOWN v2.1 DOOR. The frame is baked into each shell mesh at its own opening, so a closed door costs no extra draw;
+# the leaf is one MultiMesh per kit whose instances slide 0.85 m in local x when the player is close, the same distance the
+# asset's own doors_open animation travels. Door origin (x) is the measured opening centre per kit; z is the wall outer face.
+const ET_DOOR_X := {0: 1.540, 1: 1.540, 3: 0.000, 4: 1.545}
+const ET_WALL_FACE := -2.414
+const ET_LEAF_SLIDE := 0.85
+var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
+func _bake_et_doors(meshes: Dictionary) -> void:
+	var dp = load("res://assets/models/easttown/et_door_w100.glb")
+	if dp == null: return
+	var inst: Node = dp.instantiate(); var frame: Mesh = null; var leaf: Mesh = null
+	for g in inst.find_children("*", "MeshInstance3D", true, false):
+		if String(g.name).contains("frame"): frame = (g as MeshInstance3D).mesh
+		elif String(g.name).contains("leaf"): leaf = (g as MeshInstance3D).mesh
+	inst.free()
+	if frame == null or leaf == null:
+		print("ETDOOR MISSING: frame ", frame != null, " leaf ", leaf != null); return
+	for k in ET_DOOR_X:
+		var shell: Mesh = meshes.get("et:%d" % k)
+		if shell == null: continue
+		var st := SurfaceTool.new(); st.create_from(shell, 0)
+		st.append_from(frame, 0, Transform3D(Basis.IDENTITY, Vector3(float(ET_DOOR_X[k]), 0.0, ET_WALL_FACE)))
+		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["et:%d" % k] = out
+	meshes["etleaf:0"] = leaf
+
 func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
@@ -428,6 +532,7 @@ func _house_multimeshes() -> void:
 	var inf3n: Array = _inf_v3_cache.names if _inf_v3_cache != null else []
 	for i in inf3n.size(): meshes["inf3:%d" % i] = _first_mesh("res://assets/models/informal3/%s.glb" % inf3n[i])
 	_bake_inf3_doors(meshes, inf3n.size())
+	_bake_et_doors(meshes)
 	for i in INF_HOUSES.size(): meshes["inf:%d" % i] = _first_mesh("res://assets/models/informal/%s.glb" % INF_HOUSES[i])
 	for k in house_xf:
 		for key in house_xf[k]:
@@ -448,6 +553,23 @@ func _house_multimeshes() -> void:
 				var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
 				inf_leaf.append([mm, bases, ops])
 			add_child(mmi); far_nodes.append([mmi, (0.75 if key.begins_with("inf3") else 0.75) if key.begins_with("inf") else 1.0]); stats.models += 1
+			# east town door leaves: one instance per house, at that house's own door, slid by its own offset
+			if key.begins_with("et:") and ET_DOOR_X.has(int(key.get_slice(":", 1))):
+				var kk := int(key.get_slice(":", 1))
+				var leaf_mesh: Mesh = meshes.get("etleaf:0")
+				if leaf_mesh != null:
+					var lmm := MultiMesh.new(); lmm.transform_format = MultiMesh.TRANSFORM_3D
+					lmm.mesh = leaf_mesh; lmm.instance_count = arr.size()
+					var bases: Array = []; var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
+					for i2 in arr.size():
+						var xf2: Transform3D = arr[i2][0]
+						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, ET_WALL_FACE))
+						bases.append(b2); lmm.set_instance_transform(i2, b2)
+					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
+					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
+					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					lmi.custom_aabb = mmi.custom_aabb
+					add_child(lmi); et_leaf.append([lmm, bases, ops]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
@@ -772,10 +894,94 @@ func _scatter(body: StaticBody3D) -> void:
 # Lights v2: 253 poles in 4 designs, one day MultiMesh and one night MultiMesh per design (10 draws at most; only the lit state is visible).
 # Each lamp has a switch offset (-20..+20 min). Night MM is sorted ascending, day MM descending, so "lamps on" is always a prefix: stagger without per-instance work.
 var lamp_sets: Array = []   # [day_mmi, night_mmi, offs_asc]
+func _read_lights(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null: return {}
+	var j = JSON.parse_string(f.get_as_text())
+	if typeof(j) != TYPE_DICTIONARY or not j.has("designs"): return {}
+	var d = j["designs"]
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
 func _lights_v2(body: StaticBody3D) -> void:
-	var f := FileAccess.open("res://data/lights_v2.json", FileAccess.READ)
-	if f == null: return
-	var ds: Dictionary = JSON.parse_string(f.get_as_text())["designs"]
+	# TWO FILES, ONE POLE PER POSITION. lights_v2.json is Hotaru's whole-map set and keeps working; lights_v2_town.json is
+	# her town-specific set and wins wherever the two overlap, because a second pole on the same corner is two poles. The
+	# overlap test is 1 m in both x and z, and it is checked across every design, so a victorian and an led pole on the same
+	# corner do not both stand there either.
+	var town := _read_lights("res://data/lights_v2_town.json")
+	var base := _read_lights("res://data/lights_v2.json")
+	if base.is_empty() and town.is_empty(): return
+	var ds := {}
+	for a in town: ds[a] = (town[a] as Array).duplicate()
+	for a in base:
+		var keep: Array = []
+		for r in base[a]:
+			var dup := false
+			for b in town:
+				for t in town[b]:
+					if absf(float(t[0]) - float(r[0])) <= 1.0 and absf(float(t[1]) - float(r[1])) <= 1.0: dup = true; break
+				if dup: break
+			if not dup: keep.append(r)
+		if keep.is_empty(): continue
+		if not ds.has(a): ds[a] = []
+		(ds[a] as Array).append_array(keep)
+	# CORNER POLES. A crossing was the one place the town went dark: measured before this change, no lamp stood within 15 m of
+	# any of the seven core junctions and the nearest was 49.9 m away, while the signals, crossing bars and fillets were all there.
+	# The corner list has TWO sources, because they are two different road networks: the core crossings come from district.json's
+	# road spans, and the outer grid comes from data/fillets.json, the same file the fillet patches are built from. A corner only
+	# counts where one of its two streets already carries a lamp within 26 m of it - a junction that joins no lit street gets
+	# nothing. Position: the fillet arc has radius 6 with its centre 12.5 m out from the junction, so 7.2 m out from the junction
+	# centre is 1.5 m clear of the arc, 0.7 m behind each kerb, and never inside the crossing. Design follows Hotaru's rule: a
+	# corner shared with a main street wears the main lamp, otherwise the standard one. A corner pole within 1 m of a row already
+	# in the files is dropped by the same 1 m test used everywhere else.
+	var corner_pts := {}   # "x,z,sx,sz" -> true
+	var dpath := "res://data/district.json"
+	if FileAccess.file_exists(dpath):
+		var dj = JSON.parse_string(FileAccess.get_file_as_string(dpath))
+		if typeof(dj) == TYPE_DICTIONARY and dj.has("roads"):
+			var rr: Array = dj["roads"]
+			for i in rr.size():
+				for j in range(i + 1, rr.size()):
+					var a1: Dictionary = rr[i]; var a2: Dictionary = rr[j]
+					if String(a1["axis"]) == String(a2["axis"]): continue
+					var rz: Dictionary = a1 if String(a1["axis"]) == "z" else a2
+					var rx: Dictionary = a1 if String(a1["axis"]) == "x" else a2
+					var zlo: float = minf(float(rz["from"]), float(rz["to"])); var zhi: float = maxf(float(rz["from"]), float(rz["to"]))
+					var xlo: float = minf(float(rx["from"]), float(rx["to"])); var xhi: float = maxf(float(rx["from"]), float(rx["to"]))
+					var jx := float(rz["at"]); var jz := float(rx["at"])
+					if jx < xlo or jx > xhi or jz < zlo or jz > zhi: continue
+					for sx in [1.0, -1.0]:
+						for sz in [1.0, -1.0]:
+							corner_pts["%.2f,%.2f,%d,%d" % [jx, jz, int(sx), int(sz)]] = true
+	for k in RoadFx.corners():
+		corner_pts["%.2f,%.2f,%d,%d" % [float(k[0]), float(k[1]), int(float(k[2])), int(float(k[3]))]] = true
+	var corner_rows := 0; var corner_skipped_dark := 0; var corner_dup := 0
+	for key in corner_pts:
+		var f := String(key).split(",")
+		var jx := float(f[0]); var jz := float(f[1]); var sx := float(f[2]); var sz := float(f[3])
+		var lit := false
+		for a in ds:
+			for r in ds[a]:
+				var rx := float(r[0]); var rz := float(r[1])
+				if absf(rx - jx) <= 10.0 and absf(rz - jz) <= 60.0: lit = true; break
+				if absf(rz - jz) <= 10.0 and absf(rx - jx) <= 60.0: lit = true; break
+			if lit: break
+		if not lit: corner_skipped_dark += 1; continue
+		var px := jx + sx * 7.197; var pz := jz + sz * 7.197
+		# HER ROWS WIN A CORNER. Her file already stands 30 corner poles, at 1.7 m from the position this rule computes, so a
+		# 3 m test against her rows keeps one lamp per corner: hers stands, the computed one is dropped. Against the whole-map
+		# rows the ordinary 1 m test is enough - those were placed without any corner rule.
+		var dup := false
+		for a in ds:
+			var lim := 3.0 if town.has(a) else 1.0
+			for r in ds[a]:
+				if absf(float(r[0]) - px) <= lim and absf(float(r[1]) - pz) <= lim: dup = true; break
+			if dup: break
+		if dup: corner_dup += 1; continue
+		var des := "streetlight_main_7m" if (absf(jx) < 0.01 or absf(jz + 38.75) < 0.01) else "streetlight_standard_5m"
+		_corner_cands.append([jx, jz, px, pz, des])
+		corner_rows += 1
+	print("LAMPCORNERS candidates=%d pending=%d dark=%d dup=%d" % [corner_pts.size(), corner_rows, corner_skipped_dark, corner_dup])
 	for a in ds:
 		var pms := []
 		for st in ["off", "on"]: pms.append(_glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st]))
@@ -806,8 +1012,87 @@ func _lights_v2(body: StaticBody3D) -> void:
 		for pm in pms:
 			if pm != null: (pm as Node).free()
 	set_lamp_hour(12.0)
+	_corner_pass()
 
 # Game hour 0..24. Lamp is on from 18:00 + offset (evening) until 06:00 - offset (morning), offset in minutes/60.
+var _corner_cands: Array = []   # [jx, jz, px, pz, design]
+
+var corner_dirs: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1),
+	Vector3(1, 0, 1).normalized(), Vector3(-1, 0, 1).normalized(), Vector3(1, 0, -1).normalized(), Vector3(-1, 0, -1).normalized()]
+
+# Distance from a point at 2.5 m up to the nearest solid face. 2.5 m because a kerb and a pavement never reach that height
+# and a building always does, so this counts buildings and not street furniture.
+func _face_clear(space: PhysicsDirectSpaceState3D, x: float, z: float) -> float:
+	var best := 99.0
+	var from := Vector3(x, 2.5, z)
+	for d in corner_dirs:
+		var q := PhysicsRayQueryParameters3D.create(from, from + (d as Vector3) * 4.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty(): continue
+		var c = hit.get("collider")
+		var nm := String(c.name) if c != null else ""
+		if nm.contains("Ground") or nm == "SeaWall": continue
+		best = minf(best, from.distance_to(hit.get("position")))
+	return best
+
+# CORNER PASS. One physics frame after the build, because colliders added in the same frame do not answer queries. Each
+# corner pole is placed 7.2 m out from its junction; where a building stands within 1.5 m the pole slides along the pavement
+# first - still outside the crossing - and is dropped only where there is no room. The nodes are created hidden and shown at
+# the end of the pass, so no frame ever shows a corner lamp in the wrong place.
+func _corner_pass() -> void:
+	if _corner_cands.is_empty(): return
+	await get_tree().physics_frame
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var placed := {}
+	var slid := 0
+	var dropped := 0
+	for c in _corner_cands:
+		var jx := float(c[0]); var jz := float(c[1]); var px := float(c[2]); var pz := float(c[3]); var des := String(c[4])
+		var moved := false
+		if _face_clear(space, px, pz) < 1.5:
+			for off in [3.0, -3.0, 5.0, -5.0]:
+				for axis in [0, 1]:
+					var nx := px + (float(off) if axis == 0 else 0.0)
+					var nz := pz + (float(off) if axis == 1 else 0.0)
+					if absf(nx - jx) < 7.0 and absf(nz - jz) < 7.0: continue      # stay outside the crossing
+					if _face_clear(space, nx, nz) >= 1.5:
+						px = nx; pz = nz; moved = true; break
+				if moved: break
+			if not moved:
+				dropped += 1
+				continue
+			slid += 1
+		if not placed.has(des): placed[des] = []
+		(placed[des] as Array).append([px, pz, rad_to_deg(atan2(px - jx, pz - jz))])
+	var total := 0
+	var made := []
+	for a in placed:
+		var cells := {}
+		for r in placed[a]:
+			var k := Vector2i(int(floor(float(r[0]) / 120.0)), int(floor(float(r[1]) / 120.0)))
+			if not cells.has(k): cells[k] = []
+			(cells[k] as Array).append(r)
+		for st in ["off", "on"]:
+			var pms := _glb_mesh("res://assets/models/lights_v2/%s_%s.glb" % [a, st])
+			if pms == null: continue
+			for k in cells:
+				var l: Array = cells[k]
+				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = (pms as MeshInstance3D).mesh; mm.instance_count = l.size()
+				for i in l.size():
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(float(l[i][2]))), Vector3(float(l[i][0]), 0.0, float(l[i][1]))))
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "Lights_%s_%s_corner_%d_%d" % [a, st, k.x, k.y]
+				mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mmi.visible = false
+				add_child(mmi); far_nodes.append([mmi, 0.45]); stats.models += 1
+				made.append(mmi)
+				total += l.size()
+			(pms as Node).free()
+	for n in made: (n as MultiMeshInstance3D).visible = true
+	set_lamp_hour(12.0)
+	print("CORNERPASS placed=%d slid=%d dropped=%d" % [total, slid, dropped])
+
 func set_lamp_hour(h: float) -> void:
 	for e in lamp_sets:
 		var offs: Array = e[2]; var n := offs.size(); var on := 0

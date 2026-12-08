@@ -1,0 +1,171 @@
+extends Node
+# SHELL INSTALLATION. A shell is the GROUND-FLOOR INTERIOR of a tower lot: the room built behind the fade when the player
+# crosses a door, with the door hole in its front wall, capped at 6,000 tris, one material, vertex colour, furniture on the
+# perimeter. It is not the building. The tower keeps its facade, its mesh and its collider exactly as they are.
+#
+# So this file does three things and nothing else:
+#   1. binds a shell to each generated lot, by height class, with a neighbour rule so a street does not repeat one model
+#   2. places the lot's entry trigger at the TOWER'S MODELLED DOORWAY, measured from the tower mesh, because that is the door
+#      the player walks up to. The trigger sits on the door line the way the existing interiors' triggers do: the geometry
+#      stays solid, the player crosses a line, the fade fires. No collider work.
+#   3. hands the interior builder the shell's layout, so what gets built behind the fade is the shell's room
+#
+# The shell does not have to line up with the painted door: it is built 300 m away and the street picture is what the player
+# sees through the opening. Only the trigger has to sit at the doorway.
+#
+# THE CONTRACT WITH THE ASSET, so a delivered GLB needs no code:
+#   path    res://assets/models/shells/<shell>_<layout>.glb
+#   origin  the room's centre on the floor, +Z is the wall with the door hole in it
+#   door    centred on local x = 0, 1.00 m wide, head 1.95 m - the opening the interior finder already reads
+#   budget  6,000 tris, one material, vertex colour
+
+const DIR := "res://assets/models/shells/"
+
+const BAND_SHELLS := {
+	11.0: ["s1", "s2"],
+	14.0: ["s2", "s3"],
+	17.0: ["s3", "s4"],
+	20.0: ["s4", "s5"],
+	23.0: ["s5"],
+}
+const BAND_LAYOUT := {
+	11.0: "small_shop", 14.0: "small_shop", 17.0: "office", 20.0: "office", 23.0: "shop_floor",
+}
+# Interior half-extents per layout. A shell room has to fit inside its tower: the tower interiors measure 6.30 x 9.05 to
+# 9.16 deep, so 9.0 deep is the whole interior with no wall left over. Flagged, not silently used.
+# ROOM SIZE, and these are the builder's HALF extents: the layout names a 4.0 x 3.5 m room, the builder wants 2.0 x 1.75.
+# A room bigger than its tower's interior is FINE and is not a constraint: the room is built 300 m away on bare ground with the
+# street hidden, so the tower and the room are never on screen together and nothing can see the overlap. The only real limits
+# on a shell are the camera and the 6,000 tri budget. The note below is information for whoever reads a log, never a gate.
+const LAYOUT_SPEC := {
+	"small_shop": {"hx": 2.0, "hz": 1.75, "door_x": 0.0},
+	"office": {"hx": 3.0, "hz": 2.5, "door_x": 0.0},
+	"shop_floor": {"hx": 4.5, "hz": 3.5, "door_x": 0.0},
+}
+const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: reported, never enforced
+
+const PALETTES := [
+	[Color(0.86, 0.82, 0.74), Color(0.62, 0.58, 0.52)],
+	[Color(0.72, 0.78, 0.80), Color(0.44, 0.50, 0.55)],
+]
+
+var plan: Array = []
+var _door_cache := {}          # asset path -> measured doorway, so each GLB is read once
+
+func plan_lots(lots: Array, towers: Dictionary) -> Array:
+	plan.clear()
+	var placed: Array = []
+	var ci := 0
+	for l in lots:
+		if String(l.get("kind", "")) != "generated" or not towers.has(l.id): continue
+		var h := float(l.get("height", 0.0))
+		if not BAND_SHELLS.has(h): continue
+		var band: Array = BAND_SHELLS[h]
+		var choice: Array = []
+		for tries in 8:
+			var shell: String = band[(ci + tries) % band.size()]
+			var pal := (ci + tries) % PALETTES.size()
+			var clash := false
+			for p in placed:
+				if absf(float(p.l.cx) - float(l.cx)) < 22.0 and absf(float(p.l.cz) - float(l.cz)) < 22.0 \
+						and String(p.shell) == shell and int(p.palette) == pal:
+					clash = true
+			if not clash:
+				choice = [shell, pal]; break
+		if choice.is_empty(): choice = [band[ci % band.size()], ci % PALETTES.size()]
+		ci += 1
+		var asset := DIR + String(choice[0]) + "_" + String(BAND_LAYOUT[h]) + ".glb"
+		var e := {
+			"l": l, "shell": String(choice[0]), "palette": int(choice[1]),
+			"layout": String(BAND_LAYOUT[h]), "asset": asset,
+			"tower": "res://assets/models/towers/%s.glb" % String(towers[l.id].asset),
+			"rot": int(towers[l.id].get("rot", 0)),
+		}
+		e["ready"] = ResourceLoader.exists(asset)
+		e["door"] = _tower_door(String(e.tower))
+		plan.append(e); placed.append(e)
+	return plan
+
+# THE TOWER'S MODELLED DOORWAY, read off its mesh. The facade's door is a recess: a gap in the wall's vertex columns at ground
+# level, 0.8 to 1.6 m wide, on one of the two long faces. Returns {x, z, face} in the model's own space, face being the
+# outward direction along local z (-1 or +1). Falls back to the face centre if a shell has no measurable recess, and says so.
+func _tower_door(path: String) -> Dictionary:
+	if _door_cache.has(path): return _door_cache[path]
+	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false}
+	if ResourceLoader.exists(path):
+		var root: Node = load(path).instantiate()
+		var pts: Array[Vector3] = []
+		_collect(root, pts)
+		var low: Array = []
+		for p in pts:
+			if p.y < 2.2: low.append(p)
+		var hist := {}
+		for p in low:
+			var k := int(round(p.z * 20.0))
+			hist[k] = int(hist.get(k, 0)) + 1
+		for k in hist.keys():
+			var zc: float = float(k) / 20.0
+			var cols: Array[float] = []
+			for p in low:
+				if absf(p.z - zc) < 0.03: cols.append(p.x)
+			cols.sort()
+			var merged: Array[float] = []
+			for x in cols:
+				if merged.is_empty() or absf(x - merged[merged.size() - 1]) > 0.02: merged.append(x)
+			for i in range(merged.size() - 1):
+				var w: float = merged[i + 1] - merged[i]
+				if w < 0.8 or w > 1.6: continue
+				# the doorway is the gap nearest the middle of the face
+				var cx: float = (merged[i] + merged[i + 1]) * 0.5
+				if absf(cx) > 1.6: continue
+				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true}
+				break
+			if bool(out.measured): break
+		root.free()
+	_door_cache[path] = out
+	return out
+
+# The trigger, in world space: the doorway's own point on the tower, pushed 0.3 m out to the street side, with a return point
+# 1.9 m further out - the same shape every other door trigger in the game has.
+func door_for(e: Dictionary) -> Dictionary:
+	var l: Dictionary = e.l
+	var d: Dictionary = e.door
+	var rot: int = int(e.rot)
+	var lx := float(d.x); var lz := float(d.z)
+	var face := int(d.face)
+	# rotate the model's local point into the world: rot 0 keeps local +Z as world +Z, rot 90 turns it to world +X
+	var w := Vector3(lx, 0, lz)
+	var nrm := Vector3(0, 0, face)
+	if rot == 90:
+		w = Vector3(lz, 0, -lx)
+		nrm = Vector3(face, 0, 0)
+	var base := Vector3(float(l.cx), 0, float(l.cz))
+	var dp := base + w + nrm * 0.3
+	var rp := dp + nrm * 1.9
+	return {"kind": String(e.layout), "p": [dp.x, 0, dp.z], "side": 1 if nrm.x >= 0 else -1, "ret": [rp.x, 0, rp.z]}
+
+# What the interior builder is handed. The shell asset travels with the spec, so the builder can use the delivered room the
+# day it exists and fall back to the procedural one until then.
+func spec_for(e: Dictionary) -> Dictionary:
+	var s: Dictionary = (LAYOUT_SPEC[String(e.layout)] as Dictionary).duplicate()
+	s["kind"] = String(e.layout)
+	s["shell"] = String(e.shell)
+	s["shell_asset"] = String(e.asset)
+	s["palette"] = int(e.palette)
+	var w: float = float(s.hx) * 2.0; var depth: float = float(s.hz) * 2.0
+	if depth >= TOWER_INNER.y - 0.4 or w >= TOWER_INNER.x - 0.4:
+		# INFORMATION ONLY. A room larger than its tower is invisible to the player (see the note above), so this never blocks
+		# a layout and the room is never shrunk to satisfy it. It is here so the number is in the log when someone asks.
+		push_warning("shells: note, not a limit - layout %s is %.1f x %.1f m against a %.2f x %.2f tower interior" % [String(e.layout), w, depth, TOWER_INNER.x, TOWER_INNER.y])
+	return s
+
+func _collect(n: Node, out: Array[Vector3]) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var mm: Mesh = (n as MeshInstance3D).mesh
+		for s in mm.get_surface_count():
+			var arr: Array = mm.surface_get_arrays(s)
+			if arr.size() <= Mesh.ARRAY_VERTEX: continue
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var xf: Transform3D = (n as MeshInstance3D).transform
+			for p in v: out.append(xf * p)
+	for c in n.get_children(): _collect(c, out)

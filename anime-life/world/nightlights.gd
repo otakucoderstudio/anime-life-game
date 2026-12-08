@@ -7,7 +7,21 @@ const DATA := "res://data/district.json"
 const SPACING := 26.0
 const OFF := 8.4        # pole distance from the road centre line (sidewalk, 1.5 m behind the curb strip)
 const CELL := 200.0
-const VIS := 50.0
+# THE LAMPS ARE THE STREET, and 50 m was the wrong cut. At 26 m spacing a 50 m range showed the one lamp beside you and
+# then an empty pavement, so a straight avenue read as unlit in daylight and as two dots at night. The range now follows the
+# quality tier's draw distance (70/110/160/240 m) like every other far node, so a lamp never outlives the building it stands
+# in front of, and the cost scales with the tier instead of being a constant nobody can trade.
+var lamp_nodes: Array = []
+func _lamp_range() -> float:
+	return maxf(60.0, float(Quality.cfg().draw_dist))
+# The pole and the glow pool do not cost the same. A pole is a few hundred triangles; the pool is a 13 x 13 m additive
+# quad, so its cost is fill, not geometry, and at 160 m a night frame on the software renderer went from 285 to 473 ms
+# worst frame. The pool stays at a block's length: past 70 m it lands on road you cannot tell apart from unlit road.
+const POOL_VIS := 70.0
+func apply_lamp_range() -> void:
+	var r := _lamp_range()
+	for n in lamp_nodes: (n as Node3D).visibility_range_end = r
+	for n in pool_nodes: (n as Node3D).visibility_range_end = minf(r, POOL_VIS)
 var emis_mats: Array = []
 var glow_mat: StandardMaterial3D
 var pool_nodes: Array = []
@@ -52,7 +66,10 @@ func build() -> void:
 			for o in roads:   # no lamp inside a junction
 				if o == r or (o.axis == r.axis): continue
 				var o0: float = minf(float(o.from), float(o.to)); var o1: float = maxf(float(o.from), float(o.to))
-				if at >= o0 - 8.0 and at <= o1 + 8.0 and absf(p - float(o.at)) < 11.0: near = true; break
+				# A LAMP ONLY HAS TO CLEAR THE CROSSING CARRIAGEWAY (13 m wide, so 6.5 m each side), not a 22 m window.
+				# The wide window ate two consecutive lamps wherever two junctions sat 30 m apart and left a 78 m dark stretch
+				# on the long avenue; 7 m keeps every lamp off the junction asphalt and off nothing else.
+				if at >= o0 - 8.0 and at <= o1 + 8.0 and absf(p - float(o.at)) < 7.0: near = true; break
 			if not near:
 				var side := 1.0 if (k % 2 == 0) else -1.0
 				var pos := Vector2(at + side * OFF, p) if alongz else Vector2(p, at + side * OFF)
@@ -70,15 +87,16 @@ func build() -> void:
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pt[0]; mm.instance_count = l.size()
 			for i in l.size(): mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(l[i][2])), Vector3(l[i][0], 0.0, l[i][1])) * (pt[1] as Transform3D))
 			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = VIS; add_child(mmi)
+			mmi.visibility_range_end = _lamp_range(); add_child(mmi); lamp_nodes.append(mmi)
 		var gm := MultiMesh.new(); gm.transform_format = MultiMesh.TRANSFORM_3D; gm.mesh = pool; gm.instance_count = l.size()
 		for i in l.size():
 			var yaw_r := deg_to_rad(l[i][2])
 			var reach := Vector3(cos(yaw_r), 0.0, -sin(yaw_r)) * 1.5
 			gm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(l[i][0], 0.13, l[i][1]) + reach))
 		var gmi := MultiMeshInstance3D.new(); gmi.multimesh = gm; gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		gmi.visibility_range_end = VIS; add_child(gmi); pool_nodes.append(gmi)
+		gmi.visibility_range_end = minf(_lamp_range(), POOL_VIS); add_child(gmi); pool_nodes.append(gmi)
 	set_hour(12.0)
+	if not Quality.changed.is_connected(apply_lamp_range): Quality.changed.connect(apply_lamp_range)
 
 # 0 by day; fades in from 18:00 and out by 06:00 (same window as the far-field lamps)
 func set_hour(h: float) -> void:

@@ -62,6 +62,26 @@ func _lot_free(xa: float, xb: float, za: float, zb: float) -> Array:
 			return out
 	return [[xa, xb, za, zb]]
 
+# Where a building lot meets the pavement, the paving is dirtier: a narrow darker strip on the pavement side of the
+# lot's own edge. Flat quads on the pavement top, so no new material and no new draw call. `b0`/`b1` are the pavement
+# band across the road, `s0`/`s1` the segment along it.
+func _lot_edge_strips(st: SurfaceTool, along_z: bool, b0: float, b1: float, s0: float, s1: float) -> void:
+	var lo := minf(b0, b1); var hi := maxf(b0, b1)
+	for h in _lot_rects:
+		var e0: float; var e1: float; var g0: float; var g1: float
+		if along_z:
+			e0 = float(h[0]); e1 = float(h[1]); g0 = maxf(float(h[2]), s0); g1 = minf(float(h[3]), s1)
+		else:
+			e0 = float(h[2]); e1 = float(h[3]); g0 = maxf(float(h[0]), s0); g1 = minf(float(h[1]), s1)
+		if g1 - g0 < 0.2: continue
+		# each edge gets the strip on its outside, which is the pavement side
+		for e in [[e0, -1.0], [e1, 1.0]]:
+			var x: float = float(e[0])
+			if x <= lo + 0.05 or x >= hi - 0.05: continue
+			var d: float = float(e[1]) * 0.20
+			if along_z: _quad_c(st, minf(x, x + d), maxf(x, x + d), g0, g1, 0.3565, SLAB_C * GRIME_C)
+			else: _quad_c(st, g0, g1, minf(x, x + d), maxf(x, x + d), 0.3565, SLAB_C * GRIME_C)
+
 func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
 	for h in WALK_HOLES:
 		if h[0] < xb and h[1] > xa and h[2] < zb and h[3] > za:
@@ -81,6 +101,28 @@ func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> v
 const SLAB_W := 1.8
 const SLAB_L := 0.9
 const JOINT_C := Color(0.62, 0.60, 0.57)
+const SLAB_C := Color(0.80, 0.76, 0.72)
+const SLAB_VAR := 0.05        # how much a slab's own corners differ from each other, fraction of its colour
+const GRIME_C := 0.62         # the strip where a building lot meets the paving: the same stone, dirty
+const GRATE_C := Color(0.20, 0.20, 0.22)   # cast-iron drain grate, darker than the asphalt so it reads as a hole
+const KERB_C := Color(0.72, 0.70, 0.68)
+const KERB_DIRT := Color(0.34, 0.31, 0.28)
+const ASPHALT_DIRT := Color(0.21, 0.21, 0.23)
+
+# A stable value in -1..1 for a world position. Not smooth noise and not meant to be: it is read once per corner, and
+# what matters is that the same corner always gets the same value.
+func _noise2(x: float, z: float) -> float:
+	var h: float = sin(x * 12.9898 + z * 78.233) * 43758.5453
+	return (h - floor(h)) * 2.0 - 1.0
+
+# One slab whose four corners carry slightly different tones, so no slab is a flat colour. The quad keeps its two
+# triangles, so this adds no geometry at all: it only uses the per-vertex colour the pavement material already reads.
+func _quad_grad(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, base: Color, amp: float) -> void:
+	var p := [Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]
+	st.set_normal(Vector3.UP)
+	for k in [0, 1, 2, 0, 2, 3]:
+		st.set_color(base * (1.0 + amp * _noise2(p[k].x, p[k].z)))
+		st.add_vertex(p[k])
 const SOIL_C := Color(0.42, 0.36, 0.30)   # planting strip along the outer pavement edge, so grass meets a border
 
 func _quad_c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
@@ -100,13 +142,16 @@ func _walk_slab(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> 
 	var l: float = (zb - za) / float(nz)
 	for i in nx:
 		for j in nz:
-			var x0: float = xa + i * w + 0.02
-			var x1: float = xa + (i + 1) * w - 0.02
-			var z0: float = za + j * l + 0.02
-			var z1: float = za + (j + 1) * l - 0.02
+			# A hand-laid pavement does not line up: each slab is inset by its own 12-26 mm instead of a fixed 20, so
+			# the joint between two slabs runs 24-52 mm instead of being the same width everywhere.
+			var ji: float = 0.012 + 0.014 * (0.5 + 0.5 * _noise2(float(i) * 3.7 + xa, float(j) * 5.1 + za))
+			var x0: float = xa + i * w + ji
+			var x1: float = xa + (i + 1) * w - ji
+			var z0: float = za + j * l + ji
+			var z1: float = za + (j + 1) * l - ji
 			if x1 <= x0 or z1 <= z0: continue
 			var v: float = 0.94 + 0.08 * absf(sin(float(i) * 12.9898 + float(j) * 78.233))
-			_quad_c(st, x0, x1, z0, z1, 0.355, base * v)
+			_quad_grad(st, x0, x1, z0, z1, 0.355, base * v, SLAB_VAR)
 
 func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	var mi := MeshInstance3D.new()
@@ -207,7 +252,14 @@ func _roads() -> void:
 				if r.axis == "z":
 					for fr in _lot_free(minf(a0, a1), maxf(a0, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _walk_cut(walk, fr[0], fr[1], fr[2], fr[3])
-					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					_lot_edge_strips(walk, true, a0, a1, s.x, s.y)
+					_box(walk, minf(c0, c1), maxf(c0, c1), s.x, s.y, 0.0, 0.37, KERB_C)
+					# the lip: 2 cm of stand-proud is invisible at eye height on its own, so the kerb's top edge carries
+					# a worn darker band, and the asphalt side gets a grime line and a dirt plinth at the bottom
+					var ke: float = r.at + side * 6.5
+					_quad_c(walk, minf(ke, ke + side * 0.09), maxf(ke, ke + side * 0.09), s.x, s.y, 0.371, KERB_C * 0.80)
+					_quad_c(walk, minf(ke - side * 0.16, ke), maxf(ke - side * 0.16, ke), s.x, s.y, 0.056, ASPHALT_DIRT)
+					_box(walk, minf(ke - side * 0.02, ke + side * 0.10), maxf(ke - side * 0.02, ke + side * 0.10), s.x, s.y, 0.0, 0.13, KERB_DIRT)
 					for fr in _lot_free(minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1), s.x, s.y):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, s.x, s.y, 0.08)
@@ -216,7 +268,12 @@ func _roads() -> void:
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05:
 							_walk_slab(walk, fr[0], fr[1], fr[2], fr[3])
 							_walk_body(fr[0], fr[1], fr[2], fr[3])
-					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, Color(0.72, 0.70, 0.68))
+					_lot_edge_strips(walk, false, a0, a1, s.x, s.y)
+					_box(walk, s.x, s.y, minf(c0, c1), maxf(c0, c1), 0.0, 0.37, KERB_C)
+					var kz: float = r.at + side * 6.5
+					_quad_c(walk, s.x, s.y, minf(kz, kz + side * 0.09), maxf(kz, kz + side * 0.09), 0.371, KERB_C * 0.80)
+					_quad_c(walk, s.x, s.y, minf(kz - side * 0.16, kz), maxf(kz - side * 0.16, kz), 0.056, ASPHALT_DIRT)
+					_box(walk, s.x, s.y, minf(kz - side * 0.02, kz + side * 0.10), maxf(kz - side * 0.02, kz + side * 0.10), 0.0, 0.13, KERB_DIRT)
 					for fr in _lot_free(s.x, s.y, minf(a1 - 0.35, a1), maxf(a1 - 0.35, a1)):
 						if fr[1] - fr[0] > 0.05 and fr[3] - fr[2] > 0.05: _box(walk, fr[0], fr[1], fr[2], fr[3], 0.0, 0.42, SOIL_C)
 					_quad(paint, s.x, s.y, r.at + side * 6.0 - 0.07, r.at + side * 6.0 + 0.07, 0.08)
@@ -230,6 +287,30 @@ func _roads() -> void:
 				else:
 					_quad(paint, p, p + 2.0, r.at - 0.1, r.at + 0.1, 0.08)
 				p += 5.0
+			# LANE LINE each side of the centre: 3 m dash, 6 m gap, at 3.2 m off the centre. Only on the roads wide enough
+			# to hold two lanes a side; on the 8-9 m streets the second line would run under the kerb lane's wheels.
+			if rw >= 11.0:
+				for side in [-1.0, 1.0]:
+					var lx: float = r.at + side * 3.2
+					var q: float = s.x + 3.0
+					while q + 3.0 < s.y:
+						if r.axis == "z":
+							_quad(paint, lx - 0.075, lx + 0.075, q, q + 3.0, 0.08)
+						else:
+							_quad(paint, q, q + 3.0, lx - 0.075, lx + 0.075, 0.08)
+						q += 9.0
+			# IRONWORK, into the sidewalk mesh: it already carries per-vertex colour, so the paint mesh stays one colour and
+			# no draw call is added. A drain grate against the kerb every 14 m. No square manhole plates: the town already
+			# carries round covers from its own decal pass, and a second, worse lid beside them read as a modelling error.
+			var g: float = s.x + 7.0
+			while g < s.y:
+				for side in [-1.0, 1.0]:
+					var gx: float = r.at + side * 6.1
+					if r.axis == "z":
+						_quad_c(walk, gx - 0.28, gx + 0.28, g - 0.65, g + 0.65, 0.076, GRATE_C)
+					else:
+						_quad_c(walk, g - 0.65, g + 0.65, gx - 0.28, gx + 0.28, 0.076, GRATE_C)
+				g += 14.0
 	# plain zebra stripes (placeholder marking, not a Hotaru design) on N-S roads just outside each E-W road
 	for r in roads:
 		if r.axis != "z": continue
@@ -242,10 +323,19 @@ func _roads() -> void:
 			if o.at < sp2.x + 4.0 or o.at > sp2.y - 4.0: continue
 			for side in [-1.0, 1.0]:
 				var zc: float = o.at + side * (rw / 2 + 2.0)
-				var k := -5.5
-				while k <= 5.5:
-					_quad(paint, r.at + k - 0.25, r.at + k + 0.25, zc - 1.5, zc + 1.5, 0.08)
-					k += 1.0
+				# 0.45 m bars with a 0.45 m gap, full carriageway width: the Japanese crossing bar, not the wide placeholder stripe
+				var k := -6.0
+				while k <= 6.0:
+					_quad(paint, r.at + k - 0.225, r.at + k + 0.225, zc - 1.5, zc + 1.5, 0.08)
+					k += 0.9
+				# STOP BAR on the approaching half only, 2.4 m back from the crossing. Left-hand traffic, so the lane that
+				# stops is the left-hand one for its direction of travel: -x when heading -z, +x when heading +z.
+				var sx0: float = r.at - 6.0
+				var sx1: float = r.at - 0.3
+				if side < 0.0:
+					sx0 = r.at + 0.3; sx1 = r.at + 6.0
+				var zb: float = zc - side * 3.55
+				_quad(paint, sx0, sx1, zb - 0.225, zb + 0.225, 0.08)
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
@@ -308,6 +398,9 @@ func _lots() -> void:
 				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
 				tbs.size = Vector3(l.size_x, hcls, l.size_z)
 				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+				# THE TOWER STAYS. The lot is set aside for a shell: the room behind its ground-floor door, and the entry
+				# trigger at the doorway it already has. Nothing about this mesh or this collider changes.
+				shell_lots.append(l)
 				continue
 		elif l.kind == "generated":
 			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
@@ -329,6 +422,11 @@ func _lots() -> void:
 		if l.kind == "numbered" or l.kind == "school":
 			_place_model(holder, l)
 		else:
+			# A GENERATED BLOCK GETS A SHELL, NOT A MASSING BOX. The box is what the shell replaces, so a lot that will carry
+			# one is set aside here and the installer places it after the loop, when every lot has its height class.
+			if l.kind == "generated" and SHELLS_ON:
+				shell_lots.append(l)
+				continue
 			var ck := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
 			if not cells.has(ck):
 				var nst := SurfaceTool.new(); nst.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck] = nst
@@ -337,6 +435,7 @@ func _lots() -> void:
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	_install_shells(holder)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	for ck in cells:
@@ -347,6 +446,28 @@ func _lots() -> void:
 	apply_quality()
 
 # distance culling per quality tier: far chunks and far lots are hidden by the renderer, no per-frame script cost
+# SHELL INSTALLATION. Hotaru designs the shells; world/shells.gd puts them on the blocks, gives each block its door trigger
+# and its interior layout from the height class. With no GLB delivered yet every block gets a stand-in through the same path,
+# so her first asset is a file drop. SHELLS_ON false puts the massing boxes back.
+const SHELLS_ON := true
+var shell_lots: Array = []
+var shell_doors: Array = []
+var shell_specs: Dictionary = {}
+func _install_shells(_holder: Node3D) -> void:
+	if not SHELLS_ON or shell_lots.is_empty(): return
+	var inst: Node = load("res://world/shells.gd").new()
+	inst.name = "ShellInstaller"
+	add_child(inst)
+	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
+	inst.plan_lots(shell_lots, tg)
+	var ready := 0
+	for e in inst.plan:
+		shell_doors.append(inst.door_for(e))
+		var sp: Dictionary = inst.spec_for(e)
+		shell_specs[String(sp.kind)] = sp
+		if bool(e.ready): ready += 1
+	print("SHELLS planned=%d with_asset=%d door_measured=%d" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size()])
+
 var far_nodes: Array = []
 func apply_quality() -> void:
 	var d: float = float(Quality.cfg().draw_dist)

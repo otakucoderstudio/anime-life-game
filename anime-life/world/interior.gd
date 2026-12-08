@@ -1,4 +1,11 @@
 extends Node3D
+# The bake applier is preloaded rather than reached by class_name: a class_name only exists after the project's
+# global class cache is rebuilt, and the room must be able to say "no bake here" in a run that never rebuilt it.
+const InteriorAO := preload("res://world/interior_ao.gd")
+# The room's own lights and the energy each was built with. Nothing new is created for night: the same lights carry more of
+# the room as the sky's share drops, which is why a night interior costs no extra light and no extra shadow map.
+var room_lights: Array = []
+const NIGHT_LAMP_GAIN := 1.45
 # One interior room (Hotaru GLB + collider boxes from colliders.json). Built far from the street at room_org.
 # Rules from STREET-SYSTEM / COLLIDERS: origin = floor centre, door on the -Z wall, lighting 0.8 / 0.5 / 0.75.
 const FILES := {
@@ -33,16 +40,45 @@ var door_tex: Texture2D = null   # the street from the door (set by main.gd befo
 var _holes: Array = []           # [x0, x1, ytop, z] per opening in the model's own -Z wall (door and windows)
 var stands: Array = []   # phone shop display boxes (islands, counter, cabinets): {id, p: world centre, hx, hz}
 var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
+var shell: Node3D = null   # the room's own model, kept for the side-panel colour
+var _front_z := 0.0        # front-most plane of the model: where a fallback doorway picture has to sit to be seen
+var _front_span := Vector2.ZERO   # the model's own x extent on that plane: a fallback doorway goes on the wall the player faces
+var _bb := AABB()   # the model's own bounds, kept for the wall seal
+var _wall_inner_z := 0.0   # the front wall's inner face: the front-most plane is its outer face, and a picture on it is buried
+var _front_close: Array = []   # gaps on the front wall that are not the door: closed with wall colour, not with the street
 var solids: Array = []  # {p, s} room-space centre and size of every collision box this room built: world/props.gd places loose objects on them
 
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
+	# RAW MODE (east town): the authored GLB is the room, and everything the player can touch comes from the artist's own
+	# collider set - her boxes for walls and furniture, a floor slab at every surface she lists, and a walkable surface for
+	# every run in her walk_surfaces. Nothing procedural is added: no four walls, no ceiling, no placeholder. This is the
+	# first multi-storey interior, and any future one needs this path rather than the box.
+	if bool(spec.get("raw", false)): return _raw_build(spec)
 	if FILES.has(k) or spec.has("glb"):
-		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst)
+		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
+		_cull_back_shell(inst)
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
-		if door_tex != null: _holes = _find_wall_holes(inst)
-		var bb := _bounds(inst, inst)
+		_holes = _find_wall_holes(inst)
+		# THE DOOR MUST ALWAYS BE ACCOUNTED FOR. If the finder saw no opening at the door, one is placed where the spec says
+		# the door is, and the fact is logged: an open doorway onto empty ground is the worst-looking thing a room can do,
+		# and it must never happen quietly.
+		var has_door := false
+		for h in _holes:
+			if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0: has_door = true
+		if not has_door:
+			# NOTHING TO PUT THE PICTURE IN: the doorway is painted on the wall the player faces, and it has to go on that
+			# wall's INNER face. The front-most plane is the wall's OUTER face, and a picture placed on it is buried inside the
+			# slab, which is what left a sliver of bare ground at the door of six of the nine informal kits. It also goes where
+			# the spec says the door is: the door is not in the middle of the wall.
+			var dw := 1.4
+			var cx := door_x
+			if _front_span != Vector2.ZERO:
+				cx = clampf(door_x, _front_span.x + dw * 0.5, _front_span.y - dw * 0.5)
+			_holes.push_front([cx - dw * 0.5, cx + dw * 0.5, 2.4, _wall_inner_z + 0.03])
+			push_warning("interior %s: no front-wall opening at the door; doorway painted on the wall's inner face at x %.2f (%.1f m wide)" % [k, cx, dw])
+		var bb := _bounds(inst, inst); _bb = bb
 		#v1.1 model closes the wall: patch off
 		if k == "home":
 			_home_upstairs()
@@ -88,7 +124,16 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		var it = preload("res://world/interior_tex.gd").new(); it.name = "InteriorTex"; add_child(it); it.apply(self)
 		# The menu board: its own quad with her board texture, 5 mm proud of the wall face. AL_BOARD=0 removes it.
 		var bd = preload("res://world/cafe_board.gd").new(); bd.name = "BoardFace"; add_child(bd); bd.build()
-	var o := OmniLight3D.new(); o.position = Vector3(0, float(spec.get("light_y", 3.4)), 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
+	# A LIGHT ABOVE THE CEILING LIGHTS NOTHING. The spec's light_y is a default of 3.40, and the classroom's own ceiling is
+	# at 3.26, so its only light sat outside the room and the ceiling read as a dirty brown plane. Measured from the model
+	# that is actually loaded, and only moved when the spec would put it outside: a room whose light is already under its
+	# ceiling keeps the height it was tuned at.
+	var ceil_y := _model_ceil()
+	var light_y: float = float(spec.get("light_y", 3.4))
+	if ceil_y > 0.5 and light_y > ceil_y - 0.45:
+		print("LIGHT %s clamped %.2f -> %.2f (ceiling %.2f)" % [kind, light_y, ceil_y - 0.45, ceil_y])
+		light_y = ceil_y - 0.45
+	var o := OmniLight3D.new(); o.position = Vector3(0, light_y, 0); o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 1.7
 	# CAFE LIGHTING, first pass. The room had one omni at 0.75 energy doing all of it, which is why the floor read dark and
 	# cool and why a floor colour could not be judged in it. Two lights, not three: this one drops to ambient duty, and a
 	# warm light goes over the counter at pendant height. A third light waits for a render that shows it is needed.
@@ -104,10 +149,19 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		cl.light_energy = 1.7
 		cl.omni_range = 4.5
 		cl.omni_attenuation = 1.2
-		add_child(cl)
+		add_child(cl); room_lights.append([cl, cl.light_energy])
 	if kind == "phone":   # Hotaru lighting advice: warm ceiling lamp light so the taupe walls do not go grey-lilac under the cool ambient
 		o.light_color = Color(1.0, 0.88, 0.70); o.light_energy = 1.25; o.omni_range *= 1.3
-	add_child(o)
+	add_child(o); room_lights.append([o, o.light_energy])   # after every per-kind change, so the base energy is the final one
+	# THE LAMP HAS A SHAPE. A bare omni in a beige box lights the ceiling evenly and the room reads as a blockout: the
+	# brightest thing in the frame is a flat rectangle of ceiling with no falloff and the corners are as bright as the
+	# middle. Three things, all cheap and all identical on every tier because none of them is a light: a warm emissive
+	# fixture at the light, a soft radial pool on the ceiling that fades to nothing before the walls, and a warmer room
+	# light so the pool is what lights the middle of the room.
+	_ceiling_pool(hx, hz, minf(light_y - 0.42, ceil_y - 0.12) if ceil_y > 0.5 else light_y - 0.42, o.position)
+	o.light_color = Color(1.0, 0.90, 0.76)
+	o.light_energy = maxf(o.light_energy, 0.75) * 1.15
+	o.omni_attenuation = 1.25
 	# The room light is the only shadow caster inside: give it the whole quadrant of the shadow atlas (1 shadow at 2048 px instead of a quarter of that), it removed the stair-stepped shadow edges on walls and doors
 	o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
 	var vp := get_viewport()
@@ -116,15 +170,21 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	var apply := func():
 		o.shadow_enabled = Quality.cfg().int_shadows
 		var m := get_parent()
-		if m != null and m.get("env") != null and m.get("inside_kind") != "":
-			# 0.7 is main.gd's IN_AMBIENT_SCALE. Spelled out because Object.get() does not read a const, and a missing
-			# const would have made this 0.0 - a room with no ambient at all whenever the Quality button changes tier.
-			m.env.ambient_light_energy = float(Quality.cfg().int_ambient) * 0.7
+		# The ambient is the interior's, not this script's: main.apply_interior_light() owns the hour and the tier knob
+		# together, so a Quality switch mid-room lands on the same number the hour would have set.
+		if m != null and m.get("inside_kind") != "" and m.has_method("apply_interior_light"): m.apply_interior_light()
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
 	_door_backdrop()
+	_wall_seal(k, _bb, wh)
 	return true
+
+# How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
+func set_daylight(d: float) -> void:
+	var k: float = lerpf(NIGHT_LAMP_GAIN, 1.0, clampf(d, 0.0, 1.0))
+	for e in room_lights:
+		(e[0] as OmniLight3D).light_energy = float(e[1]) * k
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
 # walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
@@ -136,14 +196,11 @@ func _levels(spec: Dictionary) -> void:
 		for r in [[-hx, x0, -hz, hz], [x1, hx, -hz, hz], [x0, x1, -hz, st.hole0], [x0, x1, st.hole1, hz]]:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			_solid(Vector3((r[0] + r[1]) / 2.0, cy, (r[2] + r[3]) / 2.0), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
-		# the run up to this floor
-		var y0: float = lv[j - 1]; var rise := top - y0; var run := zt - zb
-		var ang := atan2(rise, run); var length := sqrt(rise * rise + run * run)
-		var nrm := Vector3(0, cos(ang), -sin(ang))
-		var mid := Vector3((x0 + x1) / 2.0, y0 + rise / 2.0, zb + run / 2.0) - nrm * 0.1
-		var body := _solid(mid, Vector3(x1 - x0, 0.2, length))
-		body.rotation.x = -ang
+		# the run up to this floor: the same box the shared builder makes, so both paths walk the same way
+		var y0: float = lv[j - 1]
+		_ramp(Vector3((x0 + x1) / 2.0, y0, zb), Vector3((x0 + x1) / 2.0, top, zt), x1 - x0)
 		var o := OmniLight3D.new(); o.position = Vector3(0, top + 2.4, 0); o.light_energy = 0.7; o.omni_range = maxf(hx, hz) * 1.8; add_child(o)
+		room_lights.append([o, o.light_energy])
 
 # Hotaru interiors come without a ceiling or roof (the sky showed through). One flat plane at the top of the model, one draw call, lit by the room light, seen from below only.
 func _bounds(n: Node, root: Node3D) -> AABB:
@@ -173,13 +230,297 @@ func _ceiling(x0: float, x1: float, z0: float, z1: float, y: float, holes: Array
 	mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 	return mi
 
+# A radial pool under the ceiling and a warm fixture at the lamp. One generated texture shared by every room, two draws.
+# Unshaded and alpha-blended, so it costs no lighting work and looks the same at Economy as at Ultra.
+var _pool_tex: GradientTexture2D = null
+
+func _pool_texture() -> GradientTexture2D:
+	if _pool_tex != null: return _pool_tex
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.72])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.95), Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g; t.width = 128; t.height = 128
+	t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5)
+	_pool_tex = t
+	return t
+
+# THE FLOOR IS THE LARGEST SURFACE IN THE FRAME. Her floor slab is one flat colour, so the room reads as a blockout no
+# matter what the light does. This lays a grain over it: a generated texture, one draw, shaded so it takes the room light
+# like the floor does, at 30% opacity so her own tone still shows through. Boards run along x, seams every 0.62 m, fine
+# noise along the grain, and a slight darkening toward the wall so the junction is not a hard line.
+var _grain_tex: ImageTexture = null
+
+func _grain_texture() -> ImageTexture:
+	if _grain_tex != null: return _grain_tex
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var seams := 2
+	for y in n:
+		var board := y * seams / n
+		var seam := (y % (n / seams)) < 3
+		for x in n:
+			var h := float(((x * 73856093) ^ (y * 19349663) ^ (board * 83492791)) & 0xFFFF) / 65535.0
+			var v := 0.80 + (h - 0.5) * 0.07
+			var a := 0.26
+			if seam:
+				v = 0.62; a = 0.38
+			img.set_pixel(x, y, Color(v, v * 0.98, v * 0.95, a))
+	_grain_tex = ImageTexture.create_from_image(img)
+	return _grain_tex
+
+# THE JUNCTION IS WHERE A ROOM GIVES ITSELF AWAY. A hard seam where the wall meets the floor, and again where it meets
+# the ceiling, reads as three separate boxes stacked rather than one room. This lays a soft darkening band along both:
+# vertex colours only, one merged mesh for every wall in the room, so it is one draw and no texture. It is the cheapest
+# honest substitute for the ambient occlusion GL Compatibility cannot do.
+# THE BANDS GO ON THE FACES THE PLAYER CAN TOUCH, MEASURED. Placing them at the spec's nominal half sizes put them inside
+# her walls and no frame showed them; placing them from her wall boxes worked on the right wall (2.76 against a nominal
+# 2.85) and had nothing to stand on where her boxes are absent. So the faces are raycast after the room is built: four rays
+# from the middle of the room at head height, first hit each way, and the bands are drawn on those four surfaces.
+var _junction_band: Array = []
+
+func _junctions_later() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if _junction_band.size() != 2: return
+	var y0: float = float(_junction_band[0]); var y1: float = float(_junction_band[1])
+	var space := get_world_3d().direct_space_state
+	var o := global_position + Vector3(0, y0 + 2.2, 0)
+	var f := [0.0, 0.0, 0.0, 0.0]     # x0, x1, z0, z1
+	for i in 4:
+		var d: Vector3 = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK][i]
+		var q := PhysicsRayQueryParameters3D.create(o, o + d * 12.0)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty(): continue
+		var p: Vector3 = hit["position"] - global_position
+		match i:
+			0: f[0] = p.x
+			1: f[1] = p.x
+			2: f[2] = p.z
+			3: f[3] = p.z
+	print("JUNCTION raycast faces x[%.2f..%.2f] z[%.2f..%.2f]" % [f[0], f[1], f[2], f[3]])
+	if f[1] - f[0] < 1.0 or f[3] - f[2] < 1.0:
+		print("JUNCTION raycast incomplete, bands skipped")
+		return
+	_junctions(f[0], f[1], f[2], f[3], y0, y1)
+
+# CONTACT UNDER THE FURNITURE. With no shadow map, a piece of furniture floats: the floor under it is as bright as the
+# floor beside it, so the eye reads a cut-out rather than an object standing on a surface. One soft dark quad per piece,
+# merged into a single mesh, is one draw for the whole room.
+func _contact_quads(mi: Node3D, y: float) -> void:
+	# THE PIECES COME FROM THE MESH, NOT FROM HER BOX LIST. Her collider set for this room has no box under the sofa or the
+	# table, so a box-driven pass put quads under the back-wall cabinets and none under the furniture in the frame. The
+	# objects are the mesh's connected pieces (triangles sharing a vertex position), the same instrument as tests/etpieces.gd.
+	var verts := PackedVector3Array()
+	var tris: Array = []
+	for m2 in mi.find_children("*", "MeshInstance3D", true, false):
+		var mm := m2 as MeshInstance3D
+		for si in mm.mesh.get_surface_count():
+			var arr = mm.mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx = arr[Mesh.ARRAY_INDEX]
+			var base := verts.size()
+			for i3 in v.size(): verts.append(mm.transform * v[i3])
+			if idx != null:
+				for i3 in range(0, idx.size(), 3): tris.append([base + idx[i3], base + idx[i3 + 1], base + idx[i3 + 2]])
+			else:
+				for i3 in range(0, v.size(), 3): tris.append([base + i3, base + i3 + 1, base + i3 + 2])
+	if tris.is_empty(): return
+	var par := []
+	par.resize(verts.size())
+	for i3 in verts.size(): par[i3] = i3
+	var weld := {}
+	for i3 in verts.size():
+		var k := "%.4f_%.4f_%.4f" % [verts[i3].x, verts[i3].y, verts[i3].z]
+		if weld.has(k):
+			var a2: int = i3; var b2: int = int(weld[k])
+			while par[a2] != a2: a2 = par[a2]
+			while par[b2] != b2: b2 = par[b2]
+			if a2 != b2: par[b2] = a2
+		else: weld[k] = i3
+	for t in tris:
+		var a3: int = t[0]; var b3: int = t[1]
+		while par[a3] != a3: a3 = par[a3]
+		while par[b3] != b3: b3 = par[b3]
+		if a3 != b3: par[b3] = a3
+		var c3: int = t[2]
+		while par[c3] != c3: c3 = par[c3]
+		var r3: int = t[0]
+		while par[r3] != r3: r3 = par[r3]
+		if r3 != c3: par[c3] = r3
+	var comp := {}
+	for t in tris:
+		var r4: int = t[0]
+		while par[r4] != r4: r4 = par[r4]
+		if not comp.has(r4): comp[r4] = {"min": Vector3(999, 999, 999), "max": Vector3(-999, -999, -999)}
+		var c4 = comp[r4]
+		for i4 in t:
+			var p4: Vector3 = verts[i4]
+			c4["min"] = Vector3(minf(c4["min"].x, p4.x), minf(c4["min"].y, p4.y), minf(c4["min"].z, p4.z))
+			c4["max"] = Vector3(maxf(c4["max"].x, p4.x), maxf(c4["max"].y, p4.y), maxf(c4["max"].z, p4.z))
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 0
+	for k2 in comp:
+		var c5 = comp[k2]
+		var lo: Vector3 = c5["min"]; var hi: Vector3 = c5["max"]
+		if hi.y - y < 0.30 or hi.y - y > 1.60: continue            # a slab, a skirting or a wall
+		if hi.x - lo.x < 0.30 or hi.z - lo.z < 0.30: continue      # a leg or a trim
+		if lo.y > y + 0.08:
+			# A TOP ON LEGS. The table's top is one piece and its legs are four thin ones, so a rule that wants the piece
+			# itself to reach the floor would put a quad under the sofa and none under the table in the same frame. A piece
+			# is supported when a thin floor-standing piece ends just under it, inside its footprint.
+			var sup := false
+			for k3 in comp:
+				var c6 = comp[k3]
+				var l6: Vector3 = c6["min"]; var h6: Vector3 = c6["max"]
+				if l6.y > y + 0.08: continue
+				if h6.y < lo.y - 0.12 or h6.y > lo.y + 0.02: continue
+				if (h6.x - l6.x) > 0.30 and (h6.z - l6.z) > 0.30: continue
+				var lx: float = (l6.x + h6.x) * 0.5; var lz: float = (l6.z + h6.z) * 0.5
+				if lx >= lo.x - 0.05 and lx <= hi.x + 0.05 and lz >= lo.z - 0.05 and lz <= hi.z + 0.05: sup = true; break
+			if not sup: continue
+		var cx: float = (lo.x + hi.x) * 0.5; var cz: float = (lo.z + hi.z) * 0.5
+		var hx: float = (hi.x - lo.x) * 0.5 + 0.07; var hz: float = (hi.z - lo.z) * 0.5 + 0.07
+		var yy: float = y + 0.004
+		# A GRID, NOT FOUR STRIPS. Four quads with a colour at each corner gave a hard rectangle: the alpha jumped at every
+		# strip seam. A small grid with the alpha evaluated per vertex hugs the footprint and has no seam to see.
+		const NG := 8
+		for iz in NG:
+			for ix in NG:
+				var q := []
+				for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+					var u: float = float(ix + corner.x) / float(NG) * 2.0 - 1.0
+					var v: float = float(iz + corner.y) / float(NG) * 2.0 - 1.0
+					var r: float = maxf(absf(u), absf(v))
+					var a: float = pow(maxf(0.0, 1.0 - r), 1.6) * 0.40
+					st.set_color(Color(0.05, 0.042, 0.035, a))
+					st.add_vertex(Vector3(cx + u * hx, yy, cz + v * hz))
+				n += 1
+	if n == 0: return
+	var out := MeshInstance3D.new(); out.name = "Contacts"; out.mesh = st.commit()
+	var m3 := StandardMaterial3D.new()
+	m3.vertex_color_use_as_albedo = true
+	m3.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m3.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m3.cull_mode = BaseMaterial3D.CULL_DISABLED
+	out.material_override = m3
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(out)
+
+func _junctions(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# A BAND ON THE WALL FIGHTS THE WALL. Drawn in the wall's own plane it z-fought it, and the fight shows as a speckle
+	# along the floor line - static on a wall, worse than no darkening. Every band is pushed 6 mm into the room, along its
+	# own wall's normal, so it is a decal with room to breathe rather than two surfaces at the same depth.
+	var band_floor := 0.34
+	var band_ceil := 0.16
+	var dark_f := Color(0.05, 0.04, 0.035, 0.55)
+	var dark_c := Color(0.05, 0.04, 0.035, 0.42)
+	var clear := Color(0.05, 0.04, 0.035, 0.0)
+	# a, b in plan and the wall's inward normal
+	var walls := [
+		[Vector2(x0, z0), Vector2(x1, z0), Vector3(0, 0, 1)],
+		[Vector2(x0, z1), Vector2(x1, z1), Vector3(0, 0, -1)],
+		[Vector2(x0, z0), Vector2(x0, z1), Vector3(1, 0, 0)],
+		[Vector2(x1, z0), Vector2(x1, z1), Vector3(-1, 0, 0)],
+	]
+	for w in walls:
+		var a: Vector2 = w[0]; var b: Vector2 = w[1]; var nrm: Vector3 = w[2]
+		for up in [true, false]:
+			var band: float = band_floor if up else band_ceil
+			var ya: float = y0 + 0.006 if up else y1 - band
+			var yb: float = y0 + band if up else y1 - 0.006
+			var ca: Color = dark_f if up else clear
+			var cb: Color = clear if up else dark_c
+			var o: Vector3 = nrm * 0.006
+			var p0 := Vector3(a.x, ya, a.y) + o; var p1 := Vector3(b.x, ya, b.y) + o
+			var p2 := Vector3(b.x, yb, b.y) + o; var p3 := Vector3(a.x, yb, a.y) + o
+			for v in [[p0, ca], [p1, ca], [p2, cb], [p0, ca], [p2, cb], [p3, cb]]:
+				st.set_color(v[1]); st.add_vertex(v[0])
+	var mi := MeshInstance3D.new(); mi.name = "Junctions"; mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.dither_enabled = false
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.roughness = 1.0
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _floor_grain(hx: float, hz: float, y: float) -> void:
+	var q := MeshInstance3D.new(); q.name = "FloorGrain"
+	# THE POOL'S EDGE GOES BEHIND THE WALL, not into the room. Sized to the room, its outer edge is seen almost edge-on and
+	# compresses into a bright line across the top of the wall - a rim round the ceiling. Sized past the walls, the grazing
+	# part of the quad is behind the wall and depth-tested away, and the part you see is the middle of the gradient.
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 1.6, maxf(hz, 1.0) * 1.6); q.mesh = pm
+	# PlaneMesh is already flat with its face up; rotating it stands it on end, which put a wall of grain across the frame.
+	q.rotation = Vector3.ZERO
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _grain_texture()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 1.0; m.metallic = 0.0
+	m.uv1_scale = Vector3(maxf(hz, 1.0) * 0.8, maxf(hx, 1.0) * 0.8, 1.0)   # boards run away from the door, not across the room
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0.0, y + 0.003, 0.0)
+	add_child(q)
+
+func _model_ceil() -> float:
+	# the top of the room's own geometry, before any of my decals exist
+	var top := 0.0
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var ab: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		top = maxf(top, ab.end.y)
+	return top
+
+func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
+	var q := MeshInstance3D.new(); q.name = "CeilingPool"
+	# THE POOL'S EDGE GOES BEHIND THE WALL, not into the room. Sized to the room, its outer edge is seen almost edge-on and
+	# compresses into a bright line across the top of the wall - a rim round the ceiling. Sized past the walls, the grazing
+	# part of the quad is behind the wall and depth-tested away, and the part you see is the middle of the gradient.
+	var pm := PlaneMesh.new(); pm.size = Vector2(maxf(hx, 1.0) * 1.6, maxf(hz, 1.0) * 1.6); q.mesh = pm
+	# PlaneMesh is already flat: rotating it stood the pool on end, which the AABB caught (y span 4.5 m, z span 0).
+	q.rotation = Vector3.ZERO
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _pool_texture()
+	# A DIM POOL, because her rooms have a lit strip along the top of every wall: additive at full strength took that strip
+	# from 188 to 255 and it read as a blown rim round the ceiling. At 0.7 the ceiling is lit and the strip stays a strip.
+	m.albedo_color = Color(0.62, 0.51, 0.36)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0.0, y, 0.0)
+	add_child(q)
+	var f := MeshInstance3D.new(); f.name = "LampFixture"
+	var cm := CylinderMesh.new(); cm.top_radius = 0.24; cm.bottom_radius = 0.24; cm.height = 0.035; cm.radial_segments = 16
+	f.mesh = cm
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.92, 0.78)
+	fm.emission_enabled = true; fm.emission = Color(1.0, 0.90, 0.74); fm.emission_energy_multiplier = 1.6
+	f.material_override = fm
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.position = Vector3(at.x, y + 0.02, at.z)
+	add_child(f)
+
 func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
 	solids.append({"p": c, "s": size})
 	return body
 
+var outer_shell: Node3D = null   # raw mode: the shell that carries the walls, loaded with the interior
+var _spawn := Vector3.ZERO   # raw mode: where the player stands on entry, in room space (the shell's door, inside the front wall)
+
 func spawn_point() -> Vector3:
+	if _spawn != Vector3.ZERO: return global_position + _spawn
 	return global_position + Vector3(door_x, 0.1, -hz + 0.7)
 
 # Plain labelled box room for buildings whose Hotaru interior has not arrived yet. No furniture, no design.
@@ -329,15 +670,155 @@ func _phone_stands() -> void:
 # in it (the door, and the shop windows either side of it). Each one gets the street picture, so nothing in that wall
 # shows the bare ground the rooms are built on. Returns [[x0, x1, ytop, z], ...], the door first.
 func _find_wall_holes(inst: Node3D) -> Array:
-	var holes: Array = []
 	var pts: Array[Vector3] = []
 	_collect_verts(inst, pts)
-	if pts.size() < 16: return holes
-	var zmin := INF
-	for p in pts: zmin = minf(zmin, p.z)
+	if pts.size() < 16: return []
+	var zmin := INF; var zmax := -INF
+	for p in pts:
+		zmin = minf(zmin, p.z); zmax = maxf(zmax, p.z)
+	_front_z = zmin
+	_wall_inner_z = _wall_inner(pts)
+	var fx0 := INF; var fx1 := -INF
+	for p in pts:
+		if p.z < zmin + 0.06:
+			fx0 = minf(fx0, p.x); fx1 = maxf(fx1, p.x)
+	if fx1 > fx0: _front_span = Vector2(fx0, fx1)
+	# FIRST TRY: the front-most plane, which is what found the door in 23 of the 31 rooms. It is kept first on purpose: a
+	# change that fixed the eight and moved the twenty-three would be a worse trade than the bug.
+	var holes := _scan_wall_plane(pts, zmin)
+	if _has_door_hole(holes): return _finish_holes(holes)
+	# SECOND TRY: the wall is not always the front-most thing in the model (a stoop, a sign, an awning or a plinth can
+	# stand proud of it). The wall is the z plane carrying the most vertices in the front third of the model.
+	var cut := zmin + (zmax - zmin) * 0.35
+	var hist := {}
+	for p in pts:
+		if p.z > cut: continue
+		var k := int(round(p.z * 50.0))
+		hist[k] = int(hist.get(k, 0)) + 1
+	var best_k := int(round(zmin * 50.0)); var best_n := -1
+	for k in hist.keys():
+		if int(hist[k]) > best_n: best_n = int(hist[k]); best_k = int(k)
+	var wz := float(best_k) / 50.0
+	if absf(wz - zmin) > 0.02:
+		var h2 := _scan_wall_plane(pts, wz)
+		if _has_door_hole(h2):
+			# only the door from this plane: the other gaps on it are glazing seams, and pictures in them show as a row of
+			# street scenes across the front of the room (which is exactly what the school gym did)
+			push_warning("interior %s: no opening on the front-most plane; wall plane at z %.2f used instead" % [kind, wz])
+			return _finish_holes(_near_door(h2))
+	# FOURTH TRY: the gap the door sits in, even though its head cannot be read as a door. These shells are unfinished: the
+	# strip where the door belongs is missing from the floor to the storey above, so the head measured on its jamb is the floor
+	# slab at 4.2 m. Every gap on that wall was then thrown away as too tall to be a hole, the doorway fell through to the
+	# paint fallback, and the paint fallback sat inside the wall slab: a sliver of bare ground at the door of six of the nine
+	# informal kits. A gap the door sits in IS the door, whatever its head measures; its height is the gap's own. This runs
+	# before the back-plane try: a door gap on the wall the player faces beats a guess that the model is turned round.
+	for wz2 in [zmin, wz]:
+		var h4 := _scan_wall_plane(pts, wz2, 9.0, 0.35, true)
+		var d4 := _door_gap(h4)
+		if d4.size() == 4:
+			# IN THE THROAT OF THE OPENING, not in front of the wall. A gap in the vertices at a plane is not a hole: these
+			# models carry an outer skin whose triangles span the gap, and a picture 1 cm outside that plane was covered by it
+			# (measured: 157 pixels of a 0.75 x 1.95 doorway visible at the outer face, 18,209 at 5 cm inside it). The picture
+			# goes just inside the wall's inner face, where the opening is open.
+			d4 = [d4[0], d4[1], d4[2], _wall_inner_z + 0.02]
+			push_warning("interior %s: door gap on the front plane at z %.2f, head %.2f m (unfinished wall); doorway placed in the gap" % [kind, wz2, float(d4[2])])
+			# every other gap on that plane is closed with the wall's own colour: a row of copies of the same street across the
+			# front of the room is what the school gym did, and bare ground through them is worse than a plain wall.
+			for h in h4:
+				if h != d4: _front_close.append(h)
+			return _finish_holes(_refit_door_gap([d4], pts))
+	# THIRD TRY: the back-most plane. Some models are turned round relative to the room convention - the informal kits put
+	# their shopfront on the far side of the room - and the door is then on the wall the player has their back to.
+	var h3 := _scan_wall_plane(pts, zmax)
+	if _has_door_hole(h3):
+		push_warning("interior %s: door found on the back plane at z %.2f; the model faces the other way" % [kind, zmax])
+		return _finish_holes(_near_door(h3))
+	return _finish_holes(holes)
+
+# THE OPENING'S REAL EDGES, read off the wall's own plane. A scan reports the gap between the two nearest vertex columns on
+# its plane, and on the tall shells the columns it lands on sit inside the hole: the wall's own planes carry -2.000 and
+# -1.000 for a 1.00 m doorway, while a skin plane in front of them carries -1.770 and -0.980, so the finder reported 0.75 m
+# with the left edge 0.25 m short. That 0.25 m was open to the world: a 15-16 px bar of the void down the jamb of all six tall
+# shells. So the door gap is re-read on every plane through the wall and the widest gap that brackets door_x wins - widest
+# because a plane carrying only a few vertices reports a gap far wider than the door, and narrow planes cut inside the hole.
+# Both edges are taken together: a short right edge would sit against a symmetrical doorway and never show in a frame.
+func _refit_door_gap(holes: Array, pts: Array[Vector3]) -> Array:
+	var out: Array = []
+	for h in holes:
+		var cx := (float(h[0]) + float(h[1])) * 0.5
+		if absf(cx - door_x) > 1.0: out.append(h); continue
+		var best: Array = []
+		var best_d := INF
+		var z := _front_z
+		while z <= _front_z + 0.45:
+			# low_head: a wall column on a tall shell runs its full height, so the default head rule reads the top of the wall
+			# as the head and throws the doorway away. _gap_head measures the lowest thing above the gap instead.
+			for w in _scan_wall_plane(pts, z, 9.0, 0.35, true, 0.004):
+				var w0 := float(w[0]); var w1 := float(w[1])
+				if door_x < w0 - 0.02 or door_x > w1 + 0.02: continue
+				if w1 - w0 > 1.6: continue
+				# THE GAP WHOSE CENTRE IS NEAREST door_x, because door_x IS the door's centre. Widest is not enough: a plane
+				# carrying an awning or a sign reports a gap of its own that can be wider than the doorway and still bracket
+				# door_x, and taking it paints the street across the wall (brick_row read 1.29 m against a 1.00 m doorway).
+				var dc := absf((w0 + w1) * 0.5 - door_x)
+				if dc < best_d - 0.005 or (absf(dc - best_d) <= 0.005 and not best.is_empty() and (w1 - w0) > (float(best[1]) - float(best[0]))):
+					best = w; best_d = dc
+			z += 0.01
+		if best.is_empty(): out.append(h); continue
+		var nx0 := float(best[0]); var nx1 := float(best[1])
+		# ASSERT THE READ. A picture that comes out much wider than the hole it fills is a failed read, not a wide door, and
+		# it would hide the defect by covering the wall rather than by finding the opening.
+		if (nx1 - nx0) - (float(h[1]) - float(h[0])) > 0.30:
+			push_error("interior %s: door gap read %.2f..%.2f (%.2f m) against a %.2f m hole; keeping the hole" % [kind, nx0, nx1, nx1 - nx0, float(h[1]) - float(h[0])])
+			out.append(h); continue
+		push_warning("interior %s: door gap refit %.2f..%.2f (%.2f m) to %.2f..%.2f (%.2f m)" % [kind, float(h[0]), float(h[1]), float(h[1]) - float(h[0]), nx0, nx1, nx1 - nx0])
+		out.append([nx0, nx1, float(h[2]), float(h[3])])
+	return out
+
+# The one gap on a wall plane that the spec's door sits in.
+func _door_gap(holes: Array) -> Array:
+	for h in holes:
+		if door_x > float(h[0]) - 0.3 and door_x < float(h[1]) + 0.3: return h
+	return []
+
+# The front wall is a slab: the front-most plane is its OUTER face and the next populated plane behind it is the inner one,
+# which is the face a picture painted on the wall has to sit on.
+func _wall_inner(pts: Array[Vector3]) -> float:
+	var hist := {}
+	for p in pts:
+		if p.z < _front_z + 0.02 or p.z > _front_z + 0.40: continue
+		var k := int(round(p.z * 100.0))
+		hist[k] = int(hist.get(k, 0)) + 1
+	var best := _front_z; var best_n := 0
+	for k in hist.keys():
+		if int(hist[k]) > best_n: best_n = int(hist[k]); best = float(k) / 100.0
+	return best
+
+# Only the single opening nearest the door. A wall plane found by the fallback searches is usually a glazed front, and every
+# gap in it would otherwise get its own street picture: the school gym showed three copies of the same street across its face.
+func _near_door(holes: Array) -> Array:
+	var x0 := INF; var x1 := -INF; var yt := 0.0; var z := 0.0
+	for h in holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) > 2.5: continue
+		x0 = minf(x0, float(h[0])); x1 = maxf(x1, float(h[1])); yt = maxf(yt, float(h[2])); z = float(h[3])
+	if x1 <= x0: return []
+	return [[x0, x1, yt, z]]
+
+func _has_door_hole(holes: Array) -> bool:
+	for h in holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0: return true
+	return false
+
+func _finish_holes(holes: Array) -> Array:
+	holes.sort_custom(func(a, b): return absf((float(a[0]) + float(a[1])) * 0.5 - door_x) < absf((float(b[0]) + float(b[1])) * 0.5 - door_x))
+	if holes.size() > 6: holes = holes.slice(0, 6)
+	return holes
+
+func _scan_wall_plane(pts: Array[Vector3], wz: float, max_top := 3.6, min_w := 0.35, low_head := false, ztol := 0.06) -> Array:
+	var holes: Array = []
 	var xs: Array[float] = []
 	for p in pts:
-		if p.z < zmin + 0.06: xs.append(p.x)
+		if absf(p.z - wz) < ztol: xs.append(p.x)
 	if xs.size() < 8: return holes
 	xs.sort()
 	var cols: Array[float] = []
@@ -345,39 +826,168 @@ func _find_wall_holes(inst: Node3D) -> Array:
 		if cols.is_empty() or absf(x - cols[cols.size() - 1]) > 0.02: cols.append(x)
 	for i in range(cols.size() - 1):
 		var x0 := cols[i]; var x1 := cols[i + 1]
-		# A doorway or a shop window is between 0.35 and 2.6 m wide and its head is under 3.6 m. The column list also
-		# carries panel seams and the ends of wall runs, and those are not openings; a picture in front of solid wall
-		# costs a draw and is hidden by the wall itself, so this filter is about the draw count, not about looks.
-		if x1 - x0 < 0.35 or x1 - x0 > 3.2: continue
+		# The door is the one gap that must always be found, so the 3.2 m cap does not apply to the gap the spec's door_x
+		# sits in: the metro's station doorway is 3 m wide and was being filtered out of a room with no other opening.
+		var is_door := door_x > x0 - 0.3 and door_x < x1 + 0.3
+		if x1 - x0 < min_w or (x1 - x0 > 3.2 and not is_door) or (is_door and x1 - x0 > 5.0): continue
 		var ys: Array[float] = []
 		for p in pts:
-			if p.z < zmin + 0.06 and absf(p.x - x0) < 0.05: ys.append(p.y)
+			if absf(p.z - wz) < ztol and absf(p.x - x0) < 0.05: ys.append(p.y)
 		var ytop := 2.8
-		if not ys.is_empty():
+		if low_head:
+			ytop = _gap_head(pts, wz, x0, x1)
+		elif not ys.is_empty():
 			ys.sort()
 			var wtop: float = ys[ys.size() - 1]
 			var best := 0.0
 			for y in ys:
 				if y < wtop - 0.15 and y > best: best = y
 			if best > 0.5: ytop = best
-		if ytop > 3.6: continue
-		holes.append([x0, x1, ytop, zmin])
-	# the door (the gap the spec's door_x sits in) goes first
-	holes.sort_custom(func(a, b): return absf((float(a[0]) + float(a[1])) * 0.5 - door_x) < absf((float(b[0]) + float(b[1])) * 0.5 - door_x))
-	if holes.size() > 6: holes = holes.slice(0, 6)      # the door and the windows near it, not every seam in the wall
+		if ytop > max_top: continue
+		holes.append([x0, x1, ytop, wz])
 	return holes
 
+# The head of a gap: the LOWEST thing above it, measured inside the gap and then on its jambs. The highest-edge rule above
+# reads the floor slab of the storey over an unfinished shell's doorway (4.2 m) or the top of the wall (8.4 m) as the head,
+# which is what threw every one of those doorways away as too tall to be a hole.
+func _gap_head(pts: Array[Vector3], wz: float, x0: float, x1: float) -> float:
+	var inside := INF
+	var jamb := INF
+	for p in pts:
+		if absf(p.z - wz) > 0.06 or p.y < 0.5: continue
+		if p.x > x0 + 0.05 and p.x < x1 - 0.05: inside = minf(inside, p.y)
+		if absf(p.x - x0) < 0.05 or absf(p.x - x1) < 0.05: jamb = minf(jamb, p.y)
+	if inside < INF: return inside
+	if jamb < INF: return jamb
+	return 2.4
+
 # The picture, in the hole, facing into the room. Unshaded so the street keeps the daylight it was photographed in.
+# SIDE AND BACK OPENINGS. Nine rooms have an opening in a side wall, and the room is built 300 m out on bare ground with the
+# street hidden, so through those openings you see the ground plane and the sky at three metres from your face. Measured by
+# standing in the middle of each room and counting outside pixels on the back and both side walls.
+# A shop window keeps its frame: the opening is filled with a pale luminous panel that reads as frosted glass, so the frame
+# still reads as a window and the room still gets light from it. Where the wall is simply missing (the kiosk's whole right
+# side), it is closed with the shell's own wall colour, because there is no frame there to keep.
+# The street never shares the frame with a room, so none of this is visible from outside.
+# A PANEL ACROSS A WHOLE WALL, INSIDE ITS THICKNESS. Measured with the magenta-box sweep (tests/sidesweep.gd): these rooms have
+# a real opening that is not the door, and through it the room showed bare green ground and sky, because every room is built 300 m
+# out where the world is bare. The panel spans the wall and sits inside it, so the wall hides the panel where the wall exists and
+# the opening is covered where it does not: no opening coordinates to drift when a model changes. The phone shop's two big front
+# windows get a frosted panel rather than the street picture, because a picture that size stops reading as a street.
+const WALL_SEAL := {
+	"inf3_b_blue_kiosk": [["back", "wall"]],
+	"inf3_g_yellow_tin_shop": [["back", "wall"]],
+	"inf3_d_mint_tin_low": [["back", "wall"]],
+	"home": [["left", "wall"]],
+	"phone": [["front", "glass"], ["right", "glass"], ["back", "wall"], ["left", "wall"]],
+}
+
+func _wall_seal(k: String, bb: AABB, wh: float) -> void:
+	for seal in WALL_SEAL.get(k, []):
+		_seal_side(String(seal[0]), String(seal[1]) == "glass", bb, wh)
+
+func _seal_side(side: String, glass: bool, bb: AABB, wh: float) -> void:
+	var h: float = maxf(wh, 1.0)
+	var wz: float = maxf(bb.end.z - bb.position.z, 0.5)
+	var wx: float = maxf(bb.end.x - bb.position.x, 0.5)
+	var q := MeshInstance3D.new(); q.name = "WallSeal"
+	var pm := PlaneMesh.new(); q.mesh = pm
+	match side:
+		"back":
+			pm.size = Vector2(wx, h); q.rotation.x = PI / 2.0
+			q.position = Vector3((bb.position.x + bb.end.x) * 0.5, h * 0.5, bb.end.z - 0.03)
+		"front":
+			pm.size = Vector2(wx, h); q.rotation.x = -PI / 2.0
+			q.position = Vector3((bb.position.x + bb.end.x) * 0.5, h * 0.5, _front_z + maxf(0.02, (_wall_inner_z - _front_z) * 0.5))
+		"left":
+			pm.size = Vector2(wz, h); q.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+			q.position = Vector3(bb.position.x + 0.03, h * 0.5, (bb.position.z + bb.end.z) * 0.5)
+		_:
+			pm.size = Vector2(wz, h); q.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+			q.position = Vector3(bb.end.x - 0.03, h * 0.5, (bb.position.z + bb.end.z) * 0.5)
+	var m := StandardMaterial3D.new()
+	if glass:
+		m.albedo_color = Color(0.87, 0.91, 0.94); m.roughness = 0.85
+		m.emission_enabled = true; m.emission = Color(0.86, 0.90, 0.95); m.emission_energy_multiplier = 0.35
+	else:
+		m.albedo_color = _shell_wall_colour(shell) if shell != null else Color(0.86, 0.84, 0.80)
+		m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(q)
+
+func _shell_wall_colour(inst: Node3D) -> Color:
+	var cs: Array = []
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mm: Mesh = (mi as MeshInstance3D).mesh
+		if mm == null or mm.get_surface_count() == 0: continue
+		var arr = mm.surface_get_arrays(0)
+		var vc = arr[Mesh.ARRAY_COLOR]
+		if vc == null: continue
+		var step := maxi(1, int(vc.size() / 400))
+		var i := 0
+		while i < vc.size():
+			cs.append(vc[i]); i += step
+	if cs.is_empty(): return Color(0.86, 0.84, 0.80)
+	cs.sort_custom(func(a, b): return (a as Color).get_luminance() < (b as Color).get_luminance())
+	return cs[int(cs.size() * 0.7)]      # upper-middle: wall, not floor and not trim
+
 func _door_backdrop() -> void:
-	if door_tex == null: return
+	# the front-wall gaps that are not the door: closed with the wall's own colour, so nothing of the bare world shows through
+	for h in _front_close: _wall_patch(h[0], h[1], 0.0, h[2], h[3] - 0.02)
+	if door_tex == null:
+		# NO PICTURE. Rather than leave a hole onto the empty world, every opening is filled with the frosted panel: the room
+		# reads as a room with blind windows, which is unremarkable, and the failure is logged so it is not silent.
+		for h in _holes: _door_shade(h[0], h[1], h[2], h[3])
+		if not _holes.is_empty():
+			push_warning("interior %s: no street picture; %d opening(s) filled with a dark door shade" % [kind, _holes.size()])
+		return
 	for h in _holes: _door_picture(h[0], h[1], h[2], h[3])
 
+# A dark shade in an opening, for when there is no street picture. It used to be a frosted glass panel - pale and faintly
+# luminous - and in a frame it read as a lit white board hanging where the door is, the most obvious placeholder in the
+# room. A doorway with no picture behind it is a dark room, not a lightbox: no emission, a near-black albedo with a little
+# warmth so it does not read as a hole punched in the world, and roughness 1 so it takes no specular from the room light.
+func _door_shade(x0: float, x1: float, ytop: float, z: float) -> void:
+	var w := x1 - x0; var h := maxf(ytop, 1.0)
+	if w < 0.05: return
+	var q := MeshInstance3D.new(); q.name = "DoorShade"
+	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
+	q.rotation.x = -PI / 2.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.055, 0.048, 0.042); m.roughness = 1.0; m.metallic = 0.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.02)
+	add_child(q)
+
 func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
+	# THE PICTURE IS A LITTLE WIDER THAN THE HOLE IT SITS IN. A gap is measured between vertex columns and the model's skin can
+	# leave the opening a few centimetres wider than that, which showed as a sliver of bare world down the edge of the doorway
+	# (measured with the magenta-box sweep: 352 pixels at the brick row's door). Where the picture sits inside the wall the wall
+	# hides the overlap; where it sits just outside, the overlap is a thin border of the street on the wall, which is nothing
+	# next to a sliver of empty ground.
+	# behind the wall face the picture is only seen through the hole, so spare width costs nothing and covers the finder's
+	# own offset on the wide shells; in front of the face it would read as a border, so it stays tight there
+	var over := 0.02 if z > _front_z + 0.005 else 0.60
+	x0 -= over; x1 += over
 	var w := x1 - x0
-	var h := maxf(ytop, 1.0)
+	# A doorway picture stops at door height. The unfinished shells leave the strip above the door open to the storey above
+	# (head at 4.2 m), and a picture that stopped there would put bare sky over the door, so the rest of the gap is wall.
+	# the measured head can be under the real one by a hand's width on these shells, and a strip of bare world over the door is
+	# the same defect as a strip down its side, so the picture runs a little past the head too
+	var h := minf(maxf(ytop, 1.0), 2.8) + (0.20 if z > _front_z + 0.005 else 0.04)
+	if ytop > 2.9: _wall_patch(x0, x1, h, ytop, z)
 	var q := MeshInstance3D.new(); q.name = "DoorView"
 	var pm := PlaneMesh.new(); pm.size = Vector2(w, h); q.mesh = pm
-	q.rotation.x = -PI / 2.0                    # PlaneMesh lies flat; this stands it up facing +Z, into the room
+	# PlaneMesh lies flat; this stands it up. A hole on the front wall (negative z) faces +Z into the room; a hole on the
+	# back wall faces the other way, and its picture is mirrored so the street is not printed backwards.
+	if z > 0.0:
+		q.rotation.x = PI / 2.0
+	else:
+		q.rotation.x = -PI / 2.0
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_texture = door_tex
@@ -392,10 +1002,29 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
 		sy = ta / qa; oy = (1.0 - sy) * 0.5
 	# a PlaneMesh stands up with its picture upside down (the first render showed the street's awning under the shop),
 	# so the v axis is flipped here: v' = (1 - v) * sy + oy
-	mat.uv1_scale = Vector3(sx, -sy, 1.0)
-	mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
+	if z > 0.0:
+		mat.uv1_scale = Vector3(-sx, sy, 1.0)
+		mat.uv1_offset = Vector3(1.0 - ox, oy, 0.0)
+	else:
+		mat.uv1_scale = Vector3(sx, -sy, 1.0)
+		mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
 	q.material_override = mat
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.01)
+	add_child(q)
+
+# The wall above a doorway picture, in the room's own wall colour.
+func _wall_patch(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
+	if x1 - x0 < 0.02 or y1 - y0 < 0.02: return
+	var q := MeshInstance3D.new(); q.name = "WallPatch"
+	var pm := PlaneMesh.new(); pm.size = Vector2(x1 - x0, y1 - y0); q.mesh = pm
+	q.rotation.x = -PI / 2.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = _shell_wall_colour(shell) if shell != null else Color(0.86, 0.84, 0.80)
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, z - 0.005)
 	add_child(q)
 
 func _collect_verts(n: Node, out: Array[Vector3]) -> void:
@@ -408,3 +1037,192 @@ func _collect_verts(n: Node, out: Array[Vector3]) -> void:
 				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 				for p in v: out.append(xf * p)
 		_collect_verts(c, out)
+
+
+# ---- Shared walkable run: one box whose TOP face passes through bottom -> top. Used by _levels() for the informal kits and
+# by raw mode for every run in her walk_surfaces, so a stair is built one way in this game. Works whichever way the run
+# climbs: east town's external flights run in -z, the informal kits' in +z.
+func _ramp(bottom: Vector3, top: Vector3, width: float, thick := 0.2) -> StaticBody3D:
+	var d := (top - bottom)
+	var length := d.length()
+	if length < 0.01: return null
+	var dir := d / length
+	var n := Vector3(0, absf(dir.z), -signf(dir.z) * dir.y).normalized()   # upward normal of the ramp plane
+	var mid := (bottom + top) * 0.5 - n * (thick * 0.5)
+	var body := _solid(mid, Vector3(width, thick, length))
+	body.transform = Transform3D(Basis(n.cross(dir), n, dir), mid)   # room space: _solid placed it locally, this replaces that
+	return body
+
+# HER doubleSided FLAG, HONOURED ON IMPORT AND THEN OVERRULED.
+# Every material in her interiors carries doubleSided true, Godot imports that as cull_mode disabled, and nothing here
+# overrides the shell's own materials, so the game draws every back face of every interior surface today. Measured, not
+# assumed: all five surfaces of et_house_1_int v19 arrive with cull_mode 2 (disabled) and no material_override.
+# An interior is seen from inside, where the front faces are the ones that matter, and back-to-back duplicate geometry
+# drawn twice is what her dashes are made of. Culling the back faces removes them and halves the fill cost on a phone.
+func _cull_back_shell(inst: Node3D) -> void:
+	var n := 0
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null: continue
+		for si in m.mesh.get_surface_count():
+			var mat: Material = m.mesh.surface_get_material(si)
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).cull_mode != BaseMaterial3D.CULL_BACK:
+				var dup := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+				dup.cull_mode = BaseMaterial3D.CULL_BACK
+				m.mesh.surface_set_material(si, dup)
+				n += 1
+	print("INTERIOR cull back on %d shell surfaces (%s)" % [n, inst.name])
+
+# ---- Raw mode. Her files are the authority: boxes, levels and walk surfaces straight out of the collider JSON.
+func _raw_build(spec: Dictionary) -> bool:
+	var glb := String(spec.get("glb", ""))
+	if glb == "" or not ResourceLoader.exists(glb): return false
+	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
+	_cull_back_shell(inst)
+	# HER INTERIOR MESH NEEDS COLLISION TOO. Only the shell got a trimesh (see below), so every tread, rail, guard and
+	# panel she drew was visual-only and the player stood on our generated boxes instead: the level slabs, her boxes
+	# array, and a chord box over each flight. That is the 0.1950 hover on the stairs, and it is why the chord had to
+	# exist. With the mesh solid, the chord is skipped (see the walk_surfaces loop) and he stands on her treads.
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi3 := mi as MeshInstance3D
+		if mi3.mesh == null: continue
+		var ntri := 0
+		for si in mi3.mesh.get_surface_count():
+			var arr := mi3.mesh.surface_get_arrays(si)
+			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null:
+				ntri += int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+		mi3.create_trimesh_collision()
+		print("INTERIOR %s: interior mesh %s now in collision, %d triangles" % [String(spec.get("kind", "?")), String(mi3.name), ntri])
+	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
+	# THE OTHER HALF OF THE ROOM. An interior kit carries no walls; the shell does. Both load at identity, same origin, so
+	# the shell's door opening and the interior's genkan line up by construction (house 1: opening x 1.0606..2.0248 and
+	# genkan x 1.0124..2.0730 share centre 1.5427; the shell's north wall inner face z -2.2668 is the interior slab start,
+	# and the wall is 0.1469 thick). A room whose shell is missing is NOT built: half a room is worse than a shut door.
+	# The interior keeps its own extent for bounds, floors and runs - the shell must never clip it (house 1's flight runs
+	# to z -6.0857, past every shell bbox, which stops at z -4.0).
+	var shell_glb := String(spec.get("shell_glb", ""))
+	if shell_glb != "":
+		if not ResourceLoader.exists(shell_glb):
+			push_warning("raw room %s: shell %s is missing, not building half a room" % [String(spec.get("kind", "?")), shell_glb])
+			return false
+		var outer: Node3D = (load(shell_glb) as PackedScene).instantiate(); add_child(outer); outer_shell = outer
+		# THE SHELL'S WALLS NEED COLLISION. A GLB is meshes, not bodies: without this the room is closed to the eye and open
+		# to the capsule, so the player walks out through a wall he can see. One trimesh per shell mesh, and at these counts
+		# (a few thousand triangles a house) it is nothing on a phone. Her box sets stay authoritative where she authored
+		# them: stairs, guards, rails.
+		for mi in outer.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).create_trimesh_collision()
+	_bb = _bounds(inst, inst)
+	var levels: Array = spec.get("levels_slab_top_y", [])
+	var runs: Array = spec.get("walk_surfaces", [])
+	var openings: Array = spec.get("level_openings", [])
+	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
+	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
+	for ly in levels:
+		var rects: Array = [[_bb.position.x, _bb.end.x, _bb.position.z, _bb.end.z]]
+		for w in runs:
+			# A descriptor row carries no bottom or top (her v10 flight rows describe a nosing line and point at
+			# their treads). Reading w.top on one of those is a crash, not a miss, so guard before touching it.
+			if not w.has("top") or not w.has("bottom"): continue
+			if absf(float(w.top[1]) - float(ly)) > 0.02: continue
+			var hx0: float = minf(float(w.bottom[0]), float(w.top[0])) - float(w.width) * 0.5
+			var hx1: float = maxf(float(w.bottom[0]), float(w.top[0])) + float(w.width) * 0.5
+			var hz0: float = minf(float(w.bottom[2]), float(w.top[2]))
+			var hz1: float = maxf(float(w.bottom[2]), float(w.top[2]))
+			rects = _slab_rects(rects, [hx0, hx1, hz0, hz1])
+		# AND EVERY OPENING SHE RECORDS. level_openings is the mesh's own statement that the floor is not there - the
+		# stairwell the player has to climb into and fall through. A run arriving at a level and an opening at that level
+		# are the same rectangle described from two directions, so both cut. Cutting only from runs laid a lid over the
+		# stairwell of house 1: the capsule climbed the lower flight and stopped with its head on a plane at 3.0800,
+		# 0.0001 under its own top, 0.0571 short of the top tread. The mesh said that rectangle was open; we covered it.
+		for o in openings:
+			if absf(float(o.get("y", -999.0)) - float(ly)) > 0.02: continue
+			var ox: Array = o.get("x", [0.0, 0.0]); var oz: Array = o.get("z", [0.0, 0.0])
+			rects = _slab_rects(rects, [float(ox[0]), float(ox[1]), float(oz[0]), float(oz[1])])
+		for r in rects:
+			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
+			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
+	# bottom face is at or below it is level 0.
+	for b in spec.get("boxes", []):
+		var c: Array = b.center; var sz: Array = b.size
+		_solid(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(sz[0]), float(sz[1]), float(sz[2])))
+	# the runs themselves
+	for w in runs:
+		# A ROW THAT IS NOT A WALKABLE PLANE MUST NOT BECOME ONE. A flight row that describes the nosing line of a
+		# flight whose treads are already in the mesh (and already in collision above) is a descriptor, not a surface:
+		# building a chord box over it floats the player up to 0.1950 above the treads he can see. Skip it, and say so
+		# out loud - a row that disables our code by being quietly misunderstood is the same defect as a whitelist
+		# that drops a field.
+		var wb: bool = bool(w.get("walkable", true))
+		var sb: String = String(w.get("slope_basis", "")).to_lower()
+		var kd: String = String(w.get("kind", "")).to_lower()
+		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0 or not w.has("bottom") or not w.has("top"):
+			print("INTERIOR %s: not building a ramp for row %s (kind '%s', walkable %s, slope_basis '%s') - it describes a nosing line over treads that are already in the mesh" % [String(spec.get("kind", "?")), String(w.get("id", "?")), kd, str(wb), sb])
+			continue
+		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
+			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+	# THE INNER FACES COME FROM HER WALL BOXES, NOT FROM THE SPEC. A band placed at the nominal half sizes sat inside her
+	# walls and never showed in a frame. Every wall in her set is a tall thin box; its face toward the middle of the room is
+	# the surface the player sees, so that is where the junction bands go.
+	var fx := [-hx, hx, -hz, hz]
+	for b in spec.get("boxes", []):
+		var bc: Array = b.center; var bs: Array = b.size
+		if float(bs[1]) < 1.5: continue
+		var cx: float = float(bc[0]); var cz: float = float(bc[2])
+		if float(bs[0]) < 0.2 and float(bs[2]) > 0.5:      # wall running along z, thin in x
+			var xi: float = cx + (float(bs[0]) * 0.5 if cx < 0.0 else -float(bs[0]) * 0.5)
+			if xi < 0.0: fx[0] = maxf(fx[0], xi)
+			else: fx[1] = minf(fx[1], xi)
+		elif float(bs[2]) < 0.2 and float(bs[0]) > 0.5:    # wall running along x, thin in z
+			var zi: float = cz + (float(bs[2]) * 0.5 if cz < 0.0 else -float(bs[2]) * 0.5)
+			if zi < 0.0: fx[2] = maxf(fx[2], zi)
+			else: fx[3] = minf(fx[3], zi)
+	print("JUNCTION faces x[%.2f..%.2f] z[%.2f..%.2f] (nominal +/-%.2f, +/-%.2f)" % [fx[0], fx[1], fx[2], fx[3], hx, hz])
+	# a light per storey: one omni for a two-storey room leaves the top floor black
+	for li in range(levels.size()):
+		var ly: float = float(levels[li])
+		var o := OmniLight3D.new(); o.position = Vector3(0, ly + 1.6, 0)
+		o.light_energy = 0.75; o.omni_range = maxf(hx, hz) * 2.2
+		o.shadow_normal_bias = 2.0; o.shadow_bias = 0.05
+		o.light_color = Color(1.0, 0.90, 0.76)
+		add_child(o); room_lights.append([o, o.light_energy])
+		# the lamp gets a shape: a pool on the ceiling of this storey (the slab above it) and a warm fixture at the light.
+		# Her rooms are slabs stacked, so the ceiling of the ground storey is the next level's underside.
+		var cy: float = (float(levels[li + 1]) - 0.06) if li + 1 < levels.size() else ly + 2.6
+		_ceiling_pool(hx, hz, cy, Vector3(0.0, cy, 0.0))
+		if li == 0:
+			_floor_grain(hx, hz, ly)
+			_junction_band = [ly, cy]
+			_junctions_later.call_deferred()
+			_contact_quads(inst, ly)
+	var sp: Array = spec.get("spawn", [])
+	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no
+	# picture) goes on the front-wall line at the shell's own door. An open hole onto empty ground is the worst thing a room
+	# can do, and raw mode must not be the exception.
+	var fz := float(spec.get("front_z", 0.0))
+	_holes = [[door_x - 0.51, door_x + 0.51, 2.12, fz]]
+	_door_backdrop()
+	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
+	# of every mesh beside her file, and this swaps those in and puts the composed shader on the ones that take it.
+	# No bake for this room means no change at all: the room renders exactly as it did before, and one line says so.
+	# Every mesh that arrives without a bake is named in the log, because a wall that stays flat and nobody knows
+	# why is the same defect as a field that is written and then dropped.
+	InteriorAO.attach(self, glb.get_basename() + ".ao/manifest.json")
+	var vp := get_viewport()
+	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
+	return true
+
+# One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
+func _slab_rects(rects: Array, hole: Array) -> Array:
+	var out: Array = []
+	for r in rects:
+		if hole[0] >= r[1] or hole[1] <= r[0] or hole[2] >= r[3] or hole[3] <= r[2]:
+			out.append(r); continue
+		if hole[0] > r[0]: out.append([r[0], hole[0], r[2], r[3]])
+		if hole[1] < r[1]: out.append([hole[1], r[1], r[2], r[3]])
+		var x0: float = maxf(r[0], hole[0]); var x1: float = minf(r[1], hole[1])
+		if hole[2] > r[2]: out.append([x0, x1, r[2], hole[2]])
+		if hole[3] < r[3]: out.append([x0, x1, hole[3], r[3]])
+	return out

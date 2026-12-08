@@ -33,6 +33,7 @@ const L_END_TAKE := "تمام، قوله إننا استلمنا الخبر. ش�
 var m: Node3D                    # main
 var state := "idle"              # idle, carrying, delivered, failed
 var deadline := 0.0              # DayNight.hour value the job runs out at
+const SPEECH := preload("res://world/speech.gd")
 var keepers := {}                # kind -> {node, bubble, cd}
 var hud: Label
 
@@ -80,7 +81,8 @@ func on_enter(kind: String, it: Node3D) -> void:
 	ch.position = KEEPER_AT.get(kind, Vector3(dx - 1.55, 0.0, -hz + 2.35))
 	ch.rotation.y = 0.0                       # body front is local -Z: this faces the door
 	var lb := Label3D.new(); lb.name = "Say"
-	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Facing is set by hand when the line is shown, not by the billboard: see world/speech.gd for the measurement.
+	lb.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	lb.font = load(FONT); lb.font_size = 64; lb.pixel_size = 0.0012; lb.outline_size = 20
 	# Set the direction instead of leaving it to the text server's guess. For pure Arabic this changes nothing - the
 	# server already lays the line out right to left, checked against a flat on-screen reference of the same string at
@@ -115,6 +117,7 @@ func _wrap(t: String) -> String:
 func _say(kind: String, text: String) -> void:
 	if not keepers.has(kind): return
 	var lb: Label3D = keepers[kind]["bubble"]
+	if m != null and m.player != null: SPEECH.face(lb, m.player.global_position)
 	lb.text = _wrap(text)
 	lb.visible = true
 	keepers[kind]["cd"] = TALK_CD

@@ -21,6 +21,9 @@ const NIGHT_AMBIENT := Color(0.19, 0.13, 0.10)
 const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
 var hour := 9.0
+# How much sky is in the air: 1 in full day, 0 at night, taken from the cycle's own ambient key so a room and the street
+# outside always agree on what time it is. Interiors read this to decide whether they are lit by the day or by their lamps.
+var daylight := 1.0
 var hour_seconds := 60.0   # real seconds per game hour (24 min per day)
 var rows: Array = []
 var _last_lamp := -1.0
@@ -132,7 +135,11 @@ func apply() -> void:
 		_last_lamp = hour; main.far_field.set_lamp_hour(hour)
 	if main.night_lights != null: main.night_lights.set_hour(hour)
 	_sky_update()
-	if main.inside_kind != "": return   # interiors keep their own light and fog
+	var araw := lerpf(float(a[5]), float(b[5]), t)
+	daylight = clampf((araw - 0.50) / 0.50, 0.0, 1.0)   # the cycle's ambient key is 0.50 all night and 1.00 at noon
+	if main.inside_kind != "":   # interiors keep their own fog, but not their own hour
+		if main.has_method("apply_interior_light"): main.apply_interior_light()
+		return
 	var sun: DirectionalLight3D = main.sun; var env: Environment = main.env
 	var rot := Vector3()
 	for k in 3: rot[k] = rad_to_deg(lerp_angle(deg_to_rad(float(a[1][k])), deg_to_rad(float(b[1][k])), t))
@@ -141,7 +148,6 @@ func apply() -> void:
 	sun.light_color = _col(a[2], b[2], t)
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
 	env.ambient_light_color = _col(a[4], b[4], t)
-	var araw := lerpf(float(a[5]), float(b[5]), t)
 	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
 	var fc := _col(a[6], b[6], t)
 	var night_w := clampf((0.75 - araw) / 0.45, 0.0, 1.0)   # 0 by day, 1 at night: the ambient key is 0.5 at night
@@ -152,11 +158,11 @@ func apply() -> void:
 	# The fog colour is the sky's own horizon colour, not a separate keyframe: distance then desaturates into what is
 	# actually behind it instead of into a second, slightly different blue. In daylight that is the background colour
 	# itself; at night the warm horizon blend is already in it, so fog and sky stay one colour through the whole cycle.
-	env.fog_light_color = env.background_color
+	env.fog_light_color = Color(lerp(env.background_color.r, 0.93, 0.55), lerp(env.background_color.g, 0.95, 0.55), lerp(env.background_color.b, 0.97, 0.45))
 	# The dome's two bands: the horizon is the same colour the fog ends in, the zenith is that colour with the red
 	# pulled down and the blue kept, so the sky deepens with altitude without a second palette to keep in sync.
 	if grad_mat != null:
 		var horizon: Color = env.background_color
-		grad_mat.set_shader_parameter("horizon_color", Vector3(horizon.r, horizon.g, horizon.b))
-		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.52, horizon.g * 0.66, horizon.b * 0.92))
+		grad_mat.set_shader_parameter("horizon_color", Vector3(lerp(horizon.r, 0.93, 0.55), lerp(horizon.g, 0.95, 0.55), lerp(horizon.b, 0.97, 0.45)))
+		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.34, horizon.g * 0.36, horizon.b * 0.80))
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)

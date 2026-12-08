@@ -35,7 +35,7 @@ them in wall-clock. So the sweep at 1.0 samples exactly the phases the game show
 ones. The rate is not a variable in garment crossing.
 
 Where the 0.76 to 0.97 comes from, since the number is still worth knowing: the walk clip's authored speed is 1.477273 m/s
-(read from the asset's own metadata; the table in `character.gd` says 1.4 and the asset overrides it), residents walk at
+(read from the asset's own metadata, and the table in `character.gd` carries the same number), residents walk at
 1.12 to 1.44 m/s, and the ratio is clamped to 0.7 to 1.6. Inside that clamp the clamp never binds, and because the rate
 is the ratio itself, the feet travel at exactly the body's world speed. Hip translation lives inside the clip and is never
 scaled by code (`world/pedestrians.gd`), so the stride is the authored stride and the rate is what keeps it on the ground.
@@ -50,6 +50,11 @@ Measured by Hotaru on the final file: the trouser leg is in front of the apron p
 of the apron footprint at frame 29. The wrap's four centre columns are pinned to the hips at zero thigh weight, which is
 what keeps the overlap from opening, and it is also what lets the leg walk past the panel. The fix is Hotaru's and comes
 in her next batch with the hand UV fix. Do not use the apron as a showcase image until then.
+
+Overlap, corrected 2026-12-06 in her erratum: her minimum overlap is **65.4 mm**, not the 61.3 mm in the first note,
+which carried a stray 0.937 factor. Her centre-line depth order of 1.87 mm is read at the vertex nearest the centre
+only; a full-overlap check on the same panels reads -4.3 mm the other way. Both figures are hers, and the record copy
+of the corrected notes is `docs/hotaru/resident-bodies-v1/00-final_notes.md`.
 
 ## Constraint: do not repack a CLOTH atlas until the hand UVs are fixed
 

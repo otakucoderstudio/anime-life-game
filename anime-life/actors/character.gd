@@ -76,6 +76,35 @@ void light() {
 #   - an image with an alpha channel uses that alpha as shipped (every PNG Hotaru sends);
 #   - an image without one rebuilds alpha from luminance, because a JPEG card has no alpha and would otherwise draw
 #     as one filled polygon.
+# THE OUTLINE. The quality tiers have carried an "outline" flag since they were written - true on High and Ultra, and the
+# settings screen has been printing "Outline on" for it - with nothing behind it. This is the thing behind it: an inverted
+# hull, the classic toon outline, drawn as a second pass on the same material so it costs one extra draw per surface and
+# nothing else. The hull is the same mesh pushed out along its normals and drawn with front faces culled, so only the
+# silhouette shows. It is unshaded and does not cast shadows: an outline that changed with the sun would flicker.
+const OUTLINE_SHADER := """shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled;
+uniform float width = 0.030;
+uniform vec4 line_color : source_color = vec4(0.06, 0.06, 0.08, 1.0);
+void vertex() {
+	VERTEX += NORMAL * width;
+}
+void fragment() {
+	ALBEDO = line_color.rgb;
+}
+"""
+var _out_sh: Shader
+
+# Behind the flag the tiers already carry, so High and Ultra get the outline and Economy and Balanced do not - which is
+# exactly what the settings screen promises. Only opaque surfaces get a hull: an alpha card (hair, lashes) has no closed
+# silhouette to push out, and a hull on one shows as a black smear rather than a line.
+func _apply_outline(m: Material) -> void:
+	if m == null: return
+	if not bool(Quality.cfg().get("outline", false)): return
+	if _out_sh == null: _out_sh = Shader.new(); _out_sh.code = OUTLINE_SHADER
+	var om := ShaderMaterial.new(); om.shader = _out_sh
+	om.set_shader_parameter("width", 0.030)
+	m.next_pass = om
+
 const CARD_SHADER := """shader_type spatial;
 render_mode diffuse_toon, specular_toon, cull_disabled, depth_prepass_alpha;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -167,6 +196,7 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 			sm.set_shader_parameter("has_tex", has_tex)
 			sm.set_shader_parameter("use_vcol", mat.vertex_color_use_as_albedo)
 			sm.set_shader_parameter("albedo_color", mat.albedo_color)
+			_apply_outline(sm)
 			m.set_surface_override_material(i, sm)
 	_play("idle")
 	return true
@@ -190,7 +220,7 @@ func stop_dance() -> void:
 
 # Authored ground speed of each locomotion clip in m/s, with that clip's own playback-rate clamp.
 # Playback rate is derived as speed / authored instead of tuned by eye against a divisor, so a clip
-# cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.4 covers 0.98-2.24 m/s, run 0.45-1.6
+# cannot slide: the rate follows the speed. Walk 0.7-1.6 on 1.477273 covers 1.03-2.36 m/s, run 0.45-1.6
 # on 5.0 covers 2.25-8.0 m/s.
 # HOW THE AUTHORED SPEED IS OBTAINED. The standard is the PLANTED FOOT: during ground contact the foot is fixed
 # in world space, so the body travels exactly the foot's backward travel through the body over that window, and
@@ -205,15 +235,22 @@ func stop_dance() -> void:
 # THE TABLE STATES WHAT THE ASSETS IN THE GAME CURRENTLY ARE, NOT WHAT THE ART SHOULD BE. The street
 # bodies (player_male_v5, player_male_v3, player_hero_v3_dance, player_female_v2) carry a 1.25 s walk
 # whose geometric authored speed is 1.363 m/s raw and about 1.46 after the 7% ankle-separation bias
-# correction calibrated on Hotaru's own clip, so 1.40 is the fallback. Their pedestrians move at
-# 1.06-1.44 m/s, which lands at 0.757-1.029, inside the clamp with no floor contact. Anything declaring
+# correction calibrated on Hotaru's own clip. The fallback below carries the residents' number,
+# 1.477273, because all five declare it in their extras and a body that declares nothing should not be
+# warned on every load for disagreeing with a table that is the stale side; the street bodies sit 1.2%
+# under it and keep their own per-file rows. Their pedestrians move at 1.06-1.44 m/s, which lands at
+# 0.717-0.975, inside the clamp with no floor contact. Anything declaring
 # design_speed in its animation extras overrides it, which is how the re-keyed characters (Hanae v2b,
 # Ren v3b, Daiki b) get 1.477 without the table lying about everything else. The run clip takes over at 2.25; only acceleration crosses the band below it.
 # SOURCE OF TRUTH IS THE ASSET: if the loaded model carries authored speeds in its glTF extras
 # ("clip_speeds": {"walk": 1.477, "run": 5.0}) those win, and a disagreement with this table of more
 # than 3% is logged loudly at load. This table is the fallback and the cross-check, not a second truth.
 const CLIP_AUTHORED := {
-	"walk": {"speed": 1.4, "rate_min": 0.7, "rate_max": 1.6},
+	"walk": {"speed": 1.477273, "rate_min": 0.7, "rate_max": 1.6},
+	# The run row is 5.0 because four of the five residents and four of the five street bodies declare 5.0 or
+	# close to it. ren_v7 declares 4.470, which is a real 10.6% disagreement and logs one informational line
+	# at every load. That line is expected: a per-file run override would be the only way to silence it, and
+	# 4.47 would be the wrong default for the four residents that declare 5.059. Leave it.
 	"run": {"speed": 5.0, "rate_min": 0.45, "rate_max": 1.6},
 }
 # WITHDRAWN 2026-12-05, and the record needs to say why. This table briefly carried per-model run speeds

@@ -46,6 +46,11 @@ var _h := Vector2.ZERO     # intended horizontal velocity; move_and_slide zeroes
 var _cam_y := 0.0
 var _jumping := false
 var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so curbs do not pop the view
+var _lifts := 0            # step-ups taken since the last teleport (tests read this)
+const STEP_MAX_OUT := 0.5 * K   # outdoor lift ceiling: the pavement kerb is 0.37 m and the mall floor slab 0.40 m
+const LEVEL_MAX := 0.1745    # 10 deg: above this the floor is a slope, and move_and_slide climbs it without a lift
+var step_max := 0.22            # indoor lift ceiling, world metres: just above the 0.208 m stair riser and below a bed
+const STEP_PROBE := [0.04, 0.06, 0.08, 0.10, 0.12, 0.15, 0.18, 0.21, 0.24, 0.28, 0.32, 0.36, 0.40, 0.44]
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
 var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s older, so it is not the ledge the player was sliding off
@@ -103,7 +108,7 @@ func _ready():
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3 * K; cap.height = 1.7 * K
 	cs.shape = cap; cs.position.y = 0.85 * K; add_child(cs); _cs = cs
 	platform_floor_layers = 0; platform_wall_layers = 0  # no moving platforms in this world; stops a stale-platform offset after teleports
-	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 6
+	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 8; safe_margin = 0.008
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
 # Switch views. Creates the body the first time it is needed, and refuses (staying in first person) if the body
@@ -136,7 +141,7 @@ func _tp_active() -> bool:
 
 func teleport(p: Vector3) -> void:
 	if sitting: _stand_pos = p   # a jump while seated (map teleport): stand up here, not back where the seat was
-	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0
+	global_position = p; velocity = Vector3.ZERO; _h = Vector2.ZERO; skip_frames = 2; _step_off = 0.0; _cam_y = p.y; _safe = p; _safe_old = p; _safe_t = 0.0; _lifts = 0
 # Carried by the vehicle the player rides in (the train adds its own motion every frame). The body is moved
 # without clearing the walk state: teleport() zeroes the input and skips two physics steps, which froze the
 # player in the train doorway when the ride carry called it each frame.
@@ -225,17 +230,28 @@ func _physics_process(dt: float) -> void:
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * dt, -FALL_MAX)
 	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45 * K
-	# step-up so the player can climb curbs and seams without stopping. Lift by the smallest height that clears the obstacle (not a fixed 0.4 m),
-	# so a 5 cm seam moves the player 5 cm and the camera eases the same amount; a fixed lift made him pop up and drop back (a hop / shake).
+	# STEP-UP so the player can climb curbs and seams without stopping. Lift by the smallest height that clears the obstacle
+	# (not a fixed height), so a 5 cm seam moves the player 5 cm and the camera eases the same amount; a fixed lift made him
+	# pop up and drop back (a hop / shake).
+	# TWO CAPS, because the world needs both. Outdoors the pavement kerb is 0.37 m and the mall floor slab 0.40 m, so the lift
+	# has to reach past them or the player is stuck at road level. Indoors the tallest thing he must climb is a 0.208 m stair
+	# riser, and anything taller is a bed, a counter or a crate that should stay out of reach. The cap alone is not enough:
+	# the lift is also refused unless the surface it would put him on is walkable floor.
 	var hmove := Vector3(velocity.x, 0, velocity.z) * dt
-	if on_floor and not riding and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
+	# A STEP-UP ONLY APPLIES ON LEVEL GROUND. On a slope move_and_slide already climbs; a lift there is the controller
+	# walking the ramp one lift per frame, and at the crest of a ramp the ankle-height probe flies over the surface and
+	# reads it as a step, which is how a 35.30 deg stair got three lifts in its last 0.42 m. Standing on a slope, no lift.
+	var level := on_floor and (get_floor_normal() as Vector3).angle_to(Vector3.UP) < LEVEL_MAX
+	if level and not riding and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
 		var lift := 0.0
+		var cap: float = step_max if indoor else STEP_MAX_OUT
 		# probe a capsule radius ahead, not one frame of travel: the rounded bottom slips past a ledge edge over 7 cm and then slides back off it (stuck at 0.4 m curbs)
 		var hprobe := hmove.normalized() * maxf(hmove.length(), 0.3 * K)
-		for hh in [0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]:
-			if not test_move(global_transform.translated(Vector3(0, hh * K + 0.03, 0)), hprobe): lift = hh * K + 0.03; break  # +3 cm so the body clears the edge, not skims it
-		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)):
-			global_position.y += lift
+		for hh in STEP_PROBE:
+			if hh > cap: break
+			if not test_move(global_transform.translated(Vector3(0, hh + 0.03, 0)), hprobe): lift = hh + 0.03; break  # +3 cm so the body clears the edge, not skims it
+		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)) and _floor_ahead(lift, hprobe * 1.05) and _is_step(hprobe):
+			global_position.y += lift; _lifts += 1
 	_block_by_people()
 	move_and_slide()
 	_bump_props()
@@ -255,6 +271,29 @@ func _physics_process(dt: float) -> void:
 	else:
 		cam.global_position = Vector3(global_position.x, _cam_y + EYE, global_position.z)
 		cam.global_rotation = Vector3(pitch, yaw, 0)
+
+# Is the surface a step-up would put the player on a walkable floor? A ray from just above the landing point, straight down:
+# it has to hit something, and that surface's normal has to be inside the player's own floor angle. A wall top, a prop's lid
+# or a sloped roof is not a floor, so the lift is refused and he stops against it like any other wall.
+# A step, not a slope. A ray straight ahead at ankle height: if what is in the way has a normal inside floor_max_angle the
+# player is facing a walkable slope, and move_and_slide climbs that on its own. Lifting there makes the controller ladder up
+# any ramp one lift per frame - measured at 71 lifts in half a second on a 35.30 degree stair, which launches the player off
+# the top. Only a face steeper than the floor angle is a step worth lifting onto.
+func _is_step(hprobe: Vector3) -> bool:
+	var p := global_position + Vector3(0, 0.10, 0)
+	var q := PhysicsRayQueryParameters3D.create(p, p + hprobe * 1.05)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty(): return true
+	return (hit.normal as Vector3).angle_to(Vector3.UP) > floor_max_angle
+
+func _floor_ahead(lift: float, hprobe: Vector3) -> bool:
+	var p := global_position + Vector3(0, lift + 0.06, 0) + hprobe
+	var q := PhysicsRayQueryParameters3D.create(p, p + Vector3(0, -0.30, 0))
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty(): return false
+	return (hit.normal as Vector3).angle_to(Vector3.UP) <= floor_max_angle
 
 # The body follows travel, not the look direction: a character that strafes sideways down a street looks like a
 # mannequin on a trolley. The clip is played at the part of the travel that lies along the body's own forward, so the
