@@ -20,7 +20,31 @@ uniform vec3 key_dir = vec3(0.30, 0.90, 0.32);
 // are real: a number chosen against grey is not a decision, it is a placeholder, and it will be wrong the moment
 // the albedo stops being grey. The shape of the key through the well opening is a separate question and is not
 // settled by these values.
-uniform float key_energy = 1.00;
+uniform float key_energy = 3.20;
+// THE KEY COMES THROUGH THE WELL OPENING, not from nowhere. Until now the key term was a plain n dot l with no
+// occluder, which is why the room read as a flat box: every surface got the same directional light whether or not it
+// could see the sky. The well is a real hole in the level-1 floor at x 0.95..2.75, z -1.20..1.80 (the spec's
+// level_openings row, y 3.38), so the key is masked by it: a fragment is lit only if the ray back toward the sun
+// passes through that rectangle. Everything outside the parallelogram the well throws is fill only, which is what
+// gives the room a bright patch and a shadowed rest instead of an even wash. The mask is geometric and exact for the
+// opening; it does not yet occlude against the stair, so the stair's own shadow on the floor is not in this pass.
+uniform vec3 sun_dir = vec3(0.34, 0.78, 0.52);
+uniform vec2 well_x = vec2(0.95, 2.75);
+uniform vec2 well_z = vec2(-1.20, 1.80);
+uniform float well_y = 3.38;
+uniform float well_soft = 0.12;
+varying vec3 v_local;
+
+float well_mask(vec3 p) {
+	vec3 L = normalize(sun_dir);
+	if (L.y <= 0.001) return 1.0;
+	float s = (well_y - p.y) / L.y;
+	if (s <= 0.0) return 1.0;
+	vec3 q = p + L * s;
+	float mx = smoothstep(well_x.x - well_soft, well_x.x + well_soft, q.x) * (1.0 - smoothstep(well_x.y - well_soft, well_x.y + well_soft, q.x));
+	float mz = smoothstep(well_z.x - well_soft, well_z.x + well_soft, q.z) * (1.0 - smoothstep(well_z.y - well_soft, well_z.y + well_soft, q.z));
+	return mx * mz;
+}
 uniform vec4 sky_color : source_color = vec4(0.882, 0.913, 0.860, 1.0);
 uniform vec4 ground_color : source_color = vec4(0.558, 0.505, 0.420, 1.0);
 uniform float fill = 1.30;
@@ -28,12 +52,16 @@ uniform float ao_floor = 0.40;
 uniform float ao_fill_min = 0.55;
 uniform float ao_force = -1.0;
 
+void vertex() {
+	v_local = VERTEX;
+}
+
 void fragment() {
 	vec3 albedo = COLOR.rgb * 0.8;
 	float ao = ao_force < 0.0 ? clamp(COLOR.a, ao_floor, 1.0) : ao_force;
 	float ndl = max(dot(normalize(NORMAL), normalize(key_dir)), 0.0);
 	float h = clamp(NORMAL.y * 0.5 + 0.5, 0.0, 1.0);
-	vec3 key = key_color.rgb * key_energy * ndl;
+	vec3 key = key_color.rgb * key_energy * ndl * well_mask(v_local);
 	// AO can only take the fill down to ao_fill_min, so a large flat surface keeps most of it
 	float ao_fill = mix(ao_fill_min, 1.0, ao);
 	vec3 amb = mix(ground_color.rgb, sky_color.rgb, h) * fill * ao_fill;

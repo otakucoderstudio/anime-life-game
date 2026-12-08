@@ -1,5 +1,11 @@
 """Closure check: for every walk surface, is there a closed solid beneath it?
 
+OWNERSHIP AND CLOSURE ARE DIFFERENT QUESTIONS. An earlier version of this file counted a face only when the triangles
+on that plane belonged to the bound being censused, so a face lying on the same plane but owned by a neighbouring solid
+read as missing: walk2_t7 in H1 came back open when triangles 1122 and 1123, owned by the block behind it, close the
+whole back of the last tread. The question is whether the plane is closed, not who owns the face on it, so the census
+tests the plane against every triangle in the mesh and asks whether they cover the face rectangle.
+
 A walk row describes a surface. Nothing in the spec asserts that the solid under that surface is closed, and that is the
 gap the landing support box fell through: its top is named by walk1, its near wall at z -0.3 was never modelled, and no
 check we own looks at whether the block under a named surface has six faces.
@@ -58,18 +64,38 @@ def load_glb(path):
     return tris
 
 
-def faces(tris, lo, hi):
-    """Census the six planes of a bound: how many triangles lie on each and whether they face out of it."""
+def _in_tri(px, py, tri2):
+    (ax, ay), (bx, by), (cx, cy) = tri2
+    d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by)
+    d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy)
+    d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay)
+    neg = d1 < 0 or d2 < 0 or d3 < 0
+    pos = d1 > 0 or d2 > 0 or d3 > 0
+    return not (neg and pos)
+
+
+def faces(tris, lo, hi, alltris):
+    """Is each of the six planes closed? Any triangle in the mesh may close it, whatever solid owns it."""
     out = {}
     for axis in range(3):
+        o1, o2 = [a for a in range(3) if a != axis]
         for side, plane in (('lo', lo[axis]), ('hi', hi[axis])):
-            sel = []
-            for t in tris:
-                if all(abs(p[axis] - plane) < TOL for p in t['v']):
-                    sign = 1.0 if side == 'hi' else -1.0
-                    if t['n'][axis] * sign > 0.5:
-                        sel.append(t)
-            out['xyz'[axis] + ('min' if side == 'lo' else 'max')] = (len(sel), plane)
+            sign = 1.0 if side == 'hi' else -1.0
+            sel = [t for t in alltris
+                   if all(abs(p[axis] - plane) < TOL for p in t['v']) and t['n'][axis] * sign > 0.5]
+            covered = 0
+            total = 0
+            for i in range(1, 8):
+                for k in range(1, 8):
+                    px = lo[o1] + (hi[o1] - lo[o1]) * i / 8.0
+                    py = lo[o2] + (hi[o2] - lo[o2]) * k / 8.0
+                    total += 1
+                    for t in sel:
+                        tri2 = [(p[o1], p[o2]) for p in t['v']]
+                        if _in_tri(px, py, tri2):
+                            covered += 1
+                            break
+            out['xyz'[axis] + ('min' if side == 'lo' else 'max')] = (covered, total, plane)
     return out
 
 
@@ -99,8 +125,8 @@ def run(spec_path, mesh_path):
             continue
         lo = [min(t['bb'][0][i] for t in inside) for i in range(3)]
         hi = [max(t['bb'][1][i] for t in inside) for i in range(3)]
-        f = faces(inside, lo, hi)
-        missing = [k for k, (n, _) in f.items() if n == 0]
+        f = faces(inside, lo, hi, tris)
+        missing = [k for k, (cov, tot, _) in f.items() if cov < tot]
         levels = spec.get('levels_slab_top_y') or [0.0]
         below = [y for y in levels if y <= top[1] + TOL]
         level = max(below) if below else 0.0
