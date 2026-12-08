@@ -56,3 +56,24 @@ Measured on H1 v21, camera fixed, 132,105 sampled pixels: before the ceiling lif
 so the light was 26 percent hot in red and 7 percent in green. Correcting the three light colours by that ratio in linear
 light brought the median to 1.015/1.000/1.000, the clamped fraction to 5.9 percent, p10 to 0.278/0.341/0.346 and the room
 mean luma from 94.70 to 106.79 against a reference of 110.83.
+
+## Hashes: a filename suffix is never a content hash
+
+The hex suffix on a transferred file's name is a label from the side that transferred it. It is not the sha256 of the
+bytes. Every check hashes the file it actually opened and prints that hash; nothing reads a hash out of a filename, and
+a mismatch between the two is not a finding about anyone's files.
+
+## Closure: the solid under a named surface
+
+A walk row names a surface. Nothing asserts that the solid under it has six faces, which is how a landing whose top was
+named and whose near wall was never modelled passed every check we had. `tools/closure_check.py` closes that gap: for
+each tread, landing and arrival row it bounds the geometry under the row's footprint and censuses the six faces of that
+bound, counting a face only when triangles lie on the plane and their normals point out of it. Rows that come back open
+are listed with the plane and the size of the gap.
+
+H1 v21 (15fa1544), measured on the mesh: walk1, the landing at x 0.95..2.75 y 0.26..1.82 z -1.20..-0.30, is missing its
+near face at z -0.30 over the whole face. walk2_t7, the top tread of the upper flight, is missing its back face at
+z 1.80. walk0_t1 is missing its underside, which sits at the floor. walk3 is a four-triangle patch, not a block.
+
+H2 v10 (44dc35ee), the same rows: walk1 is missing only its underside, so the near face at z -0.30 is present there.
+The missing wall is a regression between H2 and H1, not a pattern across the houses.
