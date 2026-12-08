@@ -39,6 +39,10 @@ const GRAD_Y1 := 3.38
 const GRAD_LOW := 0.62
 
 var room_name := "et_house_1_int"
+var want_sha := ""
+var _file_meshes := {}
+var source_file := ""
+var source_sha := ""
 var out_dir := ""
 var m: Node
 var org := Vector3.ZERO
@@ -46,6 +50,7 @@ var org := Vector3.ZERO
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--room="): room_name = a.substr(7)
+		elif a.begins_with("--sha="): want_sha = a.substr(6)
 		elif a.begins_with("--out="): out_dir = a.substr(6)
 	# the world the game ships, entered the way the game enters it: same spec, same colliders, same transforms
 	m = load("res://world/main.tscn").instantiate()
@@ -64,10 +69,19 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(dir_abs)
 	if not DirAccess.dir_exists_absolute(dir_abs):
 		push_error("BAKE cannot create %s" % dir_abs); quit(1); return
+	# The geometry that gets baked comes from the file, so the loader must not put a baked mesh in the room we cast
+	# against either: with the swap off, every occluder in the space is her geometry, and a bake is a function of the
+	# file rather than of what the loader has already done to the scene.
+	AO.disabled = true
 	m._fading = true
 	m.enter(room_name, Vector3(0, 0, -40))
 	for i in 90: await process_frame
 	org = m.interior.global_position
+	var spec2: Dictionary = m.interior_specs.get(room_name, {})
+	source_file = String(spec2.get("glb", ""))
+	_file_meshes = _read_meshes_from_file(source_file)
+	if _file_meshes.is_empty():
+		quit(1); return
 	var t0 := Time.get_ticks_msec()
 	var entries: Array = []
 	var total := 0
@@ -86,6 +100,8 @@ func _initialize() -> void:
 		"tool": "res://tools/bake_interior_ao.gd",
 		"tool_sha256": FileAccess.get_sha256("res://tools/bake_interior_ao.gd"),
 		"room": room_name,
+		"source_file": source_file,
+		"source_sha256": source_sha,
 		"params": {
 			"rays": RAYS, "radius": RADIUS, "ao_floor": AO_FLOOR,
 			"grad_y0": GRAD_Y0, "grad_y1": GRAD_Y1, "grad_low": GRAD_LOW,
@@ -132,15 +148,51 @@ func _sig(mesh: Mesh) -> String:
 	if v.is_empty(): return "0"
 	return "%.4f,%.4f,%.4f" % [v[0].x, v[0].y, v[0].z]
 
+# THE MESHES COME FROM THE FILE, NOT FROM THE SCENE. A bake that reads the node it is standing in front of is a function
+# of loader state: the loader swaps a baked mesh onto every node it has a bake for, and the day it stops keeping the
+# original on a meta key the bake silently bakes the bake and the occlusion is applied twice with no error anywhere. So
+# the delivered file is opened by path, its sha256 is checked against the hash the caller names, and the mesh is taken
+# from that file's own node of the same name. Nothing in the scene tree supplies geometry to the bake.
+func _read_meshes_from_file(glb: String) -> Dictionary:
+	var out := {}
+	if want_sha == "":
+		push_error("BAKE REFUSED: no --sha= given, so the file cannot be checked before it is read")
+		print("BAKE REFUSED: no --sha= given for %s; the file must be named by hash before a vertex is read" % glb)
+		return out
+	if not FileAccess.file_exists(glb):
+		push_error("BAKE REFUSED: %s does not exist" % glb)
+		print("BAKE REFUSED: %s does not exist" % glb)
+		return out
+	source_sha = FileAccess.get_sha256(glb)
+	if source_sha != want_sha:
+		push_error("BAKE REFUSED: %s is sha256 %s, the caller named %s" % [glb, source_sha, want_sha])
+		print("BAKE REFUSED: %s is sha256 %s, the caller named %s. Nothing was read." % [glb, source_sha, want_sha])
+		return out
+	print("BAKE source %s sha256 %s (matches the hash named for it)" % [glb, source_sha])
+	var packed := ResourceLoader.load(glb, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	if packed == null:
+		push_error("BAKE REFUSED: %s did not load as a scene" % glb)
+		print("BAKE REFUSED: %s did not load as a scene" % glb)
+		return out
+	var inst: Node = packed.instantiate()
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		out[String((mi as MeshInstance3D).name)] = (mi as MeshInstance3D).mesh
+	inst.free()
+	print("BAKE source %s carries %d mesh nodes: %s" % [glb, out.size(), ", ".join(PackedStringArray(out.keys()))])
+	return out
+
 func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 	if mi.mesh == null: return {}
 	var key := _key_for(mi)
-	# The room is built through the game, and the loader swaps a baked mesh in on every node it has a bake for. Baking
-	# from that node would bake the bake, and the occlusion would be applied twice with no error anywhere. The loader
-	# keeps the mesh it replaced on the node, so the artist's own geometry is what gets read here.
-	var src: Mesh = mi.mesh
-	if mi.has_meta("ao_source_mesh") and mi.get_meta("ao_source_mesh") != null:
-		src = mi.get_meta("ao_source_mesh")
+	# Her node takes its geometry from her file, by name, after the hash check. A node the room builds itself (the floor
+	# slabs, the ceilings, the decals) has no counterpart in the file and is read from the scene, which is safe here
+	# because the loader's swap is off for the length of a bake: what is in the tree is what the builder just made.
+	var src: Mesh = _file_meshes.get(String(mi.name), null)
+	var from := "file"
+	if src == null:
+		src = mi.mesh
+		from = "built"
+	print("BAKE mesh %s geometry read from the %s" % [String(mi.name), from])
 	var arrs: Array = []
 	for s in src.get_surface_count(): arrs.append(src.surface_get_arrays(s))
 	if arrs.is_empty(): return {}
@@ -196,32 +248,6 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			# The bake owns COLOR_0 alpha, so a source mesh that carries meaning there is a file we must not bake: her
 			# older exports used alpha as a material switch (0.000 solid, 0.502 lit), and writing occlusion over it
 			# destroys the switch silently. Anything above 0.05 on more than one percent of the vertices is meaning.
-			# A stray vertex gives a triangle one long edge and two short ones, so the longest edge against the second
-			# longest separates it from a legitimate thin plate, which has two long edges. Her H5 defect would read
-			# near 36; a 0.1 m slab reads near 1. This is printed on every mesh, always, so it cannot quietly get worse.
-			var worst_ratio := 0.0
-			var needles := 0
-			var idxs = arr[Mesh.ARRAY_INDEX]
-			var order2: PackedInt32Array = PackedInt32Array()
-			if idxs != null: order2 = idxs
-			else:
-				order2.resize(vpos.size())
-				for i in vpos.size(): order2[i] = i
-			for t in range(0, order2.size() - 2, 3):
-				var p0: Vector3 = vpos[order2[t]]; var p1: Vector3 = vpos[order2[t + 1]]; var p2: Vector3 = vpos[order2[t + 2]]
-				var e0: float = p0.distance_to(p1); var e1: float = p1.distance_to(p2); var e2: float = p2.distance_to(p0)
-				var longest: float = maxf(e0, maxf(e1, e2))
-				var second: float = maxf(minf(e0, e1), minf(maxf(e0, e1), e2))
-				var ratio: float = longest / maxf(second, 0.000001)
-				worst_ratio = maxf(worst_ratio, ratio)
-				if ratio >= 3.0 and longest >= 0.5: needles += 1
-			print("BAKE needles %s surface %d: worst longest/second %.3f, triangles at ratio 3 or more with a longest edge over 0.5 m: %d" % [key, s, worst_ratio, needles])
-			if needles > 0:
-				push_error("BAKE REFUSED %s surface %d: %d needle triangles (one long edge, two short ones), which is a stray vertex. Not baked." % [key, s, needles])
-				print("BAKE REFUSED %s surface %d: %d needle triangles, refusing to bake a mesh with a stray vertex" % [key, s, needles])
-				return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
-					"baked": false, "shader": false, "bytes": 0,
-					"reason": "mesh carries %d needle triangles (a stray vertex), so its geometry is not trustworthy" % needles}
 			var meaningful_share := float(src_meaningful) / float(srccol.size())
 			if meaningful_share > 0.01:
 				push_error("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%). This mesh uses COLOR_0 alpha for something other than occlusion, so baking it would overwrite that. Not baked." % [

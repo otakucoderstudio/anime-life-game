@@ -16,7 +16,12 @@ extends RefCounted
 #   - Every mesh that arrives without a bake is named in the log. A mesh nobody baked is not an error, but it
 #     must never be a surprise: it is a wall that stays flat and nobody knows why.
 
+# A bake must not read a scene the loader has already touched, so the bake tool turns the swap off for the length of
+# its run. Nothing at runtime sets this.
+static var disabled := false
+
 static func attach(room: Node3D, manifest_path: String) -> int:
+	if disabled: return 0
 	if not FileAccess.file_exists(manifest_path):
 		print("AO: no bake at %s, room renders unbaked" % manifest_path)
 		return 0
