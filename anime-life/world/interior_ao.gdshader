@@ -33,14 +33,14 @@ uniform vec2 well_x = vec2(0.95, 2.75);
 uniform vec2 well_z = vec2(-1.20, 1.80);
 uniform float well_y = 3.38;
 uniform float well_soft = 0.12;
-// THE STAIR CASTS A SHADOW. The well mask alone lets the key run under the stair, because it knows the opening and not
-// the geometry between the opening and the floor. These three boxes are the stair's own volumes, taken from the spec's
-// walk rows and not from the mesh: the lower flight is walk0's treads 1..7, x 0.95..1.85, z -0.30..1.80, up to the last
-// tread top 1.625; the landing is walk1, x 0.95..2.75, y 0.26..1.82, z -1.20..-0.30; the upper flight is walk2's treads,
-// x 1.85..2.75, y 1.82..3.185, z -0.30..1.80. They are boxes and the stair is stepped, so the shadow edge is the box's
-// edge: a tread-accurate shadow needs one box per tread and is the next refinement, not this one.
-const vec3 OCC_MIN[3] = {vec3(0.95, 0.26, -0.30), vec3(0.95, 0.26, -1.20), vec3(1.85, 1.82, -0.30)};
-const vec3 OCC_MAX[3] = {vec3(1.85, 1.625, 1.80), vec3(2.75, 1.82, -0.30), vec3(2.75, 3.185, 1.80)};
+// THE STAIR CASTS A SHADOW, ONE BOX PER TREAD. The well mask alone lets the key run under the stair, because it knows
+// the opening and not the geometry between the opening and the floor. Fourteen tread blocks and the landing, each
+// measured on H1 v21 by tools/closure_check.py (the bound of the geometry under each walk row), so the shadow edge is
+// stepped the way the stair is stepped and not the edge of one block. A ray back toward the sun that meets any of them
+// before the well plane is shadowed. If the stair moves, these bounds move with it: they are the mesh's, not the spec's.
+const int OCC_N = 15;
+const vec3 OCC_MIN[15] = {vec3(0.95, 0.20, 1.50), vec3(0.95, 0.40, 1.20), vec3(0.95, 0.59, 0.90), vec3(0.95, 0.79, 0.60), vec3(0.95, 0.98, 0.30), vec3(0.95, 1.17, 0.00), vec3(0.95, 1.37, -0.30), vec3(1.85, 1.76, -0.30), vec3(1.85, 1.96, 0.00), vec3(1.85, 2.15, 0.30), vec3(1.85, 2.35, 0.60), vec3(1.85, 2.54, 0.90), vec3(1.85, 2.73, 1.20), vec3(1.85, 2.93, 1.50), vec3(0.95, 0.26, -1.20)};
+const vec3 OCC_MAX[15] = {vec3(1.85, 0.46, 1.80), vec3(1.85, 0.65, 1.50), vec3(1.85, 0.85, 1.20), vec3(1.85, 1.04, 0.90), vec3(1.85, 1.24, 0.60), vec3(1.85, 1.43, 0.30), vec3(1.85, 1.62, 0.00), vec3(2.75, 2.02, 0.00), vec3(2.75, 2.21, 0.30), vec3(2.75, 2.40, 0.60), vec3(2.75, 2.60, 0.90), vec3(2.75, 2.80, 1.20), vec3(2.75, 2.99, 1.50), vec3(2.75, 3.18, 1.80), vec3(2.75, 1.82, -0.30)};
 varying vec3 v_local;
 
 bool hits_box(vec3 o, vec3 d, vec3 bmin, vec3 bmax, float tmax) {
@@ -59,7 +59,7 @@ float well_mask(vec3 p) {
 	if (L.y <= 0.001) return 1.0;
 	float s = (well_y - p.y) / L.y;
 	if (s <= 0.0) return 1.0;
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < OCC_N; i++) {
 		if (hits_box(p, L, OCC_MIN[i], OCC_MAX[i], s)) return 0.0;
 	}
 	vec3 q = p + L * s;
