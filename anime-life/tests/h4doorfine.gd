@@ -36,6 +36,15 @@ func _initialize() -> void:
 					if not by_depth.has(dk): by_depth[dk] = []
 					(by_depth[dk] as Array).append(t2)
 	print("FINE front wall band: %d triangles" % tris.size())
+	# the door's bottom edge, walked down from the middle of the opening
+	var yb := 1.0000
+	var low_open := 1.0
+	while yb > 0.0:
+		if _cov(0.0, yb):
+			break
+		low_open = yb
+		yb = snappedf(yb - 0.001, 0.0001)
+	print("FINE door bottom: last open y %.3f, first solid below it %.3f" % [low_open, yb])
 	# per plane, because a width measured across the whole thickness is the narrowest face in it, not any one face
 	var dks := by_depth.keys(); dks.sort()
 	for dk in dks:

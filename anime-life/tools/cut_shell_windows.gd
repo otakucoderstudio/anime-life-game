@@ -13,6 +13,10 @@ extends SceneTree
 #     --rendering-driver opengl3 --resolution 1280x720 -s tools/cut_shell_windows.gd -- --house=et_house_4_green_bungalow
 const H4_WINDOWS := [
 	{"axis": "z", "band": [-2.5600, -2.2500], "u": [-2.7479, -1.4945], "v": [1.3000, 2.5000], "name": "front"},
+	# the door: the shell's opening is a trapezoid, 1016 mm at y 0.27 narrowing to 980 mm at y 2.19, bottom edge
+	# y 0.2400 and head 2.2000. The current opening is entirely inside this rectangle, so subtracting the rectangle
+	# makes the jambs vertical at +-0.5100 and removes only the slivers: 2 mm per jamb at the sill, 20 mm at the head.
+	{"axis": "z", "band": [-2.5600, -2.2500], "u": [-0.5100, 0.5100], "v": [0.2400, 2.2000], "name": "door"},
 	{"axis": "x", "band": [2.9000, 3.1800], "u": [1.1114, 2.2864], "v": [1.3000, 2.5000], "name": "east a"},
 	{"axis": "x", "band": [2.9000, 3.1800], "u": [-1.2387, -0.0636], "v": [1.3000, 2.5000], "name": "east b"},
 	{"axis": "x", "band": [-3.1800, -2.9000], "u": [1.1114, 2.2864], "v": [1.3000, 2.5000], "name": "west a"},
@@ -149,8 +153,8 @@ func _initialize() -> void:
 			total += (ii as PackedInt32Array).size() / 3 if ii != null else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 	var lk := layers.keys(); lk.sort()
 	for k in lk: print("CUT layer %s : %d faces cut" % [k, layers[k]])
-	print("CUT %s: area before %.4f, after %.4f, removed %.4f, sum of the five openings %.4f, balance %s" % [
-		house, area_before, area_after, area_before - area_after, expected,
+	print("CUT %s: area before %.4f, after %.4f, removed %.4f, sum of the %d openings %.4f, balance %s" % [
+		house, area_before, area_after, area_before - area_after, cuts.size(), expected,
 		"the openings and nothing else" if absf((area_before - area_after) - expected) < 0.005 else "MISMATCH %.4f" % ((area_before - area_after) - expected)])
 	print("CUT %s: %d triangles in the cut mesh (source had %d)" % [house, total, _src_tris(inst)])
 	if total == 0:
