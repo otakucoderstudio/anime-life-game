@@ -36,6 +36,21 @@ func _initialize() -> void:
 					if not by_depth.has(dk): by_depth[dk] = []
 					(by_depth[dk] as Array).append(t2)
 	print("FINE front wall band: %d triangles" % tris.size())
+	# The walk reports a jamb about one cell narrow, because a cell straddling the edge counts as wall. Rather than
+	# argue about the size of that bias, measure it: a synthetic jamb of known width and lean, through the same walk.
+	var jamb: Array = []
+	# a wall with a trapezoid opening, 1.0200 wide at y 0.2000 narrowing by 0.0186 per metre, as her triangles 16/17/24/25
+	var y0 := 0.2000; var y1 := 3.2000
+	var xa0 := 0.5100; var xa1 := 0.4821
+	jamb.append([Vector2(1.4000, y0), Vector2(xa0, y0), Vector2(xa1, y1)])
+	jamb.append([Vector2(1.4000, y0), Vector2(xa1, y1), Vector2(1.4000, y1)])
+	jamb.append([Vector2(-1.4000, y0), Vector2(-xa0, y0), Vector2(-xa1, y1)])
+	jamb.append([Vector2(-1.4000, y0), Vector2(-xa1, y1), Vector2(-1.4000, y1)])
+	for probe in [[0.5000, 0.4000], [2.0000, 1.0000], [2.1000, 1.1000], [3.0000, 1.9000]]:
+		var yy: float = probe[0]
+		var truth: float = 2.0 * (xa0 + (xa1 - xa0) * (yy - y0) / (y1 - y0))
+		print("FINE bias at y %.2f: walk says %.4f, the triangles say %.4f, bias %.4f (%.2f mm per jamb)" % [
+			yy, _width(jamb, yy), truth, truth - _width(jamb, yy), (truth - _width(jamb, yy)) * 500.0])
 	# the door's bottom edge, walked down from the middle of the opening
 	var yb := 1.0000
 	var low_open := 1.0
