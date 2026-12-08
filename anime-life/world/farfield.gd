@@ -377,6 +377,10 @@ func _house(chunks: Dictionary, l: Array) -> void:
 # EAST TOWN INTERIORS (Hotaru). Her collider files are the authority and are read at runtime, not copied into code: boxes
 # for walls and furniture, levels_slab_top_y for the floors, walk_surfaces for the stairs. The room builder takes them in
 # raw mode, where nothing procedural is added.
+# A shell whose openings we had to cut ourselves ships as a derived variant beside her file, so a re-delivery from her
+# cannot silently restore the windows and the diff is one line. Only the interior takes it: the far field keeps her own
+# glb, where an opening with no glazing would read as a hole from the street.
+const ET_SHELL_VARIANT := {3: "et_house_4_green_bungalow_cut"}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"
@@ -422,7 +426,7 @@ func _et_interior(kit: int) -> void:
 	# exactly what house 1 looked like. The shell is named here so the builder cannot be handed half a room.
 	_et_specs[k] = {"kind": k, "raw": true,
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
-		"shell_glb": "res://assets/models/easttown/%s.glb" % ET_HOUSES[kit],
+		"shell_glb": "res://assets/models/easttown/%s.glb" % String(ET_SHELL_VARIANT.get(kit, ET_HOUSES[kit])),
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
 		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
