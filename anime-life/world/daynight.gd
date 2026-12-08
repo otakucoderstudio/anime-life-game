@@ -158,11 +158,11 @@ func apply() -> void:
 	# The fog colour is the sky's own horizon colour, not a separate keyframe: distance then desaturates into what is
 	# actually behind it instead of into a second, slightly different blue. In daylight that is the background colour
 	# itself; at night the warm horizon blend is already in it, so fog and sky stay one colour through the whole cycle.
-	env.fog_light_color = env.background_color
+	env.fog_light_color = Color(lerp(env.background_color.r, 0.93, 0.55), lerp(env.background_color.g, 0.95, 0.55), lerp(env.background_color.b, 0.97, 0.45))
 	# The dome's two bands: the horizon is the same colour the fog ends in, the zenith is that colour with the red
 	# pulled down and the blue kept, so the sky deepens with altitude without a second palette to keep in sync.
 	if grad_mat != null:
 		var horizon: Color = env.background_color
-		grad_mat.set_shader_parameter("horizon_color", Vector3(horizon.r, horizon.g, horizon.b))
-		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.52, horizon.g * 0.66, horizon.b * 0.92))
+		grad_mat.set_shader_parameter("horizon_color", Vector3(lerp(horizon.r, 0.93, 0.55), lerp(horizon.g, 0.95, 0.55), lerp(horizon.b, 0.97, 0.45)))
+		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.34, horizon.g * 0.36, horizon.b * 0.80))
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)
