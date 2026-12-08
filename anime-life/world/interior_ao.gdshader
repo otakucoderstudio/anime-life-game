@@ -10,6 +10,11 @@ render_mode cull_disabled, specular_disabled, unshaded;
 
 uniform vec4 key_color : source_color = vec4(1.0, 0.96, 0.90, 1.0);
 uniform vec3 key_dir = vec3(0.30, 0.90, 0.32);
+// PROVISIONAL, ALL OF THEM. key_dir, key_energy, fill, sky_color and ground_color were picked by eye against flat
+// grey albedo, which is not what this room is going to look like. Do not tune them further until the materials
+// are real: a number chosen against grey is not a decision, it is a placeholder, and it will be wrong the moment
+// the albedo stops being grey. The shape of the key through the well opening is a separate question and is not
+// settled by these values.
 uniform float key_energy = 1.00;
 uniform vec4 sky_color : source_color = vec4(0.98, 0.94, 0.86, 1.0);
 uniform vec4 ground_color : source_color = vec4(0.62, 0.52, 0.42, 1.0);
