@@ -20,3 +20,13 @@ So the two are recorded and reported apart:
 
 Every file she sends is archived in `docs/hotaru/file-ledger.md` with its hash the day it arrives, superseded files
 included. A superseded file is the only positive control we get for a check meant to catch what was wrong with it.
+
+## A bake that changes nothing is a failure, not a pass
+
+On H1 v21 the first bake was written to `assets/models/easttown/et_house_1_int.ao` while the world reads
+`assets/models/easttown/interiors/et_house_1_int.ao`. The world said "AO STALE, neutral fill", neutral fill turned out to
+be a no-op, and the baked frame came out byte-identical to the unbaked one: 0 differing pixels of 921,600.
+
+Zero difference is the alarm, not the result. Every bake acceptance reads the frame difference against the unbaked frame
+first, and a difference of zero fails the bake before anything else is looked at. The same applies to any change whose
+whole point is that pixels move.
