@@ -58,17 +58,17 @@
     },
     {
       "baked": true,
-      "bytes": 72311,
-      "data_hash": "38d9dcce68eb8374542dbad228763d43eb54229e73a7970e49b7d8d0e400ff36",
+      "bytes": 46199,
+      "data_hash": "5f8fed5903d14d211d58b8de1c8f3b2baa1481b8da936a33322262017e1b63d8",
       "file": "et_house_4_green_bungalow_v2.ao.res",
-      "flagged": 36,
+      "flagged": 24,
       "key": "et_house_4_green_bungalow_v2",
       "name": "et_house_4_green_bungalow_v2",
-      "pos_hash": "fa62223551e8cb49db5a7e1ac947850dd5e9a46d5a6b932accfb85c856b44b86",
+      "pos_hash": "977f3772fc4def8047722abb12078809c70e224ebc5c3c31c81a6a28c7eddde1",
       "reason": "no texture: composed shader",
       "shader": true,
       "surfaces": 1,
-      "verts": 2658
+      "verts": 1570
     },
     {
       "baked": true,
@@ -85,7 +85,7 @@
       "verts": 1572
     }
   ],
-  "output_hash": "7c20bbe833f0afd3c7526e01c47de6eacd6dcb0031fefe9d5887edfbc1fd63eb",
+  "output_hash": "514d0d79afdfaca201e57aec13ed9da10bc3cce25df07d3225cc13325c03b91b",
   "params": {
     "ao_floor": 0.4,
     "grad_low": 0.62,

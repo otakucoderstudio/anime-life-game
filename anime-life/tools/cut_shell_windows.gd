@@ -117,6 +117,28 @@ func _initialize() -> void:
 					_add(verts, norms, cols, out_idx, t3[0], t3[1], t3[2], na, ca)
 					added += 1
 			if verts.is_empty(): continue
+			# WELD. Every triangle was carrying its own three records, so an 886-triangle shell shipped 2658 of them and
+			# anything that counts records saw a mesh three times the size of the geometry in it. Records merge only when
+			# position, normal and colour all match to the exported precision, so a hard edge keeps its own normal and
+			# nothing is averaged: no vertex moves and no face changes shape.
+			var weld_before := verts.size()
+			var wv := PackedVector3Array(); var wn := PackedVector3Array(); var wc := PackedColorArray()
+			var wmap := {}
+			var widx := PackedInt32Array(); widx.resize(out_idx.size())
+			for k in out_idx.size():
+				var i := out_idx[k]
+				var wp := verts[i]; var wnn := norms[i]; var wcc := cols[i]
+				var key := "%d,%d,%d|%d,%d,%d|%d,%d,%d" % [
+					roundi(wp.x * 100000.0), roundi(wp.y * 100000.0), roundi(wp.z * 100000.0),
+					roundi(wnn.x * 1000.0), roundi(wnn.y * 1000.0), roundi(wnn.z * 1000.0),
+					roundi(wcc.r * 1000.0), roundi(wcc.g * 1000.0), roundi(wcc.b * 1000.0)]
+				var at: int = wmap.get(key, -1)
+				if at < 0:
+					at = wv.size(); wmap[key] = at
+					wv.append(wp); wn.append(wnn); wc.append(wcc)
+				widx[k] = at
+			verts = wv; norms = wn; cols = wc; out_idx = widx
+			print("CUT weld surface %d: %d records before, %d after, %d triangles" % [s, weld_before, verts.size(), out_idx.size() / 3])
 			var newarr := []; newarr.resize(Mesh.ARRAY_MAX)
 			newarr[Mesh.ARRAY_VERTEX] = verts
 			newarr[Mesh.ARRAY_NORMAL] = norms
