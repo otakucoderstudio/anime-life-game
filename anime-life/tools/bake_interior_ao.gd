@@ -135,7 +135,12 @@ func _sig(mesh: Mesh) -> String:
 func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 	if mi.mesh == null: return {}
 	var key := _key_for(mi)
+	# The room is built through the game, and the loader swaps a baked mesh in on every node it has a bake for. Baking
+	# from that node would bake the bake, and the occlusion would be applied twice with no error anywhere. The loader
+	# keeps the mesh it replaced on the node, so the artist's own geometry is what gets read here.
 	var src: Mesh = mi.mesh
+	if mi.has_meta("ao_source_mesh") and mi.get_meta("ao_source_mesh") != null:
+		src = mi.get_meta("ao_source_mesh")
 	var arrs: Array = []
 	for s in src.get_surface_count(): arrs.append(src.surface_get_arrays(s))
 	if arrs.is_empty(): return {}
@@ -180,12 +185,26 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		var base := Color(1, 1, 1, 1)
 		if mat is StandardMaterial3D: base = (mat as StandardMaterial3D).albedo_color
 		var src_below := 0
+		var src_meaningful := 0
 		for c in srccol:
 			if (c as Color).a < 0.05: src_below += 1
+			else: src_meaningful += 1
 		if srccol.size() > 0:
 			print("BAKE source %s surface %d: %d of %d vertices at alpha below 0.05 (%.1f%%), %d lit at alpha above 0.3" % [
 				key, s, src_below, srccol.size(), 100.0 * float(src_below) / float(srccol.size()),
 				_count_lit(srccol)])
+			# The bake owns COLOR_0 alpha, so a source mesh that carries meaning there is a file we must not bake: her
+			# older exports used alpha as a material switch (0.000 solid, 0.502 lit), and writing occlusion over it
+			# destroys the switch silently. Anything above 0.05 on more than one percent of the vertices is meaning.
+			var meaningful_share := float(src_meaningful) / float(srccol.size())
+			if meaningful_share > 0.01:
+				push_error("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%). This mesh uses COLOR_0 alpha for something other than occlusion, so baking it would overwrite that. Not baked." % [
+					key, s, src_meaningful, srccol.size(), meaningful_share * 100.0])
+				print("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%), refusing to overwrite it" % [
+					key, s, src_meaningful, srccol.size(), meaningful_share * 100.0])
+				return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
+					"baked": false, "shader": false, "bytes": 0,
+					"reason": "source carries meaningful alpha on %.1f%% of its vertices, which the bake would overwrite" % (meaningful_share * 100.0)}
 		var cols := PackedColorArray(); cols.resize(vpos.size())
 		for i in vpos.size():
 			var wp: Vector3 = gt * vpos[i]
