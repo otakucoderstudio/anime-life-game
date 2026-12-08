@@ -30,3 +30,11 @@ be a no-op, and the baked frame came out byte-identical to the unbaked one: 0 di
 Zero difference is the alarm, not the result. Every bake acceptance reads the frame difference against the unbaked frame
 first, and a difference of zero fails the bake before anything else is looked at. The same applies to any change whose
 whole point is that pixels move.
+
+## A mesh that takes baked occlusion must read it as occlusion
+
+A mesh whose material consumes vertex colour as albedo must not receive baked occlusion through that same channel, or
+the bake silently rewrites its colour. `world/interior.gd` builds Contacts (line 402), Junctions (442) and the floor
+grain (541) with `vertex_color_use_as_albedo = true`, and the bake writes AO into COLOR_0 on every mesh it bakes, so on
+a baked frame those overlays are painted with the occlusion value. The unbaked frame has no COLOR_0 and reads 1.0,
+which is why the defect only appears after a bake.
