@@ -196,6 +196,32 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			# The bake owns COLOR_0 alpha, so a source mesh that carries meaning there is a file we must not bake: her
 			# older exports used alpha as a material switch (0.000 solid, 0.502 lit), and writing occlusion over it
 			# destroys the switch silently. Anything above 0.05 on more than one percent of the vertices is meaning.
+			# A stray vertex gives a triangle one long edge and two short ones, so the longest edge against the second
+			# longest separates it from a legitimate thin plate, which has two long edges. Her H5 defect would read
+			# near 36; a 0.1 m slab reads near 1. This is printed on every mesh, always, so it cannot quietly get worse.
+			var worst_ratio := 0.0
+			var needles := 0
+			var idxs = arr[Mesh.ARRAY_INDEX]
+			var order2: PackedInt32Array = PackedInt32Array()
+			if idxs != null: order2 = idxs
+			else:
+				order2.resize(vpos.size())
+				for i in vpos.size(): order2[i] = i
+			for t in range(0, order2.size() - 2, 3):
+				var p0: Vector3 = vpos[order2[t]]; var p1: Vector3 = vpos[order2[t + 1]]; var p2: Vector3 = vpos[order2[t + 2]]
+				var e0: float = p0.distance_to(p1); var e1: float = p1.distance_to(p2); var e2: float = p2.distance_to(p0)
+				var longest: float = maxf(e0, maxf(e1, e2))
+				var second: float = maxf(minf(e0, e1), minf(maxf(e0, e1), e2))
+				var ratio: float = longest / maxf(second, 0.000001)
+				worst_ratio = maxf(worst_ratio, ratio)
+				if ratio >= 3.0 and longest >= 0.5: needles += 1
+			print("BAKE needles %s surface %d: worst longest/second %.3f, triangles at ratio 3 or more with a longest edge over 0.5 m: %d" % [key, s, worst_ratio, needles])
+			if needles > 0:
+				push_error("BAKE REFUSED %s surface %d: %d needle triangles (one long edge, two short ones), which is a stray vertex. Not baked." % [key, s, needles])
+				print("BAKE REFUSED %s surface %d: %d needle triangles, refusing to bake a mesh with a stray vertex" % [key, s, needles])
+				return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
+					"baked": false, "shader": false, "bytes": 0,
+					"reason": "mesh carries %d needle triangles (a stray vertex), so its geometry is not trustworthy" % needles}
 			var meaningful_share := float(src_meaningful) / float(srccol.size())
 			if meaningful_share > 0.01:
 				push_error("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%). This mesh uses COLOR_0 alpha for something other than occlusion, so baking it would overwrite that. Not baked." % [
