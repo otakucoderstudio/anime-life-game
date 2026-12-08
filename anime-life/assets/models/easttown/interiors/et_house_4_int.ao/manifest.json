@@ -2,22 +2,8 @@
   "meshes": [
     {
       "baked": true,
-      "bytes": 784,
-      "data_hash": "496090ff5040f837788d78390adf64f92d3b74a71f68cb877fa8dad85ea3bbf7",
-      "file": "CeilingPool.ao.res",
-      "flagged": 0,
-      "key": "CeilingPool",
-      "name": "CeilingPool",
-      "pos_hash": "f8962432db9a89b878f5a2e1dffcf95ee3cb015648e980fccf81d1e009bbe891",
-      "reason": "no texture: composed shader",
-      "shader": true,
-      "surfaces": 1,
-      "verts": 4
-    },
-    {
-      "baked": true,
-      "bytes": 784,
-      "data_hash": "57f0b5c408305b4eb30f8a38bfd2f63c2b641a59d20b46d31a5546708ecfad85",
+      "bytes": 3277,
+      "data_hash": "988f7f8d9586812d3bb75e61120f578d2f09efc4b85c1e56f04a5dd3b3b4b499",
       "file": "DoorShade.ao.res",
       "flagged": 0,
       "key": "DoorShade",
@@ -30,31 +16,17 @@
     },
     {
       "baked": true,
-      "bytes": 784,
+      "bytes": 265733,
       "data_hash": "7edb0d7a0cdb2038c1a1767972d60177efdb178c967f09289a370e9562d43679",
       "file": "FloorGrain.ao.res",
       "flagged": 0,
       "key": "FloorGrain",
       "name": "FloorGrain",
       "pos_hash": "f8962432db9a89b878f5a2e1dffcf95ee3cb015648e980fccf81d1e009bbe891",
-      "reason": "no texture: composed shader",
-      "shader": true,
+      "reason": "carries a texture: keeps its own material, AO in COLOR_0 unused",
+      "shader": false,
       "surfaces": 1,
       "verts": 4
-    },
-    {
-      "baked": true,
-      "bytes": 6212,
-      "data_hash": "555f97a30541c71ad4cfed94c7a0209a9ba81b62fff35f16e835ff2519471479",
-      "file": "LampFixture.ao.res",
-      "flagged": 0,
-      "key": "LampFixture",
-      "name": "LampFixture",
-      "pos_hash": "b009664df45a37fbcc7cfd00c3d0727fcf6de3b7946821495a6509f22a8bef10",
-      "reason": "no texture: composed shader",
-      "shader": true,
-      "surfaces": 1,
-      "verts": 138
     },
     {
       "baked": true,
@@ -85,7 +57,7 @@
       "verts": 1572
     }
   ],
-  "output_hash": "514d0d79afdfaca201e57aec13ed9da10bc3cce25df07d3225cc13325c03b91b",
+  "output_hash": "7b04b3bece445b904ff087daedb3ab447eae9e6ee5cb0aa3a5ba03aa96221c43",
   "params": {
     "ao_floor": 0.4,
     "grad_low": 0.62,
@@ -97,18 +69,32 @@
   "room": "et_house_4_int",
   "skipped": [
     {
+      "kind": "lighting",
+      "name": "CeilingPool",
+      "reason": "material blends in mode 1, so it adds light rather than being a surface",
+      "verts": 4
+    },
+    {
+      "kind": "lighting",
+      "name": "LampFixture",
+      "reason": "material emits (emission on), so it is a light and not a surface",
+      "verts": 138
+    },
+    {
+      "kind": "unknown",
       "name": "Contacts",
-      "reason": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+      "reason": "unshaded with a flat colour, which could be a decal or a glow",
       "verts": 2688
     },
     {
+      "kind": "unknown",
       "name": "Junctions",
-      "reason": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+      "reason": "unshaded with a flat colour, which could be a decal or a glow",
       "verts": 48
     }
   ],
   "source_file": "res://assets/models/easttown/interiors/et_house_4_int.glb",
   "source_sha256": "4696181e4922fd80ee4657a06832dd880793e6e6e2b49e693e3f79ad96760315",
   "tool": "res://tools/bake_interior_ao.gd",
-  "tool_sha256": "63b0f09e0a212b57d0a35fb0e4151095161be2a1c0721878d83feb6ba24b855c"
+  "tool_sha256": "b2f1781d2853490f7ee6c9f690a9fd4074559b38f9c82b0de19412a16e1aaec3"
 }

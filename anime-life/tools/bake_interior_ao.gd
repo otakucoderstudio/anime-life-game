@@ -48,10 +48,12 @@ const GRAD_LOW := 0.62
 # own per-vertex colour and no vertex normals at all, so there is no surface to occlude and a second darkening would only
 # double what they already draw. They are listed in the manifest under "skipped" with the reason, so the count of meshes
 # in the room and the count on the bake can be reconciled without anyone wondering what happened to them.
-const SKIP := {
-	"Contacts": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
-	"Junctions": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
-}
+# EVERY MESH IN A ROOM IS EITHER A SURFACE OR A LIGHT. A surface is baked and gets the composed shader: it is what
+# occlusion is a property of. Lighting keeps its own material, is not baked and is never composed over, because a light
+# pool or a lamp is not a surface and darkening one is the first thing a player sees. This is a classifier and not a list
+# of names, because a list of names gets a fourth entry added by somebody who never read this comment. A mesh it cannot
+# classify is skipped and named in the run output and in the manifest, which is a line somebody can act on; a mesh it
+# silently composed over is the bug this replaced.
 
 var room_name := "et_house_1_int"
 var want_sha := ""
@@ -106,9 +108,10 @@ func _initialize() -> void:
 	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
 		_flagged = 0
 		var mn := String((mi as MeshInstance3D).name)
-		if SKIP.has(mn):
-			skipped.append({"name": mn, "verts": _count((mi as MeshInstance3D).mesh), "reason": String(SKIP[mn])})
-			print("BAKE skipped %s: %s" % [mn, String(SKIP[mn])])
+		var cls := _classify(mi as MeshInstance3D)
+		if String(cls.kind) != "surface":
+			skipped.append({"name": mn, "verts": _count((mi as MeshInstance3D).mesh), "kind": String(cls.kind), "reason": String(cls.why)})
+			print("BAKE skipped %s (%s): %s" % [mn, String(cls.kind), String(cls.why)])
 			continue
 		var e := _bake_one(mi as MeshInstance3D, dir_abs)
 		if e.is_empty(): continue
@@ -207,6 +210,43 @@ func _read_meshes_from_file(glb: String) -> Dictionary:
 	print("BAKE source %s carries %d mesh nodes: %s" % [glb, out.size(), ", ".join(PackedStringArray(out.keys()))])
 	return out
 
+# The material that actually draws this mesh: the instance override first, because the code-built decals carry theirs
+# there and the mesh's surfaces have none. Missing that is how a textured additive pool was treated as an untextured
+# surface and composed over.
+func _mat_of(mi: MeshInstance3D, src: Mesh, s: int) -> Material:
+	if mi.material_override != null: return mi.material_override
+	var m: Material = src.surface_get_material(s)
+	if m != null: return m
+	if src is PrimitiveMesh: return (src as PrimitiveMesh).material
+	return null
+
+func _classify(mi: MeshInstance3D) -> Dictionary:
+	if mi.mesh == null: return {"kind": "unknown", "why": "no mesh"}
+	var mats: Array = []
+	if mi.material_override != null: mats.append(mi.material_override)
+	for s in mi.mesh.get_surface_count():
+		var m: Material = mi.mesh.surface_get_material(s)
+		if m != null and not mats.has(m): mats.append(m)
+	if mi.mesh is PrimitiveMesh and (mi.mesh as PrimitiveMesh).material != null: mats.append((mi.mesh as PrimitiveMesh).material)
+	if mats.is_empty():
+		return {"kind": "unknown", "why": "no material on the mesh or on the instance, so nothing says whether this is a surface or a light"}
+	for mat in mats:
+		if mat is StandardMaterial3D:
+			var b := mat as StandardMaterial3D
+			if b.emission_enabled:
+				return {"kind": "lighting", "why": "material emits (emission on), so it is a light and not a surface"}
+			if b.blend_mode != BaseMaterial3D.BLEND_MODE_MIX:
+				return {"kind": "lighting", "why": "material blends in mode %d, so it adds light rather than being a surface" % b.blend_mode}
+			if b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and b.albedo_texture != null:
+				return {"kind": "lighting", "why": "unshaded with a texture: a painted glow, not a surface"}
+			if b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+				return {"kind": "unknown", "why": "unshaded with a flat colour, which could be a decal or a glow"}
+		elif mat is ShaderMaterial:
+			return {"kind": "unknown", "why": "already carries a shader of its own, so composing one over it would be a guess"}
+		else:
+			return {"kind": "unknown", "why": "material class %s is not one this classifier knows" % mat.get_class()}
+	return {"kind": "surface", "why": "shaded, opaque, no emission"}
+
 func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 	if mi.mesh == null: return {}
 	var key := _key_for(mi)
@@ -257,7 +297,7 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		var vnrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var srccol := PackedColorArray()
 		if arr[Mesh.ARRAY_COLOR] != null: srccol = arr[Mesh.ARRAY_COLOR]
-		var mat: Material = src.surface_get_material(s)
+		var mat: Material = _mat_of(mi, src, s)
 		if mat == null: mat = src_mat
 		if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null: textured = true
 		var base := Color(1, 1, 1, 1)
