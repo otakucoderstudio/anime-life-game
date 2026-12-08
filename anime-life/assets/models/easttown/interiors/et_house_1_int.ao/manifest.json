@@ -1,0 +1,134 @@
+{
+  "meshes": [
+    {
+      "baked": true,
+      "bytes": 784,
+      "data_hash": "b2b20cd6286a2868b566a25e6fc23c845ffc2a40b2f2372ebaa99b94b2e92a63",
+      "file": "CeilingPool.ao.res",
+      "key": "CeilingPool",
+      "name": "CeilingPool",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 4
+    },
+    {
+      "baked": false,
+      "bytes": 0,
+      "file": "",
+      "key": "Contacts",
+      "name": "Contacts",
+      "reason": "no vertex normals: unshaded decal with its own per-vertex colour, not baked",
+      "shader": false,
+      "surfaces": 1,
+      "verts": 2304
+    },
+    {
+      "baked": true,
+      "bytes": 784,
+      "data_hash": "81d1c078cc8d671859505571441486f469b44e92f8ffafed243b3baee0593d11",
+      "file": "DoorShade.ao.res",
+      "key": "DoorShade",
+      "name": "DoorShade",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 4
+    },
+    {
+      "baked": true,
+      "bytes": 784,
+      "data_hash": "25de2ab7235a97ae2fd08cde3595454129cfb5e34792645f019350ed7cc87067",
+      "file": "FloorGrain.ao.res",
+      "key": "FloorGrain",
+      "name": "FloorGrain",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 4
+    },
+    {
+      "baked": false,
+      "bytes": 0,
+      "file": "",
+      "key": "Junctions",
+      "name": "Junctions",
+      "reason": "no vertex normals: unshaded decal with its own per-vertex colour, not baked",
+      "shader": false,
+      "surfaces": 1,
+      "verts": 48
+    },
+    {
+      "baked": true,
+      "bytes": 6212,
+      "data_hash": "ce0780f9cfb0c636c9e62360260d65315ca30956049de8fc384caefdfe331c1e",
+      "file": "LampFixture.ao.res",
+      "key": "LampFixture",
+      "name": "LampFixture",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 138
+    },
+    {
+      "baked": true,
+      "bytes": 6212,
+      "data_hash": "5191355b86c5634420707a9cdba7244dea67efa0aa8ea9753e6d81a1ec1c146b",
+      "file": "auto_1_138_0.0000_0.0175_0.2400.ao.res",
+      "key": "auto:1/138/0.0000,0.0175,0.2400",
+      "name": "@MeshInstance3D@5236",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 138
+    },
+    {
+      "baked": true,
+      "bytes": 784,
+      "data_hash": "d1e5c6752c5be0af10ed8a6eca1deb5d7ddc22384cf652e038c4cfb5e2e0fea2",
+      "file": "auto_1_4_2.2800_0.0000_1.8160.ao.res",
+      "key": "auto:1/4/2.2800,0.0000,1.8160",
+      "name": "@MeshInstance3D@5235",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 4
+    },
+    {
+      "baked": true,
+      "bytes": 77320,
+      "data_hash": "a46a6d94787ce6950e87f878c4506664a8c1f45d7c0f20c1adb3e110450e3d4f",
+      "file": "et_house_1_int.ao.res",
+      "key": "et_house_1_int",
+      "name": "et_house_1_int",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 2736
+    },
+    {
+      "baked": true,
+      "bytes": 97277,
+      "data_hash": "8cd5e15de5378e4458e7b9ba0f360115f8c3362f9515622ffb7562c036ac955f",
+      "file": "et_house_1_sand_shed_v2.ao.res",
+      "key": "et_house_1_sand_shed_v2",
+      "name": "et_house_1_sand_shed_v2",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 3618
+    }
+  ],
+  "output_hash": "f7cd1ef3a83c5b0091096efe4e45fdb01ba43e581b25b67d709da12c827ae301",
+  "params": {
+    "ao_floor": 0.4,
+    "grad_low": 0.62,
+    "grad_y0": 0.26,
+    "grad_y1": 3.38,
+    "radius": 0.85,
+    "rays": 24
+  },
+  "room": "et_house_1_int",
+  "tool": "res://tools/bake_interior_ao.gd",
+  "tool_sha256": "39565def745b2d1988df1b50d25a358f1a58df9bc6fdbe999f88d89e63c059ac"
+}

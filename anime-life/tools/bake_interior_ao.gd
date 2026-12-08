@@ -1,0 +1,228 @@
+extends SceneTree
+# Build-time vertex AO bake for an interior room.
+#
+# This is an offline step, not a runtime one. It enters the room through the game's own build path, computes
+# per-vertex occlusion over the upper hemisphere exactly as the runtime experiment did, and writes a baked copy
+# of every mesh in the room into a directory named after the artist's file. Her GLB is never touched: the baked
+# mesh is a separate, generated artefact, and the game falls back to the unbaked mesh with one log line when a
+# bake is missing or stale (see world/interior_ao.gd).
+#
+#   Godot_v4.3-stable_linux.x86_64 --path anime-life --rendering-driver opengl3 -s tools/bake_interior_ao.gd -- \
+#       --room=et_house_1_int --out=res://assets/models/easttown/et_house_1_int.ao
+#
+# It needs a real renderer (the dummy driver cannot answer surface queries), so run it under xvfb rather than
+# --headless. It needs no window of its own and shoots no frames.
+#
+# Deterministic on purpose: a fixed ray count, a fixed radius, a fixed hemisphere pattern and no RNG anywhere, so
+# two runs on the same room bake the same values, vertex for vertex. The hash it prints and records is taken over
+# those values, not over the files: Godot's binary resource container is not byte-stable between runs (the same
+# mesh, saved twice, differs in its header), so a hash of the .res would be a hash of the container and would make
+# the bake look nondeterministic when it is not. The manifest carries no timestamp and no container hash, which is
+# what lets two runs produce a byte-identical manifest.
+#
+# The AO it writes is the AO the shader expects: COLOR_0 alpha is the occlusion (1.0 lit, AO_FLOOR fully
+# occluded), COLOR_0 rgb is the albedo the artist authored, and the two are kept apart so a later change to the
+# lighting model does not have to re-bake. Meshes that carry no COLOR_0 of their own (the code-built
+# primitives) get their material's base colour written into rgb, because a shader reading COLOR on a mesh with
+# no COLOR_0 gets 1.0 white and that is how the floor grain went bright.
+#
+# Not every mesh can be baked, and the manifest says which and why rather than leaving them out silently:
+# the two decal meshes in this room (Contacts, Junctions) are unshaded alpha quads carrying their own
+# per-vertex colour and no vertex normals at all, so there is no surface to occlude and a second darkening
+# would only double what they already draw.
+const RAYS := 24
+const RADIUS := 0.85
+const AO_FLOOR := 0.40
+const GRAD_Y0 := 0.26
+const GRAD_Y1 := 3.38
+const GRAD_LOW := 0.62
+
+var room_name := "et_house_1_int"
+var out_dir := ""
+var m: Node
+var org := Vector3.ZERO
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--room="): room_name = a.substr(7)
+		elif a.begins_with("--out="): out_dir = a.substr(6)
+	# the world the game ships, entered the way the game enters it: same spec, same colliders, same transforms
+	m = load("res://world/main.tscn").instantiate()
+	root.add_child(m)
+	for i in 60: await process_frame
+	if out_dir == "":
+		# the same derivation the loader uses (world/interior.gd): <glb path without extension>.ao, so the artefact
+		# sits beside the file it was baked from and neither side needs to be told where it is. The spec is read
+		# after the world has loaded its map, not before: interior_specs is empty on the frame the world is added.
+		var spec: Dictionary = m.interior_specs.get(room_name, {})
+		var glb := String(spec.get("glb", ""))
+		if glb == "":
+			push_error("BAKE %s is not a room this world knows and no --out was given" % room_name); quit(1); return
+		out_dir = glb.get_basename() + ".ao"
+	var dir_abs := out_dir if out_dir.begins_with("res://") else "res://" + out_dir
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	if not DirAccess.dir_exists_absolute(dir_abs):
+		push_error("BAKE cannot create %s" % dir_abs); quit(1); return
+	m._fading = true
+	m.enter(room_name, Vector3(0, 0, -40))
+	for i in 90: await process_frame
+	org = m.interior.global_position
+	var t0 := Time.get_ticks_msec()
+	var entries: Array = []
+	var total := 0
+	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
+		var e := _bake_one(mi as MeshInstance3D, dir_abs)
+		if e.is_empty(): continue
+		entries.append(e)
+		total += int(e.verts)
+	var ms := Time.get_ticks_msec() - t0
+	entries.sort_custom(func(a, b): return String(a.key) < String(b.key))
+	var hash_lines := PackedStringArray()
+	for e in entries:
+		if bool(e.baked): hash_lines.append("%s %d %s" % [e.key, int(e.verts), String(e.data_hash)])
+	var out_hash := "\n".join(hash_lines).sha256_text()
+	var manifest := {
+		"tool": "res://tools/bake_interior_ao.gd",
+		"tool_sha256": FileAccess.get_sha256("res://tools/bake_interior_ao.gd"),
+		"room": room_name,
+		"params": {
+			"rays": RAYS, "radius": RADIUS, "ao_floor": AO_FLOOR,
+			"grad_y0": GRAD_Y0, "grad_y1": GRAD_Y1, "grad_low": GRAD_LOW,
+		},
+		"output_hash": out_hash,
+		"meshes": entries,
+	}
+	var mf := FileAccess.open(dir_abs + "/manifest.json", FileAccess.WRITE)
+	if mf == null: push_error("BAKE cannot write manifest"); quit(1); return
+	mf.store_string(JSON.stringify(manifest, "  ", true) + "\n")
+	mf.close()
+	print("AO BAKE %s %d meshes %d verts %d ms -> %s" % [out_hash, entries.size(), total, ms, dir_abs])
+	for e in entries:
+		print("AO BAKE   %-34s %5d verts  baked=%-5s shader=%-5s data=%s bytes=%d  %s" % [String(e.key), int(e.verts), str(e.baked), str(e.shader), String(e.get("data_hash", "-")).substr(0, 16), int(e.get("bytes", 0)), String(e.reason)])
+	print("AO BAKE manifest sha256 %s" % FileAccess.get_sha256(dir_abs + "/manifest.json"))
+	quit(0)
+
+func _grad(y: float) -> float:
+	var t: float = clamp((y - GRAD_Y0) / (GRAD_Y1 - GRAD_Y0), 0.0, 1.0)
+	return lerp(GRAD_LOW, 1.0, t)
+
+# A mesh's key has to be stable across two different process runs of the same room, because the bake is written
+# in one run and matched in another. Names are stable for the authored meshes and for the primitives we name
+# ourselves; a node Godot auto-named ("@MeshInstance3D@5235") carries a number that is not part of the room's
+# contract, so those are keyed by their own geometry instead: surface count, vertex count and the first vertex
+# in local space. Two different meshes cannot share that, and the same mesh cannot lose it.
+func _key_for(mi: MeshInstance3D) -> String:
+	var nm := String(mi.name)
+	if not nm.begins_with("@"): return nm
+	return "auto:%d/%d/%s" % [mi.mesh.get_surface_count(), _count(mi.mesh), _sig(mi.mesh)]
+
+func _count(mesh: Mesh) -> int:
+	var n := 0
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		if arr[Mesh.ARRAY_VERTEX] != null: n += (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	return n
+
+func _sig(mesh: Mesh) -> String:
+	if mesh.get_surface_count() == 0: return "0"
+	var arr := mesh.surface_get_arrays(0)
+	if arr[Mesh.ARRAY_VERTEX] == null: return "0"
+	var v := arr[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	if v.is_empty(): return "0"
+	return "%.4f,%.4f,%.4f" % [v[0].x, v[0].y, v[0].z]
+
+func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
+	if mi.mesh == null: return {}
+	var key := _key_for(mi)
+	var src: Mesh = mi.mesh
+	var arrs: Array = []
+	for s in src.get_surface_count(): arrs.append(src.surface_get_arrays(s))
+	if arrs.is_empty(): return {}
+	# A surface with no vertex normals is not a surface: the two decal meshes in this room are unshaded alpha
+	# quads whose colour is already their shading, and they have no normals to cast from. They are recorded as
+	# not baked rather than silently dropped, because a mesh that is in the room and not in the manifest is
+	# exactly the kind of gap that turns into "why is this wall flat" three weeks later.
+	for arr0 in arrs:
+		if arr0[Mesh.ARRAY_VERTEX] == null or arr0[Mesh.ARRAY_NORMAL] == null:
+			var n0 := 0
+			for arr1 in arrs:
+				if arr1[Mesh.ARRAY_VERTEX] != null: n0 += (arr1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			return {"key": key, "name": String(mi.name), "file": "", "verts": n0, "surfaces": arrs.size(),
+				"baked": false, "shader": false, "bytes": 0, "reason":
+				"no vertex normals: unshaded decal with its own per-vertex colour, not baked"}
+	# A PrimitiveMesh carries its material on itself, not on a surface, and get_mesh_arrays() returns geometry
+	# only: converting one and forgetting the material is how six meshes in this room went untextured. The
+	# conversion keeps the material, and the material's base colour becomes the albedo where there is no
+	# COLOR_0 to read.
+	var src_mat: Material = null
+	if src is PrimitiveMesh: src_mat = (src as PrimitiveMesh).material
+	var gt := mi.global_transform
+	var space := mi.get_world_3d().direct_space_state
+	var selfex: Array = []
+	for ch in mi.get_children():
+		if ch is CollisionObject3D: selfex.append((ch as CollisionObject3D).get_rid())
+	var textured := false
+	var baked := ArrayMesh.new()
+	var verts := 0
+	# The data hash is taken over the baked values themselves, not over the file: a container format is allowed to
+	# carry its own metadata, and determinism is a claim about the AO, not about Godot's binary resource header.
+	var sig := PackedStringArray()
+	for s in arrs.size():
+		var arr: Array = arrs[s]
+		var vpos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var vnrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var srccol := PackedColorArray()
+		if arr[Mesh.ARRAY_COLOR] != null: srccol = arr[Mesh.ARRAY_COLOR]
+		var mat: Material = src.surface_get_material(s)
+		if mat == null: mat = src_mat
+		if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null: textured = true
+		var base := Color(1, 1, 1, 1)
+		if mat is StandardMaterial3D: base = (mat as StandardMaterial3D).albedo_color
+		var cols := PackedColorArray(); cols.resize(vpos.size())
+		for i in vpos.size():
+			var wp: Vector3 = gt * vpos[i]
+			var wn: Vector3 = (gt.basis * vnrm[i]).normalized()
+			var hits := 0
+			var basis := _basis(wn)
+			for r in RAYS:
+				var ang := TAU * float(r) / float(RAYS)
+				var tilt := 0.9 * float((r % 5) + 1) / 5.0
+				var d: Vector3 = (wn + (basis[0] * cos(ang) + basis[1] * sin(ang)) * tilt).normalized()
+				var q := PhysicsRayQueryParameters3D.create(wp + wn * 0.012, wp + wn * 0.012 + d * RADIUS)
+				if selfex.size() > 0: q.exclude = selfex
+				var h: Dictionary = space.intersect_ray(q)
+				if not h.is_empty() and (h.position as Vector3).distance_to(wp) > 0.02: hits += 1
+			var ao: float = clamp(1.0 - float(hits) / float(RAYS) * 1.15, AO_FLOOR, 1.0)
+			var v: float = clamp(ao * _grad(wp.y - org.y), AO_FLOOR, 1.0)
+			var c := base
+			if srccol.size() == vpos.size(): c = srccol[i]
+			cols[i] = Color(c.r, c.g, c.b, v)
+			sig.append("%.6f,%.6f,%.6f,%.6f" % [c.r, c.g, c.b, v])
+			verts += 1
+		var newarr := []; newarr.resize(Mesh.ARRAY_MAX)
+		for k in Mesh.ARRAY_MAX: newarr[k] = arr[k]
+		newarr[Mesh.ARRAY_COLOR] = cols
+		baked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, newarr)
+		if mat != null: baked.surface_set_material(s, mat)
+	var fname := key.replace("/", "_").replace("@", "at").replace(":", "_").replace(",", "_") + ".ao.res"
+	var path := dir_abs + "/" + fname
+	var err := ResourceSaver.save(baked, path)
+	if err != OK:
+		push_error("BAKE save failed for %s: %d" % [key, err])
+		return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
+			"baked": false, "shader": false, "bytes": 0, "reason": "save failed: %d" % err}
+	var reason := "no texture: composed shader"
+	if textured: reason = "carries a texture: keeps its own material, AO in COLOR_0 unused"
+	return {
+		"key": key, "name": String(mi.name), "file": fname,
+		"verts": verts, "surfaces": arrs.size(),
+		"baked": true, "shader": not textured, "reason": reason,
+		"data_hash": "\n".join(sig).sha256_text(),
+		"bytes": FileAccess.get_file_as_bytes(path).size(),
+	}
+
+func _basis(n: Vector3) -> Array:
+	var up := Vector3.UP if abs(n.y) < 0.9 else Vector3.RIGHT
+	var a := n.cross(up).normalized()
+	var b := n.cross(a).normalized()
+	return [a, b, n]

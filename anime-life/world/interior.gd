@@ -1,4 +1,7 @@
 extends Node3D
+# The bake applier is preloaded rather than reached by class_name: a class_name only exists after the project's
+# global class cache is rebuilt, and the room must be able to say "no bake here" in a run that never rebuilt it.
+const InteriorAO := preload("res://world/interior_ao.gd")
 # The room's own lights and the energy each was built with. Nothing new is created for night: the same lights carry more of
 # the room as the sky's share drops, which is why a night interior costs no extra light and no extra shadow map.
 var room_lights: Array = []
@@ -1179,6 +1182,12 @@ func _raw_build(spec: Dictionary) -> bool:
 	var fz := float(spec.get("front_z", 0.0))
 	_holes = [[door_x - 0.51, door_x + 0.51, 2.12, fz]]
 	_door_backdrop()
+	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
+	# of every mesh beside her file, and this swaps those in and puts the composed shader on the ones that take it.
+	# No bake for this room means no change at all: the room renders exactly as it did before, and one line says so.
+	# Every mesh that arrives without a bake is named in the log, because a wall that stays flat and nobody knows
+	# why is the same defect as a field that is written and then dropped.
+	InteriorAO.attach(self, glb.get_basename() + ".ao/manifest.json")
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	return true
