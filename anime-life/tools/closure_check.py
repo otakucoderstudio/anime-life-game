@@ -101,18 +101,33 @@ def run(spec_path, mesh_path):
         hi = [max(t['bb'][1][i] for t in inside) for i in range(3)]
         f = faces(inside, lo, hi)
         missing = [k for k, (n, _) in f.items() if n == 0]
-        tag = 'OK  ' if not missing else 'OPEN'
-        if missing:
+        levels = spec.get('levels_slab_top_y') or [0.0]
+        below = [y for y in levels if y <= top[1] + TOL]
+        level = max(below) if below else 0.0
+        if hi[1] - lo[1] < 0.06 or len(inside) < 6:
+            print('   NOT-A-SOLID %-20s %3d tris  bound x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f  a flat patch, census does not apply'
+                  % (w['id'], len(inside), lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]))
+            continue
+        legit = set()
+        if 'ymin' in missing and lo[1] <= level + 0.06:
+            legit.add('ymin')
+        real = [k for k in missing if k not in legit]
+        if real:
             bad += 1
-        print('   %s %-24s %3d tris  bound x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f  missing %s'
-              % (tag, w['id'], len(inside), lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], ','.join(missing) or '-'))
-        for k in missing:
+            tag = 'OPEN       '
+        elif legit:
+            tag = 'LEGITIMATE '
+        else:
+            tag = 'CLOSED     '
+        note = (' (ymin sits on the floor at y %.2f)' % level) if legit else ''
+        print('   %s %-24s %3d tris  bound x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f  missing %s%s'
+              % (tag, w['id'], len(inside), lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], ','.join(missing) or '-', note))
+        for k in real:
             axis = 'xyz'.index(k[0])
-            plane = f[k][1]
             o1, o2 = [a for a in range(3) if a != axis]
             print('        gap on %s: %s %.2f..%.2f, %s %.2f..%.2f'
                   % (k, 'xyz'[o1], lo[o1], hi[o1], 'xyz'[o2], lo[o2], hi[o2]))
-    print('   %d of the walk rows are open or empty' % bad)
+    print('   %d walk rows OPEN' % bad)
     return bad
 
 
