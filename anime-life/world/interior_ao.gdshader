@@ -4,9 +4,16 @@ render_mode cull_disabled, specular_disabled, unshaded;
 // AO lives in COLOR.a and attenuates ONLY the fill. It never touches the albedo and never touches the key.
 // Clamps are on the final value, against the lit albedo.
 //
-// COLOR_0 is linear by the glTF spec and the importer hands it over linear, so there is no srgb_to_linear here:
-// the conversion happened exactly once, in the bake. tests/comp.gdshader is the frozen copy this model was
-// measured with on the night it was chosen; this file is the one the game reads.
+// COLOR_0 IS NOT CONVERTED ANYWHERE IN THIS PATH, AND IT DOES NOT HOLD LINEAR VALUES TODAY. The glTF spec calls
+// COLOR_0 linear, but her writer puts the 8-bit sRGB palette in verbatim: 84,60,41 arrives as 0.329412, 0.235294,
+// 0.160784, and the linear value of that triple, 0.0889, 0.0468, 0.0222, appears on no vertex in any of the four
+// interiors. tools/bake_interior_ao.gd copies rgb through untouched and writes only alpha, so the bake is not where
+// a conversion happens either. This shader therefore uses sRGB numbers as if they were linear, and the rooms render
+// about one decode light: 84 shows as roughly 155. NO CONVERSION IS ADDED HERE. The fix belongs on the writer's
+// side, where the palette is converted once and this path and the plain StandardMaterial3D path then agree. An
+// earlier version of this comment said the conversion happened exactly once, in the bake; it does not, and the
+// numbers above are why. tests/comp.gdshader is the frozen copy this model was measured with on the night it was
+// chosen and still carries the old sentence; this file is the one the game reads.
 
 // MEASURED, NOT PICKED. With the ceiling lifted the model's own response was visible for the first time: against the
 // unbaked reference the unoccluded median came out 1.261 in red, 1.067 in green and 1.000 in blue, so the light was 26
