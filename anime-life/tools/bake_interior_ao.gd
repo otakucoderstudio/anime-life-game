@@ -385,10 +385,13 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		"bytes": FileAccess.get_file_as_bytes(path).size(),
 	}
 
+# The same threshold the flag uses, so the number printed is the number of vertices the bake actually spared. A second
+# count at a different threshold on the same channel is a reporting trap: it agrees today only because her marker is 0.502
+# and clears both, and it would quietly disagree the first time she used a smaller value.
 func _count_lit(cc: PackedColorArray) -> int:
 	var n := 0
 	for c in cc:
-		if (c as Color).a > 0.3: n += 1
+		if (c as Color).a > 0.05: n += 1
 	return n
 
 func _basis(n: Vector3) -> Array:
