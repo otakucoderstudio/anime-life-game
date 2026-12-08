@@ -43,7 +43,7 @@ func _initialize() -> void:
 			y = snappedf(y + 0.001, 0.0001)
 		print("FINE head at x %.2f: last open y %.3f, first solid y %.3f" % [xx, last_open, first_solid])
 	# width: walk out from the centre in 1 mm steps at two heights
-	for yy in [0.4000, 1.0000, 2.1000]:
+	for yy in [0.2700, 0.4000, 1.0000, 2.1000, 2.1900]:
 		var lo := 0.0
 		var x := 0.0
 		while x > -1.2000 and not _cov(x, yy):
