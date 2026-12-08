@@ -33,6 +33,7 @@ extends SceneTree
 const RAYS := 24
 const RADIUS := 0.85
 const AO_FLOOR := 0.40
+const AO := preload("res://world/interior_ao.gd")
 const GRAD_Y0 := 0.26
 const GRAD_Y1 := 3.38
 const GRAD_LOW := 0.62
@@ -178,6 +179,13 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null: textured = true
 		var base := Color(1, 1, 1, 1)
 		if mat is StandardMaterial3D: base = (mat as StandardMaterial3D).albedo_color
+		var src_below := 0
+		for c in srccol:
+			if (c as Color).a < 0.05: src_below += 1
+		if srccol.size() > 0:
+			print("BAKE source %s surface %d: %d of %d vertices at alpha below 0.05 (%.1f%%), %d lit at alpha above 0.3" % [
+				key, s, src_below, srccol.size(), 100.0 * float(src_below) / float(srccol.size()),
+				_count_lit(srccol)])
 		var cols := PackedColorArray(); cols.resize(vpos.size())
 		for i in vpos.size():
 			var wp: Vector3 = gt * vpos[i]
@@ -201,6 +209,16 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			verts += 1
 		var newarr := []; newarr.resize(Mesh.ARRAY_MAX)
 		for k in Mesh.ARRAY_MAX: newarr[k] = arr[k]
+		# Refuse to write an artefact that is at the floor on nearly every vertex: that is a broken bake, and the room
+		# it would render is indistinguishable from a lighting bug. Loud, and the artefact simply is not written.
+		var below := 0
+		for c in cols:
+			if (c as Color).a < 0.05: below += 1
+		var share := 0.0 if cols.size() == 0 else float(below) / float(cols.size())
+		if share > 0.90:
+			push_error("BAKE FLOORED %s surface %d: %.1f%% of %d vertices below 0.05, not writing this artefact" % [key, s, share * 100.0, cols.size()])
+			print("BAKE FLOORED %s surface %d: %.1f%% of %d vertices below 0.05, not writing this artefact" % [key, s, share * 100.0, cols.size()])
+			return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(), "baked": false, "reason": "the bake came out at the occlusion floor on %.1f%% of its vertices" % (share * 100.0)}
 		newarr[Mesh.ARRAY_COLOR] = cols
 		baked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, newarr)
 		if mat != null: baked.surface_set_material(s, mat)
@@ -218,8 +236,15 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		"verts": verts, "surfaces": arrs.size(),
 		"baked": true, "shader": not textured, "reason": reason,
 		"data_hash": "\n".join(sig).sha256_text(),
+		"pos_hash": AO.pos_hash(src),
 		"bytes": FileAccess.get_file_as_bytes(path).size(),
 	}
+
+func _count_lit(cc: PackedColorArray) -> int:
+	var n := 0
+	for c in cc:
+		if (c as Color).a > 0.3: n += 1
+	return n
 
 func _basis(n: Vector3) -> Array:
 	var up := Vector3.UP if abs(n.y) < 0.9 else Vector3.RIGHT

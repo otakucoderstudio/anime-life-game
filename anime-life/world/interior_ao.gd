@@ -54,6 +54,21 @@ static func attach(room: Node3D, manifest_path: String) -> int:
 			named += 1
 			print("AO STALE %s: bake holds %d verts, the mesh in the tree has %d, neutral fill" % [key, int(e.get("verts", -1)), have])
 			continue
+		var want_hash := String(e.get("pos_hash", ""))
+		var have_hash := pos_hash(m3.mesh)
+		if want_hash == "" or want_hash != have_hash:
+			named += 1
+			print("AO STALE %s: the bake was made for different geometry (%s vs %s), neutral fill" % [key, want_hash.substr(0, 8) if want_hash != "" else "no hash", have_hash.substr(0, 8)])
+			continue
+		# A bake that comes out at the floor on nearly every vertex is a broken bake, not a dark room, and from inside it
+		# looks exactly like a lighting bug. Missing values have read as valid values three times this week; this is the
+		# check that makes the fourth time say so instead of rendering.
+		var floored := _floor_share(mesh)
+		if floored > 0.90:
+			named += 1
+			push_warning("AO FLOORED %s: %.1f%% of the bake's vertices are below 0.05 alpha, refusing the swap" % [key, floored * 100.0])
+			print("AO FLOORED %s: %.1f%% of the bake's vertices are below 0.05 alpha, so the room would render at the occlusion floor. Neutral fill instead." % [key, floored * 100.0])
+			continue
 		# The mesh that was there before the swap is kept on the node: a check has to be able to bake the original again
 		# and put the two side by side, and a bake that cannot be compared with what it replaced is only a claim.
 		var before: Mesh = m3.mesh
@@ -66,6 +81,32 @@ static func attach(room: Node3D, manifest_path: String) -> int:
 		applied += 1
 	print("AO: %d meshes on the bake, %d on the neutral fallback, manifest %s" % [applied, named, manifest_path])
 	return applied
+
+# The share of a mesh's vertices whose COLOR_0 alpha is at or near zero. A bake writes occlusion there, so a high
+# share means the bake produced nothing usable, whatever it looks like in a manifest.
+# A count alone lets a mesh whose positions changed keep an AO that belongs to different geometry. The manifest carries
+# this hash of the POSITION buffer, so the loader compares geometry and not just how much of it there is.
+static func pos_hash(mesh: Mesh) -> String:
+	var parts := PackedStringArray()
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		var v = arr[Mesh.ARRAY_VERTEX]
+		if v == null: continue
+		for p in (v as PackedVector3Array):
+			parts.append("%.4f,%.4f,%.4f" % [(p as Vector3).x, (p as Vector3).y, (p as Vector3).z])
+	return "\n".join(parts).sha256_text()
+
+static func _floor_share(mesh: Mesh) -> float:
+	var below := 0
+	var total := 0
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		var cc = arr[Mesh.ARRAY_COLOR]
+		if cc == null: continue
+		for c in (cc as PackedColorArray):
+			total += 1
+			if (c as Color).a < 0.05: below += 1
+	return 0.0 if total == 0 else float(below) / float(total)
 
 # The key has to be computable from the mesh in the tree without the bake having been written first, and it has
 # to be the same in the run that wrote the bake and the run that reads it. A named mesh is its name. A node
