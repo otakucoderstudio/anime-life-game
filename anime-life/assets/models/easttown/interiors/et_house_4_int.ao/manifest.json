@@ -5,6 +5,7 @@
       "bytes": 784,
       "data_hash": "496090ff5040f837788d78390adf64f92d3b74a71f68cb877fa8dad85ea3bbf7",
       "file": "CeilingPool.ao.res",
+      "flagged": 0,
       "key": "CeilingPool",
       "name": "CeilingPool",
       "pos_hash": "f8962432db9a89b878f5a2e1dffcf95ee3cb015648e980fccf81d1e009bbe891",
@@ -29,6 +30,7 @@
       "bytes": 784,
       "data_hash": "57f0b5c408305b4eb30f8a38bfd2f63c2b641a59d20b46d31a5546708ecfad85",
       "file": "DoorShade.ao.res",
+      "flagged": 0,
       "key": "DoorShade",
       "name": "DoorShade",
       "pos_hash": "b2ab578fb02d1e41bb292a4d4e2975e3ff631fa319f688fde12d8878f078919e",
@@ -42,6 +44,7 @@
       "bytes": 784,
       "data_hash": "7edb0d7a0cdb2038c1a1767972d60177efdb178c967f09289a370e9562d43679",
       "file": "FloorGrain.ao.res",
+      "flagged": 0,
       "key": "FloorGrain",
       "name": "FloorGrain",
       "pos_hash": "f8962432db9a89b878f5a2e1dffcf95ee3cb015648e980fccf81d1e009bbe891",
@@ -66,6 +69,7 @@
       "bytes": 6212,
       "data_hash": "555f97a30541c71ad4cfed94c7a0209a9ba81b62fff35f16e835ff2519471479",
       "file": "LampFixture.ao.res",
+      "flagged": 0,
       "key": "LampFixture",
       "name": "LampFixture",
       "pos_hash": "b009664df45a37fbcc7cfd00c3d0727fcf6de3b7946821495a6509f22a8bef10",
@@ -77,8 +81,9 @@
     {
       "baked": true,
       "bytes": 72311,
-      "data_hash": "21aa958774b873048939f40a34efef5f356963c615a04e86034df4547ceb9ace",
+      "data_hash": "38d9dcce68eb8374542dbad228763d43eb54229e73a7970e49b7d8d0e400ff36",
       "file": "et_house_4_green_bungalow_v2.ao.res",
+      "flagged": 36,
       "key": "et_house_4_green_bungalow_v2",
       "name": "et_house_4_green_bungalow_v2",
       "pos_hash": "fa62223551e8cb49db5a7e1ac947850dd5e9a46d5a6b932accfb85c856b44b86",
@@ -92,6 +97,7 @@
       "bytes": 61321,
       "data_hash": "4433c80484a1d1bff90cc96fc896e6be641db4060cff0f39bee434bda5789d3d",
       "file": "et_house_4_int.ao.res",
+      "flagged": 0,
       "key": "et_house_4_int",
       "name": "et_house_4_int",
       "pos_hash": "19838a91edae6885a7d31a62ede9c14caf7948179660932dcf95ecb307c6911a",
@@ -101,7 +107,7 @@
       "verts": 1572
     }
   ],
-  "output_hash": "6b73687599820c331d76a37b48af5be44301aacae04b774f777e1bb916d03a3b",
+  "output_hash": "7c20bbe833f0afd3c7526e01c47de6eacd6dcb0031fefe9d5887edfbc1fd63eb",
   "params": {
     "ao_floor": 0.4,
     "grad_low": 0.62,
@@ -111,6 +117,8 @@
     "rays": 24
   },
   "room": "et_house_4_int",
+  "source_file": "res://assets/models/easttown/interiors/et_house_4_int.glb",
+  "source_sha256": "4696181e4922fd80ee4657a06832dd880793e6e6e2b49e693e3f79ad96760315",
   "tool": "res://tools/bake_interior_ao.gd",
-  "tool_sha256": "8029735f6d4c1ef742a595f0f923f952b91064fd279088bd99b160fd0c3a6450"
+  "tool_sha256": "8ba90709fc202cf2fe1929bb014b2e547d18ba4fd3d5549c9a2703aadb17ebf5"
 }

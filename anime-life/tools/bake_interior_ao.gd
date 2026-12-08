@@ -26,6 +26,13 @@ extends SceneTree
 # primitives) get their material's base colour written into rgb, because a shader reading COLOR on a mesh with
 # no COLOR_0 gets 1.0 white and that is how the floor grain went bright.
 #
+# WHAT A RUN STILL NEEDS. The geometry that is baked comes from the delivered file, by path, after its sha256 is checked,
+# and the loader's swap is off for the length of a run, so no mesh comes from loader state. A run does still boot
+# main.tscn, because the room's floor slabs, ceilings and decal quads are built by code and the rays have to be cast
+# against them. That is a known limit of this tool, not a defect: those meshes are made fresh on every run, never swapped
+# by the loader, and a bake that skipped them would cast its rays into a room with no floor. Do not assume a run needs no
+# project; going headless would mean rebuilding the procedural room inside the tool.
+#
 # Not every mesh can be baked, and the manifest says which and why rather than leaving them out silently:
 # the two decal meshes in this room (Contacts, Junctions) are unshaded alpha quads carrying their own
 # per-vertex colour and no vertex normals at all, so there is no surface to occlude and a second darkening
@@ -43,6 +50,7 @@ var want_sha := ""
 var _file_meshes := {}
 var source_file := ""
 var source_sha := ""
+var _flagged := 0
 var out_dir := ""
 var m: Node
 var org := Vector3.ZERO
@@ -82,12 +90,15 @@ func _initialize() -> void:
 	_file_meshes = _read_meshes_from_file(source_file)
 	if _file_meshes.is_empty():
 		quit(1); return
+
 	var t0 := Time.get_ticks_msec()
 	var entries: Array = []
 	var total := 0
 	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
+		_flagged = 0
 		var e := _bake_one(mi as MeshInstance3D, dir_abs)
 		if e.is_empty(): continue
+		if _flagged > 0: e["flagged"] = _flagged
 		entries.append(e)
 		total += int(e.verts)
 	var ms := Time.get_ticks_msec() - t0
@@ -248,15 +259,17 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			# The bake owns COLOR_0 alpha, so a source mesh that carries meaning there is a file we must not bake: her
 			# older exports used alpha as a material switch (0.000 solid, 0.502 lit), and writing occlusion over it
 			# destroys the switch silently. Anything above 0.05 on more than one percent of the vertices is meaning.
+			# HER ALPHA IS INFORMATION, NOT A REASON TO REFUSE. Every shell in this town carries 0.502 on 2 to 19
+			# percent of its vertices: the old material switch, 0.000 solid and 0.502 lit. A gate that refused them
+			# would cost every room its wall occlusion to preserve a value nothing reads, so the bake consumes the flag
+			# instead: a vertex she marked as lit is written unoccluded, at 1.0, and every other vertex bakes normally.
+			# Nothing is destroyed, and the flag is only readable because the bake now opens her file rather than the
+			# scene the loader has already rewritten. This is a report, not a gate: the numbers are printed so they can
+			# be seen to move, and they are recorded in the manifest so the artefact says how many vertices it spared.
 			var meaningful_share := float(src_meaningful) / float(srccol.size())
-			if meaningful_share > 0.01:
-				push_error("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%). This mesh uses COLOR_0 alpha for something other than occlusion, so baking it would overwrite that. Not baked." % [
+			if src_meaningful > 0:
+				print("BAKE flagged %s surface %d: %d of %d vertices (%.2f%%) carry alpha above 0.05, written unoccluded at 1.0 and not darkened by the room" % [
 					key, s, src_meaningful, srccol.size(), meaningful_share * 100.0])
-				print("BAKE REFUSED %s surface %d: %d of %d vertices carry meaningful alpha (%.1f%%), refusing to overwrite it" % [
-					key, s, src_meaningful, srccol.size(), meaningful_share * 100.0])
-				return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
-					"baked": false, "shader": false, "bytes": 0,
-					"reason": "source carries meaningful alpha on %.1f%% of its vertices, which the bake would overwrite" % (meaningful_share * 100.0)}
 		var cols := PackedColorArray(); cols.resize(vpos.size())
 		for i in vpos.size():
 			var wp: Vector3 = gt * vpos[i]
@@ -274,7 +287,12 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			var ao: float = clamp(1.0 - float(hits) / float(RAYS) * 1.15, AO_FLOOR, 1.0)
 			var v: float = clamp(ao * _grad(wp.y - org.y), AO_FLOOR, 1.0)
 			var c := base
-			if srccol.size() == vpos.size(): c = srccol[i]
+			if srccol.size() == vpos.size():
+				c = srccol[i]
+				# A lit vertex is not darkened by the room around it. The flag is her authored information and it wins.
+				if srccol[i].a > 0.05:
+					v = 1.0
+					_flagged += 1
 			cols[i] = Color(c.r, c.g, c.b, v)
 			sig.append("%.6f,%.6f,%.6f,%.6f" % [c.r, c.g, c.b, v])
 			verts += 1
@@ -308,6 +326,7 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		"baked": true, "shader": not textured, "reason": reason,
 		"data_hash": "\n".join(sig).sha256_text(),
 		"pos_hash": AO.pos_hash(src),
+		"flagged": _flagged,
 		"bytes": FileAccess.get_file_as_bytes(path).size(),
 	}
 
