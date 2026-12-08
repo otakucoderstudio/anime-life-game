@@ -111,6 +111,7 @@ func _ready():
 	floor_snap_length = 0.45 * K; floor_max_angle = deg_to_rad(50.0); floor_stop_on_slope = true; max_slides = 8; safe_margin = 0.008
 	cam = Camera3D.new(); cam.fov = 60; cam.near = 0.08 * K; cam.far = 600.0; cam.top_level = true; add_child(cam)
 	cam.current = true
+	_make_blob()
 # Switch views. Creates the body the first time it is needed, and refuses (staying in first person) if the body
 # model cannot be loaded - a camera behind nothing is worse than the view he had.
 func set_third_person(on: bool) -> void:
@@ -170,6 +171,7 @@ func input_dir() -> Vector3:
 	return Vector3(_h.x, 0.0, _h.y)
 
 func _physics_process(dt: float) -> void:
+	if blob != null: blob.global_position = Vector3(global_position.x, global_position.y + 0.03, global_position.z)
 	if body != null: body.visible = _tp_active()
 	if skip_frames > 0:
 		skip_frames -= 1; return
@@ -367,3 +369,37 @@ func _solve_third_person(dt: float) -> void:
 	cam.global_position = pivot + back.normalized() * d
 	cam.global_rotation = Vector3(p, yaw, 0)
 	body.visible = d > TP_HIDE
+
+
+# --- contact darkening at the feet -------------------------------------------------------------
+# A multiply-blended radial quad under the player. The target is the Honor X6c, so this is a blob
+# rather than SSAO: one unshaded quad, one draw call, no depth buffer read, and it does the one job
+# that matters at this scale, which is telling the eye the feet are on the ground.
+var blob: MeshInstance3D
+
+func _make_blob() -> void:
+	if not bool(Quality.cfg().get("contact_shadow", false)): return
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128; gt.height = 128
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 1.0), Color(0, 0, 0, 0.7), Color(1, 1, 1, 0)])
+	gt.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.disable_receive_shadows = true
+	blob = MeshInstance3D.new(); blob.name = "ContactShadow"
+	var pm := PlaneMesh.new(); pm.size = Vector2(0.6, 0.6)
+	blob.mesh = pm
+	blob.material_override = m
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	blob.top_level = true
+	add_child(blob)
