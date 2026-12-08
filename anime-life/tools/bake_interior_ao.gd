@@ -44,6 +44,14 @@ const AO := preload("res://world/interior_ao.gd")
 const GRAD_Y0 := 0.26
 const GRAD_Y1 := 3.38
 const GRAD_LOW := 0.62
+# Decals that are not geometry to bake and are not a gap in the manifest: they are unshaded alpha quads that carry their
+# own per-vertex colour and no vertex normals at all, so there is no surface to occlude and a second darkening would only
+# double what they already draw. They are listed in the manifest under "skipped" with the reason, so the count of meshes
+# in the room and the count on the bake can be reconciled without anyone wondering what happened to them.
+const SKIP := {
+	"Contacts": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+	"Junctions": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+}
 
 var room_name := "et_house_1_int"
 var want_sha := ""
@@ -93,9 +101,15 @@ func _initialize() -> void:
 
 	var t0 := Time.get_ticks_msec()
 	var entries: Array = []
+	var skipped: Array = []
 	var total := 0
 	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
 		_flagged = 0
+		var mn := String((mi as MeshInstance3D).name)
+		if SKIP.has(mn):
+			skipped.append({"name": mn, "verts": _count((mi as MeshInstance3D).mesh), "reason": String(SKIP[mn])})
+			print("BAKE skipped %s: %s" % [mn, String(SKIP[mn])])
+			continue
 		var e := _bake_one(mi as MeshInstance3D, dir_abs)
 		if e.is_empty(): continue
 		if _flagged > 0: e["flagged"] = _flagged
@@ -118,6 +132,7 @@ func _initialize() -> void:
 			"grad_y0": GRAD_Y0, "grad_y1": GRAD_Y1, "grad_low": GRAD_LOW,
 		},
 		"output_hash": out_hash,
+		"skipped": skipped,
 		"meshes": entries,
 	}
 	var mf := FileAccess.open(dir_abs + "/manifest.json", FileAccess.WRITE)

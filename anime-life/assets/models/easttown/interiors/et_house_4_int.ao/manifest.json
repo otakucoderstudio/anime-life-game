@@ -15,17 +15,6 @@
       "verts": 4
     },
     {
-      "baked": false,
-      "bytes": 0,
-      "file": "",
-      "key": "Contacts",
-      "name": "Contacts",
-      "reason": "no vertex normals: unshaded decal with its own per-vertex colour, not baked",
-      "shader": false,
-      "surfaces": 1,
-      "verts": 2688
-    },
-    {
       "baked": true,
       "bytes": 784,
       "data_hash": "57f0b5c408305b4eb30f8a38bfd2f63c2b641a59d20b46d31a5546708ecfad85",
@@ -52,17 +41,6 @@
       "shader": true,
       "surfaces": 1,
       "verts": 4
-    },
-    {
-      "baked": false,
-      "bytes": 0,
-      "file": "",
-      "key": "Junctions",
-      "name": "Junctions",
-      "reason": "no vertex normals: unshaded decal with its own per-vertex colour, not baked",
-      "shader": false,
-      "surfaces": 1,
-      "verts": 48
     },
     {
       "baked": true,
@@ -117,8 +95,20 @@
     "rays": 24
   },
   "room": "et_house_4_int",
+  "skipped": [
+    {
+      "name": "Contacts",
+      "reason": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+      "verts": 2688
+    },
+    {
+      "name": "Junctions",
+      "reason": "unshaded alpha decal: own per-vertex colour, no vertex normals, nothing to occlude",
+      "verts": 48
+    }
+  ],
   "source_file": "res://assets/models/easttown/interiors/et_house_4_int.glb",
   "source_sha256": "4696181e4922fd80ee4657a06832dd880793e6e6e2b49e693e3f79ad96760315",
   "tool": "res://tools/bake_interior_ao.gd",
-  "tool_sha256": "8ba90709fc202cf2fe1929bb014b2e547d18ba4fd3d5549c9a2703aadb17ebf5"
+  "tool_sha256": "63b0f09e0a212b57d0a35fb0e4151095161be2a1c0721878d83feb6ba24b855c"
 }
