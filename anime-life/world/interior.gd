@@ -58,6 +58,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if bool(spec.get("raw", false)): return _raw_build(spec)
 	if FILES.has(k) or spec.has("glb"):
 		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
+		_cull_back_shell(inst)
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
 		_holes = _find_wall_holes(inst)
 		# THE DOOR MUST ALWAYS BE ACCOUNTED FOR. If the finder saw no opening at the door, one is placed where the spec says
@@ -1052,11 +1053,32 @@ func _ramp(bottom: Vector3, top: Vector3, width: float, thick := 0.2) -> StaticB
 	body.transform = Transform3D(Basis(n.cross(dir), n, dir), mid)   # room space: _solid placed it locally, this replaces that
 	return body
 
+# HER doubleSided FLAG, HONOURED ON IMPORT AND THEN OVERRULED.
+# Every material in her interiors carries doubleSided true, Godot imports that as cull_mode disabled, and nothing here
+# overrides the shell's own materials, so the game draws every back face of every interior surface today. Measured, not
+# assumed: all five surfaces of et_house_1_int v19 arrive with cull_mode 2 (disabled) and no material_override.
+# An interior is seen from inside, where the front faces are the ones that matter, and back-to-back duplicate geometry
+# drawn twice is what her dashes are made of. Culling the back faces removes them and halves the fill cost on a phone.
+func _cull_back_shell(inst: Node3D) -> void:
+	var n := 0
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null: continue
+		for si in m.mesh.get_surface_count():
+			var mat: Material = m.mesh.surface_get_material(si)
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).cull_mode != BaseMaterial3D.CULL_BACK:
+				var dup := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+				dup.cull_mode = BaseMaterial3D.CULL_BACK
+				m.mesh.surface_set_material(si, dup)
+				n += 1
+	print("INTERIOR cull back on %d shell surfaces (%s)" % [n, inst.name])
+
 # ---- Raw mode. Her files are the authority: boxes, levels and walk surfaces straight out of the collider JSON.
 func _raw_build(spec: Dictionary) -> bool:
 	var glb := String(spec.get("glb", ""))
 	if glb == "" or not ResourceLoader.exists(glb): return false
 	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
+	_cull_back_shell(inst)
 	# HER INTERIOR MESH NEEDS COLLISION TOO. Only the shell got a trimesh (see below), so every tread, rail, guard and
 	# panel she drew was visual-only and the player stood on our generated boxes instead: the level slabs, her boxes
 	# array, and a chord box over each flight. That is the 0.1950 hover on the stairs, and it is why the chord had to
