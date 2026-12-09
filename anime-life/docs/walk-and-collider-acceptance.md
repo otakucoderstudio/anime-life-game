@@ -341,8 +341,11 @@ off the opening and its clearance recomputed against her boxes, is what the gate
 
 v50 moved the door leg east and declares `nearest_solid_m` 0.386189 for it, taken at the sample at z 1.8000, which is
 0.250 past the rail box's own z band 1.49400..1.55000. No sample lies inside that band, so the declared minimum is not
-the true one. Where the path actually passes the box the horizontal distance is 1.7000 - 1.40565 = 0.29435, which is
-0.02645 over the 0.2679 capsule: the true margin is 26 mm, not 118. A route's clearance is a property of the path, and
+the true one. The 0.29435 recorded here earlier is withdrawn: it was 1.7000 - 1.40565, an x-only difference taken at an
+aim 0.400 north of the band, which is the same defect as the 0.386189 it was meant to correct. Where the declared line
+crosses the band it passes at x 1.6747 and the true passage is 0.26826, 0.00036 over the 0.2679 capsule. The walker's
+own frames bend 12 mm east there as the capsule grazes the box, so the walked minimum is 0.27345: v50's door leg was
+inside a centimetre of the capsule for the whole crossing, not 26 mm clear. A route's clearance is a property of the path, and
 a sample grid reports only the tightest point it happens to sample. Every future collider needs its minima taken from
 the true tightest point on the path, with a sample inside every band the path crosses, or the number bounds the
 samples and not the passage.
