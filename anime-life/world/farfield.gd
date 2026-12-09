@@ -522,24 +522,32 @@ func et_specs() -> Dictionary: return _et_specs
 # interior mesh still hash to what that walk ran against. New files expire the proof on their own: a reissued collider
 # or mesh makes the house unproven until it is walked again, without anyone remembering to come back here.
 const ET_SPAWN_PROOF := {
-	# WALKED 2026-12-09 IN THE RUNNING WORLD ON THE BYTES INSTALLED IN THIS TREE, one line per house. Each record is the
-	# spawn the game used, where the player came to rest in the interior's own frame, and how far it moved in plan under
-	# forward input. Every house now takes its spawn from her door-side route sample, so these are the sample spawns.
+	# WALKED 2026-12-09 IN THE RUNNING WORLD ON THE BYTES INSTALLED IN THIS TREE, one line per house. rest_y is the
+	# player's WORLD y, and in every house it is the y her route sample stands on plus the 0.05 m the player's capsule
+	# stands above a floor. The local y I first recorded differed from house to house only because each interior node
+	# carries its own y offset: -0.597 in house 4, -0.05 in house 2, +0.05 in houses 1 and 5. The surface itself is the
+	# one her sample names: house 2 stands on its door landing, walk surface et_house_2_int_walk4 at y 0.16, and houses
+	# 1, 4 and 5 stand on the level-0 slab at 0.26.
 	# House 4 walked three waypoints end to end, 4.21 m. Houses 1 and 2 moved 1.2 and 1.44 m before my bot lost the
-	# route; house 5 moved 0.16 m and stopped against geometry at (1.34, 0.26, -1.83). The rest y for houses 2 and 4
-	# sits above the first slab value in their own file and I did not reconcile that here.
+	# route. House 5 moved 0.16 m and stopped against geometry at (1.34, 0.26, -1.83); a flood fill on the same collider
+	# reaches 2169 of its 2169 walkable cells from the spawn cell, so the room is open from the door and the stop was
+	# the bot's steering.
+	# HOUSE 5'S FLAT LEGS, measured on this collider and the mesh beside it: gf 84 samples, minimum 0.3568 at (1.494,
+	# 2.190); land 19 samples, minimum 0.1832 at (1.944, -0.450). Thirteen flat samples sit below the 0.2679 capsule,
+	# every one of them on land, and 97 samples sit below it counting the stair legs. v39, v40 and v41 read identically
+	# sample for sample, so the land leg's 0.1832 is a property of this house's landing and not of the collider cut.
 	"et_house_1_int": {"collider": "ba4964a6e1b72d59031fa22d365e2569e903d872bc2aeccd9306a0b8f9fa36fe",
 		"mesh": "4699eba1fc43088c9e908dea22c006e90781e16b4a8a15714036620c803c886d",
-		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.26, "moved_m": 1.2},
+		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.31, "moved_m": 1.2},
 	"et_house_2_int": {"collider": "1e43dd82032e65dc3228d508cca832d137a675eace76ca55041c6b83d0eed402",
 		"mesh": "c4df8a833e8ccca23fb607dae0803771464e89994a69118497be8f9738dd17c0",
-		"spawn": [1.25, 0.21, -1.85], "rest_y": 0.267, "moved_m": 1.44},
+		"spawn": [1.25, 0.21, -1.85], "rest_y": 0.21, "moved_m": 1.44},
 	"et_house_4_int": {"collider": "98ac254b39af4b4904c7273e41a5fce5de361baa97c542b7731b1183ebcf33a6",
 		"mesh": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
-		"spawn": [0.0, 0.31, -1.9481], "rest_y": 0.907, "moved_m": 4.21},
+		"spawn": [0.0, 0.31, -1.9481], "rest_y": 0.31, "moved_m": 4.21},
 	"et_house_5_int": {"collider": "89950b5621078788b820ab8f68736327622ba7329defafff621f17dc82311400",
 		"mesh": "9bd81fda66f816b13dcd3350a9a89e868d8b851cb1348bd10bf82a6e9a9df31e",
-		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.262, "moved_m": 0.16},
+		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.31, "moved_m": 0.16},
 }
 # THE FAILURES ARE RECORDED TOO, with the same binding. House 5's failure on the old pair is replaced by the walk above,
 # not kept beside it: one line per house at any time.
