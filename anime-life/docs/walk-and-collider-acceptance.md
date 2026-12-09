@@ -108,29 +108,24 @@ Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). T
 
 Coordinates are in the mesh frame; the house transform yaws the mesh so the door faces the street.
 
-**The entrance is moving, and every number in this table is the pre-decision door.** Approved 2026-12-09 08:49:04: in
-H1, H2 and H5 the front wall's opening goes to 0.84 m wide at x -2.22..-1.38, centre -1.80, and the old opening
-x 1.06..1.90 becomes solid wall, sealed and flush with the same wall material on both faces and with no gap in the
-collider. It is not a window. H4 does not move. The old opening stops being an entry and comes out of the route, the
-spawn rule and the entry standard, and every entry figure measured at it is re-run when the new meshes land.
+**The entrance move was approved at 08:49:04 and withdrawn at 11:09, and the door stays where it is.** The move would
+have taken H1, H2 and H5 to a 0.84 m opening at x -2.22..-1.38, centre -1.80, and sealed the old opening x 1.06..1.90
+flush on both faces. It was withdrawn because the obstruction it was meant to solve is leftover geometry, not the
+room's design. The face at z -1.2560 that stops every eye-height ray is prim 2's local ids 112, 113, 118, 119, 120 and
+121: a guard panel from the switchback landing, left behind after the landing floor was removed. 120 and 121 are the
+vertical plane at z -1.2560 over x 0.9500..2.7500 and y 1.8200..2.9200, 118 and 119 a horizontal strip at y 1.8200, 112
+and 113 an end plate at x 2.7500. The six ids are the panel. Ids 114 to 117 are not part of it and must not be deleted
+with it: they sit at x -2.8440 and 2.8440 with z -2.4137..-2.2670 and are upper-floor perimeter edges.
 
-The reason first recorded for the move is withdrawn, because it does not survive the mesh. It was that the opening sat
-inside the switchback landing's footprint, x 0.95..2.75, z -1.20..-0.30 at 1.82..2.92, so the eye met a face 0.31 m
-ahead. That landing does not exist in v42: sweeping that box through v42's 1479 triangles returns eight, all of one
-56 mm vertical panel at x 1.8500..1.9060, z -0.3000..1.5000, y 2.8750..4.0850, which is an upper-floor wardrobe.
+The ray settles it. From the current opening at x 1.20, 1.48 and 1.70 with the eye at 1.86 the ray hits id 120 at
+z -1.2560, t 1.0108. Drop ids 112 to 121 from the intersection set and the same ray returns no hit at all, clear
+through the room; at y 0.90 and 1.40 there is no hit either way. So the entry standard reads: the opening at
+x 1.0606..1.9005 gives 2.660 of clear height once the panel is deleted, against 1.560 with it in place, and 1.560 is
+0.22 under the 1.7801 character, which is why the head passes through it. Delete the six triangles and the current
+opening meets the standard.
 
-The decision stands on sightline rays instead. From eye height 1.86 straight into the room through the current opening
-at x 1.20, 1.48 and 1.70, every ray stops at z -1.2560, which is 1.0108 m inside the threshold. Through the approved
-opening at x -2.00, -1.80 and -1.50 the rays run to z 2.9621, 5.2289 m, and meet the far side of the room. The ceiling
-is at 2.9200 at both x, so both positions have 2.66 of clear height and the door's height was never the problem: the
-entry is blocked by what stands in front of it. What the face at z -1.2560 is has not been named, and naming it is open
-work on her side, because a misplaced solid would be the cheaper fix.
-
-Neither file in hand implements the move. `719ed7ad`'s front wall has exactly one gap, x 1.06060..1.90050, and v42
-carries the same opening, so both are the pre-decision door. The install is four changes in this order: the interior
-opening cut and the old opening sealed, the shell opening cut and the old opening sealed, the collider built against
-the mesh that ships, then one gate walk on the result. A collider built against v42's old opening and rebuilt against a
-moved one is two rebuilds for one result, and the second invalidates the first.
+Nothing else follows from the withdrawal. No front-wall cut in any house, no sealed old opening, no shell change, no
+spawn re-derivation: the route, the spawn rule and the entry standard all keep the current opening.
 
 Two approvals that went with the switchback do not survive it and are not carried forward: the 1.64 underside on H1's
 and H2's landing, and the getabako under it. There is no 1.64 face anywhere in v42. Both are re-stated against the
@@ -257,3 +252,10 @@ been in my hands, so every number in this section is recorded as main's measurem
   both files.
 * Her report that 1479 of 1479 normals agree with the stored normals at a minimum dot of 0.999999999999998 is each
   normal compared with itself. It cannot fail and it is not winding evidence.
+
+**v42 is not accepted.** The 56 vertical faces at mean y 3.695, the baluster and rail side faces whose normals run 180
+degrees between v40 and v42, cannot be settled statically. On v40's bytes those 56 faces sit inside one welded
+component of 192 triangles that does not close, and of the 52 welded components that touch the guard band only 7 are
+closed, all 7 wound outward, so there is no adjacency to judge a normal against; the meshes are exported unwelded.
+What accepts v42 is the gate's guard probe and nothing else: if the capsule walking at the well is stopped with its y
+unchanged, the guard collides and v42 stands; if it walks into the well, v42 fails and the reversed side faces are why.
