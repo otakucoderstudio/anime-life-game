@@ -108,12 +108,33 @@ Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). T
 
 Coordinates are in the mesh frame; the house transform yaws the mesh so the door faces the street.
 
-**This is the door as it stands, and there is no entrance change on record.** The gap x 1.06060..1.90050 is the
-entrance: clear 0.8399, head 2.2000, centre 1.4806. The two planes that carry it, z -2.2670 and z -2.4140, are the
-inner and outer faces of the front wall, and the pair at z -2.4380 is the plinth band proud of the outer face, so a
-measurement taken at -2.4382 and one taken at -2.2668 are the same door seen from outside and from inside. No mesh in
-the tree carries a door leaf, so there is nothing in the doorway to open, and whether these houses get doors that open
-is a product decision that has not been taken. Nothing is built on it until it is.
+**The entrance is moving, and every number in this table is the pre-decision door.** Approved 2026-12-09 08:49:04: in
+H1, H2 and H5 the front wall's opening goes to 0.84 m wide at x -2.22..-1.38, centre -1.80, and the old opening
+x 1.06..1.90 becomes solid wall, sealed and flush with the same wall material on both faces and with no gap in the
+collider. It is not a window. H4 does not move. The old opening stops being an entry and comes out of the route, the
+spawn rule and the entry standard, and every entry figure measured at it is re-run when the new meshes land.
+
+The reason first recorded for the move is withdrawn, because it does not survive the mesh. It was that the opening sat
+inside the switchback landing's footprint, x 0.95..2.75, z -1.20..-0.30 at 1.82..2.92, so the eye met a face 0.31 m
+ahead. That landing does not exist in v42: sweeping that box through v42's 1479 triangles returns eight, all of one
+56 mm vertical panel at x 1.8500..1.9060, z -0.3000..1.5000, y 2.8750..4.0850, which is an upper-floor wardrobe.
+
+The decision stands on sightline rays instead. From eye height 1.86 straight into the room through the current opening
+at x 1.20, 1.48 and 1.70, every ray stops at z -1.2560, which is 1.0108 m inside the threshold. Through the approved
+opening at x -2.00, -1.80 and -1.50 the rays run to z 2.9621, 5.2289 m, and meet the far side of the room. The ceiling
+is at 2.9200 at both x, so both positions have 2.66 of clear height and the door's height was never the problem: the
+entry is blocked by what stands in front of it. What the face at z -1.2560 is has not been named, and naming it is open
+work on her side, because a misplaced solid would be the cheaper fix.
+
+Neither file in hand implements the move. `719ed7ad`'s front wall has exactly one gap, x 1.06060..1.90050, and v42
+carries the same opening, so both are the pre-decision door. The install is four changes in this order: the interior
+opening cut and the old opening sealed, the shell opening cut and the old opening sealed, the collider built against
+the mesh that ships, then one gate walk on the result. A collider built against v42's old opening and rebuilt against a
+moved one is two rebuilds for one result, and the second invalidates the first.
+
+Two approvals that went with the switchback do not survive it and are not carried forward: the 1.64 underside on H1's
+and H2's landing, and the getabako under it. There is no 1.64 face anywhere in v42. Both are re-stated against the
+straight stair once what is under the new arrival landing has been seen.
 
 `world/farfield.gd:774` is the one place the door's position is written in code: `ET_DOOR_X := {0: 1.540, 1: 1.540,
 3: 0.000, 4: 1.545}`. It drives the sliding leaf's stamp, the door trigger, the return point and the spawn formula, so
@@ -151,6 +172,9 @@ leaves through the north run with 0.6941 clear between x -2.52540 and -1.83130.
 landing at z 2.434 stop on the generated floor slab's east face at x -2.8444 (y 3.22, 3.31) and on her guard end post
 at x -2.7884 (box x -2.84440..-2.78840, z 2.40600..2.46200, y 3.380..4.380), and a ray from the eye on the landing
 meets her own corner at (-2.8244, 3.3867, 2.4060). The shell plate is solid over that band at both levels.
+
+The v40 walk does not carry to v42 either: 52 slab triangles changed between the two, the ceiling the capsule passes
+through on the way up among them, so the climb is re-run on the mesh that ships.
 
 **None of it is a gate, and none of it may be quoted as one.** The gate needs a collider file built against the mesh it
 walks: interior v42 with its own `level_openings` and its own `boxes`, plus shell `719ed7ad`. Until that file exists,
@@ -210,3 +234,26 @@ Three runs on 2026-12-09, each stating its own count:
   reproducing. That is the shape of "this file was measured on other bytes", not of a mesh defect.
 
 The wrong-base control on the two clean runs: base 0 gives 0 failing rows, base 1 gives 120 on H1 and 150 on H2.
+
+## v42, as measured by main on the bytes
+
+`d11f16e8` at 278048 B, 1479 triangles in six primitives at 164 / 151 / 548 / 162 / 12 / 442. These bytes have not
+been in my hands, so every number in this section is recorded as main's measurement, not as mine.
+
+* 52 triangles go against v40, not 50: 38 from prim 0, 12 from prim 1, and 2 from prim 2 which are baluster bottoms at
+  3.380. By row: 12 at 2.920, 12 at 3.020, 14 at 3.200, 14 at 3.380.
+* Prim 5 is not the same triangle set as v40 although both hold 442: ids 440 and 441 moved to z 1.494..2.462, which is
+  the end-face widening. The count matching is not the set matching.
+* The ceiling at 2.920 now covers 28.3307 m2 against a slab footprint of 31.7509, and the difference, 3.4202, is 3.7497
+  by 0.912: the well. The upper floor at 3.380 has one uncovered region, x -2.8440..0.9057 and z 1.4940..2.4060, the
+  same 3.420 m2. The shell's plate hole is x -2.84435..0.90565, z 1.494..2.406, so mesh, shell and well agree to 0.4 mm
+  in x and exactly in z. Three files on one rectangle is the thing that had been missing all day.
+* Winding at the 4.3240 row in prim 2: v40 has 37 down-facing triangles there and v42 has 9, of which 8 were already
+  down in v40 (ids 132, 133, 144, 145, 156, 157, 179, 359) and 501 is new. So 29 turned up and 1 turned down, 30
+  changes at that row. An earlier count of 36 and an earlier "28 baluster tops" are both withdrawn. Only the horizontal
+  row was scanned: a post's side faces can flip without touching it, so her 42 for prim 2 is not in dispute and is
+  most likely 30 horizontal plus 12 vertical. Her total stays hers.
+* Prim 3: six ids, 102, 103, 114, 115, 126, 127, all at y 0.4300, cushion undersides whose tops at 0.5500 face up in
+  both files.
+* Her report that 1479 of 1479 normals agree with the stored normals at a minimum dot of 0.999999999999998 is each
+  normal compared with itself. It cannot fail and it is not winding evidence.
