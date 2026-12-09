@@ -337,6 +337,21 @@ they touch none of her files.
 A pass on those substitutions is not a pass on v49 as declared. v50, with the door leg moved east of that box and uf1
 off the opening and its clearance recomputed against her boxes, is what the gate and the walk are re-run on unchanged.
 
+### A declared minimum is only as good as its sample grid
+
+v50 moved the door leg east and declares `nearest_solid_m` 0.386189 for it, taken at the sample at z 1.8000, which is
+0.250 past the rail box's own z band 1.49400..1.55000. No sample lies inside that band, so the declared minimum is not
+the true one. Where the path actually passes the box the horizontal distance is 1.7000 - 1.40565 = 0.29435, which is
+0.02645 over the 0.2679 capsule: the true margin is 26 mm, not 118. A route's clearance is a property of the path, and
+a sample grid reports only the tightest point it happens to sample. Every future collider needs its minima taken from
+the true tightest point on the path, with a sample inside every band the path crosses, or the number bounds the
+samples and not the passage.
+
+v50 was also walked, on 2026-12-09, and is recorded here as a run on a file that does not ship: it climbed 2 of 19
+legs and stopped on the `lf1` step from (1.5309, 0.4345, 2.0593), so the guard probe that followed ran from the ground
+floor and is not a guard test. v51, with a sample inside the rail band and its per-leg minima taken from the true
+tightest point, is what the gate and the walk are re-run on unchanged.
+
 ### The entry, measured on v45
 
 The first face above the ground floor at the entry reads 2.9200: 14 down faces over 28.3307 m2, the ground-floor
