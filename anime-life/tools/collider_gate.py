@@ -177,6 +177,50 @@ def raycast(tris, o, d):
     return best
 
 
+# The headroom rows state a rule in their own note: the 0.05600-deep bands on the stairwell boundary are skipped,
+# because a guard rail's cap 0.94400 above the floor is a barrier and not a ceiling. Implemented as what a plate is: a
+# face is skipped when another horizontal face lies at most RAIL_BAND_MAX_DEPTH above it at the same plan point and the
+# two face opposite ways, and both faces of the pair are skipped together. A ceiling slab's underside has no such
+# partner inside that depth (the H1 floor plate is 0.12000 thick), so the rule cannot swallow a real ceiling. Every skip
+# is printed with both heights and both triangle ids, so a reader can see what the rule removed from the answer.
+RAIL_BAND_MAX_DEPTH = 0.0600
+
+
+def upcast_all(tris, x, z, y0, horiz_cos):
+    """Every horizontal face above y0 at x and z, lowest first: [(height, id, normal), ...]."""
+    hits = []
+    for ti, (P, t) in enumerate(tris):
+        n = normal_of(P, t)
+        if abs(n[1]) < horiz_cos:
+            continue
+        inside, h, _ = height_at(P, t, x, z)
+        if h is None or not inside or h <= y0 + 1e-4:
+            continue
+        hits.append((h, ti, n))
+    hits.sort(key=lambda r: r[0])
+    return hits
+
+
+def skip_thin_bands(hits, slack):
+    """(kept, skipped): drop both faces of any plate at most RAIL_BAND_MAX_DEPTH thick whose faces point opposite ways."""
+    gone = set()
+    skipped = []
+    for i, h in enumerate(hits):
+        if i in gone:
+            continue
+        for j in range(i + 1, len(hits)):
+            if hits[j][0] - h[0] > RAIL_BAND_MAX_DEPTH + slack:
+                break
+            if j in gone:
+                continue
+            if hits[j][2][1] * h[2][1] < 0:
+                gone.add(i); gone.add(j)
+                skipped.append((h[0], h[1], hits[j][0], hits[j][1]))
+                break
+    kept = [h for i, h in enumerate(hits) if i not in gone]
+    return kept, skipped
+
+
 def upcast(tris, x, z, y0, horiz_cos):
     """First horizontal face above y0 at x and z: (height, id, normal). Horizontal is |n.y| at or over horiz_cos."""
     best = None
@@ -270,9 +314,28 @@ def main():
     g.check('mesh', int(d.get('mesh_bytes', -1)) == len(raw), 'mesh_bytes declared %s, bytes %d' % (d.get('mesh_bytes'), len(raw)))
     g.check('mesh', int(d.get('mesh_triangles', -1)) == len(tris), 'mesh_triangles declared %s, file %d' % (d.get('mesh_triangles'), len(tris)))
     gs = geometry_sha256(j, bin0)
-    g.check('mesh', str(d.get('geometry_sha256', '')) == gs, 'geometry_sha256 declared %s, recomputed %s' % (str(d.get('geometry_sha256', ''))[:16], gs[:16]))
+    gdecl = d.get('geometry_sha256', '')
+    gfirst = str(gdecl[0]) if isinstance(gdecl, list) and gdecl else str(gdecl)
+    g.check('mesh', gfirst == gs, 'geometry_sha256 declared %s, recomputed %s' % (gfirst[:16], gs[:16]))
+    if isinstance(gdecl, list) and len(gdecl) >= 2:
+        # the list form also declares the structure: primitive count, then per primitive [POSITION bytes, index bytes],
+        # then the file size. Each of those is recomputable from the file, so each is a check and not a decoration.
+        g.check('mesh', int(gdecl[1]) == len(prims), 'geometry_sha256 declares %s primitives, file has %d' % (gdecl[1], len(prims)))
+        pairs = gdecl[2] if len(gdecl) > 2 else []
+        if isinstance(pairs, list) and len(pairs) == len(prims):
+            bad = []
+            for i, pr in enumerate(prims):
+                P = accessor_bytes(j, bin0, pr['pos_acc'])
+                I = accessor_bytes(j, bin0, pr['idx_acc']) if pr['idx_acc'] is not None else b''
+                if [int(pairs[i][0]), int(pairs[i][1])] != [len(P), len(I)]:
+                    bad.append((i, pairs[i], [len(P), len(I)]))
+            g.check('mesh', not bad, 'geometry_sha256 per-primitive byte pairs match the file: %s' % ('yes' if not bad else bad))
+        else:
+            g.check('mesh', False, 'geometry_sha256 declares %d byte pairs for %d primitives' % (len(pairs) if isinstance(pairs, list) else -1, len(prims)))
+        if len(gdecl) > 3:
+            g.check('mesh', int(gdecl[3]) == len(raw), 'geometry_sha256 declares file size %s, file is %d' % (gdecl[3], len(raw)))
     g.check('mesh', sum(p['ntris'] for p in prims) == len(tris), 'primitive triangle counts sum to the id space: %d' % len(tris))
-    measured = [k for k in d if k.endswith('_measured_on')]
+    measured = [k for k in d if k == 'measured_on' or k.endswith('_measured_on')]
     for k in measured:
         blk = d[k]
         g.check('measured_on', str(blk.get('mesh_sha256', '')) == sha,
@@ -328,7 +391,11 @@ def main():
             if kind == 'headroom':
                 y0 = float(r['from_y'])
                 want = float(r[value_key])
-                hit = upcast(tris, x, z, y0, cos_lim)
+                kept, skipped = skip_thin_bands(upcast_all(tris, x, z, y0, cos_lim), tol)
+                if skipped and not g.quiet:
+                    print('  headroom %s: thin bands skipped %s'
+                          % (r.get('label', '?'), ', '.join('%.5f/t%d..%.5f/t%d' % s for s in skipped)))
+                hit = kept[0] if kept else None
                 ok_id = tid is not None and 0 <= tid < len(tris)
                 checks += 1
                 if not ok_id:

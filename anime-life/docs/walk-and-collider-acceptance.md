@@ -180,6 +180,9 @@ through on the way up among them, so the climb is re-run on the mesh that ships.
 walks: interior v42 with its own `level_openings` and its own `boxes`, plus shell `719ed7ad`. Until that file exists,
 house 1 has no gate, whatever the rig above says.
 
+That file now exists. v45 with collider v49 is H1's gate, in its own section at the end of this document; this rig
+result stays recorded as a rig result and is superseded as H1's record by that gate.
+
 ## Winding is a collision property, not a look
 
 `world/interior.gd` gives every interior MeshInstance3D `create_trimesh_collision()` at 1086-1095 and every shell
@@ -201,6 +204,14 @@ a walking surface faces up, a rail's underside faces down. A file's own report t
 normal at a minimum dot of 0.999999999999998 is each normal compared against itself, and it cannot fail; it is not
 winding evidence and it is not counted here. A pair of files named `cull` that is byte-identical to its double-sided
 twin is a pair of camera frames, not a culling test.
+
+The project honours `doubleSided` false, twice, and the file is `world/interior.gd`: `_cull_back_shell` at 1062,
+called at 61 on the room the moment it is loaded, duplicates the material of every surface whose `cull_mode` is not
+`CULL_BACK` and sets it to `CULL_BACK`. `assets/models/easttown/interiors/et_house_1_int.glb.import` carries no
+material or cull parameter, so the importer's own reading of the glTF flag is what arrives and then the code enforces
+it again. A down-wound rail top in v42 was therefore not drawn from above at all: the 38 reversed faces fixed the look
+as well as the collision, because a face that collides from one side only is also a face that draws from one side
+only.
 
 So house 2's level-1 ceiling and house 5's level-1 and level-2 ceilings are wound the wrong way: three horizontal
 sheets that render as floors from below because the shader is cull_disabled, and that no capsule can stand on or be
@@ -225,15 +236,35 @@ believe the declared `triangle_index_base`: the whole recast runs at base 0 and 
 fail on rows. It prints its own check count at the end, counted at run time. The file's `gate_result` describes
 whoever wrote that file, and no number from it is carried into our run.
 
-Three runs on 2026-12-09, each stating its own count:
+It also reads the declared `geometry_sha256` in either of the forms the files use, and when the value is the list form
+it checks the structure the list declares: the primitive count, each primitive's POSITION and index byte pair, and the
+file size, every one of them recomputable from the file. And it finds a bare `measured_on` block, not only prefixed
+ones; without that, a provenance check silently does not run, which is worse than one that fails.
 
-* H1 v27 `4699eba1` against `et_house_1_int.json`: 339 checks, 0 failures.
-* H2 `c4df8a83` against `et_house_2_int.json`: 339 checks, 0 failures, on a one-primitive mesh.
+Runs on 2026-12-09, each stating its own count:
+
+* H1 v27 `4699eba1` against `et_house_1_int.json`: 340 checks, 1 failure, and the failure is the provenance block
+  naming mesh sha `784d35fd` where the file is named for `4699eba1`. Recorded as known and not chased: the geometry
+  hash matches, so the probe rows hold for the geometry, and the declared identity differs.
+* H2 `c4df8a83` against `et_house_2_int.json`: 340 checks, 1 failure, the same shape, `44dc35ee` against `c4df8a83`.
 * H1 v40 `dcdd7d84` against the same v27-bound json: fails, correctly. Six primitives and 1531 triangles against a file
-  that declares five and 1332, every `*_measured_on` block naming another mesh, and 170 of 323 probe rows not
+  that declares five and 1332, every `*_measured_on` block naming another mesh, and the probe families not
   reproducing. That is the shape of "this file was measured on other bytes", not of a mesh defect.
+* H1 v45 `9abd231a` against collider v49 `127b2031`: 281 checks, 0 failures, recorded in its own section below.
 
-The wrong-base control on the two clean runs: base 0 gives 0 failing rows, base 1 gives 120 on H1 and 150 on H2.
+The wrong-base control on the two v27-family runs: base 0 gives 0 failing probe rows, base 1 gives 120 on H1 and 150
+on H2.
+
+The headroom rows state a rule in their own notes: the 0.05600-deep bands on the stairwell boundary are skipped,
+because a guard rail's cap 0.944 above the floor is a barrier and not a ceiling. The gate implements that as what a
+plate is - a face is skipped when another horizontal face lies at most 0.0600 above it at the same plan point and the
+two face opposite ways, and both faces of the pair go together - and it prints every skip with both heights and both
+triangle ids, so a reader can see what the rule removed from the answer. A ceiling slab's underside has no such partner
+inside that depth (H1's floor plate is 0.12000 thick), so the rule cannot swallow a real ceiling. Two controls: on v45
+it skips exactly three bands, 3.7300 and 3.9300 above the door, 3.7300 at the entry and 4.3240..4.3800 at the north
+step-off, which is the guard cap the row's own note names; and a headroom row given the skipped face as its expected
+value still fails ("first face above y 3.3800 is 5.9200, row says 4.3240", "the first face above is triangle 17, row
+names 438"), which is the check that the rule did not make the family vacuous.
 
 ## v42, as measured by main on the bytes
 
@@ -264,3 +295,75 @@ component of 192 triangles that does not close, and of the 52 welded components 
 closed, all 7 wound outward, so there is no adjacency to judge a normal against; the meshes are exported unwelded.
 What accepts v42 is the gate's guard probe and nothing else: if the capsule walking at the well is stopped with its y
 unchanged, the guard collides and v42 stands; if it walks into the well, v42 fails and the reversed side faces are why.
+
+v42 never shipped. v43 `668379ce` removed the ten panel triangles, v44 `cd1ef51b` reversed the 38 faces, v45 `9abd231a`
+negated their stored normals, and v45 with collider v49 `127b2031` passes both the gate and the guard probe, below.
+
+## v45 with v49, 2026-12-09: the gate and the guard probe
+
+Interior v45 `9abd231a` (277040 B, 1469 triangles, six primitives at 164 / 151 / 538 / 162 / 12 / 442) with shell
+`719ed7ad` (124384 B) and collider v49 `127b2031` (79427 B). Those three shas are the ones the run printed off the
+files it loaded, and the imported scene is bound to them by the import sidecar, whose `source_md5` for the interior
+(8debb3e5) and the shell (d666d118) equal the md5 of the delivered bytes.
+
+The gate: 281 checks, 0 failures, in the families tread 60, edge 112, headroom 95, level_openings 3, mesh identity 8,
+provenance 1 and base 2. The mesh's declared structure was checked as well as its hash: 6 primitives, the per-primitive
+POSITION and index byte pairs (7272/1968, 5868/1812, 19368/6456, 5832/972, 31476/72, 15912/5304) and the 277040 byte
+size all match the file, and `geometry_sha256` recomputes to `62cef680c970e37b`.
+
+The walk: 19 of 19 legs, door to upper floor, 17 step-ups, max y 3.3874, final (-2.6414, 3.3874, 0.1360). The route is
+derived at run time from the collider's own `clear_path.route.legs`; the spawn (1.4456, 0.31, -1.9481) is proven true.
+
+The guard probe, which is what accepts the pair: from the upper floor toward the well centre (-0.9693, 1.9500) at
+y 3.3800 the capsule STOPS at (-1.1755, 3.3839, 1.1617) with y_delta 0.0039 after 285 frames, and the engine's own
+slide report names the face it stopped on: collider `et_house_1_int_col`, contact (-1.1733, 4.3409, 1.4379), normal
+(0,0,-1). The capsule came to rest 0.008 short of that face, which is the player's own safe margin. The guard collides,
+the well is behind it, and v45 with v49 stands.
+
+### Two defects in v49's route, open
+
+The mesh and the probe and box data stand. The route does not, in two places, and the walk above runs only because the
+harness substitutes two aims. Both substitutions are temporary, printed in the run log, held outside the repo, and
+they touch none of her files.
+
+* The door leg runs x 1.4456 from (1.4456, 0.26, -1.9481) to (1.4456, 0.26, 1.95) and declares `nearest_solid_m` 2.66.
+  Her own rail box at x 1.15565..1.40565, y 0.26..4.38, z 1.494..1.550 sits 0.04 m from that line, which a 0.2679
+  capsule cannot pass, and the walk stalls at z 1.2197 every time. The leg's clearance does not count her boxes.
+  Temporary substitution: aim at (1.78, 0.26, 1.90), east of that box.
+* `uf1` ends at (-2.71935, 3.38, 1.70), which is inside the level-1 opening x -2.84435..0.90565 z 1.49400..2.40600, so
+  its own aim point is over the hole; the walk stalls at (-2.5746, 3.1921, 1.8538). Temporary substitution: aim at
+  (-2.71935, 3.38, 1.30) on the upper floor.
+
+A pass on those substitutions is not a pass on v49 as declared. v50, with the door leg moved east of that box and uf1
+off the opening and its clearance recomputed against her boxes, is what the gate and the walk are re-run on unchanged.
+
+### The entry, measured on v45
+
+The first face above the ground floor at the entry reads 2.9200: 14 down faces over 28.3307 m2, the ground-floor
+ceiling. The upper floor at 3.3800 is 16 up faces over 32.6169 m2. The clearance against the 1.7801 character is
+2.6600, which is 1.1000 more than the 1.5600 the panel left. The panel's ten triangles are gone: no vertex of the mesh
+is strictly inside the guard box x 0.9500..2.7500, y 1.8200..2.9200, z -1.2560..-1.2000, and the five prim-0 triangles
+that touch that box all lie flat on y 2.9200, the ceiling plane its top face coincides with.
+
+Rays from inside the opening at z -2.2670 toward +z, cast by this gate: eye 0.30 stops at 3.7670 at x 1.20, 1.48, 1.62
+and 1.70, and at 3.7610 on triangle 1090 at x 1.34; eye 1.00 stops at 4.9390 on triangle 368 at x 1.20 and 5.0513 on
+triangle 72 at x 1.70, clear at 1.34, 1.48 and 1.62; eye 1.60 is clear at every x but 1.20, where it stops at 3.7610 on
+triangle 1102. The 3.7610 is the measured value at that x; an earlier statement that eye 0.30 reads 3.7670 at every x
+was a rounding.
+
+### The 38 faces, with the column labelled
+
+v44 reversed 38 faces and v45 negated their stored normals: 114 vertex rows, 21 in prim 2, 6 in prim 3, 87 in prim 5,
+none shared with another triangle in its own primitive. On v45's bytes the 38 are 4 at y 4.3800 and 29 at the rail-post
+foot plates, up; 3 at y 4.3240 and 2 at y 0.3300, down; 7 in prim 2, 2 in prim 3, 29 in prim 5. Any normal column that
+accompanies that list is the v43 value before the reversal, not the shipped one, and has to be labelled as such.
+
+### The geometry hash, and what it does not cover
+
+`geometry_sha256` hashes, per primitive in file order, the POSITION accessor bytes and the index accessor bytes, each
+block prefixed with its length. It covers the winding and it does not cover NORMAL. Measured on v45's own bytes:
+negating all 21432 NORMAL floats leaves the hash at `62cef680c970e37b`; swapping two index values of triangle 0 moves
+it to `423e7d8e22643827`. That is why v43 `6ac1578a` and v44 `62cef680` differ, the winding reversal being in the hash,
+and why v44 and v45 share `62cef680`, only NORMAL changing between them. The two rows have to be read together: the
+winding was reversed in v44 and the normals negated in v45, and only the pair makes the stored and the geometric
+normals agree.
