@@ -165,6 +165,9 @@ func _ready():
 	for dr in ff.et_enter_doors: doors.append(dr)
 	for dr in ff.far_enter_doors: doors.append(dr)
 	player = PlayerScript.new()
+	var zb: Dictionary = zn.bounds()
+	player.fly_bounds = Rect2(zb.x.x, zb.z.x, zb.x.y - zb.x.x, zb.z.y - zb.z.x)
+	player.fly_wall_top = zb.top
 	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
 	np.train = train; np.train_north = train_north
 	player.name = "Player"

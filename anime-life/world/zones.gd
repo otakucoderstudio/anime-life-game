@@ -65,10 +65,22 @@ func _q(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c
 	st.set_color(col)
 	for v in [Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]: st.add_vertex(v)
 
+# The perimeter's own numbers, in one place, so the walls and the bounds a fly clamp reads cannot drift apart. Each wall
+# box is PERIM_H tall with its centre at PERIM_H * 0.5 + PERIM_Y, so the top of every wall is PERIM_Y + PERIM_H (40.0).
+const PERIM_T := 4.0
+const PERIM_H := 60.0
+const PERIM_Y := -20.0
+# The playable bounds, for anything that has to respect them without collision (the fly clamp): the same world[] rect
+# out of data/zones_v3.json that the walls read, and the walls' own top. Nothing outside this file may use the EDGE_*
+# constants in world/main.gd - they belong to _build_perimeter() there, which nothing calls.
+func bounds() -> Dictionary:
+	if world.is_empty(): return {}
+	return {"x": Vector2(float(world[0]), float(world[1])), "z": Vector2(float(world[2]), float(world[3])), "top": PERIM_Y + PERIM_H}
+
 # invisible walls at the outer edge (the old core perimeter in main.gd is removed so the zones are walkable) plus a sea wall along the new shores
 func _perimeter() -> void:
 	var b := StaticBody3D.new(); b.name = "ZonePerimeter"; add_child(b)
-	var t := 4.0; var hh := 60.0
+	var t := PERIM_T; var hh := PERIM_H
 	var x0: float = world[0]; var x1: float = world[1]; var z0: float = world[2]; var z1: float = world[3]
 	var specs := [
 		[(x0 + x1) / 2.0, z1 + t / 2.0, x1 - x0 + 2 * t, t], [x0 - t / 2.0, (z0 + z1) / 2.0, t, z1 - z0 + 2 * t], [x1 + t / 2.0, (z0 + z1) / 2.0, t, z1 - z0 + 2 * t],
@@ -78,7 +90,7 @@ func _perimeter() -> void:
 	]
 	for s in specs:
 		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(s[2], hh, s[3]); cs.shape = bs
-		cs.position = Vector3(s[0], hh * 0.5 - 20.0, s[1]); b.add_child(cs)
+		cs.position = Vector3(s[0], hh * 0.5 + PERIM_Y, s[1]); b.add_child(cs)
 
 # stopgap mountain ranges: Hotaru pieces (same models and core colliders as the south barrier), no shadows, far visibility range like the core ones
 func _mountains() -> void:

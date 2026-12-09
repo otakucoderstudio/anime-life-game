@@ -57,6 +57,19 @@ var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s old
 var riding := false       # inside a moving vehicle (the train): it owns the vertical, so gravity and the fall rescue stay out of it
 var fly := false           # dev free flight: no collision, no gravity (Fly button); fly_vert is set by the Up/Down buttons
 var fly_vert := 0.0
+# Fly ignores collision (set_fly disables the shape), so the world's own bounds have to be enforced here or a player can
+# leave the map: the walls that stop a walking player are collision, and fly has none. world/main.gd fills these from
+# world/zones.gd, which reads the same data/zones_v3.json the perimeter walls are built from.
+var fly_bounds := Rect2()      # x and z of the playable world, world metres; a zero-size rect means no clamp is in force
+var fly_wall_top := 0.0        # the top of the perimeter walls, world metres
+
+func _clamp_fly() -> void:
+	if fly_bounds.size == Vector2.ZERO: return
+	global_position.x = clampf(global_position.x, fly_bounds.position.x + 0.3 * K, fly_bounds.end.x - 0.3 * K)
+	global_position.z = clampf(global_position.z, fly_bounds.position.y + 0.3 * K, fly_bounds.end.y - 0.3 * K)
+	# the capsule's top is what must stay under the wall, not the player's feet: at the ceiling the capsule still meets
+	# the wall box, so no altitude lets him cross a wall the walking game cannot cross
+	global_position.y = minf(global_position.y, fly_wall_top - 1.7 * K)
 var sitting := false       # seated on a chair: body parked on it, collider off, look still works; move input stands up
 var dancing := ""          # dance clip the player is performing, empty when not dancing (sent to the other player)
 var _stand_pos := Vector3.ZERO
@@ -197,6 +210,7 @@ func _physics_process(dt: float) -> void:
 			touch.take_jump()
 		var fb := Basis.from_euler(Vector3(pitch, yaw, 0))
 		global_position += (fb * Vector3(fv.x, 0, fv.y).limit_length(1.0) + Vector3(0, fly_vert, 0)) * FLY_SPEED * dt
+		_clamp_fly()
 		_cam_y = global_position.y
 		cam.global_position = global_position + Vector3(0, EYE, 0); cam.global_rotation = Vector3(pitch, yaw, 0)
 		return
