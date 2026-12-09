@@ -63,6 +63,19 @@ var _climb_arms := 0        # times the climb actually armed (tests read this)
 var _climb_arm_skips := 0   # arm frames whose extra move was refused because the body was still travelling
 var _climb_touch := 0        # physics frames while climbing that had a slide contact (tests read this)
 var _climb_gap_min := 999.0  # closest the capsule came to a face while climbing, m (tests read this)
+var _lift_deferrals := 0
+var _probe_hit: bool = false   # did the cap probe find a floor under the body, or fall back to the feet
+var _probe_base: float = 0.0   # the floor height it found
+var _probe_src: String = ""     # where that height came from: the solver's floor contact, the ray, or the feet     # step-ups the lift stood down for because the climb had a candidate (tests read this)
+# THE CLIMB'S ARRIVAL EPSILON. NOT the step-up's STEP_CLEAR, and the two must never be merged again. The climb walks
+# onto a tread and has to stop at the tread top; the lift teleports and needs 3 cm of air to clear the edge. Inheriting
+# the lift's 3 cm made the climb rise 3 cm past every tread and drop back 0.0243 m over three frames, an 8-tick cycle
+# against the 6 it has without it (measured). This number is only a termination margin: the disarm test runs at the
+# start of a frame and the last frame's vertical is clamped to the remaining rise, so the body arrives at the top to
+# within float error and the collision's own shortfall, and a strict >= against the tread top can sit a hair short and
+# never disarm. The measured residual is 0.0007 m and float32 error at the flight's 3.4 m top is 2e-7 m, so 0.001 m
+# clears both by an order of magnitude, and it is 1/195 of the 0.195 m riser, so it can never swallow a step.
+const CLIMB_ARRIVAL_EPS := 0.001
 const STEP_MAX_OUT := 0.5 * K   # outdoor lift ceiling: the pavement kerb is 0.37 m and the mall floor slab 0.40 m
 const LEVEL_MAX := 0.1745    # 10 deg: above this the floor is a slope, and move_and_slide climbs it without a lift
 var step_max := 0.22            # indoor lift ceiling, world metres: just above the 0.208 m stair riser and below a bed
@@ -285,7 +298,12 @@ func _physics_process(dt: float) -> void:
 	elif _buffer > 0.0 and _coyote > 0.0:
 		velocity.y = JUMP_V; _buffer = 0.0; _coyote = 0.0; jumped = true
 	elif on_floor:
-		velocity.y = 0.0
+		# THE STICK FORCE, and it is load bearing. The climb hands the solver a body in contact with the tread rather
+		# than a body in air, so something has to press the body onto the surface. With this at 0.0 the body oscillated
+		# between +0.0059 and -0.0946 on alternate frames while blocked at a counter, ending 9.5 cm inside the floor;
+		# with -2.0 it ends at -0.002. The earlier climb hid it, because ending 3 cm above the tread left the fall to
+		# ground the body.
+		velocity.y = -2.0
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * dt, -FALL_MAX)
 	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45 * K
@@ -327,6 +345,7 @@ func _physics_process(dt: float) -> void:
 		_dest_reason = "unarmed"
 		var dest := _derive_step(hprobe, cap)
 		_last_dest = dest
+		var climb_candidate := false
 		if dest == STEP_NONE:
 			_last_dest_free = false
 		else:
@@ -336,7 +355,16 @@ func _physics_process(dt: float) -> void:
 			elif not floor_here: _dest_reason = "no_floor"
 			else: _dest_reason = "ok"
 			_last_dest_free = free_here and floor_here
-		if _last_dest_free and not _climbing:
+			# THE LIFT STANDS DOWN ONLY WHEN THE CLIMB HAS A PRE-MOVE CANDIDATE FOR THIS STEP: a face worth climbing
+			# (level, _is_step and a blocked sweep are already tested above), a derived landing, a rise the climb will
+			# take, and floor under that landing. NOT "a real riser": the fallback has to stay available unless the
+			# climb has actually claimed the step, because a body that stalls on a staircase is worse than a body the
+			# lift teleported up it. The stand-downs are counted so a step the climb then declines is visible instead
+			# of silent.
+			climb_candidate = floor_here and _last_rise > 0.005
+		if _last_dest_free and climb_candidate:
+			_lift_deferrals += 1
+		if _last_dest_free and not _climbing and not climb_candidate:
 			global_position = dest; _lifts += 1
 			floor_snap_length = 0.0
 	_climb_pre = global_transform
@@ -355,7 +383,7 @@ func _physics_process(dt: float) -> void:
 			_climb_gap_min = minf(_climb_gap_min, (c3.get_position() - global_position).length() - 0.3 * K)
 		# ONE RISER PER CLIMB. The climb stops when the body has risen the riser it armed on, so it cannot carry the
 		# body past a tread it should be standing on, and it stops if the player stops asking or it runs too long.
-		if h.length() <= 0.01 or global_position.y >= _climb_y0 + _climb_rise - 0.005 or _climb_ticks > 40:
+		if h.length() <= 0.01 or global_position.y >= _climb_y0 + _climb_rise - CLIMB_ARRIVAL_EPS or _climb_ticks > 40:
 			_climbing = false
 			# THE RISE ENDS WITH THE CLIMB. The climb hands the body an upward velocity, and leaving it behind makes
 			# the body coast above the top it just reached: on a box that is the 0.199 m hop above a 0.42 crate. The
@@ -374,7 +402,10 @@ func _physics_process(dt: float) -> void:
 			# THE TOP ENDS THE MOTION. The climb is measured against the obstruction's own top, and it refuses to
 			# arm at all when the body already stands at or above that top, which is what fired a third arm and
 			# carried the body 0.199 m into the air above a 0.42 crate.
-			var _rise_left: float = _d.y - global_position.y if _d != STEP_NONE else 0.0
+			# THE RISE ENDS AT THE TREAD, NOT AT THE LIFT'S DESTINATION. _d carries STEP_CLEAR because a teleport needs
+			# air over the edge; a walk does not, and measuring the climb's rise to _d.y made it climb 3 cm past the
+			# tread. _last_rise is the tread top minus the body, measured by the same derivation.
+			var _rise_left: float = _last_rise if _d != STEP_NONE else 0.0
 			if _d != STEP_NONE and _rise_left > 0.005 and _floor_at(_d):
 				_climbing = true
 				_climb_dir = hprobe.normalized()
@@ -496,7 +527,56 @@ func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
 	var rise: float = tread_top - global_position.y
 	_last_rise = rise
 	if rise <= 0.0: _dest_reason = "flush"; return STEP_NONE
-	if rise > cap: _dest_reason = "above_cap %.4f>%.4f" % [rise, cap]; return STEP_NONE
+	# THE CAP IS A HEIGHT ABOVE THE FLOOR, NOT ABOVE THE BODY. cap means "a step up to this high above the floor the
+	# player is standing on". Measuring it from the feet makes the cap move with the standing offset, which is an open
+	# defect of its own (the body floats ~7 mm above a floor), so fixing that float would silently move the cap and no
+	# check would say a word. Fall back to the feet only when there is no floor under the body.
+	# THE PROBE MUST NOT REACH PAST THE LEDGE THE BODY IS STANDING ON. The first surface below a ledge is one riser
+	# down, so a probe that falls past the edge reads the floor below the step and the step then measures as two
+	# risers. Measured, not reasoned: a 0.60 m ray at the plinth read feet 0.6542, base 0.4550, tread 0.8450,
+	# rise_body 0.1908, rise_floor 0.3900 against the 0.22 indoor cap and refused a legal 0.195 riser; a 0.20 m ray
+	# still did it, because 0.20 is longer than the 0.195 riser it was falling past.
+	# THE NUMBER, DERIVED. The shortest riser this route declares is 0.195 m (every stair and riser leg; the 0.02
+	# door threshold is a threshold, not a rise). A reach below half of that, 0.0975 m, cannot land on the next
+	# surface down whatever the ledge. 0.08 m is that bound with 18 mm to spare, and it clears the ~7.6 mm the body
+	# floats above a floor by a factor of ten, so it still finds the surface under the feet. If the world ever
+	# presents a riser shorter than 0.16 m this reach has to be revisited: that is the case that breaks it.
+	# WHERE THE FLOOR IS, TAKEN FROM THE SOLVER FIRST. A ray does not detect the shape it starts inside, and on a 0.25
+	# tread a 0.2679 capsule overlaps the riser it is climbing, so on the staircase the probe found nothing with the
+	# tread 7 mm under the feet and fell back to the FEET: the cap was body-relative on exactly the surfaces this
+	# change exists for (measured: 28 PROBEFALLBACK lines on the H1 flight). When the body is on the floor, the floor
+	# contact the solver already resolved IS the surface under it, so read that first, the ray only when airborne, and
+	# the feet only when neither answers.
+	var base_y: float = global_position.y
+	var _found_floor := false
+	if is_on_floor():
+		var fn: Vector3 = get_floor_normal()
+		for _si in range(get_slide_collision_count()):
+			var _c: KinematicCollision3D = get_slide_collision(_si)
+			if _c.get_normal().dot(fn) > 0.99:
+				base_y = _c.get_position().y
+				_found_floor = true
+				break
+	var fq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.05, 0), global_position + Vector3(0, -0.08, 0))
+	fq.exclude = [get_rid()]
+	var fh: Dictionary = {} if _found_floor else space.intersect_ray(fq)
+	# A PROBE THAT FALLS BACK IS A ROW THAT MUST SAY SO. When the ray finds no surface the cap is measured from the
+	# FEET, which is the body-relative measurement this change exists to remove, so a silent fallback would hide the
+	# defect behind a passing check. The harness prints this on every etstep row and every climb arm.
+	# THE LABEL MUST SAY WHERE THE NUMBER CAME FROM: solver contact, ray, or feet. A probe that answered from the
+	# solver but printed "fell back" would be the same lie as a check that quietly does not run.
+	_probe_src = "solver" if _found_floor else ("ray" if not fh.is_empty() else "feet")
+	_probe_hit = _found_floor or not fh.is_empty()
+	_probe_base = base_y
+	if _probe_hit:
+		pass
+	else:
+		print("PROBEFALLBACK feet %.4f at (%.3f,%.3f) tread_top %.4f: no solver floor contact and no surface within 0.08 m, cap measured from the FEET" % [global_position.y, global_position.x, global_position.z, tread_top])
+	var rise_above_floor: float = tread_top - base_y
+	if rise_above_floor > cap:
+		_dest_reason = "above_cap %.4f>%.4f above floor" % [rise_above_floor, cap]
+		print("CAPREFUSE feet %.4f base %.4f tread_top %.4f rise_body %.4f rise_floor %.4f cap %.4f hit %s z %.3f" % [global_position.y, base_y, tread_top, rise, rise_above_floor, cap, str(not fh.is_empty()), global_position.z])
+		return STEP_NONE
 	var depth := NAN
 	var c0: Vector3 = global_position + dir * face_d + Vector3(0, rise + 0.02, 0)
 	var qc := PhysicsRayQueryParameters3D.create(c0, c0 + dir * (cap * 3.0))
