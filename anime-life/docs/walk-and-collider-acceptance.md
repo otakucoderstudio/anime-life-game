@@ -108,6 +108,105 @@ Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). T
 
 Coordinates are in the mesh frame; the house transform yaws the mesh so the door faces the street.
 
+**This is the door as it stands, and there is no entrance change on record.** The gap x 1.06060..1.90050 is the
+entrance: clear 0.8399, head 2.2000, centre 1.4806. The two planes that carry it, z -2.2670 and z -2.4140, are the
+inner and outer faces of the front wall, and the pair at z -2.4380 is the plinth band proud of the outer face, so a
+measurement taken at -2.4382 and one taken at -2.2668 are the same door seen from outside and from inside. No mesh in
+the tree carries a door leaf, so there is nothing in the doorway to open, and whether these houses get doors that open
+is a product decision that has not been taken. Nothing is built on it until it is.
+
+`world/farfield.gd:774` is the one place the door's position is written in code: `ET_DOOR_X := {0: 1.540, 1: 1.540,
+3: 0.000, 4: 1.545}`. It drives the sliding leaf's stamp, the door trigger, the return point and the spawn formula, so
+it is the constant that changes with the door. `world/interior.gd:1098` carries the alignment in a comment (house 1:
+opening x 1.0606..2.0248, genkan x 1.0124..2.0730, centre 1.5427) and that comment's east jamb is 0.1238 wider than
+the 1.9010 the shipped sand shed measures, so the comment is already stale against the bytes.
+
+## A walk on a patched collider is not a gate
+
+H1's interior v40 `dcdd7d84` (278792 B, 1531 triangles, 6 primitives) was walked with shell `719ed7ad` (124384 B,
+1206 triangles) on 2026-12-09, both files loaded together at identity. It is a rig result and it is recorded as one.
+
+The shipped `data/east_town_v293/et_house_1_int.json` is bound to the v27 mesh `4699eba1` (1332 triangles): its 77 box
+rows and 18 walk_surfaces rows describe the old switchback, and one of its guard panels stops the capsule at z
+-1.4861. So the walk ran on a patched copy of that json, and the patch is part of the result:
+
+* `level_openings` replaced with one row, x -2.84435..0.90565, z 1.494..2.462 at y 3.38. That is the well cut in
+  `719ed7ad`'s plate, whose edges are x -3.037 / -2.84435 / 0.90565 / 3.037 and z -2.463 / 1.494 / 2.406 / 3.51.
+* `boxes` emptied.
+* `walk_surfaces` emptied.
+
+On that rig the capsule walks 10 of 12 legs, door to upper floor: max y 3.3904, no stall and no fall, and it stops on
+her bed at (-1.1281, 3.3737, -1.7164) against the bed's south face at z -1.7772, y 3.73..3.93, which is furniture and
+not the stair.
+
+Three numbers from the same run, all from the surface the capsule stands on:
+
+* Guard handrail top 4.324, standing surface 3.380, so 0.944 above the floor the player stands on, and 1.139 above
+the landing at 3.185. Nothing between 3.38 and 4.324 is open along the opening's perimeter. The 1.064 figure that
+circulated earlier needs a 3.26 standing surface and does not apply to anything a player stands on.
+* The newel, a 0.056 square post at x -2.31835..-2.26235, z 2.40600..2.46200, makes no gap on the arrival path. The
+widest south clear span between balusters on the 0.2627 pitch is 0.2067 against the 0.5358 capsule, and the arrival
+leaves through the north run with 0.6941 clear between x -2.52540 and -1.83130.
+* The open band at the end face, z 2.406..2.462 by 0.056 at x -2.84435, is not visible from the landing. Rays from the
+landing at z 2.434 stop on the generated floor slab's east face at x -2.8444 (y 3.22, 3.31) and on her guard end post
+at x -2.7884 (box x -2.84440..-2.78840, z 2.40600..2.46200, y 3.380..4.380), and a ray from the eye on the landing
+meets her own corner at (-2.8244, 3.3867, 2.4060). The shell plate is solid over that band at both levels.
+
+**None of it is a gate, and none of it may be quoted as one.** The gate needs a collider file built against the mesh it
+walks: interior v42 with its own `level_openings` and its own `boxes`, plus shell `719ed7ad`. Until that file exists,
+house 1 has no gate, whatever the rig above says.
+
+## Winding is a collision property, not a look
+
+`world/interior.gd` gives every interior MeshInstance3D `create_trimesh_collision()` at 1086-1095 and every shell
+MeshInstance3D the same at 1113-1114. That call leaves `backface_collision` at its default false, so each triangle
+collides from the side its winding faces and from no other. An up-wound underside is therefore a face that is not there
+from underneath, and a down-wound top is a face the capsule falls through.
+
+That is why a stored normal agreeing with the file is not a check, and why the sign test on the geometry is. Measured
+on the bytes, the horizontal faces near the slab plates:
+
+| shell | 3.140 | 3.260 | 6.140 / 6.200 | 6.260 |
+| --- | --- | --- | --- | --- |
+| H1 `a46d38d1`, `719ed7ad` | 8 down | 8 up | 8 up at 6.200, with 6.247 and 6.350 down | 8 up |
+| H2 `210f61d5` | 8 up, none down | 8 up | 8 up at 6.200, with 6.247 and 6.350 down | - |
+| H5 `1d05d83b` | 6 up, none down | 6 up | 8 up at 6.140, none down | 8 up |
+
+The winding test that counts is the sign of the geometric normal against the surface's job: an underside faces down,
+a walking surface faces up, a rail's underside faces down. A file's own report that every normal agrees with its stored
+normal at a minimum dot of 0.999999999999998 is each normal compared against itself, and it cannot fail; it is not
+winding evidence and it is not counted here. A pair of files named `cull` that is byte-identical to its double-sided
+twin is a pair of camera frames, not a culling test.
+
+So house 2's level-1 ceiling and house 5's level-1 and level-2 ceilings are wound the wrong way: three horizontal
+sheets that render as floors from below because the shader is cull_disabled, and that no capsule can stand on or be
+stopped by from underneath. That is a collision defect at each level, not a shading note. House 1's 3.140 sheet is
+correct at 8 down and its top ceiling has both facings.
+
 A case from 2026-12-09, because it is the one that nearly cost a gate: the H2 v21 collider whose filename ends
 `-15ecbf8f` hashes `d1c9a5ba`, and the v21 that gates clean in the same folder ends `-2d3949bd` and hashes `0c3ecc3c`.
 Two files, two hashes, neither suffix matching its own content. A filename can never be used to identify a file.
+
+## The gate reads the mesh's structure out of the file
+
+`tools/collider_gate.py` gates a collider file against the mesh it names. It reads the primitive count, each
+primitive's triangle count and the triangle-id band that primitive owns out of the GLB and prints them, so a mesh with
+six primitives is gated as six primitives. That is not a detail: v40 puts 442 triangles in prim 5 behind its own
+POSITION accessor, ids 1089..1530 of 1531, and a harness that walks five primitives cannot reach them at all, so every
+probe on them fails for a reason that is not in the mesh.
+
+It recasts every probe row on the bytes: the id exists, the named triangle covers the probe's x and z in plan, the
+triangle's plane at that x and z is the row's value, and the face points the way the row needs it to. It does not
+believe the declared `triangle_index_base`: the whole recast runs at base 0 and at base 1, and the wrong base has to
+fail on rows. It prints its own check count at the end, counted at run time. The file's `gate_result` describes
+whoever wrote that file, and no number from it is carried into our run.
+
+Three runs on 2026-12-09, each stating its own count:
+
+* H1 v27 `4699eba1` against `et_house_1_int.json`: 339 checks, 0 failures.
+* H2 `c4df8a83` against `et_house_2_int.json`: 339 checks, 0 failures, on a one-primitive mesh.
+* H1 v40 `dcdd7d84` against the same v27-bound json: fails, correctly. Six primitives and 1531 triangles against a file
+  that declares five and 1332, every `*_measured_on` block naming another mesh, and 170 of 323 probe rows not
+  reproducing. That is the shape of "this file was measured on other bytes", not of a mesh defect.
+
+The wrong-base control on the two clean runs: base 0 gives 0 failing rows, base 1 gives 120 on H1 and 150 on H2.
