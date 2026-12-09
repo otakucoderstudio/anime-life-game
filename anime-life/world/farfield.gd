@@ -389,6 +389,39 @@ var et_enter_doors: Array = []   # door triggers for the four enterable east tow
 var _et_specs := {}
 func et_specs() -> Dictionary: return _et_specs
 
+# WHERE THE PLAYER STANDS ON ENTERING. Her collider records the walk it measured: a route of samples, each with a leg
+# name, a leg type and the slab top it stands on. The spawn is the flat sample at the ground-floor height nearest the
+# door in plan, which is her own capsule-clear point by the door, and the player is placed 0.05 m above it.
+# THE FALLBACK IS NOT SILENT AND NOT PROVEN. A file with no such sample, or whose nearest one is more than 1.5 m from
+# the door, keeps the old formula - door_x, floor + 0.9, front_z + 0.75 - and is marked spawn_proven false, because
+# house 5 on that formula puts the player inside a wall at chest height, 1.16 m up, unable to move at all.
+const ET_SPAWN_DOOR_R := 1.5
+func _et_spawn(d: Dictionary, k: String, dx: float, lv: Array) -> Dictionary:
+	var cp = d.get("clear_path", {})
+	var rt = cp.get("route", {}) if cp is Dictionary else {}
+	var rows: Array = rt.get("samples", []) if rt is Dictionary else []
+	var ymin := 1e9
+	for s in rows: ymin = minf(ymin, float(s.get("y", 1e9)))
+	var best: Array = []
+	var bd := 1e9
+	for s in rows:
+		if String(s.get("leg_type", "")) != "flat":
+			continue
+		var sx := float(s.get("x", 0.0)); var sz := float(s.get("z", 0.0)); var sy := float(s.get("y", 0.0))
+		if absf(sy - ymin) > 0.02:
+			continue
+		var dd := Vector2(sx - dx, sz - ET_FRONT_INNER).length()
+		if dd < bd:
+			bd = dd; best = [sx, sy, sz]
+	if best.is_empty():
+		push_warning("east town interior %s: no ground-floor flat route sample, so the spawn is the old formula and is NOT proven" % k)
+		return {"p": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75], "proven": false}
+	if bd > ET_SPAWN_DOOR_R:
+		push_warning("east town interior %s: her nearest ground-floor flat sample is %.2f m from the door, so it is not door-side, the spawn is the old formula and is NOT proven" % [k, bd])
+		return {"p": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75], "proven": false}
+	print("east town interior %s: spawn proven from her route sample (%.4f, %.4f, %.4f), %.2f m from the door in plan" % [k, best[0], best[1], best[2], bd])
+	return {"p": [best[0], float(best[1]) + 0.05, best[2]], "proven": true}
+
 func _et_interior(kit: int) -> void:
 	var k: String = ET_INT[kit]
 	if _et_specs.has(k): return
@@ -424,12 +457,13 @@ func _et_interior(kit: int) -> void:
 	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
 	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
 	# exactly what house 1 looked like. The shell is named here so the builder cannot be handed half a room.
+	var spw: Dictionary = _et_spawn(d, k, dx, lv)
 	_et_specs[k] = {"kind": k, "raw": true,
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
 		"shell_glb": "res://assets/models/easttown/%s.glb" % String(ET_SHELL_VARIANT.get(kit, ET_HOUSES[kit])),
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
-		"spawn": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]}
+		"spawn": spw.p, "spawn_proven": bool(spw.proven)}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
 func _first_mesh(path: String) -> Mesh:
