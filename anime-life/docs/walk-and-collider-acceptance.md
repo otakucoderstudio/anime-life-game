@@ -77,3 +77,33 @@ z 1.80. walk0_t1 is missing its underside, which sits at the floor. walk3 is a f
 
 H2 v10 (44dc35ee), the same rows: walk1 is missing only its underside, so the near face at z -0.30 is present there.
 The missing wall is a regression between H2 and H1, not a pattern across the houses.
+
+## A doorway is a hole in the shell, and its band is the jambs minus the capsule radius
+
+Measured on the shipped meshes at both wall faces (z -2.4140 and z -2.2670), heights 0.50 to 2.35. Interior meshes:
+H1 4699eba1, H2 c4df8a83, H5 9bd81fda.
+
+| house | shell glb | west jamb | east jamb | opening | head | capsule band | centre |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 | `et_house_1_sand_shed` | 1.0610 | 1.9010 | 0.8400 | 2.2000 | 1.3289..1.6331 | 1.4810 |
+| H2 | `et_house_2_brick_dormer` | 1.0606 | 1.9284 | 0.8678 | 2.2000 | 1.3285..1.6605 | 1.4945 |
+| H5 | `et_house_5_tall_rust` | 1.0606 | 1.9284 | 0.8678 | 2.2000 | 1.3285..1.6605 | 1.4945 |
+
+Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). That gives a 0.3043 wide band on H1 and
+0.3321 on H2 and H5. The two shell families differ on the east jamb only, 1.9010 against 1.9284, so H2 and H5 pass
+0.0274 wider on that side.
+
+* The west jambs differ by 0.0004 between the families, 1.0610 on the sand shed and 1.0606 on the brick dormer and tall
+  rust. That is the mesh, not a rounding slip. Do not tidy it to one number.
+* The jambs are square through the 0.1469 wall: both faces give the same two edges to 0.0000.
+* A third pair, 1.0606..1.9005, exists at z -2.4380 in both families. It is the outer plinth band, inset 0.4 mm from
+  the wall face, and it is not a second door. It was carried for a while as an "interior door pair"; there is no
+  interior door.
+* The interior meshes carry no triangle at all in the door plane band at any height 0.50..2.35: no jamb, no leaf, no
+  threshold. The doorway's only collision is the shell, and there is nothing in it to open.
+* No triangle sits at x 2.9167 in any interior mesh. 2.9167 is the shell's inner face, which is the face the corridor's
+  0.97525 is measured to.
+* The head at 2.2000 is above 1.7779, the highest ceiling a walk can catch on a 0.26 floor, so the head is a triangle
+  measurement and never a walk result.
+
+Coordinates are in the mesh frame; the house transform yaws the mesh so the door faces the street.
