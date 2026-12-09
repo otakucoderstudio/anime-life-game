@@ -2,7 +2,8 @@ extends CanvasLayer
 # A small map thumbnail (top-left, one draw call); tap it to open the phone on its Map app. The map lives INSIDE the phone screen (ui/phone_host.gd calls build_in): player arrow, place pins, zoom, drag, Fly toggle.
 # The far map is one image painted once from data/map_v7.json (sea, beach, roads, lots); the playable town is a second, finer image (0.3 m per pixel) with pavements, lane lines, park trees and building footprints.
 const PX := 1.5   # metres per map pixel
-var player: Node3D
+const PlayerScript := preload("res://player/player.gd")
+var player: PlayerScript
 var targets: Array = []   # [{node, label}] vehicles to find: a marker on the map and a distance + direction under the thumbnail
 var finder: Label
 var tex: ImageTexture
@@ -218,7 +219,7 @@ func build_in(parent: Control, box: Vector2, u: float, accent: Color, font: Font
 			4:
 				_flybtn_phone = b
 				b.pressed.connect(func():
-					if player != null and bool(player.get("indoor")): return
+					if player != null and player.indoor: return
 					_set_fly(true); on_fly.call())
 			5: b.pressed.connect(func():
 				var n2 := _net()
@@ -229,7 +230,7 @@ func _set_fly(on: bool) -> void:
 	if player == null: return
 	# inside a room the Fly button would take the player out through the walls while the interior state stays on
 	# (district hidden, fog off, door prompts still in the room 300 m away): refuse, so the room stays a room
-	if on and bool(player.get("indoor")): return
+	if on and player.indoor: return
 	player.set_fly(on)
 	flybtn.visible = on; upbtn.visible = on; dnbtn.visible = on
 	if not on: up_held = false; dn_held = false
@@ -254,7 +255,7 @@ func _map_input(e: InputEvent) -> void:
 func _teleport_to(id: int) -> void:
 	var net := _net()
 	if net == null or not net.avatars.has(id) or player == null: return
-	if bool(player.get("indoor")): return   # same reason: the map must not move the player out of a room
+	if player.indoor: return   # same reason: the map must not move the player out of a room
 	var a: Node3D = net.avatars[id]
 	if a == null or not is_instance_valid(a): return
 	var p: Vector3 = a.global_position + Vector3(1.4, 0.1, 1.4)
@@ -420,7 +421,7 @@ func _finder_text() -> void:
 
 func _process(dt: float) -> void:
 	if _flybtn_phone != null and is_instance_valid(_flybtn_phone) and player != null:
-		var ind: bool = bool(player.get("indoor"))   # Fly and go-to-friend are refused inside a room: grey the button so it does not look broken
+		var ind: bool = player.indoor   # Fly and go-to-friend are refused inside a room: grey the button so it does not look broken
 		_flybtn_phone.disabled = ind; _flybtn_phone.modulate.a = 0.4 if ind else 1.0
 	_finder_text()
 	_t += dt
