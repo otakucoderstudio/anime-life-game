@@ -107,3 +107,7 @@ Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). T
   measurement and never a walk result.
 
 Coordinates are in the mesh frame; the house transform yaws the mesh so the door faces the street.
+
+A case from 2026-12-09, because it is the one that nearly cost a gate: the H2 v21 collider whose filename ends
+`-15ecbf8f` hashes `d1c9a5ba`, and the v21 that gates clean in the same folder ends `-2d3949bd` and hashes `0c3ecc3c`.
+Two files, two hashes, neither suffix matching its own content. A filename can never be used to identify a file.
