@@ -142,6 +142,18 @@ func _initialize() -> void:
 	if mf == null: push_error("BAKE cannot write manifest"); quit(1); return
 	mf.store_string(JSON.stringify(manifest, "  ", true) + "\n")
 	mf.close()
+	# A bake directory that keeps files nothing references is how the last one went stale unnoticed, so a bake
+	# deletes every artefact the manifest it just wrote does not name. Only *.ao.res is touched: the directory
+	# cannot lose anything else, and a file it does not list is a file no loader will ever read.
+	var keep := {"manifest.json": true}
+	for e in entries:
+		if bool(e.get("baked", false)) and String(e.get("file", "")) != "": keep[String(e.file)] = true
+	var removed := 0
+	for fn in DirAccess.get_files_at(dir_abs):
+		if String(fn).ends_with(".ao.res") and not keep.has(String(fn)):
+			DirAccess.remove_absolute(dir_abs + "/" + String(fn))
+			removed += 1
+	print("AO BAKE removed %d artefacts the manifest does not name" % removed)
 	print("AO BAKE %s %d meshes %d verts %d ms -> %s" % [out_hash, entries.size(), total, ms, dir_abs])
 	for e in entries:
 		print("AO BAKE   %-34s %5d verts  baked=%-5s shader=%-5s data=%s bytes=%d  %s" % [String(e.key), int(e.verts), str(e.baked), str(e.shader), String(e.get("data_hash", "-")).substr(0, 16), int(e.get("bytes", 0)), String(e.reason)])
