@@ -47,10 +47,30 @@ var _cam_y := 0.0
 var _jumping := false
 var _step_off := 0.0       # camera drop after a step-up, eases back to 0 so curbs do not pop the view
 var _lifts := 0            # step-ups taken since the last teleport (tests read this)
+# CONTINUOUS CLIMB. No pace constant lives here: the climb's horizontal and vertical rates are derived from the
+# obstruction the body is actually blocked by (its rise over its run), so the same code produces this flight's
+# 0.788502 / 0.615032 by itself and produces a doorstep's or a kerb's ratio on a doorstep or a kerb.
+var _climbing := false
+var _climb_dir := Vector3.ZERO
+var _climb_pre := Transform3D()
+var _climb_pre_pos := Vector3.ZERO
+var _climb_y0 := 0.0         # height the climb armed at
+var _climb_rise := 0.0       # riser this climb is climbing (derived from the obstruction, not assumed)
+var _climb_run := 0.0        # how far forward the obstruction's top extends (derived the same way)
+var _climb_ticks := 0        # consecutive physics frames spent climbing (tests read this)
+var _climb_candidates := 0  # ticks on which the arm condition held and was evaluated (a candidate, not an arm)
+var _climb_arms := 0        # times the climb actually armed (tests read this)
+var _climb_arm_skips := 0   # arm frames whose extra move was refused because the body was still travelling
+var _climb_touch := 0        # physics frames while climbing that had a slide contact (tests read this)
+var _climb_gap_min := 999.0  # closest the capsule came to a face while climbing, m (tests read this)
 const STEP_MAX_OUT := 0.5 * K   # outdoor lift ceiling: the pavement kerb is 0.37 m and the mall floor slab 0.40 m
 const LEVEL_MAX := 0.1745    # 10 deg: above this the floor is a slope, and move_and_slide climbs it without a lift
 var step_max := 0.22            # indoor lift ceiling, world metres: just above the 0.208 m stair riser and below a bed
-const STEP_PROBE := [0.04, 0.06, 0.08, 0.10, 0.12, 0.15, 0.18, 0.21, 0.24, 0.28, 0.32, 0.36, 0.40, 0.44]
+# THE SHORTEST SWEEP THAT ARMS A STEP-UP. A distance, not a frame, so the arming does not depend on the tick rate. It has to
+# clear the gap a stopped capsule leaves: pressed against the 0.195 m plinth riser the rounded bottom rests with the nearest
+# point of the sphere 6.1 mm from the face and 16 mm from the riser's top edge, and test_move there only reports blocked at a
+# 3 cm sweep, so anything under 3 cm never arms. 4 cm arms, and at 60 Hz a walk frame is 7.4 cm, which is longer and wins.
+const ARM_SWEEP := 0.04
 var _safe := Vector3(0, 0.1, 0)
 var _safe_t := 0.0
 var _safe_old := Vector3(0, 0.1, 0)   # the safe spot before _safe: >= 0.5 s older, so it is not the ledge the player was sliding off
@@ -237,12 +257,35 @@ func _physics_process(dt: float) -> void:
 	_buffer = JUMP_BUFFER if jump_queued else maxf(0.0, _buffer - dt)
 	jump_queued = false
 	var jumped := false
-	if riding:
+	# THE CLIMB'S OWN VELOCITY. While climbing, the body advances along the incline at the pace the geometry gives
+	# it, scaled by the speed the player is asking for, so a sprint climbs in the same number of frames it walks.
+	# It is a velocity handed to move_and_slide, so every collision still applies; nothing here assigns a position.
+	var climb_h := 0.0
+	var climb_v := 0.0
+	if _climbing and h.length() > 0.01 and _climb_dir != Vector3.ZERO and _climb_run > 0.0001 and _climb_rise > 0.0001:
+		# THE RATIO IS THE OBSTRUCTION'S OWN GEOMETRY, measured this frame when the climb armed: its height over
+		# how far forward its top extends. On a 0.195 riser over a 0.250 tread that is horizontal 0.788502 x the
+		# asked speed and vertical 0.615032 x the asked speed with nothing typed in, and a doorstep or a kerb
+		# gets its own ratio instead of this flight's.
+		var _hyp: float = sqrt(_climb_run * _climb_run + _climb_rise * _climb_rise)
+		climb_h = h.length() * (_climb_run / _hyp)
+		climb_v = h.length() * (_climb_rise / _hyp)
+		# STOP AT THE TOP, NOT A FRAME PAST IT. The disarm test runs at the start of the frame, so a full frame of
+		# rise (0.0447 m) carried the body past the tread and left it 0.0370 m in the air, to fall back for four
+		# ticks. Scale the last frame's vertical to land exactly on the top instead of overshooting it.
+		var _rem: float = (_climb_y0 + _climb_rise) - global_position.y
+		if climb_v * dt > _rem: climb_v = maxf(_rem / dt, 0.0)
+		velocity = Vector3(_climb_dir.x * climb_h, climb_v, _climb_dir.z * climb_h)
+		floor_snap_length = 0.0
+		_climb_ticks += 1
+	if climb_h > 0.0:
+		velocity.y = climb_v   # the climb owns the vertical this frame: no gravity, no floor snap
+	elif riding:
 		velocity.y = 0.0            # no gravity: the car floor is teleported under the player and the train pins him to it
 	elif _buffer > 0.0 and _coyote > 0.0:
 		velocity.y = JUMP_V; _buffer = 0.0; _coyote = 0.0; jumped = true
 	elif on_floor:
-		velocity.y = -2.0
+		velocity.y = 0.0
 	else:
 		velocity.y = maxf(velocity.y - GRAVITY * dt, -FALL_MAX)
 	floor_snap_length = 0.0 if (jumped or velocity.y > 0.0) else 0.45 * K
@@ -258,19 +301,121 @@ func _physics_process(dt: float) -> void:
 	# walking the ramp one lift per frame, and at the crest of a ramp the ankle-height probe flies over the surface and
 	# reads it as a step, which is how a 35.30 deg stair got three lifts in its last 0.42 m. Standing on a slope, no lift.
 	var level := on_floor and (get_floor_normal() as Vector3).angle_to(Vector3.UP) < LEVEL_MAX
-	if level and not riding and not jumped and hmove.length() > 0.001 and test_move(global_transform, hmove):
-		var lift := 0.0
+	# ARM ON INTENT, NOT ON THIS FRAME'S TRAVEL. This test used to ask whether one frame of travel was reported blocked,
+	# so the lift only armed when a single frame was long enough to reach the face in one step: at 60 Hz a 0.0744 m frame
+	# was, at 240 Hz an 0.0186 m frame was not, and once move_and_slide had zeroed the velocity against the face the push
+	# was gone, so the stairs could not be climbed at all at the finer rate. The push is now the direction the player is
+	# asking for (the ramped intent _h, which move_and_slide does not zero, falling back to the remaining velocity), swept
+	# at least ARM_SWEEP - a distance, not a frame - and the lift arms only where the ankle probe one capsule radius ahead
+	# meets a face steeper than the floor angle. The lift below it derives the place to stand, asks whether the capsule
+	# is free there and standing on floor, and moves the body only when both hold.
+	var push := Vector3(h.x, 0.0, h.y)
+	if push.length() < 0.001: push = hmove
+	var hprobe := Vector3.ZERO
+	if push.length() > 0.0001: hprobe = push.normalized() * 0.3 * K
+	if level and not riding and not jumped and hprobe != Vector3.ZERO \
+			and test_move(global_transform, hprobe.normalized() * maxf(hmove.length(), ARM_SWEEP)) and _is_step(hprobe):
 		var cap: float = step_max if indoor else STEP_MAX_OUT
-		# probe a capsule radius ahead, not one frame of travel: the rounded bottom slips past a ledge edge over 7 cm and then slides back off it (stuck at 0.4 m curbs)
-		var hprobe := hmove.normalized() * maxf(hmove.length(), 0.3 * K)
-		for hh in STEP_PROBE:
-			if hh > cap: break
-			if not test_move(global_transform.translated(Vector3(0, hh + 0.03, 0)), hprobe): lift = hh + 0.03; break  # +3 cm so the body clears the edge, not skims it
-		if lift > 0.0 and not test_move(global_transform, Vector3(0, lift, 0)) and _floor_ahead(lift, hprobe * 1.05) and _is_step(hprobe):
-			global_position.y += lift; _lifts += 1
+		# DERIVE THE DESTINATION, DO NOT SEARCH FOR IT. The old loop walked a ladder of lift heights with a swept capsule
+		# and took the first that reported clear. That is a search over a body in motion, and the sweep clips the corner of
+		# the riser even where the destination itself is free: measured on the 0.1950 riser over a 0.3000 tread, test_move
+		# reported blocked at every lift height while a shape query with the capsule at that same destination found nothing
+		# at every lift at or above 0.21. What a step-up needs is a place to stand, so this derives that place from the face
+		# it is facing and asks one question of it: is the capsule free there, and standing on floor. No path is validated.
+		# A wall proves the destination test is enough: its top is above the cap, the lift is refused, and the walker stops
+		# against it exactly as before (fix7 WALL and CEILING are the controls).
+		_dest_reason = "unarmed"
+		var dest := _derive_step(hprobe, cap)
+		_last_dest = dest
+		if dest == STEP_NONE:
+			_last_dest_free = false
+		else:
+			var free_here: bool = _dest_free(dest, _last_rise)
+			var floor_here: bool = _floor_at(dest)
+			if not free_here: _dest_reason = "dest_blocked"
+			elif not floor_here: _dest_reason = "no_floor"
+			else: _dest_reason = "ok"
+			_last_dest_free = free_here and floor_here
+		if _last_dest_free and not _climbing:
+			global_position = dest; _lifts += 1
+			floor_snap_length = 0.0
+	_climb_pre = global_transform
+	_climb_pre_pos = global_position
 	_block_by_people()
 	move_and_slide()
 	_bump_props()
+	# ARM ON A REAL BLOCK, DISARM WHEN THE FACE IS GONE. The test is the player's OWN move: how far the body
+	# actually travelled horizontally this frame against how far the player asked it to travel. A face merely in
+	# reach is not a block, and nothing the climb itself moves is measured here, so the climb cannot re-arm itself.
+	var moved_h: float = Vector2(global_position.x - _climb_pre_pos.x, global_position.z - _climb_pre_pos.z).length()
+	if _climbing:
+		for i3 in get_slide_collision_count():
+			var c3: KinematicCollision3D = get_slide_collision(i3)
+			_climb_touch += 1
+			_climb_gap_min = minf(_climb_gap_min, (c3.get_position() - global_position).length() - 0.3 * K)
+		# ONE RISER PER CLIMB. The climb stops when the body has risen the riser it armed on, so it cannot carry the
+		# body past a tread it should be standing on, and it stops if the player stops asking or it runs too long.
+		if h.length() <= 0.01 or global_position.y >= _climb_y0 + _climb_rise - 0.005 or _climb_ticks > 40:
+			_climbing = false
+			# THE RISE ENDS WITH THE CLIMB. The climb hands the body an upward velocity, and leaving it behind makes
+			# the body coast above the top it just reached: on a box that is the 0.199 m hop above a 0.42 crate. The
+			# flight hides it because the next riser is one tread away and the coast is absorbed.
+			velocity.y = minf(velocity.y, 0.0)
+	else:
+		var asked: float = hmove.length()
+		# ARMED ON APPROACH AS WELL AS ON BLOCK, and the approach arm is gated by the same boundary rule: there
+		# must be a derived landing point and floor under it, or a plain wall would make the body rise. Lifting
+		# before the face is reached is what makes the rise and the advance concurrent instead of sequential.
+		var _blocked_now: bool = moved_h < 0.5 * asked and test_move(_climb_pre, hmove.normalized() * maxf(asked, ARM_SWEEP))
+		var _approaching: bool = test_move(_climb_pre, hmove.normalized() * (0.3 * K)) \
+				and Vector2(global_position.x - _climb_pre_pos.x, global_position.z - _climb_pre_pos.z).length() > 0.0001
+		if level and asked > 0.0005 and hprobe != Vector3.ZERO and (_blocked_now or _approaching) and _is_step(hprobe):
+			var _d: Vector3 = _derive_step(hprobe, step_max if indoor else STEP_MAX_OUT)
+			# THE TOP ENDS THE MOTION. The climb is measured against the obstruction's own top, and it refuses to
+			# arm at all when the body already stands at or above that top, which is what fired a third arm and
+			# carried the body 0.199 m into the air above a 0.42 crate.
+			var _rise_left: float = _d.y - global_position.y if _d != STEP_NONE else 0.0
+			if _d != STEP_NONE and _rise_left > 0.005 and _floor_at(_d):
+				_climbing = true
+				_climb_dir = hprobe.normalized()
+				_climb_y0 = global_position.y
+				_climb_rise = _rise_left
+				_climb_run = Vector2(_d.x - global_position.x, _d.z - global_position.z).length()
+				_climb_ticks = 0
+				_climb_arms += 1
+				# THE ARM APPLIES THIS FRAME. The climb block runs earlier in _physics_process than this arm test,
+				# so an armed climb used to wait a frame before it was given a velocity and the body stood still
+				# for one tick on every tread (measured: identical consecutive samples at 277, 287, 297 ... one per
+				# tread). Hand it the same velocity here, on the frame it arms.
+				var _hyp2: float = sqrt(_climb_run * _climb_run + _climb_rise * _climb_rise)
+				var _ch2: float = h.length() * (_climb_run / _hyp2)
+				var _cv2: float = h.length() * (_climb_rise / _hyp2)
+				if _cv2 * dt > _climb_rise: _cv2 = maxf(_climb_rise / dt, 0.0)
+				velocity = Vector3(_climb_dir.x * _ch2, _cv2, _climb_dir.z * _ch2)
+				floor_snap_length = 0.0
+				_climb_ticks = 1
+				# THE ARM IS EVALUATED AFTER THIS FRAME'S move_and_slide (it runs above, before this block), so the velocity set
+				# above cannot act until the next frame and the tread pays one dead frame. Spend that frame on the
+				# climb instead: the pre-arm move was ~0 (the riser face had stopped the body), so this second call
+				# carries the climb and nothing is integrated twice.
+				# GUARD, in the code rather than in the run: the extra move is only safe when the frame's own move was
+				# not a free walk. A full walking tick is 0.0744 m; if the body moved at least that, it was travelling
+				# when it armed and a second move would add distance nobody asked for. Then it keeps the dead frame,
+				# which is the safe failure, and the skip is counted so a case we have not thought of is visible.
+				var _premove: float = moved_h
+				# EPSILON, NOT A WALKING TICK. The extra move is a SECOND move in the same frame: the move_and_slide above
+				# already ran under the walk velocity, because the climb block saw _climbing false. So the extra move is only correct when
+				# that first move genuinely did nothing. Any nonzero pre-arm move is additive, however small, and the
+				# band between epsilon and a walking tick is exactly where a body decelerating into a shallow step lives.
+				if _premove < 0.0005:
+					move_and_slide()
+				else:
+					_climb_arm_skips += 1
+			_climb_touch = 0
+			_climb_gap_min = 999.0
+			# CANDIDATE count, not an arm count: this sits at the outer level of the block, so it fires on every tick the
+			# candidate condition holds, armed or not. Arms are counted separately, at the point the climb arms.
+			_climb_candidates += 1
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
 	# remember a safe standing spot, and recover from falling out of the world
 	if is_on_floor():
@@ -295,6 +440,136 @@ func _physics_process(dt: float) -> void:
 # player is facing a walkable slope, and move_and_slide climbs that on its own. Lifting there makes the controller ladder up
 # any ramp one lift per frame - measured at 71 lifts in half a second on a 35.30 degree stair, which launches the player off
 # the top. Only a face steeper than the floor angle is a step worth lifting onto.
+# A step-up destination of STEP_NONE means "no place to stand from here".
+const STEP_NONE := Vector3.INF
+const STEP_CLEAR := 0.03
+var _last_dest := Vector3.ZERO
+var _last_dest_free := false
+var _last_rise := 0.0
+var _last_dir := Vector3.ZERO
+var _last_depth := 0.0
+var _dest_reason := ""
+
+# The place to stand after one step-up, derived from the face the ankle probe meets. THE TREAD AND THE RISE ARE MEASURED,
+# NEVER ASSUMED, AND THE FACE MAY BE TRIMESH (the H1 plinth riser is mesh collision, not a box, so a box-top shortcut
+# returns nothing there). Three rays, no probe ladder:
+#   1 ankle height, forward: the face being climbed, at distance face_d
+#   2 straight down from above the cap a little past that face: the tread top, the first surface over the face
+#   3 forward just above that tread: the next riser's face, which is the tread depth
+# Then halfWidth = sqrt(r^2 - (r - rise)^2), the bottom sphere's half-width at the height of the NEXT riser's top, and
+# advance = treadDepth - halfWidth, the furthest the centre can travel and still clear that riser. With r 0.2679 and a
+# 0.195 rise on a 0.3000 tread: 0.3000 - 0.2580 = 0.0420 m. A different riser changes halfWidth and a different tread
+# changes depth; neither may be hard-coded here.
+func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
+	var dir := Vector3(hprobe.x, 0.0, hprobe.z)
+	if dir.length() < 0.0001: return STEP_NONE
+	dir = dir.normalized()
+	# The body's own radius, read from its capsule: the face ray reaches one radius ahead and the advance below is
+	# bounded by it. 0.2679 is only what 0.3 * K happens to be today.
+	var rad: float = 0.2679
+	if _cs != null and _cs.shape is CapsuleShape3D: rad = (_cs.shape as CapsuleShape3D).radius
+	var space := get_world_3d().direct_space_state
+	var from := global_position + Vector3(0, 0.06, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (rad + 0.06))
+	q.exclude = [get_rid()]
+	var hit := space.intersect_ray(q)
+	if hit.is_empty(): _dest_reason = "nohit"; return STEP_NONE
+	var face_d: float = (Vector3(hit.position.x, 0.0, hit.position.z) - Vector3(global_position.x, 0.0, global_position.z)).dot(dir)
+	if face_d < 0.0: face_d = 0.0
+	var body = hit.collider
+	var ch_shape: BoxShape3D = null
+	var ch_top := NAN
+	if body is Node3D:
+		for ch in body.get_children():
+			if ch is CollisionShape3D and ch.shape is BoxShape3D:
+				ch_shape = ch.shape as BoxShape3D
+				ch_top = (ch as Node3D).global_position.y + ch_shape.size.y * 0.5
+				break
+	var tread_top := ch_top
+	if is_nan(tread_top):
+		var b0: Vector3 = global_position + dir * (face_d + 0.01) + Vector3(0, cap + 0.05, 0)
+		var qb := PhysicsRayQueryParameters3D.create(b0, b0 + Vector3(0, -(cap + 0.30), 0))
+		qb.exclude = [get_rid()]
+		var hb := space.intersect_ray(qb)
+		if hb.is_empty(): _dest_reason = "notread"; return STEP_NONE
+		tread_top = (hb.position as Vector3).y
+	var rise: float = tread_top - global_position.y
+	_last_rise = rise
+	if rise <= 0.0: _dest_reason = "flush"; return STEP_NONE
+	if rise > cap: _dest_reason = "above_cap %.4f>%.4f" % [rise, cap]; return STEP_NONE
+	var depth := NAN
+	var c0: Vector3 = global_position + dir * face_d + Vector3(0, rise + 0.02, 0)
+	var qc := PhysicsRayQueryParameters3D.create(c0, c0 + dir * (cap * 3.0))
+	qc.exclude = [get_rid()]
+	var hc := space.intersect_ray(qc)
+	if not hc.is_empty():
+		depth = (Vector3(hc.position.x, 0.0, hc.position.z) - Vector3(c0.x, 0.0, c0.z)).dot(dir)
+	if is_nan(depth) and ch_shape != null:
+		depth = absf(ch_shape.size.x * dir.x) + absf(ch_shape.size.z * dir.z)
+	if is_nan(depth):
+		# No next riser within reach: the tread is wide enough for the whole capsule, so the radius is the constraint.
+		depth = rad * 2.0
+	if depth <= 0.0001: _dest_reason = "nodepth"; return STEP_NONE
+	var d: float = rad - rise
+	var half_w: float = sqrt(maxf(0.0, rad * rad - d * d))
+	var adv: float = depth - half_w
+	if adv < 0.0: adv = 0.0
+	# A step-up advance is capped at the capsule radius: derived from the body rather than invented, it cannot touch a
+	# tread whose uncapped advance already clamps to zero (0.250 tread), and on a deep landing it turns one half-metre
+	# teleport into two steps, which is what a person does there anyway.
+	if adv > rad: adv = rad
+	_dest_reason = "adv %.4f (depth %.4f half %.4f rise %.4f)" % [adv, depth, half_w, rise]
+	_last_dir = dir
+	_last_depth = depth
+	return global_position + dir * (face_d + adv) + Vector3(0, rise + STEP_CLEAR, 0)
+
+# Is the capsule free at this destination? The shape is stated at its own origin (the capsule centre 0.85*K above the
+# feet), never at the node's: a shape query at the node origin puts the capsule half a body underground.
+# The clearance volume, not the whole capsule. A capsule standing anywhere on a 0.25 m tread overlaps the next riser: at
+# the riser's top the bottom sphere's half-width is sqrt(r^2-(r-rise)^2) = 0.2579 against a 0.2679 radius, and the tread is
+# only 0.25 deep, so a full-capsule query can never be free on this staircase and refused every stair leg. So the volume
+# tested starts at the destination floor plus the step height plus STEP_CLEAR: below that line is the step being climbed,
+# and the body's own slide resolves it; above that line everything must still be free, so a wall or a ceiling past a ledge
+# is refused exactly as before. Same radius, same axis, only the bottom of the test capsule is raised to the cut.
+func _dest_free(dest: Vector3, rise: float) -> bool:
+	if _cs == null or _cs.shape == null: return false
+	var cap := _cs.shape as CapsuleShape3D
+	if cap == null: return false
+	var cut: float = dest.y + rise + STEP_CLEAR
+	var h: float = (dest.y + cap.height) - cut
+	if h < cap.radius * 2.0: h = cap.radius * 2.0
+	var q := CapsuleShape3D.new()
+	q.radius = cap.radius
+	q.height = h
+	var ps := PhysicsShapeQueryParameters3D.new()
+	ps.shape = q
+	ps.transform = Transform3D(Basis(), Vector3(dest.x, cut + h * 0.5, dest.z))
+	ps.exclude = [get_rid()]
+	ps.margin = 0.002
+	return get_world_3d().direct_space_state.intersect_shape(ps, 1).is_empty()
+
+# Does the destination stand on floor? A ray straight down from just above it has to land within a few centimetres of the
+# derived feet height and inside the player's own floor angle.
+# The standing point can land exactly on the face plane of the tread it is climbing. A tread shallower than the capsule
+# radius derives advance 0 by construction, so the destination sits on the edge and a straight-down ray there can miss the
+# tread by millimetres. That refused a lift onto a surface that is perfectly standable: the 0.056 m exit ledge over every
+# upper floor stopped the walker 0.271 m short of the face with the destination free and no floor found under it. So probe
+# the destination first, then a little past it along the direction of travel, where the tread actually is. The walkability
+# test is unchanged: same ray, same height tolerance, same floor angle, and the first probe still decides every case that
+# worked before.
+func _floor_at(dest: Vector3) -> bool:
+	var offs: Array = [0.0, 0.02, 0.05]
+	if _last_depth > 0.0: offs.append(minf(_last_depth * 0.5, 0.12))
+	for o: float in offs:
+		var p: Vector3 = dest + _last_dir * o + Vector3(0, 0.10, 0)
+		var q := PhysicsRayQueryParameters3D.create(p, p + Vector3(0, -0.18, 0))
+		q.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty(): continue
+		if absf((hit.position as Vector3).y - dest.y) > 0.06: continue
+		if (hit.normal as Vector3).angle_to(Vector3.UP) <= floor_max_angle: return true
+	return false
+
 func _is_step(hprobe: Vector3) -> bool:
 	var p := global_position + Vector3(0, 0.10, 0)
 	var q := PhysicsRayQueryParameters3D.create(p, p + hprobe * 1.05)
@@ -303,13 +578,6 @@ func _is_step(hprobe: Vector3) -> bool:
 	if hit.is_empty(): return true
 	return (hit.normal as Vector3).angle_to(Vector3.UP) > floor_max_angle
 
-func _floor_ahead(lift: float, hprobe: Vector3) -> bool:
-	var p := global_position + Vector3(0, lift + 0.06, 0) + hprobe
-	var q := PhysicsRayQueryParameters3D.create(p, p + Vector3(0, -0.30, 0))
-	q.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty(): return false
-	return (hit.normal as Vector3).angle_to(Vector3.UP) <= floor_max_angle
 
 # The body follows travel, not the look direction: a character that strafes sideways down a street looks like a
 # mannequin on a trolley. The clip is played at the part of the travel that lies along the body's own forward, so the
