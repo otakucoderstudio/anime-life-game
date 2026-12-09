@@ -350,10 +350,20 @@ a sample grid reports only the tightest point it happens to sample. Every future
 the true tightest point on the path, with a sample inside every band the path crosses, or the number bounds the
 samples and not the passage.
 
-v50 was also walked, on 2026-12-09, and is recorded here as a run on a file that does not ship: it climbed 2 of 19
-legs and stopped on the `lf1` step from (1.5309, 0.4345, 2.0593), so the guard probe that followed ran from the ground
-floor and is not a guard test. v51, with a sample inside the rail band and its per-leg minima taken from the true
-tightest point, is what the gate and the walk are re-run on unchanged.
+v50 was walked on 2026-12-09 and an earlier note here recorded it as climbing 2 of 19 legs and stopping on the `lf1`
+step. That was the harness, not the collider: the door-leg closest-approach print left an `else: break` at the end of
+the leg loop, so every run after that edit stopped after the second leg, and v49's 19 of 19 predates the edit, which is
+why only the later runs were truncated. With the loop fixed, v50 walks 19 of 19 with the guard probe stopping at
+y_delta 0.0037 and v52 walks 19 of 19 with it stopping at 0.0039. The bug stays in this record because the bug is the
+finding: a walk that stops early reports the same shape as a walk that is blocked, and only counting the legs the
+harness actually ran tells the two apart.
+
+The walk's tolerance is part of its result. A leg counts as passed within 0.18 m horizontally and 0.45 m vertically of
+its aim, and 0.45 is more than twice the 0.195 riser, so a leg can pass standing on the tread below the one it aimed
+at. On v52 the `gf` leg declares its aim at y 0.2600 and the walker ends at y 0.4057, 0.1457 above it on the first
+tread, and the leg reports OK. `lf1` passes in one frame because the walker already stands 0.179 from that aim, inside
+the 0.18, so the first step-up is never tested. v52, with a sample inside the rail band and its per-leg minima taken
+from the true tightest point, is the file the gate and the walk pass on unchanged.
 
 ### The entry, measured on v45
 
