@@ -365,6 +365,24 @@ tread, and the leg reports OK. `lf1` passes in one frame because the walker alre
 the 0.18, so the first step-up is never tested. v52, with a sample inside the rail band and its per-leg minima taken
 from the true tightest point, is the file the gate and the walk pass on unchanged.
 
+### v52, accepted on the rig, and three defects in what it declares
+
+v52 (`098a0c4439...`, 112784 B, cut on mesh v45 `9abd231a`, 277040 B) passes the gate 281 checks 0 failures and walks 19
+of 19 at a 0.15 m vertical tolerance with every stair leg started from the foot of its own tread; the guard probe stops
+at y_delta -0.0000 and the door leg measures 0.33932 at (1.7443, 0.4637, 1.4727) against 0.337847 declared.
+
+Three things in it are declarations that disagree with the geometry they describe. They are recorded next to the
+numbers because a route read as accurate is what produced every wrong clearance in this file:
+
+- `gf` declares its aim at y 0.2600 while the floor there is the first tread. The walker ends at y 0.4057, 0.1457 above
+  the declared height, and passes only because the 0.15 tolerance is barely wider than that gap. It takes 241 frames
+  against 65 in v50, and that hunting is the walker looking for a floor the route says is somewhere else.
+- `land` climbs 0.1945 m while typed flat.
+- the door leg snaps up 0.1767 m at (1.7251, 0.4441, 1.2650) on a leg the file calls flat.
+
+v52 is not imported. The mesh in the tree is v27 `4699eba1`, 5 primitives and 1332 triangles; v52 is cut against v45
+`9abd231a`, 6 primitives and 1469 triangles, and the gate on that pair fails 171 of its 281 checks.
+
 ### The entry, measured on v45
 
 The first face above the ground floor at the entry reads 2.9200: 14 down faces over 28.3307 m2, the ground-floor
