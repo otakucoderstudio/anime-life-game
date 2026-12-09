@@ -295,6 +295,57 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 		cs.transform = Transform3D(bas, Vector3(cx, hgt / 2.0, cz) - o); (c.body as StaticBody3D).add_child(cs)
 	stats.lots += 1
 
+# A HOUSE COLLIDES WITH ITS DRAWN SHELL, NOT WITH ITS LOT. The old box was the lot: 7 x 6 x 8 centred on the lot, which
+# stands 1.586 m in front of an east town facade and 0.583 m proud of the side walls, so a player walking to a door was
+# stopped in mid air 1.586 m short of it and the walk-in threshold (main.gd:515, WALK_IN_R 0.75) could never be reached.
+# Every face below is measured on the kit's own glb: vertical faces at body height (lowest vertex y 0.19..2.00, so the
+# base plate at y 0..0.20 and the roof are out), grouped by plane, taking the outermost plane that is drawn, except
+# where the outermost thing is a canopy - an element with nothing to the ground under it - which is left out so a player
+# can walk under it. x0, x1, z0, z1 in the kit's own frame. et:2 and et:5 are the shop kits and keep their 0.65 m push
+# back, which is already in xf.origin.
+const HOUSE_BOX := {
+	"et:0": [-3.0810, 3.0810, -2.4380, 3.5350],
+	"et:1": [-3.0810, 3.0810, -2.4380, 3.5350],
+	"et:3": [-3.0810, 3.0810, -2.4380, 3.5350],
+	"et:4": [-3.0810, 3.0810, -2.4380, 3.5350],
+	"et:2": [-3.1250, 3.1250, -3.5200, 2.6250],
+	"et:5": [-3.1250, 3.1250, -3.5200, 2.6250],
+	"ot:0": [-2.9680, 2.9730, -2.5340, 2.5850],
+	"ot:1": [-2.9680, 2.9730, -2.5340, 2.5850],
+	"ot:2": [-2.9680, 2.9730, -2.5340, 2.5850],
+	"ot:3": [-2.9680, 2.9730, -2.5340, 2.5850],
+	"ot:4": [-2.9680, 2.9730, -2.5340, 2.5850],
+	"ot:5": [-2.9680, 2.9730, -2.5340, 2.5850],
+}
+# THE LOW FRONT WALL, its own box on the same body. Every old town kit carries one: 0.5000 tall, 0.1000 thick, 6.5200
+# long, 1.3160 in front of the facade, continuous with no gate, so it is a closed drawn volume and not a canopy. It is
+# wider than the house (6.5200 against 5.9410), so one box cannot hold it and the body without standing 0.2900 proud of
+# the sides. x0, x1, z0, z1, y0, y1 in the kit's own frame.
+const HOUSE_FRONT_WALL := {
+	"ot:0": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+	"ot:1": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+	"ot:2": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+	"ot:3": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+	"ot:4": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+	"ot:5": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
+}
+func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: float, key: String) -> void:
+	var b: Array = HOUSE_BOX.get(key, [])
+	if b.is_empty():
+		var cs0 := CollisionShape3D.new(); var bs0 := BoxShape3D.new(); bs0.size = Vector3(7, 6, 8); cs0.shape = bs0
+		cs0.position = Vector3(xf.origin.x, 2.5, xf.origin.z) - corigin; body.add_child(cs0); return
+	var rot := Basis(Vector3.UP, yaw)
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = Vector3(float(b[1]) - float(b[0]), 6.0, float(b[3]) - float(b[2])); cs.shape = bs
+	var mid := Vector3((float(b[0]) + float(b[1])) * 0.5, 2.5, (float(b[2]) + float(b[3])) * 0.5)
+	cs.transform = Transform3D(rot, xf.origin + rot * mid - corigin); body.add_child(cs)
+	var f: Array = HOUSE_FRONT_WALL.get(key, [])
+	if f.is_empty(): return
+	var cs2 := CollisionShape3D.new(); var bs2 := BoxShape3D.new()
+	bs2.size = Vector3(float(f[1]) - float(f[0]), float(f[5]) - float(f[4]), float(f[3]) - float(f[2])); cs2.shape = bs2
+	var fmid := Vector3((float(f[0]) + float(f[1])) * 0.5, (float(f[4]) + float(f[5])) * 0.5, (float(f[2]) + float(f[3])) * 0.5)
+	cs2.transform = Transform3D(rot, xf.origin + rot * fmid - corigin); body.add_child(cs2)
+
 var _inf_v3_cache = null
 func _inf_v3() -> Dictionary:
 	if _inf_v3_cache == null:
@@ -374,8 +425,11 @@ func _house(chunks: Dictionary, l: Array) -> void:
 	var t := 0.14 if informal else 0.14
 	house_xf[k][key].append([xf, Color(0.86 + jit * t, 0.86 + fmod(jit * 7.0, 1.0) * t, 0.86 + fmod(jit * 13.0, 1.0) * t)])
 	var c: Dictionary = _chunk(chunks, cx, cz)
-	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(l[3] - l[2], 5.0, l[5] - l[4]) if informal else Vector3(7, 6, 8); cs.shape = bs
-	cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
+	if informal:
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(l[3] - l[2], 5.0, l[5] - l[4]); cs.shape = bs
+		cs.position = Vector3(cx, 2.5, cz) - (c.origin as Vector3); (c.body as StaticBody3D).add_child(cs)
+	else:
+		_house_box(c.body as StaticBody3D, c.origin as Vector3, xf, yaw, key)
 	stats.lots += 1
 
 # EAST TOWN INTERIORS (Hotaru). Her collider files are the authority and are read at runtime, not copied into code: boxes
