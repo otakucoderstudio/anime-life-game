@@ -98,7 +98,9 @@ Band is jamb plus/minus 0.267857, the player capsule radius (`player.gd:108`). T
 * The jambs are square through the 0.1469 wall: both faces give the same two edges to 0.0000.
 * A third pair, 1.0606..1.9005, exists at z -2.4380 in both families. It is the outer plinth band, inset 0.4 mm from
   the wall face, and it is not a second door. It was carried for a while as an "interior door pair"; there is no
-  interior door.
+  interior door. The wall's own outer face is z -2.4137, which makes the wall 0.1469 thick; the -2.4380 plane is a
+  separate 0.7 m band, y 0.2000..0.9000, of 8 triangles over 3.6306 m2 sitting 0.0245 in front of the wall. No wall
+  thickness is quoted off the plinth.
 * The interior meshes carry no triangle at all in the door plane band at any height 0.50..2.35: no jamb, no leaf, no
   threshold. The doorway's only collision is the shell, and there is nothing in it to open.
 * No triangle sits at x 2.9167 in any interior mesh. 2.9167 is the shell's inner face, which is the face the corridor's
@@ -111,11 +113,14 @@ Coordinates are in the mesh frame; the house transform yaws the mesh so the door
 **The entrance move was approved at 08:49:04 and withdrawn at 11:09, and the door stays where it is.** The move would
 have taken H1, H2 and H5 to a 0.84 m opening at x -2.22..-1.38, centre -1.80, and sealed the old opening x 1.06..1.90
 flush on both faces. It was withdrawn because the obstruction it was meant to solve is leftover geometry, not the
-room's design. The face at z -1.2560 that stops every eye-height ray is prim 2's local ids 112, 113, 118, 119, 120 and
-121: a guard panel from the switchback landing, left behind after the landing floor was removed. 120 and 121 are the
-vertical plane at z -1.2560 over x 0.9500..2.7500 and y 1.8200..2.9200, 118 and 119 a horizontal strip at y 1.8200, 112
-and 113 an end plate at x 2.7500. The six ids are the panel. Ids 114 to 117 are not part of it and must not be deleted
-with it: they sit at x -2.8440 and 2.8440 with z -2.4137..-2.2670 and are upper-floor perimeter edges.
+room's design. The face at z -1.2560 that stops every eye-height ray is prim 2's own index buffer, ids 112 to 121, ten triangles of
+one five-face shell left behind when the switchback landing's floor was removed: 112 and 113 the end plate at x 2.7500
+with geometric normal +x, 114 and 115 the plate at x 0.9500 with -x, 116 and 117 the top at y 2.9200 with +y, 118 and
+119 the underside at y 1.8200 with -y, and 120 and 121 the vertical face at z -1.2560 with -z. There is nothing at +z,
+so the shell is open toward the room. All ten sit inside x 0.9500..2.7500, y 1.8200..2.9200, z -1.2560..-1.2000.
+Deleting them takes v42 from 1479 to 1469 triangles, prim 2 from 548 to 538, and shifts every id above 121 down by 10.
+All ten go; the earlier reading that ids 114 to 117 were perimeter edges came from printing the file's whole triangle
+array at indices 108..126, which sits inside prim 0 and is not prim 2 at all.
 
 The ray settles it. From the current opening at x 1.20, 1.48 and 1.70 with the eye at 1.86 the ray hits id 120 at
 z -1.2560, t 1.0108. Drop ids 112 to 121 from the intersection set and the same ray returns no hit at all, clear
