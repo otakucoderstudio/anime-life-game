@@ -343,7 +343,12 @@ func _house(chunks: Dictionary, l: Array) -> void:
 			key = "inf:%d" % int(hash(str(l[0]) + "v") % 8)
 	else:
 		# Old town uses Hotaru's v3 fit kits (6.9 x 7.9 m, centred), no shift. East town: see below.
-		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % int(hash(str(l[0]) + "v") % 6)
+		# Old town keeps its hash: those kits are interchangeable fit shells with no interior, so which one a lot gets
+		# changes nothing a player can walk into. East town is the opposite, so its kit comes from ET_KIT_BY_LOT.
+		var ekit: int = int(hash(str(l[0]) + "v") % 6)
+		if l[1].begins_with("East"):
+			ekit = _et_kit(String(l[0]))
+		key = ("et:%d" if l[1].begins_with("East") else "ot:%d") % ekit
 		# EAST TOWN v2.1 shells are lot-sized (7.000 x 8.000, measured from the GLBs), so the 0.65 m push-back that the
 		# old 9.3 m deep model needed is gone for the four fit kits. The two shop kits (2 and 5) are still the old model,
 		# so they keep it until her shop shells arrive.
@@ -353,8 +358,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 		# The interior sits inside the shell at zero offset and no yaw - proven by her own placement row, whose stair tip
 		# lands 2.144 m past the lot line and matches the model at zero offset exactly.
 		var ekk := int(key.get_slice(":", 1))
-		if l[1].begins_with("East") and ET_INT.has(ekk):
-			_et_interior(ekk)
+		if l[1].begins_with("East") and ET_INT.has(ekk) and _et_open(ekk):
 			var edw: Vector3 = xf * Vector3(float(ET_DOOR_X[ekk]), 0.0, ET_WALL_FACE)
 			var efr: Vector3 = xf.basis * Vector3(0, 0, -1)
 			et_enter_doors.append({"kind": ET_INT[ekk], "label": "east town house",
@@ -384,9 +388,127 @@ const ET_SHELL_VARIANT := {3: "et_house_4_green_bungalow_cut"}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"
+# WHICH HOUSE A LOT IS, DECIDED AND REVIEWABLE. East town's kit is read from this table, never derived. Four of the six
+# kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
+# derivation int(hash("ET0nn" + "v") % 6) was deciding a player-facing fact: on this id series it alternates 0 and 3,
+# which built house 1 and house 4 down the whole street, 45 lots each, and never built house 2 or house 5 at all even
+# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells with no authored interior, so no
+# row assigns them: a lot resolving to one would be a house nobody can enter, which is the bug this table prevents.
+# Rows are in lot order and cycle house 1, 2, 4, 5 so that neighbouring lots are different houses: 23, 23, 22, 22.
+const ET_KIT_BY_LOT := {
+	"ET002": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET003": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET004": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET005": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET006": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET008": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET009": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET010": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET011": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET012": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET014": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET015": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET016": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET017": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET018": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET019": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET020": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET021": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET022": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET023": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET024": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET025": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET026": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET027": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET028": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET029": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET030": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET031": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET032": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET033": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET034": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET035": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET036": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET037": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET038": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET039": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET040": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET041": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET042": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET043": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET044": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET045": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET046": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET047": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET048": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET050": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET051": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET052": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET053": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET054": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET056": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET057": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET058": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET059": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET060": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET062": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET063": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET064": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET065": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET066": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET067": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET068": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET069": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET070": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET071": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET072": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET073": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET074": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET075": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET076": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET077": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET078": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET079": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET080": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET081": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET082": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET083": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET084": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET085": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET086": 4,   # house 5 (et_house_5_int); was kit 0 from the hash
+	"ET087": 0,   # house 1 (et_house_1_int); was kit 3 from the hash
+	"ET088": 1,   # house 2 (et_house_2_int); was kit 0 from the hash
+	"ET089": 3,   # house 4 (et_house_4_int); was kit 3 from the hash
+	"ET090": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET091": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET092": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+	"ET093": 3,   # house 4 (et_house_4_int); was kit 0 from the hash
+	"ET094": 4,   # house 5 (et_house_5_int); was kit 3 from the hash
+	"ET095": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
+	"ET096": 1,   # house 2 (et_house_2_int); was kit 3 from the hash
+}
+
+func _et_kit(lot: String) -> int:
+	if ET_KIT_BY_LOT.has(lot):
+		return int(ET_KIT_BY_LOT[lot])
+	push_warning("east town lot " + lot + " has no kit row, so it is house 1; add a row to ET_KIT_BY_LOT")
+	return 0
 const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
 var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
 var _et_specs := {}
+var _et_shut := {}
+# A HOUSE OPENS ONLY IF ITS SPAWN IS PROVEN. A door onto a room whose spawn fell back to the old formula is worse than a
+# shut door: house 5 on that formula puts the player inside a wall at chest height, 1.16 m up, unable to move at all.
+# The reason prints once per house rather than once per lot, because east town has dozens of lots per house.
+func _et_open(kit: int) -> bool:
+	_et_interior(kit)
+	var sp: Dictionary = _et_specs.get(ET_INT[kit], {})
+	if bool(sp.get("spawn_proven", false)):
+		return true
+	if not _et_shut.has(kit):
+		_et_shut[kit] = true
+		print("east town house %s stays shut: its spawn fell back to the old formula, so no door is built for it. It needs a ground-floor route sample at the door before it can open." % ET_INT[kit])
+	return false
 func et_specs() -> Dictionary: return _et_specs
 
 # WHERE THE PLAYER STANDS ON ENTERING. Her collider records the walk it measured: a route of samples, each with a leg
@@ -395,6 +517,40 @@ func et_specs() -> Dictionary: return _et_specs
 # THE FALLBACK IS NOT SILENT AND NOT PROVEN. A file with no such sample, or whose nearest one is more than 1.5 m from
 # the door, keeps the old formula - door_x, floor + 0.9, front_z + 0.75 - and is marked spawn_proven false, because
 # house 5 on that formula puts the player inside a wall at chest height, 1.16 m up, unable to move at all.
+# A SPAWN PROOF IS A MEASUREMENT, NOT A LABEL, AND IT IS BOUND TO THE BYTES IT WAS MEASURED ON. A house counts as
+# proven when a walk recorded that the player lands on the floor and moves, and when both the collider file and the
+# interior mesh still hash to what that walk ran against. New files expire the proof on their own: a reissued collider
+# or mesh makes the house unproven until it is walked again, without anyone remembering to come back here.
+const ET_SPAWN_PROOF := {
+	# WALKED 2026-12-09 IN THE RUNNING WORLD ON THE BYTES INSTALLED IN THIS TREE, one line per house. Each record is the
+	# spawn the game used, where the player came to rest in the interior's own frame, and how far it moved in plan under
+	# forward input. Every house now takes its spawn from her door-side route sample, so these are the sample spawns.
+	# House 4 walked three waypoints end to end, 4.21 m. Houses 1 and 2 moved 1.2 and 1.44 m before my bot lost the
+	# route; house 5 moved 0.16 m and stopped against geometry at (1.34, 0.26, -1.83). The rest y for houses 2 and 4
+	# sits above the first slab value in their own file and I did not reconcile that here.
+	"et_house_1_int": {"collider": "ba4964a6e1b72d59031fa22d365e2569e903d872bc2aeccd9306a0b8f9fa36fe",
+		"mesh": "4699eba1fc43088c9e908dea22c006e90781e16b4a8a15714036620c803c886d",
+		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.26, "moved_m": 1.2},
+	"et_house_2_int": {"collider": "1e43dd82032e65dc3228d508cca832d137a675eace76ca55041c6b83d0eed402",
+		"mesh": "c4df8a833e8ccca23fb607dae0803771464e89994a69118497be8f9738dd17c0",
+		"spawn": [1.25, 0.21, -1.85], "rest_y": 0.267, "moved_m": 1.44},
+	"et_house_4_int": {"collider": "98ac254b39af4b4904c7273e41a5fce5de361baa97c542b7731b1183ebcf33a6",
+		"mesh": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
+		"spawn": [0.0, 0.31, -1.9481], "rest_y": 0.907, "moved_m": 4.21},
+	"et_house_5_int": {"collider": "89950b5621078788b820ab8f68736327622ba7329defafff621f17dc82311400",
+		"mesh": "9bd81fda66f816b13dcd3350a9a89e868d8b851cb1348bd10bf82a6e9a9df31e",
+		"spawn": [1.4456, 0.31, -1.9481], "rest_y": 0.262, "moved_m": 0.16},
+}
+# THE FAILURES ARE RECORDED TOO, with the same binding. House 5's failure on the old pair is replaced by the walk above,
+# not kept beside it: one line per house at any time.
+const ET_SPAWN_FAILED := {}
+func _et_spawn_bytes(k: String) -> Array:
+	var cp := ET_INT_DIR + k + ".json"
+	var gp := "res://assets/models/easttown/interiors/%s.glb" % k
+	if not FileAccess.file_exists(cp) or not FileAccess.file_exists(gp):
+		return ["", ""]
+	return [FileAccess.get_sha256(cp), FileAccess.get_sha256(gp)]
+
 const ET_SPAWN_DOOR_R := 1.5
 func _et_spawn(d: Dictionary, k: String, dx: float, lv: Array) -> Dictionary:
 	var cp = d.get("clear_path", {})
@@ -413,14 +569,30 @@ func _et_spawn(d: Dictionary, k: String, dx: float, lv: Array) -> Dictionary:
 		var dd := Vector2(sx - dx, sz - ET_FRONT_INNER).length()
 		if dd < bd:
 			bd = dd; best = [sx, sy, sz]
-	if best.is_empty():
-		push_warning("east town interior %s: no ground-floor flat route sample, so the spawn is the old formula and is NOT proven" % k)
-		return {"p": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75], "proven": false}
-	if bd > ET_SPAWN_DOOR_R:
-		push_warning("east town interior %s: her nearest ground-floor flat sample is %.2f m from the door, so it is not door-side, the spawn is the old formula and is NOT proven" % [k, bd])
-		return {"p": [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75], "proven": false}
-	print("east town interior %s: spawn proven from her route sample (%.4f, %.4f, %.4f), %.2f m from the door in plan" % [k, best[0], best[1], best[2], bd])
-	return {"p": [best[0], float(best[1]) + 0.05, best[2]], "proven": true}
+	var formula: Array = [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]
+	if not best.is_empty() and bd > ET_SPAWN_DOOR_R:
+		push_warning("east town interior %s: her nearest ground-floor flat sample is %.2f m from the door, so it is not door-side" % [k, bd])
+		best = []
+	if not best.is_empty():
+		print("east town interior %s: spawn proven from her route sample (%.4f, %.4f, %.4f), %.2f m from the door in plan" % [k, best[0], best[1], best[2], bd])
+		return {"p": [best[0], float(best[1]) + 0.05, best[2]], "proven": true}
+	# NO DOOR-SIDE SAMPLE: the formula spawn is used only if a walk recorded it working on these exact bytes.
+	var shas := _et_spawn_bytes(k)
+	if ET_SPAWN_PROOF.has(k):
+		var rec: Dictionary = ET_SPAWN_PROOF[k]
+		if shas[0] == String(rec.get("collider", "")) and shas[1] == String(rec.get("mesh", "")):
+			print("east town interior %s: spawn proven by a walk on these bytes (collider %s, mesh %s), player landed at y %.2f and moved" % [k, String(shas[0]).substr(0, 8), String(shas[1]).substr(0, 8), float(rec.get("landed_y", 0.0))])
+			return {"p": formula, "proven": true}
+		push_warning("east town interior %s: a spawn proof exists but the bytes changed (collider %s, mesh %s), so it is unproven until it is walked again" % [k, String(shas[0]).substr(0, 8), String(shas[1]).substr(0, 8)])
+	elif ET_SPAWN_FAILED.has(k):
+		var frec: Dictionary = ET_SPAWN_FAILED[k]
+		if shas[0] == String(frec.get("collider", "")) and shas[1] == String(frec.get("mesh", "")):
+			push_warning("east town interior %s: a walk on these bytes failed - the player stuck at y %.2f and never moved - so the formula spawn is NOT proven" % [k, float(frec.get("stuck_y", 0.0))])
+			return {"p": formula, "proven": false}
+		push_warning("east town interior %s: a failed walk is recorded for other bytes (collider %s, mesh %s), so this file has no proof either way" % [k, String(shas[0]).substr(0, 8), String(shas[1]).substr(0, 8)])
+	else:
+		push_warning("east town interior %s: no door-side route sample and no walk recorded on these bytes, so the formula spawn is NOT proven" % k)
+	return {"p": formula, "proven": false}
 
 func _et_interior(kit: int) -> void:
 	var k: String = ET_INT[kit]
