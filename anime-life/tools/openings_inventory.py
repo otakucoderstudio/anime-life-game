@@ -37,6 +37,7 @@ CELL = 0.02
 GLASS_ALPHA = 0.9          # only an explicit 0.05 < alpha < 0.9 counts as glazing
 CLOSED_DEPTH = 0.30        # a blocker this close to the wall plane closes the aperture
 ARTEFACT_DEPTH = 0.10      # blocked both ways this close = the silhouette, not an opening
+MIN_SPAN = 0.30
 MIN_AREA = 0.30            # m^2, below this a "hole" is mesh noise
 
 
@@ -113,7 +114,14 @@ def openings(path):
         walls.setdefault((axis, round(plane, 2)), []).append(tid)
 
     out = []
-    for (axis, plane), tids in walls.items():
+    panels = 0
+    for (axis, pkey), tids in walls.items():
+        # THE REPORTED PLANE IS THE MEAN OF THE TRUE TRIANGLE CENTROIDS, NOT THE GROUPING KEY. The grouping key is
+        # rounded to 2 dp, and every depth is measured FROM the reported plane, so a rounded plane inflates every
+        # depth by its own rounding error (a 1 dp key read 0.11 where the surface is 0.074 away). Group by the
+        # rounded key, report the unrounded plane, and the depths are properties of the mesh again.
+        plane = sum((((tri[t][0][0] + tri[t][1][0] + tri[t][2][0]) / 3.0) if axis == 'x'
+                     else ((tri[t][0][2] + tri[t][1][2] + tri[t][2][2]) / 3.0)) for t in tids) / len(tids)
         us, vs = [], []
         for tid in tids:
             A, B, C = tri[tid]
@@ -181,6 +189,13 @@ def openings(path):
                 iu = [c[0] for c in cells]; iv = [c[1] for c in cells]
                 w = (max(iu) - min(iu) + 1) * CELL; h = (max(iv) - min(iv) + 1) * CELL
                 if w * h < MIN_AREA:
+                    continue
+                # A SIGN IS NOT A WINDOW. Every shell carries a glazed 0.135 x 0.098 panel at y 2.240..2.460 on the
+                # front wall; it is a sign, and a finder that counts it as an aperture inflates the town's window
+                # count by six. The rule is a size rule, stated here so it can be argued with: an opening must be
+                # at least MIN_SPAN in BOTH dimensions. Anything smaller is counted as a panel and excluded.
+                if w < MIN_SPAN or h < MIN_SPAN:
+                    panels += 1
                     continue
                 out.append({'axis': axis, 'plane': plane,
                             'u': [round(u0 + min(iu) * CELL, 4), round(u0 + (max(iu) + 1) * CELL, 4)],
