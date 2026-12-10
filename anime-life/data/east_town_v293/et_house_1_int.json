@@ -2716,7 +2716,7 @@
       ],
       "to": [
        1.74524,
-       0.26,
+       0.455,
        1.5
       ],
       "nearest_solid_m": 0.337796,
@@ -2729,7 +2729,8 @@
       "nearest_sample_m": 0.33959,
       "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
       "rise_on_entry_m": 0.0,
-      "rise_within_leg_m": 0.0
+      "rise_within_leg_m": 0.195,
+      "declaration_note": "to.y corrected 0.26 -> 0.455: the metal threshold plate at the foot of the flight (primitive 2, et_house_1_int_metal, two triangles 860/861, x 0.9500..1.8500, z 1.5000..1.8000, top y 0.4550) covers this leg's aim point, so the walking surface there is 0.4550, one 0.195 riser above the floor the leg declared. Measured on the walk: at tick 277 the body stood 0.0262 m from the aim horizontally at y 0.4616 against the declared 0.2600, so the flat arrival rule (|dy| <= 0.02) could never pass."
      },
      {
       "leg": "plinth",
@@ -2754,8 +2755,9 @@
       ],
       "nearest_sample_m": 0.33959,
       "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
-      "rise_on_entry_m": 0.195,
-      "rise_within_leg_m": -0.195
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": -0.195,
+      "declaration_note": "rise_on_entry_m 0.195 -> 0.0: the step up onto the threshold plate is now declared by the door leg's own rise_within_leg_m, so declaring it here as well counts one physical step twice."
      },
      {
       "leg": "gf",
