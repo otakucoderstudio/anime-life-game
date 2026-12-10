@@ -1098,8 +1098,10 @@ func _raw_build(spec: Dictionary) -> bool:
 	# the shell's door opening and the interior's genkan line up by construction (house 1: opening x 1.0606..2.0248 and
 	# genkan x 1.0124..2.0730 share centre 1.5427; the shell's north wall inner face z -2.2668 is the interior slab start,
 	# and the wall is 0.1469 thick). A room whose shell is missing is NOT built: half a room is worse than a shut door.
-	# The interior keeps its own extent for bounds, floors and runs - the shell must never clip it (house 1's flight runs
-	# to z -6.0857, past every shell bbox, which stops at z -4.0).
+	# The interior keeps its own extent for BOUNDS and for the runs - the shell must never clip them (house 1's flight
+	# runs to z -6.0857, past every shell bbox, which stops at z -4.0). It does NOT keep it for the FLOOR: a bounding
+	# box is not a floor edge, and laying floor over one turns any stray triangle into a walkable surface the record
+	# never described. The floor is laid over the extent the record declares, and the check below holds it there.
 	var shell_glb := String(spec.get("shell_glb", ""))
 	if shell_glb != "":
 		if not ResourceLoader.exists(shell_glb):
@@ -1144,7 +1146,9 @@ func _raw_build(spec: Dictionary) -> bool:
 	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
 	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
 	for ly in levels:
-		var rects: Array = [[_bb.position.x, _bb.end.x, _bb.position.z, _bb.end.z]]
+		# OVER THE DECLARED EXTENT, NOT THE BOUNDING BOX. See the note above: this is the fix for the class the check
+		# below reports, and the base rect is the whole of it.
+		var rects: Array = [[dx0, dx1, dz0, dz1]]
 		for w in runs:
 			# A descriptor row carries no bottom or top (her v10 flight rows describe a nosing line and point at
 			# their treads). Reading w.top on one of those is a crash, not a miss, so guard before touching it.
