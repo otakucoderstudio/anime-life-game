@@ -1116,6 +1116,31 @@ func _raw_build(spec: Dictionary) -> bool:
 	var levels: Array = spec.get("levels_slab_top_y", [])
 	var runs: Array = spec.get("walk_surfaces", [])
 	var openings: Array = spec.get("level_openings", [])
+	# THE EXTENT THE SPEC DECLARES, which is the only statement of where this room's floor is allowed to be. Falls back
+	# to the built bounds only for a spec that declares none, and says so when it does, because the fallback is exactly
+	# the fragility these checks exist to catch.
+	var ex: Array = spec.get("extent_x", [])
+	var ez: Array = spec.get("extent_z", [])
+	var declared := ex.size() == 2 and ez.size() == 2
+	var dx0: float = float(ex[0]) if declared else _bb.position.x
+	var dx1: float = float(ex[1]) if declared else _bb.end.x
+	var dz0: float = float(ez[0]) if declared else _bb.position.z
+	var dz1: float = float(ez[1]) if declared else _bb.end.z
+	if not declared:
+		print("SLABCHECK %s: the spec declares no extent_x/extent_z, so the slab is checked against the built bounds and these checks cannot see a stray triangle" % kind)
+	# A SLAB RECT IS A PROPERTY, NOT A LABEL. Two checks run on every rect this loop is about to turn into a body, and
+	# neither reads a name, a kind or a comment:
+	#   (1) A RECT MUST LIE INSIDE THE DECLARED EXTENT. The slab base is the interior's built bounds - the glb's
+	#       bounding box - while the stairwell hole is cut from the record. One stray triangle anywhere in the glb moves
+	#       that box, and the leftover becomes floor the record says nothing about. House 1 east town carried exactly
+	#       this: a detached two-triangle panel at x -2.9167 put the box's west edge 0.07235 outside the declared
+	#       -2.84435, and the leftover rect stood 0.1200 above the shell's wall top along the whole flight.
+	#       THIS IS THE CHECK THAT CATCHES THAT CLASS.
+	#   (2) A RECT MUST NOT STAND PROUD OF A WALK SURFACE. Kept for the ramp case this builder was written around. It
+	#       does NOT catch class (1): in house 1 the strip lies over a wall top, and a wall is not a walk surface, so
+	#       this check passes on the very mesh that produced the defect. Do not read a pass here as "the slab is clear
+	#       of the flight".
+	var slab_bad := 0
 	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
 	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
 	for ly in levels:
@@ -1141,7 +1166,27 @@ func _raw_build(spec: Dictionary) -> bool:
 			rects = _slab_rects(rects, [float(ox[0]), float(ox[1]), float(oz[0]), float(oz[1])])
 		for r in rects:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
+			var over_x: float = maxf(dx0 - float(r[0]), float(r[1]) - dx1)
+			var over_z: float = maxf(dz0 - float(r[2]), float(r[3]) - dz1)
+			if over_x > 0.02 or over_z > 0.02:
+				slab_bad += 1
+				print("SLABCHECK %s level %.4f FAIL rect x %.5f..%.5f z %.5f..%.5f lies outside the declared extent x %.5f..%.5f z %.5f..%.5f by x %.5f z %.5f" % [kind, float(ly), float(r[0]), float(r[1]), float(r[2]), float(r[3]), dx0, dx1, dz0, dz1, over_x, over_z])
+			for w2 in runs:
+				if not w2.has("top") or not w2.has("bottom"): continue
+				var wx0: float = minf(float(w2.bottom[0]), float(w2.top[0])) - float(w2.width) * 0.5
+				var wx1: float = maxf(float(w2.bottom[0]), float(w2.top[0])) + float(w2.width) * 0.5
+				var wz0: float = minf(float(w2.bottom[2]), float(w2.top[2]))
+				var wz1: float = maxf(float(w2.bottom[2]), float(w2.top[2]))
+				var ov: float = minf(float(r[1]), wx1) - maxf(float(r[0]), wx0)
+				var oz2: float = minf(float(r[3]), wz1) - maxf(float(r[2]), wz0)
+				var wt: float = float(w2.top[1])
+				if ov > 0.02 and oz2 > 0.02 and wt > float(ly) - 0.3 + 0.02 and wt < float(ly) - 0.02:
+					slab_bad += 1
+					print("SLABCHECK %s level %.4f FAIL rect x %.5f..%.5f z %.5f..%.5f stands %.4f above walk surface '%s' (top %.4f) over %.4f x %.4f m" % [kind, float(ly), float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(ly) - wt, String(w2.get("id", "?")), wt, ov, oz2])
 			_solid(Vector3((r[0] + r[1]) * 0.5, float(ly) - 0.15, (r[2] + r[3]) * 0.5), Vector3(r[1] - r[0], 0.3, r[3] - r[2]))
+	if slab_bad > 0:
+		print("SLABCHECK %s: %d slab rect(s) FAIL - the floor this room builds is not the floor its spec declares" % [kind, slab_bad])
+		push_error("SLABCHECK %s: %d slab rect(s) FAIL" % [kind, slab_bad])
 	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
 	# bottom face is at or below it is level 0.
 	for b in spec.get("boxes", []):
