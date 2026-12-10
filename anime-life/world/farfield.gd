@@ -696,6 +696,9 @@ func _et_interior(kit: int) -> void:
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
 		"shell_glb": "res://assets/models/easttown/%s.glb" % String(ET_SHELL_VARIANT.get(kit, ET_HOUSES[kit])),
 		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
+		# THE EXTENT THE RECORD DECLARES, so the builder can hold the floor it lays to the room the file describes.
+		# Without it the builder has only the glb's bounding box, and one stray triangle in a mesh becomes floor.
+		"extent_x": d.get("extent_x", []), "extent_z": d.get("extent_z", []),
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
 		"spawn": spw.p, "spawn_proven": bool(spw.proven)}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
