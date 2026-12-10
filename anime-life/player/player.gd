@@ -500,10 +500,30 @@ func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
 	var rad: float = 0.2679
 	if _cs != null and _cs.shape is CapsuleShape3D: rad = (_cs.shape as CapsuleShape3D).radius
 	var space := get_world_3d().direct_space_state
-	var from := global_position + Vector3(0, 0.06, 0)
-	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (rad + 0.06))
-	q.exclude = [get_rid()]
-	var hit := space.intersect_ray(q)
+	# THE FACE IS NOT ALWAYS AT THE ANKLE. One ray at 0.06 above the feet is blind to any face that starts higher than
+	# that. East town's shop porch is a 0.2400 plate whose only vertical face runs from 0.1600 to 0.2400 with open air
+	# beneath it, so the ankle ray passes under the lip and reports nohit while the body stands pressed against it.
+	# THE SAMPLE HEIGHTS FOLLOW FROM THE CAP, they are not picked. Any set spaced no wider than the shortest face we
+	# undertake to see is guaranteed to cross a face at least that tall, so the count is the interval 0.06..cap-0.02
+	# divided by that height. STEP_FACE_MIN is 0.0800: the shop lip is exactly 0.0800 tall and it is the shortest
+	# climbable face in the world today, so a face shorter than that may still be missed and is not claimed.
+	# The nearest hit wins, so a riser the body is already against still beats the wall above it.
+	var step_face_min := 0.0800
+	var top_h: float = maxf(cap - 0.02, 0.06)
+	var span_h: float = top_h - 0.06
+	var nsamp: int = int(ceil(span_h / step_face_min)) + 1
+	var hit: Dictionary = {}
+	var hit_d := INF
+	for si in nsamp:
+		var hh_y: float = 0.06
+		if nsamp > 1: hh_y = 0.06 + span_h * float(si) / float(nsamp - 1)
+		var from := global_position + Vector3(0, hh_y, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (rad + 0.06))
+		q.exclude = [get_rid()]
+		var probe_hit := space.intersect_ray(q)
+		if probe_hit.is_empty(): continue
+		var d_hit: float = (Vector3(probe_hit.position.x, 0.0, probe_hit.position.z) - Vector3(global_position.x, 0.0, global_position.z)).dot(dir)
+		if d_hit < hit_d: hit_d = d_hit; hit = probe_hit
 	if hit.is_empty(): _dest_reason = "nohit"; return STEP_NONE
 	var face_d: float = (Vector3(hit.position.x, 0.0, hit.position.z) - Vector3(global_position.x, 0.0, global_position.z)).dot(dir)
 	if face_d < 0.0: face_d = 0.0
