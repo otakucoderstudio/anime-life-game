@@ -33,11 +33,19 @@ _spec = importlib.util.spec_from_file_location('cg', os.path.join(HERE, 'collide
 cg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cg)
 
-CELL = 0.02
+CELL = 0.02                # m, rasterisation cell: clear widths are quantised to this; never build a leaf to a grid value
+SIGN_MAX_H = 0.60          # m, fallback sign test only where no aperture exists behind the glazing
+SIGN_MAX_AREA = 0.40       # m^2, same
 GLASS_ALPHA = 0.9          # only an explicit 0.05 < alpha < 0.9 counts as glazing
 CLOSED_DEPTH = 0.30        # a blocker this close to the wall plane closes the aperture
 ARTEFACT_DEPTH = 0.10      # blocked both ways this close = the silhouette, not an opening
-MIN_SPAN = 0.30
+MIN_SPAN = 0.30            # m, per dimension: an aperture must be at least this in BOTH dimensions
+# A SIZE RULE ALONE DOES NOT SEPARATE A SIGN FROM A WINDOW. It catches the 0.135 x 0.098 signs on H1 and H4, but
+# H3 and H6 carry a 0.500 x 0.500 sign that passes a 0.30 minimum and would be counted as a window and given a
+# leaf. The discriminator that does work is the APERTURE: a sign is a glazing slab with no hole in the shell
+# behind it. Where the shell behind is solid for every glazed slab - H3 and H6, whose shopfront panes are held -
+# the aperture test cannot separate them either, and only size and height are left; SIGN_MAX_H and SIGN_MAX_AREA
+# are that fallback, stated with their numbers so the weakness is visible rather than hidden.
 MIN_AREA = 0.30            # m^2, below this a "hole" is mesh noise
 
 
@@ -260,6 +268,78 @@ def in_region(o, c):
     return c[0] <= x <= c[1] and c[2] <= y <= c[3] and c[4] <= z <= c[5]
 
 
+def glass_components(tri, glass, eps=1e-4):
+    """Glazing as connected pieces of geometry: union-find over glass triangles that share a vertex.
+
+    A centroid-distance grouping SPLITS a pane whose glass is modelled as separate strips (corners, edges) and
+    then reports one strip's extent as the pane: 0.87 x 1.20 where the pane is 1.300 x 1.200, 0.84 x 1.20 where
+    it is 1.253 x 1.200. Shared vertices do not have that failure mode."""
+    idx = [i for i, g in enumerate(glass) if g]
+    par = list(range(len(idx)))
+
+    def f(a):
+        while par[a] != a:
+            par[a] = par[par[a]]; a = par[a]
+        return a
+
+    def un(a, b):
+        a, b = f(a), f(b)
+        if a != b: par[b] = a
+
+    key = {}
+    for a, i in enumerate(idx):
+        for v in tri[i]:
+            k = (round(v[0] / eps), round(v[1] / eps), round(v[2] / eps))
+            if k in key: un(a, key[k])
+            else: key[k] = a
+    groups = {}
+    for a in range(len(idx)): groups.setdefault(f(a), []).append(idx[a])
+    out = []
+    for grp in groups.values():
+        vs = [v for i in grp for v in tri[i]]
+        xs = [v[0] for v in vs]; ys = [v[1] for v in vs]; zs = [v[2] for v in vs]
+        out.append({'tris': len(grp), 'x': [min(xs), max(xs)], 'y': [min(ys), max(ys)], 'z': [min(zs), max(zs)],
+                    'w': max(xs) - min(xs), 'h': max(ys) - min(ys), 'd': max(zs) - min(zs)})
+    return sorted(out, key=lambda c: -c['tris'])
+
+
+def classify_glazing(path):
+    """SIGN or PANE per glazed piece, and the reason, with the numbers that produced it."""
+    tri, glass = load(path)
+    rows = openings(path)
+    out = []
+    for c in glass_components(tri, glass):
+        span = max(c['w'], c['d'])
+        area0 = span * c['h']
+        if span < 0.15 and not (c['h'] < SIGN_MAX_H and area0 < SIGN_MAX_AREA):
+            # A GLASS MULLION IS NOT A PANE. H1's front windows each carry a 0.048 x 1.200 glass strip through the
+            # middle of the opening: thin in BOTH in-plane dimensions, full height. Counting it as a pane gives a
+            # window with no leaf and a count one too high per mullion.
+            out.append({'kind': 'MULLION', 'why': 'thin in both in-plane dimensions (%.3f x %.3f): a frame element' % (c['w'], c['d']),
+                        'tris': c['tris'], 'span': round(span, 3), 'h': round(c['h'], 3),
+                        'sill': round(c['y'][0], 3), 'head': round(c['y'][1], 3),
+                        'u': [round(c['x'][0], 3), round(c['x'][1], 3)], 'axis': 'z', 'aperture': False})
+            continue
+        axis = 'z' if c['d'] < c['w'] else 'x'
+        u0, u1 = (c['x'] if axis == 'z' else c['z'])
+        behind = None
+        for o in rows:
+            if o['axis'] != axis: continue
+            if o['u'][0] < u1 and u0 < o['u'][1] and o['y'][0] < c['y'][1] and c['y'][0] < o['y'][1]:
+                behind = o; break
+        area = span * c['h']
+        if behind is not None:
+            kind, why = 'PANE', 'aperture behind it: %s opening at %s plane %.3f' % (behind['class'], behind['axis'], behind['plane'])
+        elif c['h'] < SIGN_MAX_H and area < SIGN_MAX_AREA:
+            kind, why = 'SIGN', 'no aperture behind, and h %.3f < %.2f with area %.3f < %.2f' % (c['h'], SIGN_MAX_H, area, SIGN_MAX_AREA)
+        else:
+            kind, why = 'PANE', 'no aperture behind, but h %.3f and area %.3f are too large to be a sign' % (c['h'], area)
+        out.append({'kind': kind, 'why': why, 'tris': c['tris'], 'span': round(span, 3), 'h': round(c['h'], 3),
+                    'sill': round(c['y'][0], 3), 'head': round(c['y'][1], 3),
+                    'u': [round(u0, 3), round(u1, 3)], 'axis': axis, 'aperture': behind is not None})
+    return out
+
+
 def self_test():
     """Controls that run on FULL meshes and filter the REPORTED openings by region (see the crop trap above)."""
     ok = True
@@ -299,7 +379,11 @@ if __name__ == '__main__':
     if '--self-test' in sys.argv:
         sys.exit(self_test())
     for a in sys.argv[1:]:
-        if a.startswith('--glb='):
+        if a.startswith('--glass='):
+            for c in classify_glazing(a[8:]):
+                print('%-7s %s  u %.3f..%.3f  sill %.3f head %.3f  span %.3f x h %.3f (%d tris)  %s'
+                      % (c['kind'], c['axis'], c['u'][0], c['u'][1], c['sill'], c['head'], c['span'], c['h'], c['tris'], c['why']))
+        elif a.startswith('--glb='):
             for o in openings(a[6:]):
                 print('%-14s %s plane %+8.3f  u %+.3f..%+.3f (clear %.3f)  y %.3f..%.3f (h %.3f)  wall %.3f  opaque %s  glass %s'
                       % (o['class'], o['axis'], o['plane'], o['u'][0], o['u'][1], o['w'], o['y'][0], o['y'][1], o['h'], o['thickness'], o['through'], o['glass']))
