@@ -440,7 +440,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 # glb, where an opening with no glazing would read as a hole from the street.
 const ET_SHELL_VARIANT := {3: "et_house_4_green_bungalow_cut"}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
-const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 3: "et_house_4_int", 4: "et_house_5_int"}
+const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 2: "et_house_3_int", 3: "et_house_4_int", 4: "et_house_5_int", 5: "et_house_6_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"
 # WHICH HOUSE A LOT IS, DECIDED AND REVIEWABLE. East town's kit is read from this table, never derived. Four of the six
 # kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
@@ -548,6 +548,20 @@ func _et_kit(lot: String) -> int:
 	push_warning("east town lot " + lot + " has no kit row, so it is house 1; add a row to ET_KIT_BY_LOT")
 	return 0
 const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.414): where the doorway picture sits
+# THE FRONT WALL'S INNER FACE IS PER KIT, and the two shops are not the four houses. Their records put the front
+# inner plane at -3.3800 (extent_z starts at -3.4000, the lining face at -3.2500), 1.1130 deeper than the houses.
+# One constant for all six would put a shop's door prompt, its spawn distance and its exit rule 1.11 m inside the
+# room, which is a door that opens from the middle of the floor.
+const ET_FRONT_INNER_SHOPS := -3.3800
+func _et_front_inner(kit: int) -> float:
+	return ET_FRONT_INNER_SHOPS if (kit == 2 or kit == 5) else ET_FRONT_INNER
+func _et_front_inner_k(k: String) -> float:
+	return ET_FRONT_INNER_SHOPS if (k == "et_house_3_int" or k == "et_house_6_int") else ET_FRONT_INNER
+# HOW FAR OFF THE DOOR'S CENTRE THE PLAYER MAY STAND AND STILL GET "Go outside". It was 1.2 m for every house,
+# which on a 6.2 m shop front spans x 0.85..3.25 and contains the whole pier - walking at the pier ejected the
+# player. The door's own half-width plus a 0.05 margin: shops 0.4500 + 0.0500, house 1 0.4200 + 0.0500. Houses
+# 2, 4 and 5 keep the old 1.2 until their doors are measured, and that is deliberate, not an oversight.
+const ET_DOOR_TOL := {0: 0.4700, 2: 0.5000, 5: 0.5000}
 var et_enter_doors: Array = []   # door triggers for the four enterable east town houses: {kind, label, p, side, ret}
 var _et_specs := {}
 var _et_shut := {}
@@ -628,10 +642,10 @@ func _et_spawn(d: Dictionary, k: String, dx: float, lv: Array) -> Dictionary:
 		var sx := float(s.get("x", 0.0)); var sz := float(s.get("z", 0.0)); var sy := float(s.get("y", 0.0))
 		if absf(sy - ymin) > 0.02:
 			continue
-		var dd := Vector2(sx - dx, sz - ET_FRONT_INNER).length()
+		var dd := Vector2(sx - dx, sz - _et_front_inner_k(k)).length()
 		if dd < bd:
 			bd = dd; best = [sx, sy, sz]
-	var formula: Array = [dx, float(lv[0]) + 0.9, ET_FRONT_INNER + 0.75]
+	var formula: Array = [dx, float(lv[0]) + 0.9, _et_front_inner_k(k) + 0.75]
 	if not best.is_empty() and bd > ET_SPAWN_DOOR_R:
 		push_warning("east town interior %s: her nearest ground-floor flat sample is %.2f m from the door, so it is not door-side" % [k, bd])
 		best = []
@@ -695,7 +709,8 @@ func _et_interior(kit: int) -> void:
 	_et_specs[k] = {"kind": k, "raw": true,
 		"glb": "res://assets/models/easttown/interiors/%s.glb" % k,
 		"shell_glb": "res://assets/models/easttown/%s.glb" % String(ET_SHELL_VARIANT.get(kit, ET_HOUSES[kit])),
-		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": ET_FRONT_INNER,
+		"hx": 2.85, "hz": 2.27, "door_x": dx, "front_z": _et_front_inner(kit),
+		"door_tol": float(ET_DOOR_TOL.get(kit, 1.2)),
 		# THE EXTENT THE RECORD DECLARES, so the builder can hold the floor it lays to the room the file describes.
 		# Without it the builder has only the glb's bounding box, and one stray triangle in a mesh becomes floor.
 		"extent_x": d.get("extent_x", []), "extent_z": d.get("extent_z", []),
@@ -774,7 +789,7 @@ func _process(dt: float) -> void:
 # EAST TOWN v2.1 DOOR. The frame is baked into each shell mesh at its own opening, so a closed door costs no extra draw;
 # the leaf is one MultiMesh per kit whose instances slide 0.85 m in local x when the player is close, the same distance the
 # asset's own doors_open animation travels. Door origin (x) is the measured opening centre per kit; z is the wall outer face.
-const ET_DOOR_X := {0: 1.540, 1: 1.540, 3: 0.000, 4: 1.545}
+const ET_DOOR_X := {0: 1.540, 1: 1.540, 2: 2.050, 3: 0.000, 4: 1.545, 5: 2.050}
 const ET_WALL_FACE := -2.414
 const ET_LEAF_SLIDE := 0.85
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)

@@ -405,10 +405,15 @@ func _physics_process(_dt: float) -> void:
 					if t.take_open():
 						enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
 					return
-		if lp.y < 1.0 and lp.z < -float(sp.hz) + 0.5 and absf(lp.x - float(sp.door_x)) < 1.2:
+		# THE DOOR'S OWN NUMBERS, NOT THE ROOM'S HALF SIZE. front_z is the kit's front inner face (the shops sit
+		# 1.1130 deeper than the houses) and door_tol is the door's half-width plus a margin, so the prompt and the
+		# walk-through test are about the opening rather than about a 2.4 m span of wall beside it.
+		var fz: float = float(sp.get("front_z", -float(sp.hz)))
+		var dtol: float = float(sp.get("door_tol", 1.2))
+		if lp.y < 1.0 and lp.z < fz + 0.5 and absf(lp.x - float(sp.door_x)) < dtol:
 			want = true; t.show_open("Go outside")
 			# the same rule on the way out: stand at the door and walk through it, or tap
-			var out_walk: bool = lp.z < -float(sp.hz) + 0.3 and player.input_dir().z < -WALK_IN_V
+			var out_walk: bool = lp.z < fz + 0.3 and player.input_dir().z < -WALK_IN_V
 			if not _fading and (out_walk or t.take_open()):
 				_leave_fade()
 	if inside_kind != "" and interior != null:   # sit on a chair: a Sit button near any chair, Stand up while seated
