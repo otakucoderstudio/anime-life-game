@@ -210,19 +210,29 @@ def openings(path):
         o['thickness'] = round(max(o['planes']) - min(o['planes']), 4) if len(o['planes']) > 1 else 0.0
         o['plane'] = round(sum(o['planes']) / len(o['planes']), 4)
         o.pop('planes', None)
+    # GLASS IS NOT A BLOCKER. The blocking test runs against the OPAQUE triangles only: a glazed surface in an
+    # aperture is a window, not a wall, and a classifier that counts it as solid reports every glazed window as
+    # CLOSED and every glazed shell as having no openings at all - blind to exactly the thing that marks a window.
+    solid = [t for i, t in enumerate(tri) if not glass[i]]
+    glaze = [t for i, t in enumerate(tri) if glass[i]]
     for o in out:
         u = (o['u'][0] + o['u'][1]) / 2.0; y = (o['y'][0] + o['y'][1]) / 2.0
         if o['axis'] == 'z':
             c = (u, y, o['plane']); d1, d2 = (0, 0, 1), (0, 0, -1)
         else:
             c = (o['plane'], y, u); d1, d2 = (1, 0, 0), (-1, 0, 0)
-        t1, t2 = hit(c, d1, tri), hit(c, d2, tri)
+        t1, t2 = hit(c, d1, solid), hit(c, d2, solid)
+        g1 = hit(c, d1, glaze) if glaze else None
+        g2 = hit(c, d2, glaze) if glaze else None
+        o['glass'] = [None if g1 is None else round(g1, 3), None if g2 is None else round(g2, 3)]
         near1 = t1 is not None and t1 <= ARTEFACT_DEPTH
         near2 = t2 is not None and t2 <= ARTEFACT_DEPTH
         if near1 and near2:
             o['class'] = 'FALSE POSITIVE'
         elif (t1 is not None and t1 <= CLOSED_DEPTH) or (t2 is not None and t2 <= CLOSED_DEPTH):
             o['class'] = 'CLOSED'
+        elif (g1 is not None and g1 <= CLOSED_DEPTH) or (g2 is not None and g2 <= CLOSED_DEPTH):
+            o['class'] = 'GLAZED'
         else:
             o['class'] = 'OPEN'
         o['through'] = [None if t1 is None else round(t1, 3), None if t2 is None else round(t2, 3)]
@@ -276,5 +286,5 @@ if __name__ == '__main__':
     for a in sys.argv[1:]:
         if a.startswith('--glb='):
             for o in openings(a[6:]):
-                print('%-14s %s plane %+8.3f  u %+.3f..%+.3f (clear %.3f)  y %.3f..%.3f (h %.3f)  wall %.3f  through %s'
-                      % (o['class'], o['axis'], o['plane'], o['u'][0], o['u'][1], o['w'], o['y'][0], o['y'][1], o['h'], o['thickness'], o['through']))
+                print('%-14s %s plane %+8.3f  u %+.3f..%+.3f (clear %.3f)  y %.3f..%.3f (h %.3f)  wall %.3f  opaque %s  glass %s'
+                      % (o['class'], o['axis'], o['plane'], o['u'][0], o['u'][1], o['w'], o['y'][0], o['y'][1], o['h'], o['thickness'], o['through'], o['glass']))
