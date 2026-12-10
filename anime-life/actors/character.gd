@@ -139,7 +139,12 @@ func _has_alpha(tex: Texture2D) -> bool:
 
 var _lit_sh: Shader
 
-func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
+# The scale argument is applied to the holder, the same way character_fumi.gd applies its own, so a caller
+# that asks for a size gets it. A factor of 1.0 sets nothing at all rather than assigning 1.0: that keeps
+# every existing caller - the player and all five residents pass 1.0 - on exactly the node tree they had
+# before, and it makes "the argument did nothing" impossible to mistake for the body being that size.
+# A non-positive factor is refused rather than applied, because a zero or negative scale is never a size.
+func setup(scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	add_to_group("people")
 	# pick_model lets a caller choose the body (pedestrians use all of them); the player keeps the env var
 	var which: String = pick_model if pick_model != "" else OS.get_environment("AL_PLAYER")
@@ -153,6 +158,11 @@ func setup(_scale_factor: float = 1.0, pick_model: String = "") -> bool:
 	if ps == null: return false
 	var hold := Node3D.new(); add_child(hold)
 	hold.rotation_degrees.y = 180.0
+	if not is_equal_approx(scale_factor, 1.0):
+		if scale_factor <= 0.0:
+			push_warning("character.gd: ignoring a scale of %f, keeping 1.0" % scale_factor)
+		else:
+			hold.scale = Vector3.ONE * scale_factor
 	var inst: Node3D = ps.instantiate(); hold.add_child(inst)
 	ap = inst.find_child("AnimationPlayer", true, false)
 	if ap == null: return false
