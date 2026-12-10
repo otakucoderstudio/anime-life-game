@@ -179,10 +179,20 @@ def raycast(tris, o, d):
 
 # The headroom rows state a rule in their own note: the 0.05600-deep bands on the stairwell boundary are skipped,
 # because a guard rail's cap 0.94400 above the floor is a barrier and not a ceiling. Implemented as what a plate is: a
-# face is skipped when another horizontal face lies at most RAIL_BAND_MAX_DEPTH above it at the same plan point and the
-# two face opposite ways, and both faces of the pair are skipped together. A ceiling slab's underside has no such
-# partner inside that depth (the H1 floor plate is 0.12000 thick), so the rule cannot swallow a real ceiling. Every skip
-# is printed with both heights and both triangle ids, so a reader can see what the rule removed from the answer.
+# plate is a SOLID with an underside and a top, and both of its faces are skipped together. A ceiling slab's underside
+# has no partner inside that depth (the H1 floor plate is 0.12000 thick), so the rule cannot swallow a real ceiling.
+# Every skip is printed with both heights and both triangle ids, so a reader can see what the rule removed.
+#
+# A PLATE IS A SOLID, NOT A PLANE, and that is the whole of this rule. The first version paired a downward face with
+# the NEXT face above it that pointed the other way, so a plate whose underside carries two coincident faces at the
+# same height paired with itself and left its top standing. House 1's rail cap has a -y face and a +y face both at
+# 4.32400 and its top at 4.38000: the probe under the rail at (x -2.46935, z 2.42000) had its underside pair with its
+# own coincident twin, and the cast then met the TOP of the same rail and reported a 1.0000 m ceiling over a rail.
+# Pair the underside with the HIGHEST upward face inside the depth window and drop everything in between.
+#
+# TWO CLASSES THIS STILL DOES NOT CATCH, named here so the next person does not rebuild the blind spot: a rail whose
+# faces are not horizontal is invisible to a vertical cast at all, and anything not thin in y is not a plate by this
+# rule however much of a barrier it is.
 RAIL_BAND_MAX_DEPTH = 0.0600
 
 
@@ -202,21 +212,28 @@ def upcast_all(tris, x, z, y0, horiz_cos):
 
 
 def skip_thin_bands(hits, slack):
-    """(kept, skipped): drop both faces of any plate at most RAIL_BAND_MAX_DEPTH thick whose faces point opposite ways."""
+    """(kept, skipped): drop every face of a plate at most RAIL_BAND_MAX_DEPTH thick, underside through top."""
     gone = set()
     skipped = []
-    for i, h in enumerate(hits):
+    n = len(hits)
+    for i in range(n):
         if i in gone:
             continue
-        for j in range(i + 1, len(hits)):
+        h = hits[i]
+        if h[2][1] > 0:
+            continue  # a plate is entered from its underside
+        top = None
+        for j in range(i + 1, n):
             if hits[j][0] - h[0] > RAIL_BAND_MAX_DEPTH + slack:
                 break
-            if j in gone:
+            if j in gone or hits[j][2][1] <= 0:
                 continue
-            if hits[j][2][1] * h[2][1] < 0:
-                gone.add(i); gone.add(j)
-                skipped.append((h[0], h[1], hits[j][0], hits[j][1]))
-                break
+            top = j  # the highest upward face inside the window, not the nearest one
+        if top is None:
+            continue
+        for k in range(i, top + 1):
+            gone.add(k)
+        skipped.append((h[0], h[1], hits[top][0], hits[top][1]))
     kept = [h for i, h in enumerate(hits) if i not in gone]
     return kept, skipped
 
