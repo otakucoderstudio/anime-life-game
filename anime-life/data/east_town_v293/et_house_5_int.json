@@ -7,6 +7,37 @@
    3.38,
    6.38
   ],
+  "level_openings": [
+   {
+    "level": 1,
+    "y": 3.38,
+    "x": [
+     1.0444,
+     2.8444
+    ],
+    "z": [
+     -1.5814,
+     1.8332
+    ],
+    "what": "stairwell opening: the interior mesh's level-1 floor faces leave exactly this rectangle open, and the generated slab must be cut over it or it lidded the flight",
+    "source": "mesh: et_house_5_int.glb level-1 down-wound floor faces tri 1038-1046, 1758-1763 (south edge z -1.5814), 1794-1799 (west edge x 1.0444), 1800-1817 (north edge z 1.8332); derived from the interior mesh, NOT from the shell aperture"
+   },
+   {
+    "level": 2,
+    "y": 6.38,
+    "x": [
+     1.0444,
+     2.8444
+    ],
+    "z": [
+     -1.1668,
+     1.8332
+    ],
+    "what": "stairwell opening at the top level: same rectangle, cut from the same kind of floor faces",
+    "source": "mesh: et_house_5_int.glb level-2 down-wound floor faces tri 2685-2690 (south edge z -1.5814), 2691-2696 and 2709-2714 (west edge x 1.0444), 2697-2708 (north edge z 1.8332)",
+    "caveat": "THE SOUTH EDGE IS -1.1668, NOT -1.5814, and the 0.4146 band it leaves out is a PANEL, not a hole: at y 6.20 the band carries its underside (tri 798/801) and at y 6.38 its top (tri 1752/1757), both wound so they collide from below only. Because the band is inside the slab, the generated box fills it solidly and a body standing there is on the box top at 6.3800 instead of falling through a one-sided face. The winding is a known asset defect for a later mesh revision and is NOT to be fixed by opening the record: the box is what makes the band walkable. The rest of the rect, z -1.1668..1.8332, has no geometry at 6.20 or 6.38 at all - that part is a true hole."
+   }
+  ],
   "extent_x": [
    -2.8444,
    2.8444
