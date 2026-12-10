@@ -25,7 +25,7 @@ const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 
 const DECEL := 60.0 * K        # ground braking, m/s2
 const AIR_ACCEL := 14.0 * K    # limited steering in the air
 const GRAVITY := 24.0 * K
-const JUMP_V := 7.2 * K        # apex about 1.08 m, about 0.6 s in the air
+const JUMP_V := 7.2 * K        # apex 1.08 * K = 0.9643 m at K 0.8929 (v^2 / 2g; both constants carry K), about 0.6 s in the air
 const FALL_MAX := 35.0 * K     # terminal fall speed
 const COYOTE := 0.12       # still allowed to jump this long after walking off an edge
 const JUMP_BUFFER := 0.12  # a jump pressed this early before landing still fires
