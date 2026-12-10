@@ -486,8 +486,14 @@ def main():
     g.check('base', base_fails[declared_base][1] == 0,
             'the declared base %d passes every row' % declared_base)
     other = 1 - declared_base
+    # A CHECK THAT RUNS ZERO TIMES IS A FAILURE. H4 and H5 both ran 0 checks at base 0 and 0 at base 1, and the
+    # discrimination line still reported on them: zero checks cannot tell two bases apart, and a recast that
+    # exercises nothing is not evidence. The count itself is now part of what is checked.
     g.check('base', base_fails[other][1] > 0,
             'the wrong base %d fails %d rows, so the recast can tell them apart' % (other, base_fails[other][1]))
+    g.check('base', base_fails[0][0] > 0 and base_fails[1][0] > 0,
+            'the base proof ran %d checks at base 0 and %d at base 1; a base proof with zero checks proves nothing, '
+            'and this file declares no probe rows at all' % (base_fails[0][0], base_fails[1][0]))
 
     print('--- rows, at the declared base %d ---' % declared_base)
     for fam, key, kind in FAMILIES:
@@ -539,6 +545,16 @@ def main():
     if not ops and len(levels) > 1:
         print('WARN no level_openings row: nothing in this file declares where its floor is open, so the gate cannot say')
         print('WARN whether the mesh and the shell agree at any level above the ground. House 5 is in this state.')
+
+    # EVERY DECLARED FAMILY MUST HAVE RUN AT LEAST ONE CHECK. A family that runs zero times reads green in a
+    # summary that only counts failures, which is the failure mode this rule exists to kill.
+    for fam, _k, _kind in FAMILIES:
+        declared = len(d.get(fam, []) or [])
+        ran = g.families.get(fam, [0, 0])[0]
+        if declared and ran == 0:
+            g.check('coverage', False, 'family %s declares %d rows but the recast produced 0 checks: an empty result is not a result' % (fam, declared))
+        elif not declared:
+            print('WARN %-26s no rows declared in this file, so this family is not exercised here' % fam)
 
     print('--- families ---')
     for fam in sorted(g.families):
