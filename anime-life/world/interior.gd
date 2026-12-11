@@ -518,6 +518,20 @@ func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 
 var outer_shell: Node3D = null   # raw mode: the shell that carries the walls, loaded with the interior
 var _spawn := Vector3.ZERO   # raw mode: where the player stands on entry, in room space (the shell's door, inside the front wall)
+# ---- THE DOOR LEAF (east town raw rooms). Hotaru's v28 leaf_front is a door, not a wall panel: room-local hinge point
+# (-0.5000, 0.2650, -2.1780), axis +Y, swinging inward toward +Z by -90 degrees with a hard stop at 90. The pivot is the
+# leaf's own inner face, not the wall mid-plane - she measured that the other pivots contact the frame before 90, which is
+# why the pivot is part of the record. Sign check, hers and re-derived here: the free-edge midpoint (0.5000, 1.2275,
+# -2.2155) rotated -90 about +Y around that pivot lands on (-0.4625, 1.2275, -1.1780), to four decimals.
+# TIED TO EXACT v28 (2cd9e6fe) AND TO NO OTHER LEAF: a record built on dc81ba26 has different leaf dimensions, so these
+# numbers must not be reused for it.
+const LEAF_NODE := "leaf_front"
+const LEAF_HINGE := Vector3(-0.5000, 0.2650, -2.1780)
+const LEAF_SWING_DEG := -90.0
+const LEAF_NEAR := 2.20      # m from the hinge at which the leaf starts to open
+var _leaf: Node3D = null
+var _leaf_rest := Transform3D()
+var _leaf_open := 0.0
 
 func spawn_point() -> Vector3:
 	if _spawn != Vector3.ZERO: return global_position + _spawn
@@ -595,6 +609,7 @@ func _exit_tree() -> void:
 	climbing = false
 
 func _physics_process(dt: float) -> void:
+	_leaf_tick(dt)
 	if kind != "home": return
 	var m = get_parent()
 	if m == null or not ("player" in m): return
@@ -1259,9 +1274,43 @@ func _raw_build(spec: Dictionary) -> bool:
 	# Every mesh that arrives without a bake is named in the log, because a wall that stays flat and nobody knows
 	# why is the same defect as a field that is written and then dropped.
 	InteriorAO.attach(self, glb.get_basename() + ".ao/manifest.json")
+	# THE MOVING LEAF IS NOT PART OF THAT BAKE. Its occlusion is object space so it travels with the leaf, and the room
+	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
+	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
+	_bind_leaf()
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	return true
+
+# THE LEAF IS ITS OWN OBJECT, SO IT GETS ITS OWN BIND AND ITS OWN MOTION. The room's AO bake excludes it and the leaf
+# carries an object-space bake of its own (InteriorAO.attach_leaf), because its occlusion has to travel with it.
+func _bind_leaf() -> void:
+	for n in find_children("*", "MeshInstance3D", true, false):
+		if String((n as MeshInstance3D).name) != LEAF_NODE: continue
+		_leaf = n as Node3D
+		_leaf_rest = _leaf.transform
+		print("LEAF %s bound: hinge %s about +Y, swing %.1f deg, rest origin %s, opens within %.2f m of the hinge" % [
+			LEAF_NODE, str(LEAF_HINGE), LEAF_SWING_DEG, str(_leaf_rest.origin), LEAF_NEAR])
+		return
+	print("LEAF no node named %s in this room, so nothing swings" % LEAF_NODE)
+
+func leaf_open_fraction() -> float: return _leaf_open
+
+func _leaf_tick(dt: float) -> void:
+	if _leaf == null: return
+	var m2 = get_parent()
+	var target := 0.0
+	if m2 != null and ("player" in m2) and m2.player != null:
+		var d: float = (m2.player as Node3D).global_position.distance_to(global_position + LEAF_HINGE)
+		target = 1.0 if d < LEAF_NEAR else 0.0
+	_leaf_open = move_toward(_leaf_open, target, dt * 2.5)
+	_leaf_set(_leaf_open)
+
+# The transform, as a function of openness alone, so the motion can be swept without a player in the room.
+func _leaf_set(open_frac: float) -> void:
+	if _leaf == null: return
+	var b := Basis(Vector3.UP, deg_to_rad(LEAF_SWING_DEG) * open_frac)
+	_leaf.transform = Transform3D(b * _leaf_rest.basis, LEAF_HINGE + b * (_leaf_rest.origin - LEAF_HINGE))
 
 # One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
 func _slab_rects(rects: Array, hole: Array) -> Array:

@@ -87,6 +87,58 @@ static func attach(room: Node3D, manifest_path: String) -> int:
 	print("AO: %d meshes on the bake, %d on the neutral fallback, manifest %s" % [applied, named, manifest_path])
 	return applied
 
+# THE MOVING LEAF IS BAKED SEPARATELY AND BOUND SEPARATELY. Its occlusion is object space, so it travels with the leaf
+# when it rotates and slides, and it is deliberately absent from the room's bake: the room's rays never saw it and it
+# never received the room's. This reads that second artefact and swaps it onto the leaf alone. A leaf with no leaf bake
+# keeps its own material and its neutral fill, which is a stated interim rather than a silent fallback, and the log line
+# says which of the two the room is using.
+static func attach_leaf(room: Node3D, manifest_path: String) -> int:
+	if disabled: return 0
+	if not FileAccess.file_exists(manifest_path):
+		print("AO LEAF: no leaf bake at %s, the leaf keeps its own material" % manifest_path)
+		return 0
+	var man = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+	if typeof(man) != TYPE_DICTIONARY or not man.has("node"):
+		push_warning("AO LEAF: %s is not a leaf bake manifest" % manifest_path)
+		return 0
+	var want := String(man.get("node", ""))
+	var path := manifest_path.get_base_dir() + "/" + String(man.get("file", ""))
+	var found := false
+	for mi in room.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null or String(m3.name) != want: continue
+		found = true
+		var mesh: Mesh = load(path) if ResourceLoader.exists(path) else null
+		if mesh == null:
+			print("AO LEAF FALLBACK %s: baked leaf %s is missing, the leaf keeps its own material" % [want, path])
+			return 0
+		if _count(mesh) != int(man.get("verts", -1)):
+			print("AO LEAF STALE %s: bake holds %d verts, the mesh in the tree has %d" % [want, int(man.get("verts", -1)), _count(mesh)])
+			return 0
+		var want_hash := String(man.get("pos_hash", ""))
+		if want_hash != "" and pos_hash(mesh) != want_hash:
+			print("AO LEAF STALE %s: the bake was made for different geometry, the leaf keeps its own material" % want)
+			return 0
+		var floored := _floor_share(mesh)
+		if floored > 0.90:
+			print("AO LEAF FLOORED %s: %.1f%% of the bake is at the occlusion floor, refusing the swap" % [want, floored * 100.0])
+			return 0
+		m3.mesh = mesh
+		var shader: Shader = load("res://world/interior_ao.gdshader")
+		if shader != null:
+			var sm := ShaderMaterial.new()
+			sm.shader = shader
+			if m3.material_override is StandardMaterial3D:
+				var b := m3.material_override as StandardMaterial3D
+				sm.set_shader_parameter("albedo_texture", b.albedo_texture)
+				sm.set_shader_parameter("albedo_color", b.albedo_color)
+			m3.material_override = sm
+		print("AO LEAF: %s bound to its own object-space bake (%d verts, manifest %s)" % [want, int(man.get("verts", -1)), manifest_path])
+		return 1
+	if not found:
+		print("AO LEAF: this room has no mesh named %s, nothing to bind" % want)
+	return 0
+
 # The share of a mesh's vertices whose COLOR_0 alpha is at or near zero. A bake writes occlusion there, so a high
 # share means the bake produced nothing usable, whatever it looks like in a manifest.
 # A count alone lets a mesh whose positions changed keep an AO that belongs to different geometry. The manifest carries
