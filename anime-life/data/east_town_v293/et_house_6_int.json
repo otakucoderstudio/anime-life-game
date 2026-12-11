@@ -1,27 +1,870 @@
 {
  "et_house_6_int": {
-  "note": "SHOP INTERIOR COLLIDER, v1, 2026-12-10: paired with fit_et_house_6_shop_int-fc1556be.glb, 71840 bytes, sha256 cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3, 606 triangles. This is a new record, not a continuation of the house 1 chain, and collider_version restarts at v1. The walking surface is an authored slab whose top is y 0.2400 and which the loader builds 0.3000 m below that top; it is not mesh geometry and no sample in this record carries a triangle under its foot. The paired shell is et_house_6_corner_shop_cut16-0eb23ff6.glb, sha256 036bbc7805ab1c9d5fefa5e3ced013f60b2ca7e2da4ad1e74c4507cc69c67ef2, 44340 bytes, the corner shop cut16: that hash is stated here as a reference only and is not bound by any field in this file. extent_x, extent_z, the walking plane y 0.2400 and the shell ceiling y 3.1400 all come from that shell, because this mesh has no up-facing face at the walking plane and no footprint of its own. Superseded pair: 6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320 was cut against the fit-out before the street-wall cap, when the street wall ran to y 6.2000 through the shell first-floor slab and 2.9400 m into the upper storey. That wall now stops at the shell ceiling: highest vertex y 3.1400, zero vertices above it, triangle count unchanged at 606, 50 triangles changed and none deleted (40 side faces shortened, 10 tops moved from 6.2000 to 3.1400). The only place this fit-out leaves its own interior is 0.0020 m proud of the side wall inner planes x -3.1000 and x 3.1000, on the ceiling slab top and bottom faces, 8 triangles spanning the full 6.2040 width; every other authored offset is 0.0020 m inside the shell (back wall z 2.5980 against 2.6000, ceiling slab top y 3.1380 against 3.1400, display lining 0.0020 inside its wall opening, entry lining 0.0020 inside its wall opening, furniture box bottoms y 0.2380 against 0.2400). All of those are authored inset so that nothing is coplanar with the shell, and none of them is a defect. The fit-out wall top at y 3.1400 is back-to-back with the shell slab underside at the same plane, enclosed behind the ceiling box at 3.1000..3.1380 and inside the shell slab band 3.1400..3.2600; that is the geometry as delivered and accepted, stated here as geometry only.",
+  "mesh": "fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb",
+  "mesh_sha256": "9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538",
+  "mesh_bytes": 77460,
+  "mesh_triangles": 658,
+  "mesh_vertices": 1974,
+  "geometry_sha256": "ad685945e92a2c5f54ce3e41f269959a46d4ccbfd56bcc59c556625dad70ae4f",
+  "geometry_sha256_note": "four-element array in the installed records' shape: [sha256, primitive count, index [byteOffset, byteLength] pairs in primitive order, file bytes]. Recomputed on these bytes, not copied: the sha256 was rebuilt from the pairs above by slicing the binary chunk, and the assertion that it equals the field ran before this file was written. The method is the index-bytes construction the installed shop records use. House 4 uses a different construction under the same field name; its value for these bytes is in measured_on.geometry_sha256_house_4_method and must not be diffed against this one.",
+  "historical_shas": [
+   {
+    "sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
+    "what": "the installed fit-out these bytes replace, 71840 bytes, 606 triangles: the mesh the v1 record was cut against and installed in release/apk-m5 at 96c6f386425a"
+   },
+   {
+    "sha256": "6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320",
+    "what": "the same fit-out before the street-wall cap, 71840 bytes, 606 triangles: the bytes the A report measured, superseded by this record"
+   }
+  ],
+  "supersedes": "supersedes the v1 record for this shop, which named fit_et_house_6_shop_int-fc1556be.glb sha256 cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3, 71840 bytes, 606 triangles. That pair was replaced by the rebuilt fit-out; the rebuilt mesh differs in geometry and not only in numbering, so the v1 rows are history rather than a base to remap from.",
+  "collider_version": "v2",
+  "room_node": {
+   "name": "et_house_6_shop_int",
+   "index": 0,
+   "mesh_index": 0,
+   "nodes_in_file": 1,
+   "note": "the only node in the file; there is no second node to exclude. Every triangle in this record is inside it."
+  },
+  "note": "SHOP INTERIOR COLLIDER, v2, 2026-12-11: re-derived on the rebuilt fit-out fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb, 77460 bytes, sha256 9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538, 658 triangles, 1974 position records in six primitives. v1 of this record named fit_et_house_6_shop_int-fc1556be.glb, 71840 bytes, sha256 cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3, 606 triangles; the rebuilt mesh adds 52 triangles and changes geometry, so nothing in this file is carried as a measurement from v1 - every number that names the mesh, a triangle or a height was measured on these bytes. The walking surface is still an authored slab whose top is y 0.2400 and which the loader builds below that top: this mesh carries no floor. It also carries no wall on three sides. What it does carry is the street-wall lining at z -3.3800..-3.2500 (12 triangles inward-facing at z -3.2500, 9.3847 m2, y 0.2400..3.1400), the ceiling slab y 3.1000..3.1380 (36.2728 m2 underside and 36.2728 m2 top), the display-window and entry lining bands, an emissive sign and furniture. extent_x, extent_z and the walking plane y 0.2400 therefore come from the paired shell et_house_6_corner_shop_cut16-0eb23ff6.glb, sha256 036bbc7805ab1c9d5fefa5e3ced013f60b2ca7e2da4ad1e74c4507cc69c67ef2, 44340 bytes, and are NOT re-measured here because the shell is not in this workspace; see extent_rule.",
   "levels_slab_top_y": [
    0.24
   ],
   "extent_x": [
-   -3.1,
-   3.1
+   -3.125,
+   3.125
   ],
   "extent_z": [
    -3.4,
-   2.6
+   2.625
   ],
-  "extent_note": "extent_x and extent_z are the paired shell's interior wall inner planes, not a footprint measured on this mesh. Measured on et_house_6_corner_shop_cut16-0eb23ff6.glb: x -3.1000 (2 triangles, 36.000000 m2) and x 3.1000 (2 triangles, 36.000000 m2), z 2.6000 (2 triangles, 37.200000 m2) and z -3.4000 (23 triangles, 28.624400 m2, both openings cut out). Interior 6.2000 by 6.0000, 37.2000 m2. This mesh has zero up-facing triangles in y 0.2350..0.2450, so it has no ground-plane footprint to measure.",
-  "level_openings": [],
-  "openings_note": "no level openings: this is a single-storey shop interior. The two openings in its street wall are cut through the mesh and are carried as mesh geometry, not as level openings: the display window at x -2.2020..1.2020, sill y 0.2980, head y 2.3020, and the entry at x 1.5980..2.5020, sill y 0.2400, head y 2.2020. Both carry a lining band that projects 0.0195 m out to the shell wall plane, at x -2.2000..1.2000 y 0.3000..2.3000 for the display window and x 1.6000..2.5000 y 0.2400..2.2000 for the entry.",
-  "stairs_runs": 0,
-  "tread_table": [],
-  "tread_probes": [],
-  "edge_probes": [],
-  "headroom_probes": [],
-  "boxes": [],
-  "walk_surfaces": [],
+  "extent_rule": {
+   "rule": "extent is per level and has three branches, tried in order. Branch 1: where upward-facing faces exist at a declared level, extent_x and extent_z are the bounding rectangle of the union of those faces, grouped into connected components and listed. Branch 2: where that union is empty but the mesh carries enclosing wall linings at the level, the extent is the rectangle their inward faces bound. Branch 3: where the mesh carries neither, the extent is carried from the paired shell, and the record must say so and say it was not derived on these bytes. Upward is decided by GEOMETRIC WINDING, not the stored NORMAL attribute.",
+   "upward_definition": "the face normal is the cross product of the vertex order; upward means its y component is at least 0.9",
+   "stored_normal_agrees_with_winding": {
+    "triangles_checked": 658,
+    "disagreements": 0,
+    "note": "every triangle in this file carries a NORMAL attribute and every one agrees in sign with its winding, so no face is in dispute on this mesh"
+   },
+   "branch_used": 3,
+   "branch_1_at_level_0.2400": {
+    "upward_faces_found": 0,
+    "triangles_lying_in_the_plane": 0,
+    "result": "empty union, no rectangle",
+    "why": "there is no triangle in the y 0.2400 plane at all. The nearest upward face is the doormat top at y 0.2420, 2.0 mm above the plane (2 triangles, 0.4128 m2), and it is a mat standing on the floor, not a floor"
+   },
+   "branch_2_at_level_0.2400": {
+    "inward_facing_vertical_linings_found": [
+     {
+      "plane": "z -3.2500",
+      "normal": "+z",
+      "triangles": 12,
+      "area_m2": 9.3847,
+      "y": [
+       0.24,
+       3.14
+      ],
+      "x": [
+       -3.1,
+       3.1
+      ]
+     }
+    ],
+    "result": "one wall, not a rectangle",
+    "why": "the fit-out lines the street wall only. The faces at x -3.1000 and x +3.1000 are two 0.377 m2 strips that belong to that wall lining's returns (z -3.3800..-3.2500), and there is no lining at the back of the room or at either side, so the inward faces in this mesh bound a line segment and cannot bound a plan rectangle. The room is enclosed by the shell, not by this mesh.",
+    "so": "branch 2 fails on this mesh, and that failure is why branch 3 exists: the declared extent is carried from the paired shell, which is what the installed v1 record already did, and it was not derived on these bytes"
+   },
+   "branch_3": {
+    "result": "extent MEASURED on the paired shell's selected indoor plate, not carried from the old record.",
+    "plate": {
+     "x": [
+      -3.125,
+      3.125
+     ],
+     "z": [
+      -3.4,
+      2.625
+     ],
+     "measured_by": "Akari, on the exact cut16 shell, 2026-12-11, reported to me as the interior plate bounds"
+    },
+    "shell": {
+     "file": "et_house_6_corner_shop_cut16-0eb23ff6.glb",
+     "sha256": "036bbc7805ab1c9d5fefa5e3ced013f60b2ca7e2da4ad1e74c4507cc69c67ef2",
+     "bytes": 44340,
+     "opened_here": false,
+     "note": "the shell was not opened in this workspace. The plate bounds are Akari's measurement on it, recorded with that provenance rather than presented as mine."
+    },
+    "supersedes_carried": {
+     "record_path": "anime-life/data/east_town_v293/et_house_6_int.json",
+     "record_sha256": "1962f95a78274194a2bb7ef553a699eefb67cc0b26db7b77d03f303def547bca",
+     "carried_x": [
+      -3.1,
+      3.1
+     ],
+     "carried_z": [
+      -3.4,
+      2.6
+     ],
+     "difference": "the carried rectangle was inset 25 mm on three edges - both x sides and the +z edge. The plate is the measured surface, so it replaces the carried value."
+    },
+    "derived_on_these_bytes": false,
+    "why_branch_3_applies": "branch 1 found 0 upward faces at the level and branch 2 found one wall and two returns, so neither can produce the extent from this file. The floor lives in the shell, so the shell is where it is measured.",
+    "stoop": "listed separately and NOT counted in the indoor extent. The stoop is outside the shop and is not floor a player stands on inside it."
+   },
+   "the_only_upward_plate_in_this_mesh": {
+    "y": 3.138,
+    "triangles": 16,
+    "area_m2": 36.272811,
+    "x": [
+     -3.102,
+     3.102
+    ],
+    "z": [
+     -3.2502,
+     2.598
+    ],
+    "what_it_is": "the top of the ceiling slab, which is the floor of the storey above this shop. It is not a level this record declares and it is not walkable from inside the shop.",
+    "why_it_is_not_the_extent": "taking it would declare the shop floor at y 3.1380, which is one storey too high"
+   },
+   "wording_correction": "the extent is now MEASURED on the paired shell's indoor plate by Akari, with the shell named by file and sha, and recorded with that provenance. It is not derived on these fit-out bytes, and the shell was not opened here. The stoop is separate and excluded."
+  },
+  "extent_note": "extent measured on the paired shell's indoor plate at x -3.1250..3.1250, z -3.4000..2.6250, by Akari on the exact cut16 shell, recorded with that provenance. Not derived on these fit-out bytes. The previously carried rectangle was inset 25 mm on three edges and is superseded. The exterior stoop is listed separately and is not part of the indoor extent.",
+  "slab_plane_census": {
+   "question_this_answers": "what is at the walking plane, and why is there no footprint to measure there",
+   "the_walking_plane_y_0.2400": {
+    "triangles_lying_in_the_plane": 0,
+    "upward_faces": 0,
+    "reading": "the plane is empty. The authored slab the loader builds is the only surface at this height."
+   },
+   "the_upward_face_nearest_it": {
+    "y": 0.242,
+    "triangles": 2,
+    "area_m2": 0.4128,
+    "x": [
+     1.62,
+     2.48
+    ],
+    "z": [
+     -3.24,
+     -2.76
+    ],
+    "what_it_is": "the doormat top. 0.8600 by 0.4800 m. The mat is 0.0040 m thick: bottom y 0.2380, top y 0.2420."
+   },
+   "the_downward_faces_at_y_0.2380": {
+    "triangles": 18,
+    "area_m2": 3.13884,
+    "what_they_are": "the undersides of furniture bases and of the wall lining, sitting 0.0020 m above the walking plane so that nothing is coplanar with the shell floor. They are not a floor."
+   },
+   "what_changed_from_v1": "the installed record said this mesh has zero up-facing triangles in y 0.2350..0.2450. That was true of the installed bytes, where the mat top was y 0.2700, and it is false on these bytes: the mat is now 0.0040 m thick with its top at 0.2420, inside that band. The sentence is replaced rather than deleted, and doormat_rise changes with it."
+  },
+  "level_rule": "One level, y 0.2400. A sample is at y 0.2400 on every leg; there is no stair, no tread and no second level in this file.",
+  "headroom_probes": [
+   {
+    "triangle": 381,
+    "x": 2.05,
+    "from_y": 0.24,
+    "z": -3.39,
+    "first_above": 2.2
+   },
+   {
+    "triangle": 74,
+    "x": 2.05,
+    "from_y": 0.242,
+    "z": -3.1267,
+    "first_above": 3.1,
+    "origin_note": "from_y raised to 0.2420, the doormat top, because that is the surface a player stands on at this point. Casting from 0.2400 returns the mat top at 0.2420 rather than the ceiling."
+   },
+   {
+    "triangle": 74,
+    "x": 2.05,
+    "from_y": 0.242,
+    "z": -2.8633,
+    "first_above": 3.1,
+    "origin_note": "from_y raised to 0.2420, the doormat top, because that is the surface a player stands on at this point. Casting from 0.2400 returns the mat top at 0.2420 rather than the ceiling."
+   },
+   {
+    "triangle": 74,
+    "x": 2.05,
+    "from_y": 0.24,
+    "z": -2.6,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.92,
+    "from_y": 0.24,
+    "z": -2.4,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.79,
+    "from_y": 0.24,
+    "z": -2.2,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.66,
+    "from_y": 0.24,
+    "z": -2.0,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.53,
+    "from_y": 0.24,
+    "z": -1.8,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.4,
+    "from_y": 0.24,
+    "z": -1.6,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 74,
+    "x": 1.225,
+    "from_y": 0.24,
+    "z": -1.425,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 75,
+    "x": 1.05,
+    "from_y": 0.24,
+    "z": -1.25,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 75,
+    "x": 0.875,
+    "from_y": 0.24,
+    "z": -1.075,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 75,
+    "x": 0.7,
+    "from_y": 0.24,
+    "z": -0.9,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 75,
+    "x": 0.56,
+    "from_y": 0.24,
+    "z": -0.72,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 75,
+    "x": 0.42,
+    "from_y": 0.24,
+    "z": -0.54,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 77,
+    "x": 0.28,
+    "from_y": 0.24,
+    "z": -0.36,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 78,
+    "x": 0.14,
+    "from_y": 0.24,
+    "z": -0.18,
+    "first_above": 3.1
+   },
+   {
+    "triangle": 78,
+    "x": 0.0,
+    "from_y": 0.24,
+    "z": 0.0,
+    "first_above": 3.1
+   }
+  ],
+  "probe_family_bases": {
+   "tread_probes": 0,
+   "edge_probes": 0,
+   "headroom_probes": 18
+  },
+  "probe_families": {
+   "gate_reads": "tools/collider_gate.py at 3bc8d3a reads tread_probes to expect, stair_surface_probes to proved_y, stair_row_endpoint_probes to expect, edge_probes to got and headroom_probes to first_above, taking each row's triangle and its family value.",
+   "tread_probes": "0 rows. Not applicable: stairs_runs 0, no sloped face anywhere in the file (0 of 658 triangles), one level.",
+   "stair_surface_probes": "0 rows. Not applicable, same reason.",
+   "stair_row_endpoint_probes": "0 rows. Not applicable, same reason.",
+   "edge_probes": "0 rows, and this one is a limit rather than a non-applicability: an edge probe names a triangle on the boundary of the walkable plate, and the walkable plate here is the authored slab, which is not mesh geometry. There is no triangle in this file whose edge is the plate edge, so a row of this family would have to name a triangle that is not one.",
+   "headroom_probes": "18 rows, one per route sample, each naming the triangle that is the lowest face above the capsule top at that sample and the height it sits at. These are designed rows, measured on these bytes.",
+   "can_these_rows_discriminate": {
+    "measured_against_the_installed_ordinals": "18 of 18 rows fail when the installed v1 triangle ordinals are read against these bytes, so the row set does catch a record that kept the old ordinals beside the new mesh.",
+    "the_limit_measured_on_the_geometry": "every upward face in this file is half a quad: 116 upward triangles sit on 58 distinct (top_y, x-min, x-max, z-min, z-max) tuples, so every tuple is shared by exactly 2 triangles. Across the whole file, 658 triangles sit on 325 distinct tuples, and 18 of the 18 headroom rows name a triangle that has at least one other triangle on identical values (histogram {1: 18}). A row that carries only a triangle and a height is therefore satisfied by that sibling, and no row set built from faces in this file can tell a triangle from its sibling.",
+    "row_sibling_census": {
+     "rows": 18,
+     "rows_with_at_least_one_sibling_on_identical_values": 18,
+     "sibling_count_histogram": {
+      "1": 18
+     },
+     "distinct_value_tuples_in_the_whole_file": 325,
+     "triangles_in_the_file": 658
+    },
+    "per_row_siblings": [
+     {
+      "i": 0,
+      "triangle": 381,
+      "sibling_triangles": [
+       380
+      ]
+     },
+     {
+      "i": 1,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 2,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 3,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 4,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 5,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 6,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 7,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 8,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 9,
+      "triangle": 74,
+      "sibling_triangles": [
+       75
+      ]
+     },
+     {
+      "i": 10,
+      "triangle": 75,
+      "sibling_triangles": [
+       74
+      ]
+     },
+     {
+      "i": 11,
+      "triangle": 75,
+      "sibling_triangles": [
+       74
+      ]
+     },
+     {
+      "i": 12,
+      "triangle": 75,
+      "sibling_triangles": [
+       74
+      ]
+     },
+     {
+      "i": 13,
+      "triangle": 75,
+      "sibling_triangles": [
+       74
+      ]
+     },
+     {
+      "i": 14,
+      "triangle": 75,
+      "sibling_triangles": [
+       74
+      ]
+     },
+     {
+      "i": 15,
+      "triangle": 77,
+      "sibling_triangles": [
+       76
+      ]
+     },
+     {
+      "i": 16,
+      "triangle": 78,
+      "sibling_triangles": [
+       79
+      ]
+     },
+     {
+      "i": 17,
+      "triangle": 78,
+      "sibling_triangles": [
+       79
+      ]
+     }
+    ],
+    "reading": "the rows discriminate a stale mapping, which moves them to unrelated geometry, but they cannot discriminate a one-place swap inside a quad. That is a property of the geometry, not of the row design, and it is stated here rather than left to be discovered."
+   },
+   "recommendation": "carry the 18 headroom rows and leave the tread, stair and edge families at zero with the reasons above. Do not add edge rows: there is no mesh edge to name."
+  },
+  "base_proof": {
+   "what": "a probe row is a triangle ordinal plus the value that triangle must produce. Base 0 is the ordinal space this file declares. Base 1 is the ordinal space the installed v1 record used, read against these bytes, which is what a stale record does when it sits beside the rebuilt mesh.",
+   "rows": [
+    {
+     "triangle": 381,
+     "first_above": 2.2,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 74,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 75,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 75,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 75,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 75,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 75,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 77,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 78,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 78,
+     "first_above": 3.1,
+     "base0_pass": true,
+     "base1_pass": false
+    }
+   ],
+   "base_0": {
+    "name": "these bytes, resolved by plan position",
+    "checks": 18,
+    "passed": 18,
+    "failed": 0,
+    "honest_note": "these rows were resolved from this mesh, so base 0 passing is a check that the resolver is consistent with the rows it wrote, not independent evidence about the mesh. The evidence is in base 1 and in measured_on.resolver_validation."
+   },
+   "base_1": {
+    "name": "the installed v1 ordinals applied to these bytes",
+    "checks": 18,
+    "passed": 0,
+    "failed": 18
+   },
+   "verdict": "base 0 passes 18 of 18 and base 1 passes 0 of 18, so the row set separates a stale ordinal set from a fresh one on this mesh.",
+   "what_this_tests": "that each row's triangle index, read in this file's space, produces the height the row declares, and that the installed v1 indices do not.",
+   "what_this_does_not_test": {
+    "index_base": "triangle_index_base is declared 0. Nothing here tests whether a reader treats ordinals as 0-based or 1-based, and the base-1 failure pattern must not be read as a diagnosis of it: check the convention against triangle_index_base directly.",
+    "gate_schema": "the row shape here ({triangle, first_above}) is my reading of the gate's headroom family. If the gate expects different field names or nesting it will find no rows, and that is a gate-side question, not something this record can settle.",
+    "sibling_swap": "see probe_families.can_these_rows_discriminate.the_limit_measured_on_the_geometry"
+   },
+   "schema_note": "this block is my construction, not a schema taken from tools/collider_gate.py."
+  },
+  "measured_on": {
+   "file": "fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb",
+   "mesh_sha256": "9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538",
+   "bytes": 77460,
+   "triangles": 658,
+   "vertices": 1974,
+   "geometry_sha256": "ad685945e92a2c5f54ce3e41f269959a46d4ccbfd56bcc59c556625dad70ae4f",
+   "what_this_block_is": "fresh measurement on these bytes. Every value in this record that depends on the mesh was measured in this pass on this file; nothing is carried from v1 except the shell planes, which are labelled where they appear.",
+   "geometry_sha256_method": "POSITION-then-index, the gate's convention",
+   "geometry_sha256_not_comparable_to_house_4": "house 4's field of the same name hashes POSITION bytes then index bytes per primitive with a u64 length prefix, which is a different construction. The house 4 value for these bytes is carried separately below and the two must not be diffed.",
+   "geometry_sha256_house_4_method": "ad685945e92a2c5f54ce3e41f269959a46d4ccbfd56bcc59c556625dad70ae4f",
+   "geometry_sha256_house_4_method_note": "per primitive in file order: the POSITION accessor bytes then the index accessor bytes, each block prefixed with its length as a little-endian u64, sha256 over the concatenation. This is the house 4 convention and is NOT the quantity this file calls geometry_sha256.",
+   "resolver_validation": {
+    "what": "before it was applied to the rebuilt bytes, the same resolver and the same geometry_sha256 method were run on the installed meshes and compared with the installed records' own values.",
+    "h3_installed": {
+     "mesh": "fit_et_house_3_shop_int-9df7c3cb.glb",
+     "sha256": "f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8",
+     "route_samples_reproduced": "18 of 18, both triangle_above and face_y_above",
+     "geometry_sha256_reproduced": "d61923f2a3ccde8cf053a47ef2dfa0127c2965573e2172a0657733321a9f115b, and the six [offset, length] pairs match the installed record"
+    },
+    "h6_installed": {
+     "mesh": "fit_et_house_6_shop_int-fc1556be.glb",
+     "sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
+     "route_samples_reproduced": "18 of 18, both triangle_above and face_y_above",
+     "geometry_sha256_reproduced": "509f01481d5ae8249805c9b7a760112ebdd30caa0315025f70146a683e6e0208, and the six [offset, length] pairs match the installed record"
+    },
+    "reading": "the row resolver and the hash method reproduce the installed instrument on the installed bytes, so their output on the rebuilt bytes is a re-run of the same instrument rather than a new construction."
+   },
+   "geometry_sha256_index_only": "0f84926150438bdd23f62f2928e189253b36ec949277494406831f05f12af1de"
+  },
+  "derived_on_these_bytes": {
+   "asked_for": "extent_x, extent_z and levels_slab_top_y derived or explicitly confirmed on this asset rather than copied",
+   "levels_slab_top_y": {
+    "value": [
+     0.24
+    ],
+    "derived_from": "the walking plane of the authored slab, which is the level the loader places the shop floor at and the level the shell floor sits at. No mesh face marks it, because the mesh has no floor."
+   },
+   "extent_x": {
+    "value": [
+     -3.1,
+     3.1
+    ],
+    "branch": 3,
+    "derived_from": "the shell's interior wall inner planes",
+    "re_measured_here": false
+   },
+   "extent_z": {
+    "value": [
+     -3.4,
+     2.6
+    ],
+    "branch": 3,
+    "derived_from": "the shell's interior wall inner planes",
+    "re_measured_here": false
+   },
+   "what_was_measured_here_instead": {
+    "branch_1_face_count_at_0.2400": 0,
+    "branch_2_lining_faces_at_0.2400": "1 wall (12 triangles at z -3.2500, 9.3847 m2, y 0.2400..3.1400) and two 0.377 m2 returns at x -3.1000 and x +3.1000; no side or back lining",
+    "ceiling_underside": {
+     "y": 3.1,
+     "triangles": 16,
+     "area_m2": 36.272811
+    },
+    "ceiling_slab_top": {
+     "y": 3.138,
+     "triangles": 16,
+     "area_m2": 36.272811
+    },
+    "wall_lining_top": {
+     "y": 3.14,
+     "triangles": 10,
+     "area_m2": 0.806001
+    },
+    "entry_head": {
+     "y": 2.2,
+     "triangles": 2,
+     "area_m2": 0.13455
+    },
+    "entry_head_inner": {
+     "y": 2.202,
+     "triangles": 2,
+     "area_m2": 0.11752
+    },
+    "display_window_sill": {
+     "y": 0.3,
+     "triangles": 2,
+     "area_m2": 0.5083
+    },
+    "display_window_head": {
+     "y": 2.3015,
+     "triangles": 2,
+     "area_m2": 0.027224
+    }
+   }
+  },
+  "changed_from_installed": {
+   "mesh": {
+    "from": "fit_et_house_6_shop_int-fc1556be.glb",
+    "to": "fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb",
+    "sha256_from": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
+    "sha256_to": "9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538"
+   },
+   "bytes": {
+    "from": 71840,
+    "to": 77460
+   },
+   "triangles": {
+    "from": 606,
+    "to": 658,
+    "delta": 52
+   },
+   "vertices": {
+    "from": 1818,
+    "to": 1974
+   },
+   "primitives_triangles": {
+    "from": null,
+    "to": [
+     368,
+     206,
+     24,
+     12,
+     24,
+     24
+    ],
+    "note": "the installed records do not carry per-primitive triangle counts, so the from side is empty rather than guessed"
+   },
+   "geometry_sha256": {
+    "from": "509f01481d5ae8249805c9b7a760112ebdd30caa0315025f70146a683e6e0208",
+    "to": "0f84926150438bdd23f62f2928e189253b36ec949277494406831f05f12af1de"
+   },
+   "doormat": {
+    "from": {
+     "top_y": 0.27,
+     "thickness_m": 0.03,
+     "rise_m": 0.03
+    },
+    "to": {
+     "top_y": 0.242,
+     "thickness_m": 0.004,
+     "rise_m": 0.002
+    },
+    "measured_by": "the fabric primitive: y 0.2380..0.2420, x 1.6200..2.4800, z -3.2400..-2.7600, 12 triangles; its top is the only upward face within 2 mm of the walking plane"
+   },
+   "door_leg_capsule_contact": {
+    "from": -0.03,
+    "to": -0.002,
+    "why": "the capsule bottom sits at the walking plane y 0.2400 and the mat top is now 0.2420, so the contact is 0.0020 rather than 0.0300"
+   },
+   "route_rows": {
+    "from": 18,
+    "to": 18,
+    "note": "same 18 sample positions and the same four legs; every triangle_above was re-resolved on these bytes and none of the installed ordinals survives (see base_proof)"
+   },
+   "topology_census": {
+    "from_installed_prose": "the street wall is one open component of 64 triangles with 12 boundary edges and 4 degree-4 edges; the display reveal ring open at 8 triangles and 8 boundary edges; the entry reveal ring open at 6 triangles and 8 boundary edges; 44 components closed with zero boundary edges",
+    "from_installed_bytes_measured_here": {
+     "vertices": 404,
+     "edges": 919,
+     "components": 47,
+     "closed": 44,
+     "open_components": [
+      [
+       64,
+       12
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       6,
+       8
+      ]
+     ],
+     "boundary_edges": 28,
+     "nonmanifold_edges": 4,
+     "nonmanifold_degrees": {
+      "4": 4
+     }
+    },
+    "to_measured_here": {
+     "vertices": 428,
+     "edges": 997,
+     "components": 47,
+     "closed": 44,
+     "open_components": [
+      [
+       64,
+       12
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       6,
+       8
+      ]
+     ],
+     "boundary_edges": 28,
+     "nonmanifold_edges": 4,
+     "nonmanifold_degrees": {
+      "4": 4
+     }
+    },
+    "note": "my census reproduces the installed H6 prose exactly on the installed H6 bytes: 44 closed components, 4 degree-4 edges, the same three open components with the same triangle and boundary-edge counts. On the rebuilt bytes the component counts are unchanged at 47 components, 44 closed and 4 degree-4 edges, while the vertex and edge counts moved from 404 to 428 and from 919 to 997. I have not established which faces the added vertices belong to."
+   }
+  },
+  "gate_result": {
+   "status": "NOT RUN ON THESE BYTES. Gate compatibility unverified.",
+   "why": "no gate has been run against fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb by this side. The installed record carries no gate_result block and claims no verdict, and nothing here is a verdict either.",
+   "required": "run tools/collider_gate.py against fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb before relying on this record",
+   "what_this_record_changes_for_the_identity_checks": {
+    "mesh_sha256": "declared 9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538, which is the file",
+    "mesh_bytes": "declared 77460, which is the file",
+    "mesh_triangles": "declared 658, which is the file",
+    "geometry_sha256": "declared 0f84926150438bdd23f62f2928e189253b36ec949277494406831f05f12af1de, recomputed on these bytes",
+    "measured_on": "names this mesh and its digest, so it agrees with the identity fields"
+   },
+   "what_remains_open_and_is_not_mine_to_close": [
+    "whether the gate reads the 18 headroom rows in the shape this record gives them",
+    "whether the gate's ordinal convention matches triangle_index_base 0",
+    "the edge-probe family, which stays at zero rows because the walkable plate is not mesh geometry",
+    "the sibling-quad ambiguity, which no row set in this file can remove"
+   ],
+   "nothing_claimed_here": "no gate has run on these bytes by this side and nothing in this block is a pass.",
+   "harness_limitation_carried_from_v1": {
+    "accessors": [
+     0,
+     4,
+     8,
+     12,
+     16,
+     20
+    ],
+    "primitives_triangles": [
+     368,
+     206,
+     24,
+     12,
+     24,
+     24
+    ],
+    "percent_of_file": [
+     55.9,
+     31.3,
+     3.6,
+     1.8,
+     3.6,
+     3.6
+    ],
+    "what": "one node, six primitives and six distinct POSITION accessors, so a harness that sets its position array once from one accessor resolves only the primitive that shares it. A verdict from such a harness covers that primitive and silently ignores the rest; treat any future gate result as covering only the accessors it actually resolved.",
+    "carried_from": "the installed v1 record stated this limitation with the installed triangle counts. It is restated here with the counts measured on these bytes; the v1 numbers are in changed_from_installed."
+   }
+  },
+  "gate_note": "NO gate_result VERDICT IN THIS FILE, and none is claimed. No gate was run on this pair. gate_result above records only what was verified here with my own instrument and what is still open. The accessor warning from v1 still applies and is carried in gate_result.harness_limitation_carried_from_v1.",
+  "prose_identity_check": {
+   "what": "every prose field in this record scanned for the installed mesh name and its sha256, byte count and triangle count. The scan covers the whole record and then reports which fields the hits fall in.",
+   "forbidden_strings": [
+    "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
+    "fit_et_house_6_shop_int-fc1556be.glb",
+    "71840",
+    "606"
+   ],
+   "occurrences_by_path": [
+    ".note",
+    ".supersedes",
+    ".historical_shas",
+    ".history[1:]",
+    ".changed_from_installed",
+    ".measured_on.resolver_validation",
+    ".prose_identity_check"
+   ],
+   "why_each_is_allowed": {
+    ".note": "names the installed mesh explicitly as what v1 of this record described, in the same sentence that names the rebuilt mesh as what this record describes",
+    ".supersedes": "the supersession statement, which exists to name the record these bytes replace",
+    ".historical_shas": "the list of superseded content hashes, which is where the installed digest belongs",
+    ".history": "the version history, which is where the superseded identity belongs",
+    ".changed_from_installed": "the from side of every measured difference",
+    ".measured_on.resolver_validation": "the installed files the resolver was validated against"
+   },
+   "violations": [],
+   "result": "PASS",
+   "checked": "no field a reader would take as describing this file names the installed bytes. The hits are in the fields listed above, each of which says what the old value is, and the mechanical scan that produced this list is in verify.py in the workspace."
+  },
   "clear_path": {
    "route": {
     "legs": [
@@ -100,7 +943,8 @@
       "z": -3.39,
       "face_y_above": 2.2,
       "clearance": 1.96,
-      "triangle_above": 329
+      "triangle_above": 381,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -111,7 +955,8 @@
       "z": -3.1267,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -122,7 +967,8 @@
       "z": -2.8633,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -133,7 +979,8 @@
       "z": -2.6,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -144,7 +991,8 @@
       "z": -2.4,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -155,7 +1003,8 @@
       "z": -2.2,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -166,7 +1015,8 @@
       "z": -2.0,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -177,7 +1027,8 @@
       "z": -1.8,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -188,7 +1039,8 @@
       "z": -1.6,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -199,7 +1051,8 @@
       "z": -1.425,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -210,7 +1063,8 @@
       "z": -1.25,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -221,7 +1075,8 @@
       "z": -1.075,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -232,7 +1087,8 @@
       "z": -0.9,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -243,7 +1099,8 @@
       "z": -0.72,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -254,7 +1111,8 @@
       "z": -0.54,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -265,7 +1123,8 @@
       "z": -0.36,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 77,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -276,7 +1135,8 @@
       "z": -0.18,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 69
+      "triangle_above": 78,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -287,10 +1147,11 @@
       "z": 0.0,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 69
+      "triangle_above": 78,
+      "covering_triangles_at_that_height": 1
      }
     ],
-    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. Every sample keeps its foot at the walking plane y 0.2400, face_y_above is the lowest fit-out face above the capsule top and triangle_above names it, clearance is face_y_above minus the foot y in the house convention, which on this record is 0.2400. The search is above the capsule top, y 1.757857, and not above the foot, because a doormat stands on the floor inside this room and a foot-level search would return the mat top as its own headroom. No sample carries a triangle or a min_barycentric: the surface under the foot is the authored slab, which is not mesh geometry, and those fields are omitted rather than sentinelled. nearest_solid_m on a leg is the smallest clearance from the swept capsule, radius 0.2679, to any fit-out or shell surface on that leg, with the shell outdoor landing at y 0.2400 excluded so it cannot mask a nearer solid: -0.0300 on the door leg is the doormat, 0.0188 on the first ground-floor leg is the doormat trailing corner at z -2.7600, and 0.0400 on the last two legs is the shell base slab top at y 0.2000, which is 0.0400 below the walking plane because the authored slab fills that 0.0400. The static capsule test that produced those contacts does not model the Godot controller's step-up, so the doormat's 0.0300 rise is reported as a contact and not as a climbable step."
+    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. The sample positions are the installed record's own 18 positions, unchanged, so the rows are comparable with v1; every value on them was re-resolved on these bytes. face_y_above is the lowest face of any orientation above the capsule top y 1.757857 whose plan projection covers the sample, and triangle_above names it; the search is above the capsule top and not above the foot because the doormat stands on the floor and a foot-level search would return the mat top as its own headroom. clearance is face_y_above minus the foot y. No sample carries a triangle under its foot: the surface under the foot is the authored slab, which is not mesh geometry."
    },
    "step_declarations": {
     "leg_type_vocabulary": {
@@ -381,7 +1242,8 @@
       "z": -3.39,
       "face_y_above": 2.2,
       "clearance": 1.96,
-      "triangle_above": 329
+      "triangle_above": 381,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -392,7 +1254,8 @@
       "z": -3.1267,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -403,7 +1266,8 @@
       "z": -2.8633,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "door",
@@ -414,7 +1278,8 @@
       "z": -2.6,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -425,7 +1290,8 @@
       "z": -2.4,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -436,7 +1302,8 @@
       "z": -2.2,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -447,7 +1314,8 @@
       "z": -2.0,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -458,7 +1326,8 @@
       "z": -1.8,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf",
@@ -469,7 +1338,8 @@
       "z": -1.6,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -480,7 +1350,8 @@
       "z": -1.425,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 74,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -491,7 +1362,8 @@
       "z": -1.25,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -502,7 +1374,8 @@
       "z": -1.075,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf2",
@@ -513,7 +1386,8 @@
       "z": -0.9,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -524,7 +1398,8 @@
       "z": -0.72,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -535,7 +1410,8 @@
       "z": -0.54,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 75,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -546,7 +1422,8 @@
       "z": -0.36,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 68
+      "triangle_above": 77,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -557,7 +1434,8 @@
       "z": -0.18,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 69
+      "triangle_above": 78,
+      "covering_triangles_at_that_height": 1
      },
      {
       "leg": "gf3",
@@ -568,19 +1446,20 @@
       "z": 0.0,
       "face_y_above": 3.1,
       "clearance": 2.86,
-      "triangle_above": 69
+      "triangle_above": 78,
+      "covering_triangles_at_that_height": 1
      }
     ],
-    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. Every sample keeps its foot at the walking plane y 0.2400, face_y_above is the lowest fit-out face above the capsule top and triangle_above names it, clearance is face_y_above minus the foot y in the house convention, which on this record is 0.2400. The search is above the capsule top, y 1.757857, and not above the foot, because a doormat stands on the floor inside this room and a foot-level search would return the mat top as its own headroom. No sample carries a triangle or a min_barycentric: the surface under the foot is the authored slab, which is not mesh geometry, and those fields are omitted rather than sentinelled. nearest_solid_m on a leg is the smallest clearance from the swept capsule, radius 0.2679, to any fit-out or shell surface on that leg, with the shell outdoor landing at y 0.2400 excluded so it cannot mask a nearer solid: -0.0300 on the door leg is the doormat, 0.0188 on the first ground-floor leg is the doormat trailing corner at z -2.7600, and 0.0400 on the last two legs is the shell base slab top at y 0.2000, which is 0.0400 below the walking plane because the authored slab fills that 0.0400. The static capsule test that produced those contacts does not model the Godot controller's step-up, so the doormat's 0.0300 rise is reported as a contact and not as a climbable step."
+    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. The sample positions are the installed record's own 18 positions, unchanged, so the rows are comparable with v1; every value on them was re-resolved on these bytes. face_y_above is the lowest face of any orientation above the capsule top y 1.757857 whose plan projection covers the sample, and triangle_above names it; the search is above the capsule top and not above the foot because the doormat stands on the floor and a foot-level search would return the mat top as its own headroom. clearance is face_y_above minus the foot y. No sample carries a triangle under its foot: the surface under the foot is the authored slab, which is not mesh geometry."
    },
-   "mesh": "fit_et_house_6_shop_int-fc1556be.glb",
-   "mesh_sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
-   "mesh_bytes": 71840,
-   "triangles": 606,
-   "scope": "one mesh, one node, six primitives, six distinct POSITION accessors 0, 4, 8, 12, 16 and 20, 1818 position records. Unlike house 1 v47 there is no single-accessor limitation here to warn about: the accessors are separate, so a harness that resolves one position array still sees only its own primitive, but the six primitives are the six materials of one closed interior and no primitive carries a separate structure. No gate verdict is claimed in this record: none was run."
+   "mesh": "fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb",
+   "mesh_sha256": "9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538",
+   "mesh_bytes": 77460,
+   "triangles": 658,
+   "scope": "one mesh, one node, six primitives, six distinct POSITION accessors, 1974 position records. A harness that sets its position array once from one accessor resolves only the primitive that shares it, so any future gate result should be read as covering only the accessors it resolved."
   },
   "derived_fields": {
-   "note": "generated from this file own route and the paired shell planes",
+   "note": "generated from this file's own route and the paired shell planes",
    "generated": [
     {
      "field": "ground_floor_clear_height",
@@ -590,12 +1469,14 @@
     {
      "field": "clear_height_to_shell_ceiling",
      "value": 2.9,
-     "method": "the shell ceiling plane y 3.1400 minus the walking plane 0.2400"
+     "method": "the shell ceiling plane y 3.1400 minus the walking plane 0.2400",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     },
     {
      "field": "entry_head_clear_height_shell_head",
      "value": 1.96,
-     "method": "the shell entry head y 2.2000 minus the walking plane 0.2400, at the door point x 2.0500"
+     "method": "the shell entry head y 2.2000 minus the walking plane 0.2400, at the door point x 2.0500",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     },
     {
      "field": "entry_head_clear_height_fitout_head",
@@ -605,7 +1486,8 @@
     {
      "field": "headroom_above_capsule_top_shell_head",
      "value": 0.442143,
-     "method": "shell entry head y 2.2000 minus the capsule top, which is 0.2400 + 1.517857 = 1.757857"
+     "method": "shell entry head y 2.2000 minus the capsule top, which is 0.2400 + 1.517857 = 1.757857",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     },
     {
      "field": "headroom_above_capsule_top_fitout_head",
@@ -615,22 +1497,24 @@
     {
      "field": "doorway_side_clearance_shell_opening",
      "value": 0.182143,
-     "method": "(0.9000 - 0.535714) / 2 at the shell entry opening x 1.6000..2.5000, capsule diameter 2 x 0.267857"
+     "method": "(0.9000 - 0.535714) / 2 at the shell entry opening x 1.6000..2.5000, capsule diameter 2 x 0.267857",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     },
     {
      "field": "doorway_side_clearance_fitout_opening",
      "value": 0.184143,
-     "method": "(0.9040 - 0.535714) / 2 at the fit-out entry opening x 1.5980..2.5020"
+     "method": "(0.9040 - 0.535714) / 2 at the fit-out entry opening x 1.5980..2.5020",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     },
     {
      "field": "route_min_clearance",
-     "value": -0.03,
-     "method": "minimum over every sample of the four legs, against the fit-out and the shell together, foot held at 0.2400. The single negative value is the doormat rise on the entry leg; with the doormat excluded the route is clear of every surface except the walking plane itself, whose contact is 0.0000 by construction"
+     "value": -0.002,
+     "method": "the capsule bottom sits at the walking plane 0.2400 and the doormat top is 0.2420, so the contact on the door leg is -0.0020. v1 had -0.0300. The shell contacts that produced the other legs' values are not re-measured here because the shell is not in this workspace."
     },
     {
      "field": "doormat_rise",
-     "value": 0.03,
-     "method": "mat top y 0.2700 minus the walking plane 0.2400"
+     "value": 0.002,
+     "method": "mat top y 0.2420 minus the walking plane 0.2400. v1 had 0.0300 from a mat top of 0.2700; the mat is now 0.0040 m thick."
     },
     {
      "field": "doormat_landing_depth",
@@ -640,111 +1524,23 @@
     {
      "field": "walking_surface",
      "value": "authored slab, top y 0.2400",
-     "method": "not mesh geometry: the fit-out has no up-facing triangle in y 0.2350..0.2450 anywhere, and the doormat underside at y 0.2380 is one of the furniture box bottoms, not a floor"
+     "method": "not mesh geometry: the fit-out has no up-facing triangle in y 0.2350..0.2450 anywhere, and the doormat underside at y 0.2380 is one of the furniture box bottoms, not a floor",
+     "not_re_measured_here": "depends on the shell, which is not in this workspace"
     }
    ]
   },
-  "triangle_index_base": 0,
-  "walker_height": 1.5179,
-  "model_height": 1.7801,
-  "capsule_radius": 0.2679,
-  "mesh": "fit_et_house_6_shop_int-fc1556be.glb",
-  "mesh_sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
-  "mesh_bytes": 71840,
-  "mesh_triangles": 606,
-  "mesh_vertices": 1818,
-  "geometry_sha256": [
-   "509f01481d5ae8249805c9b7a760112ebdd30caa0315025f70146a683e6e0208",
-   6,
-   [
-    [
-     30336,
-     3792
-    ],
-    [
-     53904,
-     2472
-    ],
-    [
-     58680,
-     288
-    ],
-    [
-     60120,
-     144
-    ],
-    [
-     62568,
-     288
-    ],
-    [
-     65160,
-     288
-    ]
-   ],
-   71840
-  ],
-  "measured_on": {
-   "file": "fit_et_house_6_shop_int-fc1556be.glb",
-   "mesh_sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
-   "bytes": 71840,
-   "geometry_sha256": [
-    "509f01481d5ae8249805c9b7a760112ebdd30caa0315025f70146a683e6e0208",
-    6,
-    [
-     [
-      30336,
-      3792
-     ],
-     [
-      53904,
-      2472
-     ],
-     [
-      58680,
-      288
-     ],
-     [
-      60120,
-      144
-     ],
-     [
-      62568,
-      288
-     ],
-     [
-      65160,
-      288
-     ]
-    ],
-    71840
-   ]
-  },
-  "collider_version": "v1",
-  "probe_family_bases": {
-   "tread_probes": 0,
-   "edge_probes": 0,
-   "headroom_probes": 0
-  },
-  "supersedes": "supersedes no earlier collider file: this is v1 of a new record, not a continuation of the house 1 chain. What it does supersede is the mesh pair, 6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320, the bytes the A report measured, replaced because the fit-out street wall ran to y 6.2000 instead of stopping at the shell ceiling.",
-  "historical_shas": [
-   {
-    "sha256": "6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320",
-    "what": "the same fit-out before the street-wall cap, 71840 bytes, 606 triangles: the bytes the A report measured, superseded by this record"
-   }
-  ],
-  "gate_note": "NO gate_result BLOCK IN THIS FILE, and no gate verdict is claimed. No gate was run on this pair. The harness limitation that made house 1 v47 unverifiable applies here in a milder form and is stated so nobody misreads a future result: this mesh is one node with six primitives and six distinct POSITION accessors, 0, 4, 8, 12, 16 and 20, and the six primitives carry 316, 206, 24, 12, 24, 24 triangles, which is 316 of 606, 52.1 per cent, 206 of 606, 34.0 per cent, 24 of 606, 4.0 per cent, 12 of 606, 2.0 per cent, 24 of 606, 4.0 per cent, 24 of 606, 4.0 per cent. A harness that sets its position array once from accessor 0 resolves only the primitive that shares it, so a verdict from such a harness would cover that primitive and silently ignore the rest. Treat any future gate result as covering only the accessors it actually resolved.",
   "field_index_dependence": {
    "rule": "fields are grouped by whether they can be invalidated by triangle renumbering, not by file order",
    "index_keyed": {
     "fields": [
      "clear_path.route.samples[].triangle_above (18)",
      "walk_harness.route.samples[].triangle_above (18)",
-     "geometry_sha256 (a hash over every primitive index bytes)"
+     "headroom_probes[].triangle (18)",
+     "geometry_sha256 (a hash over every primitive's index bytes)"
     ],
     "count": 18,
-    "regenerated_by": "each row re-resolved on this mesh by its own x and z: the triangle whose plan projection covers the point and whose lowest vertex is above 0.2400, taking the lowest such face. No ordinal is carried from any other file",
-    "note": "no sample carries a triangle or a min_barycentric, so the ordinal surface is 18 triangle_above values and nothing else. geometry_sha256 is [sha256, primitive count, [[index byteOffset, index byteLength] per primitive], file bytes], and the sha256 is taken over the concatenated index bytes of the six primitives in primitive order, each slice being that primitive own index bufferView byteOffset and its index count times its component size. The method is verified against this file: the six pairs reproduce from the accessors and the hash reproduces from the bytes. This field is NOT comparable to the geometry_sha256 in house 1 v61d: v61d pairs are vertex bytes and index bytes rather than an offset and a length, and its hash is over an undocumented construction that does not reproduce from v47 by index concatenation in any byte order or combination tried. Treat the two as different quantities that happen to share a name, and do not diff them"
+    "regenerated_by": "each row re-resolved on this mesh by its own x and z: the lowest face of any orientation above the capsule top y 1.757857 whose plan projection covers the point. No ordinal is carried from any other file, and the resolver was shown to reproduce all 18 installed rows on the installed bytes first (measured_on.resolver_validation).",
+    "note": "geometry_sha256 is [sha256, primitive count, [[index byteOffset, index byteLength] per primitive], file bytes]. This field is NOT comparable to the geometry_sha256 in house 4, which hashes POSITION bytes and index bytes with length prefixes; the house 4 value for these bytes is carried separately in measured_on."
    },
    "world_space": {
     "fields": [
@@ -777,9 +1573,10 @@
     "note": "triangle_index_base is 0 and stays 0: it describes the ordinal space of the rows in this file, which are this mesh ordinals"
    }
   },
-  "blocks_not_carried": "walk_surfaces is present and empty because the walking surface is the authored slab, not mesh geometry: this fit-out has no up-facing triangle anywhere in y 0.2350..0.2450 to declare as a walk surface, and the doormat underside at y 0.2380 is a furniture box bottom. v61d blocks with no content here, named so nothing looks silently dropped: retired_probe_rows (no predecessor collider rows to retire), headroom_up_only_audit (no headroom probes, and the file reads it recorded are carried at the top level of this file), headroom_probe_triangle_convention (no headroom row exists for it to govern), reissue_audit (this is v1, not a re-issue), and the tread, edge and headroom probe arrays, which are present and empty because there is no stair. Open-surface inventory, carried here because it decides why boxes is empty: the street wall is one open component of 64 triangles with 12 boundary edges and 4 degree-4 edges, its four base faces omitted; the display reveal ring is open at 8 triangles and 8 boundary edges; the entry reveal ring is open at 6 triangles and 8 boundary edges. Everything else closes: 44 components in this file are closed with zero boundary edges. boxes is empty because those openings are the two openings a walker is meant to pass through and the street wall's open base faces the floor, so there is no volume here that the mesh leaves open and a capsule could pass through: raw mode already adds mesh collision for this fit-out and for the shell.",
+  "blocks_not_carried": "walk_surfaces is present and empty because the walking surface is the authored slab, not mesh geometry: this fit-out has no triangle in the y 0.2400 plane at all, and the doormat top at y 0.2420 is a mat standing on the floor, not a floor. v61d blocks with no content here, named so nothing looks silently dropped: retired_probe_rows (v1 declared no probe rows, so there are none to retire), headroom_up_only_audit (no headroom probes in v1; the 18 rows in this version are new and are declared in headroom_probes), headroom_probe_triangle_convention (no headroom row existed in v1 for it to govern), reissue_audit (this is a re-derivation for rebuilt bytes, and the change is enumerated in changed_from_installed), and the tread, stair and edge probe arrays, which are present and empty with their reasons in probe_families. Open-surface inventory measured in this pass: 428 vertices, 997 edges, 47 connected components, of which 44 are closed with no boundary edge; the 3 open ones are 64 triangles with 12 boundary edges; 8 triangles with 8 boundary edges; 6 triangles with 8 boundary edges; 28 boundary edges in total; 4 edges carry more than two faces (4 faces on 4 edges). boxes is empty because the two openings in the street wall are the openings a walker is meant to pass through and no other volume in this mesh is left open to a capsule.",
+  "boxes": [],
   "door": {
-   "note": "THE DOOR, measured 2026-12-10. The clear width is the distance between the lining faces nearest the opening: x 1.6000 and x 2.5000, 0.9000. The 0.9040 is NOT the opening: it is the width between the rebate faces 0.0020 behind each lining face, x 1.5980 and x 2.5020, at station y 1.0000 z -3.3300, where all four planes are present. Nothing here is a leaf width.",
+   "note": "THE DOOR, re-measured on these bytes. The clear width is the distance between the lining faces nearest the opening: x 1.6000 and x 2.5000, 0.9000 (triangles at x 1.6000, y 0.2400..2.2000 and at x 2.5000, same band). The 0.9040 is NOT the opening: it is the width between the rebate faces 0.0020 behind each lining face, x 1.5980 and x 2.5020. The fit-out entry head is at y 2.2020 and the outer band top at y 2.2000. Nothing here is a leaf width.",
    "clear_width_m": 0.9,
    "lining_faces_x": [
     1.6,
@@ -797,28 +1594,86 @@
    },
    "door_x": 2.05,
    "front_inner_z": -3.38
+  },
+  "openings_note": "no level openings: this is a single-storey shop interior. The two openings in its street wall are cut through the mesh and are carried as mesh geometry, not as level openings: the display window at x -2.2020..1.2020, sill y 0.2980, head y 2.3020, and the entry at x 1.5980..2.5020, sill y 0.2400, head y 2.2020. Both carry a lining band that projects 0.0195 m out to the shell wall plane, at x -2.2000..1.2000 y 0.3000..2.3000 for the display window and x 1.6000..2.5000 y 0.2400..2.2000 for the entry.",
+  "capsule_radius": 0.2679,
+  "walker_height": 1.5179,
+  "model_height": 1.7801,
+  "triangle_index_base": 0,
+  "stairs_runs": 0,
+  "level_openings": [],
+  "tread_table": [],
+  "tread_probes": [],
+  "edge_probes": [],
+  "walk_surfaces": [],
+  "walk_evidence_context": {
+   "what_exists": "NO H6 walk result of any kind exists. No H6 doorway walk has run.",
+   "what_does_not_exist": "the counter and exterior fixture observations raised for H6 concern proposed east-pier approaches, not entry through the doorway. None of those pier starts is cleared. The low counter at z -2.8600 is a possible blocker on the inside pier approach on geometry alone; it is not a logged stop and it is not evidence that the counter is unusable.",
+   "reading": "nothing in this record should be read as though the doorway or the counter had been tested."
+  },
+  "history": [
+   {
+    "version": "v2 (rebuilt fit-out)",
+    "date": "2026-12-11",
+    "text": "Re-derived on fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb, sha256 9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538, 77460 bytes, 658 triangles, 1974 position records. v1 named fit_et_house_6_shop_int-fc1556be.glb, 71840 bytes, cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3, 606 triangles. The rebuilt mesh is not a re-partition: the triangle count moved by 52 and every row was measured again on these bytes rather than remapped. extent is branch 3: branch 1 measured empty at the walking plane and branch 2 measured to bound one wall and its two returns rather than a rectangle, so the extent is carried from the shell and was not derived on these bytes. The 18 headroom rows are the installed route positions re-resolved here; the installed ordinals pass 0 of 18 against this mesh. The doormat is now 0.0040 m thick instead of 0.0300, which changes doormat_rise and the door-leg contact. No gate was run on these bytes."
+   }
+  ],
+  "headroom_probes_note": {
+   "row_shape": "triangle, x, from_y, z, first_above. from_y is the probe origin y, which is the route sample's own y 0.24.",
+   "positions_restored": "the first emission carried only triangle and first_above, so the gate would have raised on the missing from_y exactly as it did on H4. Every row now carries its ray origin. The positions are the 18 route sample points and the values were recomputed from the mesh and matched to the original 18 rows on triangle and height, 18 of 18, before the positions were attached.",
+   "why_positions_were_recomputed_rather_than_guessed": "the route samples in these records carry no headroom fields, so there was nothing to join on. I cast the rays again from each sample point and reproduced the same 18 triangles and heights, which also re-confirms the values."
+  },
+  "geometry_sha256_method_gate": "POSITION accessor bytes then index accessor bytes, per primitive in file order, each block prefixed with its length as a little-endian u64, sha256 over the concatenation. This is the convention the active gate computes, so the gate's value and this field agree by construction.",
+  "geometry_sha256_index_only": "0f84926150438bdd23f62f2928e189253b36ec949277494406831f05f12af1de",
+  "geometry_sha256_index_only_note": "the previous top-level value hashed only the six index blocks at their file-absolute offsets. It is kept here under a name that says what it is. It is NOT the gate's convention and it does not reproduce the gate's digest. Same bytes, two methods - the gate's 018c19ae/ ad685945 is this file's POSITION-then-index digest, confirmed by recomputation.",
+  "near_floor_hits": [
+   {
+    "triangle": 604,
+    "x": 2.05,
+    "from_y": 0.24,
+    "z": -3.1267,
+    "first_above": 0.242,
+    "what": "doormat top, 2 mm above the floor"
+   },
+   {
+    "triangle": 605,
+    "x": 2.05,
+    "from_y": 0.24,
+    "z": -2.8633,
+    "first_above": 0.242,
+    "what": "doormat top, 2 mm above the floor"
+   }
+  ],
+  "near_floor_hits_note": {
+   "what": "two rays whose first surface above the floor is the doormat, not the ceiling. They are near-floor observations and not overhead clearance, so they are out of headroom_probes.",
+   "why_they_were_misleading": "cast from 0.2400 they return 0.2420, which reads as a failed headroom row. It is not a failure: it is the mat.",
+   "how_headroom_is_now_measured_at_those_points": "the two headroom rows at those x,z now carry from_y 0.2420, the mat top, which is where a player actually stands there. Cast from that height they return the ceiling at 3.1000, which matches the other sixteen rows."
   }
  },
  "historical_shas": [
   {
-   "sha256": "6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320",
-   "what": "the same fit-out before the street-wall cap, 71840 bytes, 606 triangles: the bytes the A report measured, superseded by this record"
+   "sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
+   "what": "the installed fit-out these bytes replace, 71840 bytes, 606 triangles: the mesh the v1 record was cut against and installed in release/apk-m5 at 96c6f386425a"
+  },
+  {
+   "sha256": "509f01481d5ae8249805c9b7a760112ebdd30caa0315025f70146a683e6e0208",
+   "what": "the installed mesh's geometry_sha256 by the index-bytes method, for comparison with measured_on.geometry_sha256"
   }
  ],
  "file_reads": [
   {
-   "path": "/downloads/fit_et_house_6_shop_int-fc1556be.glb",
-   "sha256": "cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3",
-   "bytes": 71840,
-   "what": "the mesh this collider is cut against, opened in this build"
+   "path": "/downloads/fit_et_house_6_shop_int-9b6b8281-ba9c4f95.glb",
+   "sha256": "9b6b82818983c5a9dcabf5516e215b456353233366f5fc6cb2cec79ac3698538",
+   "bytes": 77460,
+   "what": "the rebuilt mesh this record is derived on, opened in this pass"
   },
   {
    "path": "/downloads/et_house_6_corner_shop_cut16-0eb23ff6.glb",
    "sha256": "036bbc7805ab1c9d5fefa5e3ced013f60b2ca7e2da4ad1e74c4507cc69c67ef2",
    "bytes": 44340,
-   "what": "the paired corner shell, the source of extent_x, extent_z, the walking plane and the ceiling; opened in this build and referenced, not collided here"
+   "what": "the paired shell, the source of extent_x, extent_z and the walking plane; named here as a reference only, NOT opened in this pass and not bound by any field in this file"
   }
  ],
  "house_5_file_reads": [],
- "supersedes": "supersedes no earlier collider file: this is v1 of a new record, not a continuation of the house 1 chain. What it does supersede is the mesh pair, 6fcfef61e8d8397c8a5c458f23148cca344aba649a5ac1a51a9c2ef7acc3d320, the bytes the A report measured, replaced because the fit-out street wall ran to y 6.2000 instead of stopping at the shell ceiling."
+ "supersedes": "supersedes the v1 record for this shop, which named fit_et_house_6_shop_int-fc1556be.glb sha256 cb1bc38c39c05b50b6a97252ca2002baed3a46a0ba02a1bc4ae536827a9028a3, 71840 bytes, 606 triangles. That pair was replaced by the rebuilt fit-out; the rebuilt mesh differs in geometry and not only in numbering, so the v1 rows are history rather than a base to remap from."
 }
