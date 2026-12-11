@@ -22,6 +22,32 @@ var inside_kind := ""
 var return_pos := Vector3.ZERO
 var interior_specs := {}
 var doors: Array = []
+var closed_doors := 0
+# DOORS CLOSED UNTIL THEY HAVE A LEAF OF THEIR OWN AND A ROOM INSIDE THE BUILDING. These fourteen fronts are enterable in the
+# data but carry no leaf mechanism at all, so crossing the line fades the player into a room built 300 m away through a
+# painted doorway. Same rule as the outer-ring shell fronts (#548): the front stays exactly as it looks, the trigger goes,
+# and each door comes back by deleting its row here the day it has both. Positions are the door points, to 0.05 m.
+const CLOSED_DOORS := [
+	Vector2(9.72, -65.25),      # home
+	Vector2(-9.72, -86.10),     # library
+	Vector2(-9.72, -130.70),    # supermarket
+	Vector2(-9.72, -68.45),     # boutique
+	Vector2(10.15, -80.00),     # metro
+	Vector2(-9.72, -58.00),     # apartment_a
+	Vector2(-30.71, -56.00),    # apartment_b
+	Vector2(-29.31, -68.00),    # house_a
+	Vector2(-30.11, -80.00),    # house_b
+	Vector2(36.20, -110.40),    # school
+	Vector2(12.80, 184.50),     # barber
+	Vector2(-82.80, 190.10),    # electronics
+	Vector2(82.80, 185.20),     # clothing
+	Vector2(57.20, 190.10),     # bookstore
+]
+func door_closed(x: float, z: float) -> bool:
+	for c in CLOSED_DOORS:
+		if absf(c.x - x) < 0.05 and absf(c.y - z) < 0.05: return true
+	return false
+
 var _fading := false        # a door fade is running: no second entry, no prompts acted on
 var _door_tex: ImageTexture = null   # the street seen from the door, photographed on the way in and put in the doorway
 var mission: Node3D                  # the one mission (world/mission.gd): keepers, the countdown, the two ways to fail
@@ -137,6 +163,7 @@ func _ready():
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	for it in map.interiors: interior_specs[it.kind] = it
 	var have := {}
+	closed_doors = 0
 	for l in map.lots:
 		if l.kind != "numbered" and l.kind != "school": continue
 		var kd: String = String(l.name).replace("shop_", "").replace("_exterior", "").replace("station", "metro")
@@ -152,7 +179,8 @@ func _ready():
 		if l.get("door_x") != null and l.get("door_z") != null: dp = Vector3(l.door_x, 0, l.door_z)
 		if kd == "school" and l.get("door_x") == null: dp.x = l.cx + 3.0  # opening centre: model local x -3.0, mirrored by yaw 180
 		var rp := dp + fdir * 1.9
-		doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
+		if door_closed(dp.x, dp.z): closed_doors += 1
+		else: doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
 		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
 	# shell blocks: the installer reports a door trigger per block and one interior spec per layout class
 	for dr in district.shell_doors: doors.append(dr)
@@ -163,7 +191,10 @@ func _ready():
 	for dr in ff.inf_enter_doors: doors.append(dr)
 	for kd in ff.et_specs(): interior_specs[kd] = ff.et_specs()[kd]
 	for dr in ff.et_enter_doors: doors.append(dr)
-	for dr in ff.far_enter_doors: doors.append(dr)
+	for dr in ff.far_enter_doors:
+		if door_closed(float(dr.p[0]), float(dr.p[2])): closed_doors += 1
+		else: doors.append(dr)
+	print("DOORS enterable=%d closed_until_leaf=%d" % [doors.size(), closed_doors])
 	player = PlayerScript.new()
 	var zb: Dictionary = zn.bounds()
 	player.fly_bounds = Rect2(zb.x.x, zb.z.x, zb.x.y - zb.x.x, zb.z.y - zb.z.x)
