@@ -26,22 +26,10 @@ const LEAF_WINDOW := 1.50
 # working (good: delete the row) or if a door outside this list stops working (bad: find it). Measured, not asserted.
 #   leaf none  - no leaf of any mechanism within 1.50 m: the doorway is a painted front
 #   leaf far   - a leaf of a NEIGHBOURING front sits 1.65 to 2.21 m away and does not move for this door
-#   leaf far   - the nearest leaf is 1.65 to 2.21 m away, which is a neighbouring front's leaf, not this door's
 const PENDING := [
-	[-9.72, -130.70, "supermarket", "leaf far 2.04 m"],
-	[-9.72, -86.10, "library", "leaf none, nearest 3.05 m"],
-	[-9.72, -68.45, "boutique", "leaf far 1.88 m"],
-	[10.15, -80.00, "metro", "leaf far 2.21 m"],
-	[9.72, -65.25, "home", "leaf none, nearest 3.74 m"],
-	[-30.71, -56.00, "apartment_b", "leaf far 1.80 m"],
-	[-29.31, -68.00, "house_a", "leaf far 1.67 m"],
-	[-30.11, -80.00, "house_b", "leaf far 1.96 m"],
-	[-9.72, -58.00, "apartment_a", "leaf far 1.86 m"],
-	[36.20, -110.40, "school", "leaf far 1.65 m"],
-	[12.80, 184.50, "barber", "leaf none, nearest 9.32 m"],
-	[-82.80, 190.10, "electronics", "leaf none, nearest 9.92 m"],
-	[82.80, 185.20, "clothing", "leaf none, nearest 10.36 m"],
-	[57.20, 190.10, "bookstore", "leaf none, nearest 9.92 m"],
+	# Empty as of 2026-12-11: the fourteen doors that were here are closed instead (world/main.gd CLOSED_DOORS), the same
+	# rule as the outer-ring shell fronts. A door comes back to this harness by being deleted from CLOSED_DOORS once it has
+	# a leaf of its own and a room inside the building, and then it has to pass here like any other.
 ]
 
 var report_only := false
