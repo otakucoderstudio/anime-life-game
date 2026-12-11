@@ -1,0 +1,6060 @@
+{
+ "et_house_1_int": {
+  "note": "CURRENT MESH PAIR: this collider is paired with et_house_1_int_v50_nosheet-48612a8e.glb, 282220 bytes, sha256 48612a8e432fc7a8eba7ce47aa138618cac1cad107f9f18344ecacd796b3124e, 7278 records, 1513 triangles. Per slot 164/158/547/176/12/456. THE NOSHEET CUT REMOVES TWO TRIANGLES AND NOTHING ELSE: the detached vertical sheet at x -2.916700, y 3.0200..3.1850, z 1.4940..2.4060, whose two faces carried opposing normals (-1,0,0) and (+1,0,0), and which was the only geometry west of -2.84445 in v50. With it gone the glb's minimum x is -2.844353 against this record's opening edge -2.84435, a 0.000003 m difference, and every probe row recasts true on the new bytes. The supersedes prose above still describes v58's original pairing with 9d1d3c6b; that history is not rewritten here. 1515 triangles, 164+158+547+176+12+458 = 1515. PRIMITIVE AND INDEX NUMBERING: primitive numbers in this record are one-based, so glTF index = N-1; local and global triangle indices are zero-based, and the global index counts every triangle in file order. Prim 3 is therefore glTF index 2, with 547 tris and a global triangle offset of 322, and 322 plus its locals 168, 169, 348, 349, 490, 491 is the globals 490, 491, 670, 671, 812, 813 the boundary group lists. The row ids in coincident_rows_exempt are local to the primitive they name, which carries 2623 rows, not global row ids. WHAT v58 CHANGES AGAINST v57 AND NOTHING ELSE: the six triangles at prim 3, prim-local 168, 169, 348, 349, 490, 491 leave the inward declaration and become a coincident-boundary group, carrying the reason that each is the top of a baluster whose rail cap spans y 4.324000 to 4.380000 above it, a boundary between two solids that is unreachable from either side; the top rail carries a rail_slab block and each of the thirty rail boxes carries bounds, rail_slab and shared_plane_z; the coincident vertex rows carry coincident_rows_exempt; measured_on is re-pointed at v50 and the geometry digest is recomputed on v50's own bytes, because v50 moved the geometry and the inherited digest described v48 and v49; the record declares identity_not_carried, probe_families_in_schema, probe_families_not_in_schema, geometry_sha256_recipe and gate_checks_declared; and supersedes is rewritten to name v57 as the immediate predecessor instead of carrying v57's own history. CARRIED FROM v57 UNCHANGED: the door route of 38 samples over 20 legs, the flat leg samples 0..6 at foot 0.260000 starting at the proven entry and the plinth leg samples 7..10 climbing 0.195000 onto the closed plinth top at z 1.500000000 and dropping 0.195000 at its north face z 1.799999952; the closed plinth block at x 0.949999988..1.850000024, z 1.500000000..1.799999952, y 0.200000..0.455000 with an up face and a down face at the same height; the flight of fourteen treads 0.91200 by 0.25000, the landing 0.75000 deep over x -2.84435..-2.09435, and every step-up 0.195000 against a 0.22000 limit; and every probe row, re-cast true against v50. The route minimum in this file is 2.27 and it is not at the entry. No box was resized and no vertex position moved. CONTENT IDENTITY: the content identity of this file is not the content identity of the file it supersedes, because the corrected prose in box_centroid_outward.note sits inside the identity. The identity removes the seven body fields note, collider_version, gate_result, gate_checks_declared, gate_check_families_declared, historical_shas and supersedes, and the top-level supersedes and historical_shas, and nothing else, and box_centroid_outward.note is not among them. FAMILY ATTRIBUTION: a shared variable carried the previous family name from block to block, so a check was counted under whichever family had been set earlier in the file, and every move in the mapping is a check that was carrying a family name which did not describe it.",
+  "levels_slab_top_y": [
+   0.26,
+   3.38
+  ],
+  "extent_x": [
+   -2.84435,
+   2.8444
+  ],
+  "extent_z": [
+   -2.26683,
+   3.31464
+  ],
+  "extent_note": "extent_x and extent_z are the ground-floor footprint, measured on this mesh own ground-plane up-facing faces at or below y 0.300: x -2.84435..2.84440, z -2.26683..3.31464.",
+  "level_openings": [
+   {
+    "level": 1,
+    "y": 3.38,
+    "x": [
+     -2.84435,
+     0.90565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "what": "stairwell opening: the level-1 slab and the level-1 floor are both open over exactly this rectangle",
+    "source": "the rectangle is shared by every file cut to this stairwell as of 2026-12-09"
+   }
+  ],
+  "openings_note": "exactly one opening, x -2.84435..0.90565, z 1.49400..2.40600, and nothing else. Measured on this mesh: at z 1.95000 there is no 3.38000 face anywhere from x -2.90000 to 0.90500, and at z 3.00000 the 3.38000 floor runs from x -2.60000 through 1.20000.",
+  "stairs_runs": 1,
+  "tread_table": [
+   {
+    "y": 0.455,
+    "x": [
+     1.15565,
+     1.40565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 0.65,
+    "x": [
+     0.90565,
+     1.15565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 0.845,
+    "x": [
+     0.65565,
+     0.90565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 1.04,
+    "x": [
+     0.40565,
+     0.65565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 1.235,
+    "x": [
+     0.15565,
+     0.40565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 1.43,
+    "x": [
+     -0.09435,
+     0.15565
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 1.625,
+    "x": [
+     -0.34435,
+     -0.09435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 1.82,
+    "x": [
+     -0.59435,
+     -0.34435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.015,
+    "x": [
+     -0.84435,
+     -0.59435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.21,
+    "x": [
+     -1.09435,
+     -0.84435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.405,
+    "x": [
+     -1.34435,
+     -1.09435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.6,
+    "x": [
+     -1.59435,
+     -1.34435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.795,
+    "x": [
+     -1.84435,
+     -1.59435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 2.99,
+    "x": [
+     -2.09435,
+     -1.84435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.25,
+    "what": "tread"
+   },
+   {
+    "y": 3.185,
+    "x": [
+     -2.84435,
+     -2.09435
+    ],
+    "z": [
+     1.494,
+     2.406
+    ],
+    "depth": 0.75,
+    "what": "landing"
+   }
+  ],
+  "retired_probe_rows": {
+   "reason": "the stair these rows describe was replaced and the mesh they were cut against no longer exists: v45 was cut against v27 4699eba1 and this collider is cut against v48 773b7284",
+   "tread_probes": 28,
+   "stair_surface_probes": 19,
+   "edge_probes": 8,
+   "stair_row_endpoint_probes": 10,
+   "headroom_probes": 11,
+   "route_samples": 111
+  },
+  "tread_probes": [
+   {
+    "row": "et_house_1_int_v52_t1",
+    "x": 1.34065,
+    "z": 1.7,
+    "expect": 0.455,
+    "got": 0.45500001311302185,
+    "triangle": 1057,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "coincident_faces_at_this_y": [
+     {
+      "triangle": 861,
+      "facing": "up",
+      "y": 0.455,
+      "min_barycentric": 0.232611
+     },
+     {
+      "triangle": 863,
+      "facing": "down",
+      "y": 0.455,
+      "min_barycentric": 0.232611
+     },
+     {
+      "triangle": 1057,
+      "facing": "up",
+      "y": 0.455,
+      "min_barycentric": 0.225877
+     },
+     {
+      "triangle": 1499,
+      "facing": "down",
+      "y": 0.455,
+      "min_barycentric": 0.225877
+     }
+    ],
+    "named_face_rule": "the plinth top face 861 covers this point at the same y with a larger min-barycentric; this row names the stair face 1057 instead, because the plinth is declared in step_contacts and not as a stair face",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t2",
+    "x": 1.09065,
+    "z": 1.7,
+    "expect": 0.65,
+    "got": 0.6499999761581421,
+    "triangle": 1059,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t3",
+    "x": 0.84065,
+    "z": 1.7,
+    "expect": 0.845,
+    "got": 0.8450000286102295,
+    "triangle": 1061,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t4",
+    "x": 0.59065,
+    "z": 1.7,
+    "expect": 1.04,
+    "got": 1.0399999618530273,
+    "triangle": 1063,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t5",
+    "x": 0.34065,
+    "z": 1.7,
+    "expect": 1.235,
+    "got": 1.2350000143051147,
+    "triangle": 1065,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t6",
+    "x": 0.09065,
+    "z": 1.7,
+    "expect": 1.43,
+    "got": 1.4299999475479126,
+    "triangle": 1067,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t7",
+    "x": -0.15935,
+    "z": 1.7,
+    "expect": 1.625,
+    "got": 1.625,
+    "triangle": 1069,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t8",
+    "x": -0.40935,
+    "z": 1.7,
+    "expect": 1.82,
+    "got": 1.8200000524520874,
+    "triangle": 1071,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t9",
+    "x": -0.65935,
+    "z": 1.7,
+    "expect": 2.015,
+    "got": 2.015000104904175,
+    "triangle": 1073,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t10",
+    "x": -0.90935,
+    "z": 1.7,
+    "expect": 2.21,
+    "got": 2.2100000381469727,
+    "triangle": 1075,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t11",
+    "x": -1.15935,
+    "z": 1.7,
+    "expect": 2.405,
+    "got": 2.4049999713897705,
+    "triangle": 1077,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t12",
+    "x": -1.40935,
+    "z": 1.7,
+    "expect": 2.6,
+    "got": 2.5999999046325684,
+    "triangle": 1079,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t13",
+    "x": -1.65935,
+    "z": 1.7,
+    "expect": 2.795,
+    "got": 2.7950000762939453,
+    "triangle": 1081,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_t14",
+    "x": -1.90935,
+    "z": 1.7,
+    "expect": 2.99,
+    "got": 2.990000009536743,
+    "triangle": 1083,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "row": "et_house_1_int_v52_landing",
+    "x": -2.46935,
+    "z": 1.7,
+    "expect": 3.185,
+    "got": 3.184999942779541,
+    "triangle": 1085,
+    "min_barycentric": 0.225877,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   }
+  ],
+  "edge_probes": [
+   {
+    "what": "tread 1 south edge",
+    "x": 1.28065,
+    "z": 1.5505,
+    "got": 0.45500001311302185,
+    "triangle": 1057,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "coincident_faces_at_this_y": [
+     {
+      "triangle": 860,
+      "facing": "up",
+      "y": 0.455,
+      "min_barycentric": 0.168333
+     },
+     {
+      "triangle": 862,
+      "facing": "down",
+      "y": 0.455,
+      "min_barycentric": 0.168333
+     },
+     {
+      "triangle": 1057,
+      "facing": "up",
+      "y": 0.455,
+      "min_barycentric": 0.061952
+     },
+     {
+      "triangle": 1499,
+      "facing": "down",
+      "y": 0.455,
+      "min_barycentric": 0.061952
+     }
+    ],
+    "named_face_rule": "the plinth top face 860 covers this point at the same y with a larger min-barycentric; this row names the stair face 1057 instead, because the plinth is declared in step_contacts and not as a stair face",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 1 north edge",
+    "x": 1.28065,
+    "z": 2.3495,
+    "got": 0.45500001311302185,
+    "triangle": 1058,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "coincident_faces_at_this_y": [
+     {
+      "triangle": 1058,
+      "facing": "up",
+      "y": 0.455,
+      "min_barycentric": 0.061952
+     },
+     {
+      "triangle": 1500,
+      "facing": "down",
+      "y": 0.455,
+      "min_barycentric": 0.061952
+     }
+    ],
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 2 south edge",
+    "x": 1.03065,
+    "z": 1.5505,
+    "got": 0.6499999761581421,
+    "triangle": 1059,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 2 north edge",
+    "x": 1.03065,
+    "z": 2.3495,
+    "got": 0.6499999761581421,
+    "triangle": 1060,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 3 south edge",
+    "x": 0.78065,
+    "z": 1.5505,
+    "got": 0.8450000286102295,
+    "triangle": 1061,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 3 north edge",
+    "x": 0.78065,
+    "z": 2.3495,
+    "got": 0.8450000286102295,
+    "triangle": 1062,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 4 south edge",
+    "x": 0.53065,
+    "z": 1.5505,
+    "got": 1.0399999618530273,
+    "triangle": 1063,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 4 north edge",
+    "x": 0.53065,
+    "z": 2.3495,
+    "got": 1.0399999618530273,
+    "triangle": 1064,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 5 south edge",
+    "x": 0.28065,
+    "z": 1.5505,
+    "got": 1.2350000143051147,
+    "triangle": 1065,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 5 north edge",
+    "x": 0.28065,
+    "z": 2.3495,
+    "got": 1.2350000143051147,
+    "triangle": 1066,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 6 south edge",
+    "x": 0.03065,
+    "z": 1.5505,
+    "got": 1.4299999475479126,
+    "triangle": 1067,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 6 north edge",
+    "x": 0.03065,
+    "z": 2.3495,
+    "got": 1.4299999475479126,
+    "triangle": 1068,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 7 south edge",
+    "x": -0.21935,
+    "z": 1.5505,
+    "got": 1.625,
+    "triangle": 1069,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 7 north edge",
+    "x": -0.21935,
+    "z": 2.3495,
+    "got": 1.625,
+    "triangle": 1070,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 8 south edge",
+    "x": -0.46935,
+    "z": 1.5505,
+    "got": 1.8200000524520874,
+    "triangle": 1071,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 8 north edge",
+    "x": -0.46935,
+    "z": 2.3495,
+    "got": 1.8200000524520874,
+    "triangle": 1072,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 9 south edge",
+    "x": -0.71935,
+    "z": 1.5505,
+    "got": 2.015000104904175,
+    "triangle": 1073,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 9 north edge",
+    "x": -0.71935,
+    "z": 2.3495,
+    "got": 2.015000104904175,
+    "triangle": 1074,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 10 south edge",
+    "x": -0.96935,
+    "z": 1.5505,
+    "got": 2.2100000381469727,
+    "triangle": 1075,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 10 north edge",
+    "x": -0.96935,
+    "z": 2.3495,
+    "got": 2.2100000381469727,
+    "triangle": 1076,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 11 south edge",
+    "x": -1.21935,
+    "z": 1.5505,
+    "got": 2.4049999713897705,
+    "triangle": 1077,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 11 north edge",
+    "x": -1.21935,
+    "z": 2.3495,
+    "got": 2.4049999713897705,
+    "triangle": 1078,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 12 south edge",
+    "x": -1.46935,
+    "z": 1.5505,
+    "got": 2.5999999046325684,
+    "triangle": 1079,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 12 north edge",
+    "x": -1.46935,
+    "z": 2.3495,
+    "got": 2.5999999046325684,
+    "triangle": 1080,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 13 south edge",
+    "x": -1.71935,
+    "z": 1.5505,
+    "got": 2.7950000762939453,
+    "triangle": 1081,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 13 north edge",
+    "x": -1.71935,
+    "z": 2.3495,
+    "got": 2.7950000762939453,
+    "triangle": 1082,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 14 south edge",
+    "x": -1.96935,
+    "z": 1.5505,
+    "got": 2.990000009536743,
+    "triangle": 1083,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 14 north edge",
+    "x": -1.96935,
+    "z": 2.3495,
+    "got": 2.990000009536743,
+    "triangle": 1084,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   }
+  ],
+  "headroom_probes": [
+   {
+    "label": "above tread 1",
+    "x": 1.28065,
+    "z": 1.95,
+    "from_y": 0.455,
+    "first_above": 2.9200000762939453,
+    "clearance": 2.465,
+    "triangle": 128,
+    "min_barycentric": 0.094454,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 2",
+    "x": 1.03065,
+    "z": 1.95,
+    "from_y": 0.65,
+    "first_above": 2.9200000762939453,
+    "clearance": 2.27,
+    "triangle": 129,
+    "min_barycentric": 0.034522,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 3",
+    "x": 0.78065,
+    "z": 1.95,
+    "from_y": 0.845,
+    "first_above": 5.919999599456787,
+    "clearance": 5.075,
+    "triangle": 17,
+    "min_barycentric": 0.118287,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 4",
+    "x": 0.53065,
+    "z": 1.95,
+    "from_y": 1.04,
+    "first_above": 5.919999599456787,
+    "clearance": 4.88,
+    "triangle": 17,
+    "min_barycentric": 0.162234,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 5",
+    "x": 0.28065,
+    "z": 1.95,
+    "from_y": 1.235,
+    "first_above": 5.919999599456787,
+    "clearance": 4.685,
+    "triangle": 17,
+    "min_barycentric": 0.206181,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 6",
+    "x": 0.03065,
+    "z": 1.95,
+    "from_y": 1.43,
+    "first_above": 5.919999599456787,
+    "clearance": 4.49,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 7",
+    "x": -0.21935,
+    "z": 1.95,
+    "from_y": 1.625,
+    "first_above": 5.919999599456787,
+    "clearance": 4.295,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 8",
+    "x": -0.46935,
+    "z": 1.95,
+    "from_y": 1.82,
+    "first_above": 5.919999599456787,
+    "clearance": 4.1,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 9",
+    "x": -0.71935,
+    "z": 1.95,
+    "from_y": 2.015,
+    "first_above": 5.919999599456787,
+    "clearance": 3.905,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 10",
+    "x": -0.96935,
+    "z": 1.95,
+    "from_y": 2.21,
+    "first_above": 5.919999599456787,
+    "clearance": 3.71,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 11",
+    "x": -1.21935,
+    "z": 1.95,
+    "from_y": 2.405,
+    "first_above": 5.919999599456787,
+    "clearance": 3.515,
+    "triangle": 17,
+    "min_barycentric": 0.244485,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 12",
+    "x": -1.46935,
+    "z": 1.95,
+    "from_y": 2.6,
+    "first_above": 5.919999599456787,
+    "clearance": 3.32,
+    "triangle": 17,
+    "min_barycentric": 0.241707,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 13",
+    "x": -1.71935,
+    "z": 1.95,
+    "from_y": 2.795,
+    "first_above": 5.919999599456787,
+    "clearance": 3.125,
+    "triangle": 17,
+    "min_barycentric": 0.197761,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above tread 14",
+    "x": -1.96935,
+    "z": 1.95,
+    "from_y": 2.99,
+    "first_above": 5.919999599456787,
+    "clearance": 2.93,
+    "triangle": 17,
+    "min_barycentric": 0.153814,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above landing",
+    "x": -2.46935,
+    "z": 1.95,
+    "from_y": 3.185,
+    "first_above": 5.919999599456787,
+    "clearance": 2.735,
+    "triangle": 17,
+    "min_barycentric": 0.065921,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "note": "no exclusion applied",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "above door",
+    "x": 1.4456,
+    "z": -1.9481,
+    "from_y": 0.26,
+    "first_above": 2.9200000762939453,
+    "clearance": 2.66,
+    "triangle": 120,
+    "min_barycentric": 0.245851,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "note": "no exclusion applied",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "ground floor at the entry",
+    "x": 1.4456,
+    "z": -1.2481,
+    "from_y": 0.26,
+    "first_above": 2.9200000762939453,
+    "clearance": 2.66,
+    "triangle": 121,
+    "min_barycentric": 0.04508,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "note": "no exclusion applied",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "north step-off, rail bands excluded",
+    "x": -2.46935,
+    "z": 2.42,
+    "from_y": 3.38,
+    "first_above": 5.919999599456787,
+    "clearance": 2.54,
+    "triangle": 17,
+    "min_barycentric": 0.065921,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "note": "rail bands excluded under the stated rule: the 0.05600-deep bands on the stairwell boundary are skipped, and the first face this probe would otherwise find is the guard rail underside at 4.32400, which is a barrier 0.94400 above the 3.38000 floor and not a ceiling. The 4.32400 is deliberately not this row value.",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "label": "south step-off, rail bands excluded",
+    "x": -2.72,
+    "z": 1.48,
+    "from_y": 3.38,
+    "first_above": 5.919999599456787,
+    "clearance": 2.54,
+    "triangle": 17,
+    "min_barycentric": 0.02186,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "note": "rail bands excluded under the stated rule: the 0.05600-deep bands on the stairwell boundary are skipped, and the first face this probe would otherwise find is the guard rail underside at 4.32400, which is a barrier 0.94400 above the 3.38000 floor and not a ceiling. The 4.32400 is deliberately not this row value.",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   }
+  ],
+  "boxes": [
+   {
+    "id": "et_house_1_int_rail_south_1.15565",
+    "center": [
+     1.28065,
+     2.1925,
+     1.522
+    ],
+    "size": [
+     0.25,
+     3.985,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x 1.15565..1.40565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.2,
+     4.185
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_0.90565",
+    "center": [
+     1.03065,
+     2.29,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.18,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x 0.90565..1.15565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.2,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_0.65565",
+    "center": [
+     0.78065,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x 0.65565..0.90565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_0.40565",
+    "center": [
+     0.53065,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x 0.40565..0.65565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_0.15565",
+    "center": [
+     0.28065,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x 0.15565..0.40565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-0.09435",
+    "center": [
+     0.03065,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -0.09435..0.15565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-0.34435",
+    "center": [
+     -0.21935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -0.34435..-0.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-0.59435",
+    "center": [
+     -0.46935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -0.59435..-0.34435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-0.84435",
+    "center": [
+     -0.71935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -0.84435..-0.59435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-1.09435",
+    "center": [
+     -0.96935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -1.09435..-0.84435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-1.34435",
+    "center": [
+     -1.21935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -1.34435..-1.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-1.59435",
+    "center": [
+     -1.46935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -1.59435..-1.34435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-1.84435",
+    "center": [
+     -1.71935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -1.84435..-1.59435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-2.09435",
+    "center": [
+     -1.96935,
+     2.32,
+     1.522
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -2.09435..-1.84435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_south_-2.84435",
+    "center": [
+     -2.46935,
+     1.82,
+     1.522
+    ],
+    "size": [
+     0.75,
+     3.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "south rail segment over x -2.84435..-2.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     3.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "south",
+     "from_z": 1.438,
+     "to_z": 1.494
+    },
+    "shared_plane_z": 1.494
+   },
+   {
+    "id": "et_house_1_int_rail_north_1.15565",
+    "center": [
+     1.28065,
+     2.2225,
+     2.378
+    ],
+    "size": [
+     0.25,
+     3.925,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x 1.15565..1.40565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.185
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_0.90565",
+    "center": [
+     1.03065,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x 0.90565..1.15565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_0.65565",
+    "center": [
+     0.78065,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x 0.65565..0.90565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_0.40565",
+    "center": [
+     0.53065,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x 0.40565..0.65565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_0.15565",
+    "center": [
+     0.28065,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x 0.15565..0.40565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-0.09435",
+    "center": [
+     0.03065,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -0.09435..0.15565, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-0.34435",
+    "center": [
+     -0.21935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -0.34435..-0.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-0.59435",
+    "center": [
+     -0.46935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -0.59435..-0.34435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-0.84435",
+    "center": [
+     -0.71935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -0.84435..-0.59435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-1.09435",
+    "center": [
+     -0.96935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -1.09435..-0.84435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-1.34435",
+    "center": [
+     -1.21935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -1.34435..-1.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-1.59435",
+    "center": [
+     -1.46935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -1.59435..-1.34435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-1.84435",
+    "center": [
+     -1.71935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -1.84435..-1.59435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-2.09435",
+    "center": [
+     -1.96935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.25,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -2.09435..-1.84435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   },
+   {
+    "id": "et_house_1_int_rail_north_-2.84435",
+    "center": [
+     -2.46935,
+     2.32,
+     2.378
+    ],
+    "size": [
+     0.75,
+     4.12,
+     0.056
+    ],
+    "level": 1,
+    "what": "north rail segment over x -2.84435..-2.09435, mesh-derived from the rail triangles in that slice",
+    "levels": [
+     1
+    ],
+    "rail_band_y": [
+     0.26,
+     4.38
+    ],
+    "overreach_above_floor": 0.0,
+    "bounds": "the walkable void at this edge, not the rail",
+    "rail_slab": {
+     "side": "north",
+     "from_z": 2.406,
+     "to_z": 2.462
+    },
+    "shared_plane_z": 2.406
+   }
+  ],
+  "rail_band_check": {
+   "rule": "every rail box carries rail_band_y, the y span of the visible rail geometry in its slice, and overreach_above_floor, which is the box top minus 3.380000 where the rail band top is below 3.380000 and zero otherwise. This is a permanent check and not a repair: no box in this file was shrunk, and on this mesh all thirty read 0.000000",
+   "floor_y": 3.38,
+   "rail_triangles_are": "the triangles in the slice except horizontal faces at or below y 0.260100, which are the ground slab underside at 0.200000 and the floor top at 0.260000 and are floor, not rail",
+   "bands_per_box": {
+    "et_house_1_int_rail_south_1.15565": {
+     "y": [
+      0.2,
+      4.185
+     ],
+     "bands": [
+      [
+       0.2,
+       4.185
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_0.90565": {
+     "y": [
+      0.2,
+      4.38
+     ],
+     "bands": [
+      [
+       0.2,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_0.65565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_0.40565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_0.15565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-0.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-0.34435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-0.59435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-0.84435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-1.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-1.34435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-1.59435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-1.84435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-2.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_south_-2.84435": {
+     "y": [
+      0.26,
+      3.38
+     ],
+     "bands": [
+      [
+       0.26,
+       3.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_1.15565": {
+     "y": [
+      0.26,
+      4.185
+     ],
+     "bands": [
+      [
+       0.26,
+       4.185
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_0.90565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.185
+      ],
+      [
+       4.324,
+       4.38
+      ]
+     ],
+     "continuous": false,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_0.65565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_0.40565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_0.15565": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-0.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-0.34435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-0.59435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-0.84435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-1.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-1.34435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-1.59435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-1.84435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-2.09435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    },
+    "et_house_1_int_rail_north_-2.84435": {
+     "y": [
+      0.26,
+      4.38
+     ],
+     "bands": [
+      [
+       0.26,
+       4.38
+      ]
+     ],
+     "continuous": true,
+     "overreach": 0.0
+    }
+   },
+   "slices_with_more_than_one_band": {
+    "note": "one slice reads as two bands rather than one. It is the north plane over x 0.90565..1.15565: the top rail cap runs from x -2.84435 to x 0.96165 only, so above 4.185000 that slice holds nothing until the cap at 4.324000. That is the stairwell opening east edge plus the 0.056000 band depth, and the box still spans the full 0.260000 to 4.380000, so nothing is under-covered at walker height. Named, not fixed",
+    "boxes": [
+     "et_house_1_int_rail_north_0.90565"
+    ]
+   },
+   "verdict": "30 boxes, 30 read 0.000000 overreach, 29 read as a single unbroken band and 1 as two bands for the reason named above"
+  },
+  "clear_path": {
+   "route": {
+    "legs": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "samples": 7,
+      "from": [
+       1.4456,
+       0.26,
+       -1.9481
+      ],
+      "to": [
+       1.74524,
+       0.455,
+       1.5
+      ],
+      "nearest_solid_m": 0.337796,
+      "nearest_ceiling_m": 0.195,
+      "nearest_solid_at_xzy": [
+       1.7422,
+       1.465,
+       0.26
+      ],
+      "nearest_sample_m": 0.33959,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.195,
+      "declaration_note": "to.y corrected 0.26 -> 0.455: the metal threshold plate at the foot of the flight (primitive 2, et_house_1_int_metal, two triangles 860/861, x 0.9500..1.8500, z 1.5000..1.8000, top y 0.4550) covers this leg's aim point, so the walking surface there is 0.4550, one 0.195 riser above the floor the leg declared. Measured on the walk: at tick 277 the body stood 0.0262 m from the aim horizontally at y 0.4616 against the declared 0.2600, so the flat arrival rule (|dy| <= 0.02) could never pass."
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "samples": 4,
+      "from": [
+       1.74524,
+       0.455,
+       1.5
+      ],
+      "to": [
+       1.78,
+       0.26,
+       1.9
+      ],
+      "nearest_solid_m": 0.33959,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.7452,
+       1.5,
+       0.26
+      ],
+      "nearest_sample_m": 0.33959,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": -0.195,
+      "declaration_note": "rise_on_entry_m 0.195 -> 0.0: the step up onto the threshold plate is now declared by the door leg's own rise_within_leg_m, so declaring it here as well counts one physical step twice."
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "samples": 2,
+      "from": [
+       1.4456,
+       0.26,
+       1.95
+      ],
+      "to": [
+       1.40565,
+       0.455,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.4057,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.195
+     },
+     {
+      "leg": "lf1",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       1.28065,
+       0.455,
+       1.95
+      ],
+      "to": [
+       1.28065,
+       0.455,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.4057,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf2",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       1.03065,
+       0.65,
+       1.95
+      ],
+      "to": [
+       1.03065,
+       0.65,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.27,
+      "nearest_solid_at_xzy": [
+       1.2807,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf3",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.78065,
+       0.845,
+       1.95
+      ],
+      "to": [
+       0.78065,
+       0.845,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 5.075,
+      "nearest_solid_at_xzy": [
+       1.0307,
+       1.95,
+       0.65
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf4",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.53065,
+       1.04,
+       1.95
+      ],
+      "to": [
+       0.53065,
+       1.04,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.88,
+      "nearest_solid_at_xzy": [
+       0.7806,
+       1.95,
+       0.845
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf5",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.28065,
+       1.235,
+       1.95
+      ],
+      "to": [
+       0.28065,
+       1.235,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.685,
+      "nearest_solid_at_xzy": [
+       0.5306,
+       1.95,
+       1.04
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf6",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.03065,
+       1.43,
+       1.95
+      ],
+      "to": [
+       0.03065,
+       1.43,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.49,
+      "nearest_solid_at_xzy": [
+       0.2807,
+       1.95,
+       1.235
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf7",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.21935,
+       1.625,
+       1.95
+      ],
+      "to": [
+       -0.21935,
+       1.625,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.295,
+      "nearest_solid_at_xzy": [
+       0.0307,
+       1.95,
+       1.43
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf8",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.46935,
+       1.82,
+       1.95
+      ],
+      "to": [
+       -0.46935,
+       1.82,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.1,
+      "nearest_solid_at_xzy": [
+       -0.2193,
+       1.95,
+       1.625
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf9",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.71935,
+       2.015,
+       1.95
+      ],
+      "to": [
+       -0.71935,
+       2.015,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.905,
+      "nearest_solid_at_xzy": [
+       -0.4693,
+       1.95,
+       1.82
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf10",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.96935,
+       2.21,
+       1.95
+      ],
+      "to": [
+       -0.96935,
+       2.21,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.71,
+      "nearest_solid_at_xzy": [
+       -0.7194,
+       1.95,
+       2.015
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf11",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.21935,
+       2.405,
+       1.95
+      ],
+      "to": [
+       -1.21935,
+       2.405,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.515,
+      "nearest_solid_at_xzy": [
+       -0.9694,
+       1.95,
+       2.21
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf12",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.46935,
+       2.6,
+       1.95
+      ],
+      "to": [
+       -1.46935,
+       2.6,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.32,
+      "nearest_solid_at_xzy": [
+       -1.2193,
+       1.95,
+       2.405
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf13",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.71935,
+       2.795,
+       1.95
+      ],
+      "to": [
+       -1.71935,
+       2.795,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.125,
+      "nearest_solid_at_xzy": [
+       -1.4693,
+       1.95,
+       2.6
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf14",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.96935,
+       2.99,
+       1.95
+      ],
+      "to": [
+       -1.96935,
+       2.99,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.93,
+      "nearest_solid_at_xzy": [
+       -1.7193,
+       1.95,
+       2.795
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "samples": 3,
+      "from": [
+       -2.09435,
+       3.185,
+       1.95
+      ],
+      "to": [
+       -2.71935,
+       3.185,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.735,
+      "nearest_solid_at_xzy": [
+       -1.9693,
+       1.95,
+       2.99
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "samples": 4,
+      "from": [
+       -2.71935,
+       3.185,
+       1.95
+      ],
+      "to": [
+       -2.71935,
+       3.38,
+       1.3
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.54,
+      "nearest_solid_at_xzy": [
+       -2.7193,
+       1.95,
+       3.185
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.195
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       -2.71935,
+       3.38,
+       1.3
+      ],
+      "to": [
+       -2.71935,
+       3.38,
+       0.0
+      ],
+      "nearest_solid_m": 0.654417,
+      "nearest_ceiling_m": 2.54,
+      "nearest_solid_at_xzy": [
+       -2.7193,
+       1.3,
+       3.38
+      ],
+      "nearest_sample_m": 0.654417,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.0
+     }
+    ],
+    "samples": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 0,
+      "x": 1.4456,
+      "y": 0.26,
+      "z": -1.9481,
+      "triangle": 184,
+      "min_barycentric": 0.057106,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 120,
+      "route_index": 0,
+      "nearest_box_m": 3.442332,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 184,
+        "facing": "up",
+        "y": 0.26,
+        "min_barycentric": 0.057106
+       },
+       {
+        "triangle": 317,
+        "facing": "down",
+        "y": 0.26,
+        "min_barycentric": 0.057106
+       }
+      ]
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 1,
+      "x": 1.49554,
+      "y": 0.26,
+      "z": -1.37342,
+      "triangle": 184,
+      "min_barycentric": 0.077034,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 121,
+      "route_index": 1,
+      "nearest_box_m": 2.868829,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 184,
+        "facing": "up",
+        "y": 0.26,
+        "min_barycentric": 0.077034
+       },
+       {
+        "triangle": 317,
+        "facing": "down",
+        "y": 0.26,
+        "min_barycentric": 0.077034
+       }
+      ]
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 2,
+      "x": 1.54548,
+      "y": 0.26,
+      "z": -0.79873,
+      "triangle": 185,
+      "min_barycentric": 0.03471,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 132,
+      "route_index": 2,
+      "nearest_box_m": 2.29699
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 3,
+      "x": 1.59542,
+      "y": 0.26,
+      "z": -0.22405,
+      "triangle": 185,
+      "min_barycentric": 0.146452,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 132,
+      "route_index": 3,
+      "nearest_box_m": 1.728499
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 4,
+      "x": 1.64536,
+      "y": 0.26,
+      "z": 0.35063,
+      "triangle": 185,
+      "min_barycentric": 0.210767,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 133,
+      "route_index": 4,
+      "nearest_box_m": 1.168228
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 5,
+      "x": 1.6953,
+      "y": 0.26,
+      "z": 0.92532,
+      "triangle": 185,
+      "min_barycentric": 0.201988,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 133,
+      "route_index": 5,
+      "nearest_box_m": 0.638196
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 6,
+      "x": 1.74524,
+      "y": 0.26,
+      "z": 1.5,
+      "triangle": 185,
+      "min_barycentric": 0.19321,
+      "face_y_above": 0.45500001311302185,
+      "clearance": 0.195,
+      "triangle_above": 860,
+      "route_index": 6,
+      "nearest_box_m": 0.33959
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 0,
+      "x": 1.74524,
+      "y": 0.455,
+      "z": 1.5,
+      "triangle": 860,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 133,
+      "route_index": 7,
+      "nearest_box_m": 0.33959,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 860,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 862,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 1,
+      "x": 1.77131,
+      "y": 0.455,
+      "z": 1.8,
+      "triangle": 861,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 133,
+      "route_index": 8,
+      "nearest_box_m": 0.442953
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 2,
+      "x": 1.77305,
+      "y": 0.26,
+      "z": 1.82,
+      "triangle": 185,
+      "min_barycentric": 0.188321,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 9,
+      "nearest_box_m": 0.455942
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 3,
+      "x": 1.78,
+      "y": 0.26,
+      "z": 1.9,
+      "triangle": 185,
+      "min_barycentric": 0.187099,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 10,
+      "nearest_box_m": 0.512482
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "i": 0,
+      "x": 1.4456,
+      "y": 0.26,
+      "z": 1.95,
+      "triangle": 185,
+      "min_barycentric": 0.244485,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 11,
+      "nearest_box_m": 0.40199
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "i": 1,
+      "x": 1.40565,
+      "y": 0.455,
+      "z": 1.95,
+      "triangle": 1057,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 128,
+      "route_index": 12,
+      "nearest_box_m": 0.4,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 1057,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 1499,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "lf1",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 1.28065,
+      "y": 0.455,
+      "z": 1.95,
+      "triangle": 1058,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 128,
+      "route_index": 13,
+      "nearest_box_m": 0.4,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 1058,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 1500,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "lf2",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 1.03065,
+      "y": 0.65,
+      "z": 1.95,
+      "triangle": 1060,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.27,
+      "triangle_above": 129,
+      "route_index": 14,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf3",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.78065,
+      "y": 0.845,
+      "z": 1.95,
+      "triangle": 1062,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 5.075,
+      "triangle_above": 17,
+      "route_index": 15,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf4",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.53065,
+      "y": 1.04,
+      "z": 1.95,
+      "triangle": 1064,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.88,
+      "triangle_above": 17,
+      "route_index": 16,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf5",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.28065,
+      "y": 1.235,
+      "z": 1.95,
+      "triangle": 1066,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.685,
+      "triangle_above": 17,
+      "route_index": 17,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf6",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.03065,
+      "y": 1.43,
+      "z": 1.95,
+      "triangle": 1068,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.49,
+      "triangle_above": 17,
+      "route_index": 18,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf7",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.21935,
+      "y": 1.625,
+      "z": 1.95,
+      "triangle": 1070,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.295,
+      "triangle_above": 17,
+      "route_index": 19,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf8",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.46935,
+      "y": 1.82,
+      "z": 1.95,
+      "triangle": 1072,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.1,
+      "triangle_above": 17,
+      "route_index": 20,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf9",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.71935,
+      "y": 2.015,
+      "z": 1.95,
+      "triangle": 1074,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.905,
+      "triangle_above": 17,
+      "route_index": 21,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf10",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.96935,
+      "y": 2.21,
+      "z": 1.95,
+      "triangle": 1076,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.71,
+      "triangle_above": 17,
+      "route_index": 22,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf11",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.21935,
+      "y": 2.405,
+      "z": 1.95,
+      "triangle": 1078,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.515,
+      "triangle_above": 17,
+      "route_index": 23,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf12",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.46935,
+      "y": 2.6,
+      "z": 1.95,
+      "triangle": 1080,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.32,
+      "triangle_above": 17,
+      "route_index": 24,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf13",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.71935,
+      "y": 2.795,
+      "z": 1.95,
+      "triangle": 1082,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.125,
+      "triangle_above": 17,
+      "route_index": 25,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf14",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.96935,
+      "y": 2.99,
+      "z": 1.95,
+      "triangle": 1083,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.93,
+      "triangle_above": 17,
+      "route_index": 26,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 0,
+      "x": -2.09435,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": null,
+      "min_barycentric": null,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 27,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 1,
+      "x": -2.46935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1085,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 28,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1086,
+      "min_barycentric": 0.166667,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 29,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1086,
+      "min_barycentric": 0.166667,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 30,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 1,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.6,
+      "triangle": 1085,
+      "min_barycentric": 0.050439,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 31,
+      "nearest_box_m": 0.626997
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.47,
+      "triangle": 303,
+      "min_barycentric": 0.008909,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 32,
+      "nearest_box_m": 0.625461
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 3,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.3,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 33,
+      "nearest_box_m": 0.654417
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 0,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.3,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 34,
+      "nearest_box_m": 0.654417
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 1,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.2,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 35,
+      "nearest_box_m": 0.690696
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 0.6,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 36,
+      "nearest_box_m": 1.090807
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 3,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 0.0,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 37,
+      "nearest_box_m": 1.619463
+     }
+    ],
+    "note": "route drawn on v43 from the door north to the foot of the flight, up all fourteen treads, across the landing, off its SOUTH edge at x -2.71935 and onto the 3.38000 floor at z 1.30000, outside the opening (z 1.494..2.406). The door leg is one straight line from the door to the declared aim (1.78, 1.90), and it is split into two legs. Leg door is typed flat, samples 0..6 inclusive, all seven at foot 0.260000; its seven x,z positions as numbers are: (1.44560, -1.94810) sample 0 at the door, (1.49554, -1.37342) sample 1, (1.54548, -0.79873) sample 2, (1.59542, -0.22405) sample 3, (1.64536, 0.35063) sample 4, (1.69530, 0.92532) sample 5, (1.74524, 1.50000) sample 6 at the plinth south edge. Sample 0 is the spawn and the door: there is no other spawn waypoint on this route, and the flat leg starts at the proven entry rather than at a point inside the room. Leg plinth is typed step, route samples 7..10 (its own indices 0..3): (1.74524, 1.50000) foot 0.455000, (1.77131, 1.80000) foot 0.455000, (1.77305, 1.82000) foot 0.260000, (1.78000, 1.90000) foot 0.260000 at the aim. THE PLINTH IS A REAL STEP AND THE ROUTE STEPS OVER IT: the block is closed on top at 0.455000, so the route climbs 0.195000 at its south face z 1.500000000, between route sample 6 and route sample 7, and drops 0.195000 at its north face z 1.799999952, between route samples 8 and 9. The north face is stored at z 1.799999952, the float32 value of 1.800000, so route sample 8 is declared on that stored edge and not beyond it: the float32 delta is 0.000000048, that is 4.8e-8. The door side of the block is its south face at z 1.500000000 and the stair side is its north face at z 1.799999952. The v55 and v56 prose called these two faces the other way round; that naming is superseded here and the naming in this file stands. The aim is route sample 10 at z 1.900000; it lies 0.100000 beyond the north face and stays on the 0.260000 floor. The aim was not moved. The gf leg starts as in v49 and ends at the foot of the first riser, where the mesh reads 0.455 (v53). NEITHER STEP-OFF IS BLOCKED: both lines read 2.540000 clear against the roof at 5.920000 once the 0.05600-deep rail bands on the stairwell boundary are excluded, because a rail 0.944000 above a floor is a barrier and not a ceiling. The leg leaves by the south edge for continuity with the upper-floor run, which continues south, and not because the north edge is closed - it is open, at the same 2.540000.",
+    "flat_leg_points": {
+     "leg": "door",
+     "leg_type": "flat",
+     "samples": 7,
+     "note": "the flat leg is samples 0..6 inclusive, seven points, printed as numbers and not as a range",
+     "points": [
+      {
+       "sample": 0,
+       "x": 1.4456,
+       "z": -1.9481,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 1,
+       "x": 1.49554,
+       "z": -1.37342,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 2,
+       "x": 1.54548,
+       "z": -0.79873,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 3,
+       "x": 1.59542,
+       "z": -0.22405,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 4,
+       "x": 1.64536,
+       "z": 0.35063,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 5,
+       "x": 1.6953,
+       "z": 0.92532,
+       "foot_y": 0.26
+      },
+      {
+       "sample": 6,
+       "x": 1.74524,
+       "z": 1.5,
+       "foot_y": 0.26
+      }
+     ]
+    }
+   },
+   "step_declarations": {
+    "leg_type_vocabulary": {
+     "flat": "the foot height does not change across the leg: every sample on it is at the same foot height. A flat leg may still have the capsule meet a mesh solid of at most 0.22 rise, which is declared in step_contacts and climbed on the next leg",
+     "riser": "the foot height rises by one step (at most 0.22) inside the leg or on entry to it",
+     "stair": "a single tread sample at the tread centre; the climb onto it is the rise_on_entry_m of that leg",
+     "step": "a leg typed step carries the climb onto a mesh step as its rise_on_entry_m, and any drop off that step inside the leg in descents; the solid it meets is declared in step_contacts"
+    },
+    "leg_types": {
+     "door": "flat",
+     "plinth": "step",
+     "gf": "riser",
+     "lf1": "stair",
+     "lf2": "stair",
+     "lf3": "stair",
+     "lf4": "stair",
+     "lf5": "stair",
+     "lf6": "stair",
+     "lf7": "stair",
+     "lf8": "stair",
+     "lf9": "stair",
+     "lf10": "stair",
+     "lf11": "stair",
+     "lf12": "stair",
+     "lf13": "stair",
+     "lf14": "stair",
+     "land": "riser",
+     "uf1": "stair",
+     "uf2": "flat"
+    },
+    "risers": [
+     {
+      "leg": "plinth",
+      "where": "entry",
+      "from_y": 0.26,
+      "to_y": 0.455,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "gf",
+      "where": "within",
+      "from_y": 0.26,
+      "to_y": 0.455,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf2",
+      "where": "entry",
+      "from_y": 0.455,
+      "to_y": 0.65,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf3",
+      "where": "entry",
+      "from_y": 0.65,
+      "to_y": 0.845,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf4",
+      "where": "entry",
+      "from_y": 0.845,
+      "to_y": 1.04,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf5",
+      "where": "entry",
+      "from_y": 1.04,
+      "to_y": 1.235,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf6",
+      "where": "entry",
+      "from_y": 1.235,
+      "to_y": 1.43,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf7",
+      "where": "entry",
+      "from_y": 1.43,
+      "to_y": 1.625,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf8",
+      "where": "entry",
+      "from_y": 1.625,
+      "to_y": 1.82,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf9",
+      "where": "entry",
+      "from_y": 1.82,
+      "to_y": 2.015,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf10",
+      "where": "entry",
+      "from_y": 2.015,
+      "to_y": 2.21,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf11",
+      "where": "entry",
+      "from_y": 2.21,
+      "to_y": 2.405,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf12",
+      "where": "entry",
+      "from_y": 2.405,
+      "to_y": 2.6,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf13",
+      "where": "entry",
+      "from_y": 2.6,
+      "to_y": 2.795,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "lf14",
+      "where": "entry",
+      "from_y": 2.795,
+      "to_y": 2.99,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "land",
+      "where": "entry",
+      "from_y": 2.99,
+      "to_y": 3.185,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     },
+     {
+      "leg": "uf1",
+      "where": "within",
+      "from_y": 3.185,
+      "to_y": 3.38,
+      "rise_m": 0.195,
+      "under_limit_0_22": true
+     }
+    ],
+    "risers_count": 17,
+    "risers_note": "measured on the samples: 17 climbs, each of them 0.195000 (limit 0.22000): the plinth leg rise on entry (0.260000 to 0.455000, 1), gf within the leg (0.260000 to 0.455000, 1), lf2 to lf14 (13), land on entry (2.990000 to 3.185000, 1), uf1 within the leg (3.185000 to 3.380000, 1). 1 + 1 + 13 + 1 + 1 = 17. lf1 climbs 0 on entry because gf already ends on the first tread. There is also one descent of 0.195000, inside the plinth leg at its north face z 1.799999952, declared in descents; a drop is not a riser and is not in this count.",
+    "descents": [
+     {
+      "leg": "plinth",
+      "where": "within the leg, at the plinth north face",
+      "from_y": 0.455,
+      "to_y": 0.26,
+      "drop_m": 0.195,
+      "under_limit_0_22": true,
+      "at_z": 1.7999999523162842,
+      "note": "the leg comes off the plinth between route sample 8 (z 1.800000, foot 0.455000) and route sample 9 (z 1.820000, foot 0.260000). Sample 9 sits 0.020000 beyond the north face z 1.799999952, so it is declared on the floor; a walker that counts the face as inside the block would step down there instead."
+     }
+    ],
+    "descents_note": "one descent, 0.195000, inside the plinth leg at its north face z 1.799999952; there is no other drop of more than 0.01 on this route",
+    "face_rule": "v55 onward: where a down-facing copy is coincident with an up face at the same y, a face probe records the up face; among faces of the same facing the largest min-barycentric wins and an exact tie goes to the lower id. One exclusion: a face of the plinth top is never named by a tread, edge or headroom row, because those rows describe the stair and the plinth is declared here in step_contacts; the rows affected are listed in named_face_exclusions.",
+    "named_face_exclusions": [
+     {
+      "family": "tread_probes",
+      "row": "et_house_1_int_v52_t1",
+      "x": 1.34065,
+      "z": 1.7,
+      "y": 0.455,
+      "plinth_face_that_covers_the_point": 861,
+      "plinth_min_barycentric": 0.232611,
+      "recorded_face": 1057,
+      "recorded_min_barycentric": 0.225877
+     },
+     {
+      "family": "edge_probes",
+      "row": "tread 1 south edge",
+      "x": 1.28065,
+      "z": 1.5505,
+      "y": 0.455,
+      "plinth_face_that_covers_the_point": 860,
+      "plinth_min_barycentric": 0.168333,
+      "recorded_face": 1057,
+      "recorded_min_barycentric": 0.061952
+     }
+    ],
+    "coincident_ties": [
+     {
+      "recorded_id": 184,
+      "recorded_facing": "up",
+      "y": 0.26,
+      "twin_id": 317,
+      "twin_facing": "down",
+      "same_y": true,
+      "referenced_by": [
+       "route sample door/0",
+       "route sample door/1"
+      ],
+      "named_directly_by": [
+       "route sample door/0",
+       "route sample door/1"
+      ],
+      "named_only_through_its_down_copy": [],
+      "note": "the pair shares the same three plan points and the same y, so the height is the same whichever of the two is hit: the record names the up face 184, and the down face 317 sits at the same height"
+     },
+     {
+      "recorded_id": 860,
+      "recorded_facing": "up",
+      "y": 0.455,
+      "twin_id": 862,
+      "twin_facing": "down",
+      "same_y": true,
+      "referenced_by": [
+       "route sample door/6 above",
+       "route sample plinth/0",
+       "step_contacts[0].what"
+      ],
+      "named_directly_by": [
+       "route sample door/6 above",
+       "route sample plinth/0",
+       "step_contacts[0].what"
+      ],
+      "named_only_through_its_down_copy": [],
+      "note": "the pair shares the same three plan points and the same y, so the height is the same whichever of the two is hit: the record names the up face 860, and the down face 862 sits at the same height"
+     },
+     {
+      "recorded_id": 861,
+      "recorded_facing": "up",
+      "y": 0.455,
+      "twin_id": 863,
+      "twin_facing": "down",
+      "same_y": true,
+      "referenced_by": [
+       "route sample plinth/1",
+       "step_contacts[0].what"
+      ],
+      "named_directly_by": [
+       "route sample plinth/1",
+       "step_contacts[0].what"
+      ],
+      "named_only_through_its_down_copy": [],
+      "note": "the pair shares the same three plan points and the same y, so the height is the same whichever of the two is hit: the record names the up face 861, and the down face 863 sits at the same height"
+     },
+     {
+      "recorded_id": 1057,
+      "recorded_facing": "up",
+      "y": 0.455,
+      "twin_id": 1499,
+      "twin_facing": "down",
+      "same_y": true,
+      "referenced_by": [
+       "edge_probes[tread 1 south edge]",
+       "route sample gf/1",
+       "tread_probes[et_house_1_int_v52_t1]"
+      ],
+      "named_directly_by": [
+       "edge_probes[tread 1 south edge]",
+       "route sample gf/1",
+       "tread_probes[et_house_1_int_v52_t1]"
+      ],
+      "named_only_through_its_down_copy": [],
+      "note": "the pair shares the same three plan points and the same y, so the height is the same whichever of the two is hit: the record names the up face 1057, and the down face 1499 sits at the same height"
+     },
+     {
+      "recorded_id": 1058,
+      "recorded_facing": "up",
+      "y": 0.455,
+      "twin_id": 1500,
+      "twin_facing": "down",
+      "same_y": true,
+      "referenced_by": [
+       "edge_probes[tread 1 north edge]",
+       "route sample lf1/0"
+      ],
+      "named_directly_by": [
+       "edge_probes[tread 1 north edge]",
+       "route sample lf1/0"
+      ],
+      "named_only_through_its_down_copy": [],
+      "note": "the pair shares the same three plan points and the same y, so the height is the same whichever of the two is hit: the record names the up face 1058, and the down face 1500 sits at the same height"
+     }
+    ],
+    "gf_aim": {
+     "at": [
+      1.40565,
+      1.95
+     ],
+     "declared_y": 0.455,
+     "triangle": 1057,
+     "min_barycentric_on_that_triangle": 0.0,
+     "other_surface_at_the_point": {
+      "y": 0.26,
+      "triangle": 185,
+      "min_barycentric": 0.244485
+     },
+     "note": "the aim lies on the foot of the first riser (riser faces 1057 and 1058, x 1.40565, y 0.26 to 0.455): the 0.455 tread top reaches the aim only along its edge, so its barycentric is 0.0; the 0.26 floor, triangle 185, is the face under the aim. SAMPLE 10 IS AN EDGE SAMPLE: its barycentric on the tread top is 0.0 because the aim sits exactly on that triangle edge; it is declared at the tread height on the tread face, not nudged off the edge."
+    },
+    "step_surfaces_boxes": [
+     {
+      "box": "et_house_1_int_rail_south_-2.84435",
+      "top_y": 3.38,
+      "foot_y": 3.185,
+      "rise_m": 0.195,
+      "leg": "land",
+      "sample": 0
+     },
+     {
+      "box": "et_house_1_int_rail_south_-2.84435",
+      "top_y": 3.38,
+      "foot_y": 3.185,
+      "rise_m": 0.195,
+      "leg": "land",
+      "sample": 1
+     },
+     {
+      "box": "et_house_1_int_rail_south_-2.84435",
+      "top_y": 3.38,
+      "foot_y": 3.185,
+      "rise_m": 0.195,
+      "leg": "land",
+      "sample": 2
+     },
+     {
+      "box": "et_house_1_int_rail_south_-2.84435",
+      "top_y": 3.38,
+      "foot_y": 3.185,
+      "rise_m": 0.195,
+      "leg": "uf1",
+      "sample": 0
+     },
+     {
+      "box": "et_house_1_int_rail_south_-2.84435",
+      "top_y": 3.38,
+      "foot_y": 3.185,
+      "rise_m": 0.195,
+      "leg": "uf1",
+      "sample": 1
+     }
+    ],
+    "step_surfaces_boxes_note": "boxes of this file that satisfy the rule (top above foot+0.05 and at most 0.22 above the foot), listed per sample from this route; any box not listed is not stepped on by any sample. The plinth is a mesh solid and not a box of this file, so it is declared in step_contacts.",
+    "step_contacts": [
+     {
+      "leg": "plinth",
+      "kind": "mesh solid, not a box of this file",
+      "what": "the plinth block, closed on top: up faces 860 and 861 and their reversed copies 862 and 863 at y 0.455000 over x 0.949999988..1.850000024, z 1.500000000..1.799999952, with side faces 426, 427 on z 1.500000000, 428, 429 on z 1.799999952, 430, 431 on x 0.949999988, 432, 433 on x 1.850000024, all prim 2",
+      "top_y": 0.455,
+      "floor_y": 0.26,
+      "rise_m": 0.195,
+      "drop_m": 0.195,
+      "under_limit_0_22": true,
+      "climb_at_z": 1.5,
+      "drop_at_z": 1.7999999523162842,
+      "first_capsule_contact_on_the_door_line_xz": [
+       1.722,
+       1.2324
+      ],
+      "capsule_radius": 0.2679,
+      "plinth_samples_inside_its_plan_footprint": [],
+      "flat_samples_on_its_south_edge": [
+       {
+        "route_sample": 6,
+        "x": 1.74524,
+        "z": 1.5,
+        "declared_foot_y": 0.26,
+        "surface": 185
+       }
+      ],
+      "akari_snap_point_xyz": [
+       1.7251,
+       0.4441,
+       1.265
+      ],
+      "plan_distance_from_that_point_to_triangles_426_427": 0.235,
+      "mesh_floor_under_the_samples": 0.26,
+      "note": "THE BLOCK IS CLOSED ON TOP IN THIS MESH, MEASURED ON THESE BYTES: the top is two up faces, 860 and 861, at 0.455000 over x 0.949999988..1.850000024, z 1.500000000..1.799999952, 0.270000 square metres over the pair, and a reversed copy of each, 862 and 863, facing down at the same height, so both windings exist and the block passes a one-triangle test from either side. The four side faces are 426 and 427 on z 1.500000000, 428 and 429 on z 1.799999952, 430 and 431 on x 0.949999988, 432 and 433 on x 1.850000024. THE BLOCK IS A REAL STEP THE ROUTE STEPS OVER, not a retype to make a proof pass: the top stands 0.195000 above the 0.260000 floor and it is closed, so a walker coming up the door line meets its south face and climbs onto it. The climb is carried as the plinth leg rise_on_entry_m between route sample 6 and route sample 7, and the drop as the descent inside the plinth leg at the north face. The capsule first meets the block at (1.7220, 1.2324), on the flat leg, which is a plan contact and not a change of foot height; that is why the flat leg stays flat. The top is also coincident with the first tread over x 1.155650..1.405650, z 1.500000..1.799999952, 0.075000 square metres, where the tread already carried a sheet at the same height, which is why some rows name one of four faces at 0.455000 (see coincident_ties). 2 probe rows sit inside the plinth plan footprint at 0.455000 and would otherwise have named the top instead of the stair; they name the stair face instead and carry the plinth faces in coincident_faces_at_this_y: tread_probes et_house_1_int_v52_t1 -> face 1057; edge_probes tread 1 south edge -> face 1057. The step is declared as of 2026-12-09; the walk over it is not settled by this file."
+     }
+    ]
+   }
+  },
+  "walk_harness": {
+   "route": {
+    "legs": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "samples": 7,
+      "from": [
+       1.4456,
+       0.26,
+       -1.9481
+      ],
+      "to": [
+       1.74524,
+       0.26,
+       1.5
+      ],
+      "nearest_solid_m": 0.337796,
+      "nearest_ceiling_m": 0.195,
+      "nearest_solid_at_xzy": [
+       1.7422,
+       1.465,
+       0.26
+      ],
+      "nearest_sample_m": 0.33959,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "samples": 4,
+      "from": [
+       1.74524,
+       0.455,
+       1.5
+      ],
+      "to": [
+       1.78,
+       0.26,
+       1.9
+      ],
+      "nearest_solid_m": 0.33959,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.7452,
+       1.5,
+       0.26
+      ],
+      "nearest_sample_m": 0.33959,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": -0.195
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "samples": 2,
+      "from": [
+       1.4456,
+       0.26,
+       1.95
+      ],
+      "to": [
+       1.40565,
+       0.455,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.4057,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.195
+     },
+     {
+      "leg": "lf1",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       1.28065,
+       0.455,
+       1.95
+      ],
+      "to": [
+       1.28065,
+       0.455,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.465,
+      "nearest_solid_at_xzy": [
+       1.4057,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf2",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       1.03065,
+       0.65,
+       1.95
+      ],
+      "to": [
+       1.03065,
+       0.65,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.27,
+      "nearest_solid_at_xzy": [
+       1.2807,
+       1.95,
+       0.455
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf3",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.78065,
+       0.845,
+       1.95
+      ],
+      "to": [
+       0.78065,
+       0.845,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 5.075,
+      "nearest_solid_at_xzy": [
+       1.0307,
+       1.95,
+       0.65
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf4",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.53065,
+       1.04,
+       1.95
+      ],
+      "to": [
+       0.53065,
+       1.04,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.88,
+      "nearest_solid_at_xzy": [
+       0.7806,
+       1.95,
+       0.845
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf5",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.28065,
+       1.235,
+       1.95
+      ],
+      "to": [
+       0.28065,
+       1.235,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.685,
+      "nearest_solid_at_xzy": [
+       0.5306,
+       1.95,
+       1.04
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf6",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       0.03065,
+       1.43,
+       1.95
+      ],
+      "to": [
+       0.03065,
+       1.43,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.49,
+      "nearest_solid_at_xzy": [
+       0.2807,
+       1.95,
+       1.235
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf7",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.21935,
+       1.625,
+       1.95
+      ],
+      "to": [
+       -0.21935,
+       1.625,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.295,
+      "nearest_solid_at_xzy": [
+       0.0307,
+       1.95,
+       1.43
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf8",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.46935,
+       1.82,
+       1.95
+      ],
+      "to": [
+       -0.46935,
+       1.82,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 4.1,
+      "nearest_solid_at_xzy": [
+       -0.2193,
+       1.95,
+       1.625
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf9",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.71935,
+       2.015,
+       1.95
+      ],
+      "to": [
+       -0.71935,
+       2.015,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.905,
+      "nearest_solid_at_xzy": [
+       -0.4693,
+       1.95,
+       1.82
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf10",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -0.96935,
+       2.21,
+       1.95
+      ],
+      "to": [
+       -0.96935,
+       2.21,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.71,
+      "nearest_solid_at_xzy": [
+       -0.7194,
+       1.95,
+       2.015
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf11",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.21935,
+       2.405,
+       1.95
+      ],
+      "to": [
+       -1.21935,
+       2.405,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.515,
+      "nearest_solid_at_xzy": [
+       -0.9694,
+       1.95,
+       2.21
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf12",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.46935,
+       2.6,
+       1.95
+      ],
+      "to": [
+       -1.46935,
+       2.6,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.32,
+      "nearest_solid_at_xzy": [
+       -1.2193,
+       1.95,
+       2.405
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf13",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.71935,
+       2.795,
+       1.95
+      ],
+      "to": [
+       -1.71935,
+       2.795,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 3.125,
+      "nearest_solid_at_xzy": [
+       -1.4693,
+       1.95,
+       2.6
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "lf14",
+      "leg_type": "stair",
+      "samples": 1,
+      "from": [
+       -1.96935,
+       2.99,
+       1.95
+      ],
+      "to": [
+       -1.96935,
+       2.99,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.93,
+      "nearest_solid_at_xzy": [
+       -1.7193,
+       1.95,
+       2.795
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "samples": 3,
+      "from": [
+       -2.09435,
+       3.185,
+       1.95
+      ],
+      "to": [
+       -2.71935,
+       3.185,
+       1.95
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.735,
+      "nearest_solid_at_xzy": [
+       -1.9693,
+       1.95,
+       2.99
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.195,
+      "rise_within_leg_m": 0.0
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "samples": 4,
+      "from": [
+       -2.71935,
+       3.185,
+       1.95
+      ],
+      "to": [
+       -2.71935,
+       3.38,
+       1.3
+      ],
+      "nearest_solid_m": 0.4,
+      "nearest_ceiling_m": 2.54,
+      "nearest_solid_at_xzy": [
+       -2.7193,
+       1.95,
+       3.185
+      ],
+      "nearest_sample_m": 0.4,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.195
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       -2.71935,
+       3.38,
+       1.3
+      ],
+      "to": [
+       -2.71935,
+       3.38,
+       0.0
+      ],
+      "nearest_solid_m": 0.654417,
+      "nearest_ceiling_m": 2.54,
+      "nearest_solid_at_xzy": [
+       -2.7193,
+       1.3,
+       3.38
+      ],
+      "nearest_sample_m": 0.654417,
+      "nearest_solid_note": "v52 (rule added): a box whose top is at most 0.22 above the walker foot is the surface being stepped onto, not a body-overlapping solid. v51: nearest_solid_m is the true minimum horizontal distance to this file own boxes whose height range overlaps the walker body (foot+0.05 to foot+1.5179), taken over the straight line from the previous sample to each sample of the leg at 0.005 m spacing, so no box band can be skipped; nearest_sample_m is the minimum over the samples alone (the v50 figure); nearest_ceiling_m is the old vertical figure",
+      "rise_on_entry_m": 0.0,
+      "rise_within_leg_m": 0.0
+     }
+    ],
+    "samples": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 0,
+      "x": 1.4456,
+      "y": 0.26,
+      "z": -1.9481,
+      "triangle": 184,
+      "min_barycentric": 0.057106,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 120,
+      "route_index": 0,
+      "nearest_box_m": 3.442332,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 184,
+        "facing": "up",
+        "y": 0.26,
+        "min_barycentric": 0.057106
+       },
+       {
+        "triangle": 317,
+        "facing": "down",
+        "y": 0.26,
+        "min_barycentric": 0.057106
+       }
+      ]
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 1,
+      "x": 1.49554,
+      "y": 0.26,
+      "z": -1.37342,
+      "triangle": 184,
+      "min_barycentric": 0.077034,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 121,
+      "route_index": 1,
+      "nearest_box_m": 2.868829,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 184,
+        "facing": "up",
+        "y": 0.26,
+        "min_barycentric": 0.077034
+       },
+       {
+        "triangle": 317,
+        "facing": "down",
+        "y": 0.26,
+        "min_barycentric": 0.077034
+       }
+      ]
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 2,
+      "x": 1.54548,
+      "y": 0.26,
+      "z": -0.79873,
+      "triangle": 185,
+      "min_barycentric": 0.03471,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 132,
+      "route_index": 2,
+      "nearest_box_m": 2.29699
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 3,
+      "x": 1.59542,
+      "y": 0.26,
+      "z": -0.22405,
+      "triangle": 185,
+      "min_barycentric": 0.146452,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 132,
+      "route_index": 3,
+      "nearest_box_m": 1.728499
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 4,
+      "x": 1.64536,
+      "y": 0.26,
+      "z": 0.35063,
+      "triangle": 185,
+      "min_barycentric": 0.210767,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 133,
+      "route_index": 4,
+      "nearest_box_m": 1.168228
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 5,
+      "x": 1.6953,
+      "y": 0.26,
+      "z": 0.92532,
+      "triangle": 185,
+      "min_barycentric": 0.201988,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 133,
+      "route_index": 5,
+      "nearest_box_m": 0.638196
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 6,
+      "x": 1.74524,
+      "y": 0.26,
+      "z": 1.5,
+      "triangle": 185,
+      "min_barycentric": 0.19321,
+      "face_y_above": 0.45500001311302185,
+      "clearance": 0.195,
+      "triangle_above": 860,
+      "route_index": 6,
+      "nearest_box_m": 0.33959
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 0,
+      "x": 1.74524,
+      "y": 0.455,
+      "z": 1.5,
+      "triangle": 860,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 133,
+      "route_index": 7,
+      "nearest_box_m": 0.33959,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 860,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 862,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 1,
+      "x": 1.77131,
+      "y": 0.455,
+      "z": 1.8,
+      "triangle": 861,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 133,
+      "route_index": 8,
+      "nearest_box_m": 0.442953
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 2,
+      "x": 1.77305,
+      "y": 0.26,
+      "z": 1.82,
+      "triangle": 185,
+      "min_barycentric": 0.188321,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 9,
+      "nearest_box_m": 0.455942
+     },
+     {
+      "leg": "plinth",
+      "leg_type": "step",
+      "i": 3,
+      "x": 1.78,
+      "y": 0.26,
+      "z": 1.9,
+      "triangle": 185,
+      "min_barycentric": 0.187099,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 10,
+      "nearest_box_m": 0.512482
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "i": 0,
+      "x": 1.4456,
+      "y": 0.26,
+      "z": 1.95,
+      "triangle": 185,
+      "min_barycentric": 0.244485,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.66,
+      "triangle_above": 128,
+      "route_index": 11,
+      "nearest_box_m": 0.40199
+     },
+     {
+      "leg": "gf",
+      "leg_type": "riser",
+      "i": 1,
+      "x": 1.40565,
+      "y": 0.455,
+      "z": 1.95,
+      "triangle": 1057,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 128,
+      "route_index": 12,
+      "nearest_box_m": 0.4,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 1057,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 1499,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "lf1",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 1.28065,
+      "y": 0.455,
+      "z": 1.95,
+      "triangle": 1058,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.465,
+      "triangle_above": 128,
+      "route_index": 13,
+      "nearest_box_m": 0.4,
+      "coincident_faces_at_this_y": [
+       {
+        "triangle": 1058,
+        "facing": "up",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       },
+       {
+        "triangle": 1500,
+        "facing": "down",
+        "y": 0.455,
+        "min_barycentric": 0.0
+       }
+      ]
+     },
+     {
+      "leg": "lf2",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 1.03065,
+      "y": 0.65,
+      "z": 1.95,
+      "triangle": 1060,
+      "min_barycentric": 0.0,
+      "face_y_above": 2.9200000762939453,
+      "clearance": 2.27,
+      "triangle_above": 129,
+      "route_index": 14,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf3",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.78065,
+      "y": 0.845,
+      "z": 1.95,
+      "triangle": 1062,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 5.075,
+      "triangle_above": 17,
+      "route_index": 15,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf4",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.53065,
+      "y": 1.04,
+      "z": 1.95,
+      "triangle": 1064,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.88,
+      "triangle_above": 17,
+      "route_index": 16,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf5",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.28065,
+      "y": 1.235,
+      "z": 1.95,
+      "triangle": 1066,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.685,
+      "triangle_above": 17,
+      "route_index": 17,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf6",
+      "leg_type": "stair",
+      "i": 0,
+      "x": 0.03065,
+      "y": 1.43,
+      "z": 1.95,
+      "triangle": 1068,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.49,
+      "triangle_above": 17,
+      "route_index": 18,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf7",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.21935,
+      "y": 1.625,
+      "z": 1.95,
+      "triangle": 1070,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.295,
+      "triangle_above": 17,
+      "route_index": 19,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf8",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.46935,
+      "y": 1.82,
+      "z": 1.95,
+      "triangle": 1072,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 4.1,
+      "triangle_above": 17,
+      "route_index": 20,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf9",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.71935,
+      "y": 2.015,
+      "z": 1.95,
+      "triangle": 1074,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.905,
+      "triangle_above": 17,
+      "route_index": 21,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf10",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -0.96935,
+      "y": 2.21,
+      "z": 1.95,
+      "triangle": 1076,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.71,
+      "triangle_above": 17,
+      "route_index": 22,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf11",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.21935,
+      "y": 2.405,
+      "z": 1.95,
+      "triangle": 1078,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.515,
+      "triangle_above": 17,
+      "route_index": 23,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf12",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.46935,
+      "y": 2.6,
+      "z": 1.95,
+      "triangle": 1080,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.32,
+      "triangle_above": 17,
+      "route_index": 24,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf13",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.71935,
+      "y": 2.795,
+      "z": 1.95,
+      "triangle": 1082,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 3.125,
+      "triangle_above": 17,
+      "route_index": 25,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "lf14",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -1.96935,
+      "y": 2.99,
+      "z": 1.95,
+      "triangle": 1083,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.93,
+      "triangle_above": 17,
+      "route_index": 26,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 0,
+      "x": -2.09435,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": null,
+      "min_barycentric": null,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 27,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 1,
+      "x": -2.46935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1085,
+      "min_barycentric": 0.0,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 28,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "land",
+      "leg_type": "riser",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1086,
+      "min_barycentric": 0.166667,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 29,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 0,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.95,
+      "triangle": 1086,
+      "min_barycentric": 0.166667,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 30,
+      "nearest_box_m": 0.4
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 1,
+      "x": -2.71935,
+      "y": 3.185,
+      "z": 1.6,
+      "triangle": 1085,
+      "min_barycentric": 0.050439,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.735,
+      "triangle_above": 17,
+      "route_index": 31,
+      "nearest_box_m": 0.626997
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.47,
+      "triangle": 303,
+      "min_barycentric": 0.008909,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 32,
+      "nearest_box_m": 0.625461
+     },
+     {
+      "leg": "uf1",
+      "leg_type": "stair",
+      "i": 3,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.3,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 33,
+      "nearest_box_m": 0.654417
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 0,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.3,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 34,
+      "nearest_box_m": 0.654417
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 1,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 1.2,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 35,
+      "nearest_box_m": 0.690696
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 2,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 0.6,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 36,
+      "nearest_box_m": 1.090807
+     },
+     {
+      "leg": "uf2",
+      "leg_type": "flat",
+      "i": 3,
+      "x": -2.71935,
+      "y": 3.38,
+      "z": 0.0,
+      "triangle": 303,
+      "min_barycentric": 0.033243,
+      "face_y_above": 5.919999599456787,
+      "clearance": 2.54,
+      "triangle_above": 17,
+      "route_index": 37,
+      "nearest_box_m": 1.619463
+     }
+    ]
+   },
+   "mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+   "mesh_sha256": "9d1d3c6b00270852f4358b533c965b7ff8df4dd9729d07d5e9c8e052b87fd41e",
+   "mesh_bytes": 282244,
+   "triangles": 1515
+  },
+  "triangle_index_base": 0,
+  "walker_height": 1.5179,
+  "model_height": 1.7801,
+  "capsule_radius": 0.2679,
+  "mesh": "et_house_1_int_v50_clean-a0241b65.glb",
+  "mesh_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
+  "mesh_bytes": 173248,
+  "mesh_triangles": 1513,
+  "mesh_vertices": 4523,
+  "geometry_sha256": [
+   "9f61efacac4504edbec40ce3c87dd5a8f02e893414824e3d191de46da3d3b338",
+   6,
+   [
+    [
+     5904,
+     1968
+    ],
+    [
+     5688,
+     1896
+    ],
+    [
+     19644,
+     6564
+    ],
+    [
+     6336,
+     1056
+    ],
+    [
+     288,
+     72
+    ],
+    [
+     16416,
+     5472
+    ]
+   ],
+   173248
+  ],
+  "measured_on": {
+   "file": "et_house_1_int_v50_clean-a0241b65.glb",
+   "mesh_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
+   "bytes": 173248,
+   "geometry_sha256": [
+    "9f61efacac4504edbec40ce3c87dd5a8f02e893414824e3d191de46da3d3b338",
+    6,
+    [
+     [
+      5904,
+      1968
+     ],
+     [
+      5688,
+      1896
+     ],
+     [
+      19644,
+      6564
+     ],
+     [
+      6336,
+      1056
+     ],
+     [
+      288,
+      72
+     ],
+     [
+      16416,
+      5472
+     ]
+    ],
+    173248
+   ]
+  },
+  "collider_version": "v58e",
+  "probe_family_bases": {
+   "tread_probes": 0,
+   "edge_probes": 0,
+   "headroom_probes": 0
+  },
+  "file_reads": [
+   {
+    "path": "/downloads/east_town/mesh_v300/interiors/et_house_1_int_v48-773b7284.glb",
+    "sha256": "773b7284335db95761548116d28eb3ed01467f38e2b49635803f464294a7a535",
+    "bytes": 282244,
+    "what": "the mesh this collider is cut against, opened in this build"
+   }
+  ],
+  "house_5_file_reads": [
+   {
+    "path": "/downloads/east_town/mesh_v300/shells/et_house_5_tall_rust_v3_intstair_fit-f463fbcf.glb",
+    "sha256": "f463fbcfd2e65697b3d35b3bd02598bd290514e42d5764e1db4f60277199630d",
+    "bytes": 94236,
+    "what": "house 5 shell cut, parked; opened in this build and not used here"
+   }
+  ],
+  "headroom_up_only_audit": {
+   "file_reads": [
+    {
+     "path": "east_town/mesh_v300/interiors/et_house_1_int_v48-773b7284.glb",
+     "sha256": "773b7284335db95761548116d28eb3ed01467f38e2b49635803f464294a7a535",
+     "bytes": 282244,
+     "what": "the mesh this collider is cut against, opened in this build"
+    },
+    {
+     "path": "00-farfield-46bd3e12.gd",
+     "sha256": "6b397ae5273de714f8a4bd9d279732000d1a3bdec675372be696e8c0dfc926e0",
+     "bytes": 95112,
+     "what": "the proven-entry table, read at build time for the spawn record at line 595; its sha256 is pinned and the build refuses on a mismatch"
+    }
+   ],
+   "house_5_file_reads": [
+    {
+     "path": "east_town/mesh_v300/shells/et_house_5_tall_rust_v3_intstair_fit-f463fbcf.glb",
+     "sha256": "f463fbcfd2e65697b3d35b3bd02598bd290514e42d5764e1db4f60277199630d",
+     "bytes": 94236,
+     "what": "house 5 shell cut, parked; opened in this build and not used here"
+    }
+   ],
+   "house_2_and_house_4_file_reads": [],
+   "named_not_opened": [],
+   "note": "files opened in this build, re-read and hash-checked by the gate"
+  },
+  "historical_shas": [
+   {
+    "sha256": "4699eba1fc43088c9e908dea22c006e90781e16b4a8a15714036620c803c886d",
+    "what": "mesh v27, the mesh collider v45 was cut against; opened in this build to re-cast its rows and retired here"
+   },
+   {
+    "sha256": "63c629d0815cd3ac19a3b7c3126f81d3a6f4a575df50d4b4f0aa6db25264de18",
+    "what": "collider v46, cut against mesh v42 d11f16e8; superseded"
+   },
+   {
+    "sha256": "cb3972b2a1c3869a428640a3b3dab5c05c0780dce4570fa38f86392bb58150dc",
+    "what": "collider v47, cut against mesh v43 668379ce; superseded by this file"
+   },
+   {
+    "sha256": "668379ce1102ce8159f83c9d971a6dbb87e82583fb15137ecfc8be28f1f0c6c9",
+    "what": "mesh v43, the mesh v47 was cut against; v44 is v43 with 38 triangles reversed"
+   },
+   {
+    "sha256": "cd1ef51b636f6242404597a6100d56a50098f4c7d29ee00112a47144ddbd5ef5",
+    "what": "mesh v44, the mesh v48 was cut against; v45 is v44 with 114 normal rows negated"
+   },
+   {
+    "sha256": "38d6ec52666abef9586e66dddd88b5190c31475b8634d9550ea78ab9cd9c071c",
+    "what": "collider v48, cut against mesh v44 cd1ef51b; superseded"
+   },
+   {
+    "sha256": "9abd231ac5a70b4c4fc4968ed52f23dde5c71c04fb5b4c395103df160bd59f03",
+    "what": "mesh v45, the mesh v54 was cut against; v46 is v45 with the plinth top closed, a reversed copy of each of the forty-two open horizontal faces, and COLOR_0 marked normalized"
+   },
+   {
+    "sha256": "d11f16e887e8c1025b23c99acb1c1cc08a034a4dabe4550e4a6de37df2086479",
+    "what": "mesh v42, the mesh v46 was cut against; superseded by mesh v43 668379ce"
+   },
+   {
+    "sha256": "5f21d50664630cd1aa02feff31a3b2e0add7bfa6afe85bba3f7f5268fdcc38fd",
+    "what": "collider v54, cut against mesh v45 9abd231a; superseded by this file"
+   },
+   {
+    "sha256": "99cf096b7b017cbee17ee46fb8c9c730e58dc36f825898dccab5b459a0a04f30",
+    "what": "collider v53, cut against mesh v45 9abd231a; superseded"
+   },
+   {
+    "sha256": "098a0c443941eb139861f4cdded37dd59f3eb1ed387e16d715ddbd81997145a8",
+    "what": "collider v52, cut against mesh v45 9abd231a; superseded"
+   },
+   {
+    "sha256": "1d8daf00aa0c1eb73fb9f3d29e2c5c476d7391c9fdd2fa7518121ca78acfd9e2",
+    "what": "mesh v46, the mesh v55 was cut against; v48 is v46 with the balusters re-wound and the plinth recoloured, no vertex moved"
+   },
+   {
+    "sha256": "fdfc51d069e3f6d6321236bf7ad1d363dab048c97db2cf4cd91450efd4e34c09",
+    "what": "collider v55, cut against mesh v46 1d8daf00; superseded by this file"
+   },
+   {
+    "sha256": "4096ca198e088b7c05c6704eff4fe09d8a0ffbdceb14e3338845d35779d50c4f",
+    "what": "collider v56, cut against mesh v48 773b7284; superseded by this file"
+   },
+   {
+    "sha256": "773b7284335db95761548116d28eb3ed01467f38e2b49635803f464294a7a535",
+    "what": "mesh v48, the geometry the probe rows were first measured on; v50 moved the geometry, so every row was re-cast against v50 in this cut and every one reproduces, and the rows stay declared here as measured on v48"
+   },
+   {
+    "sha256": "18febb0534ab77dfa6b43312a5f96c61df37642d7afeb6a877643e4c52d83974",
+    "what": "mesh v49, the revision between v48 and v50; opened in this build only to compare its geometry digest against v48 and v50, superseded by v50"
+   }
+  ],
+  "box_centroid_outward": {
+   "note": "every convex box component in every primitive, built from face rectangles and not from shared vertex rows, each triangle tested against its component centroid. v57 declared twenty triangles in this field, named by id. v58a declares zero. Six of the twenty are the coincident boundary group at plane 4.324000, namely 168, 169, 348, 349, 490 and 491. Fourteen have no account in the record: 125, 131, 137, 143, 149, 155, 161, 167, 173, 179, 351, 357, 495 and 501. Mesh v50 reversed exactly those fourteen by 180 degrees with their vertices moved, measured on the mesh bytes by two agreeing parses, face-normal dot minus 1.000 on each. The inward set on v50 is not asserted in this note; it is derived in the next cut. This set is not currently gated: the check that used to sample it samples nothing, because the declared set is empty.",
+   "boxes_tested": 94,
+   "two_sided_triangles": 75,
+   "inward": []
+  },
+  "supersedes": "et_house_1_int_v57-773b7284.json sha256 cc1af317ed422f1bb5c634a528b3584dfce8147440c4ef2ccbf0205af5a00012 (167191 B), cut against mesh v48 773b7284, which is the immediate predecessor of this file. v58 is cut against mesh v50 9d1d3c6b00270852f4358b533c965b7ff8df4dd9729d07d5e9c8e052b87fd41e, two mesh revisions on from v48 (v49 18febb05, v50 9d1d3c6b), and changes these things against v57 and nothing else: the six triangles at prim 3 locals 168, 169, 348, 349, 490, 491 leave the inward declaration and become a coincident_boundary_groups entry carrying the baluster-and-rail-cap reason; the top rail carries a rail_slab block and each of the thirty rail boxes carries bounds, rail_slab and shared_plane_z; the coincident vertex rows carry coincident_rows_exempt; measured_on is re-pointed at v50 and the geometry digest is recomputed on v50's own bytes, because v50 moved the geometry and the inherited digest described v48 and v49; and the record declares identity_not_carried, probe_families_in_schema, probe_families_not_in_schema and gate_checks_declared. No box was resized, no probe row was re-measured, and every probe row re-casts true against v50.",
+  "derived_fields": {
+   "note": "generated from this file own route and tread table",
+   "generated": [
+    {
+     "field": "ground_floor_clear_height",
+     "value": 2.66,
+     "method": "first face above 2.92000 minus the 0.26000 ground floor, probed at the door and at the ground-floor mid point"
+    },
+    {
+     "field": "route_min_clearance",
+     "value": 2.27,
+     "method": "minimum over the 19 headroom probes along the route. The per-sample minimum over all %d route samples is %.6f at %s, which is not a ceiling: it is the plinth top standing 0.195000 above the foot of the flat leg, a step the route then climbs, and that is why this field is taken over the declared headroom probes and not over the samples. Route sample 7 reads 2.465000 measured from the plinth top at 0.455000"
+    },
+    {
+     "field": "plinth_step_rise",
+     "value": 0.195,
+     "method": "the plinth top at 0.455000 minus the ground floor at 0.260000, carried as the plinth leg rise_on_entry_m at z 1.500000000"
+    },
+    {
+     "field": "plinth_step_drop",
+     "value": 0.195,
+     "method": "the same difference at the north face z 1.799999952, where the plinth leg comes off the block"
+    },
+    {
+     "field": "north_step_off_clearance",
+     "value": 2.54,
+     "method": "first face above the 3.38000 upper floor at z 2.42000 with the 0.05600-deep rail bands on the stairwell boundary excluded; the rail underside at 4.32400 is a barrier and is not a ceiling"
+    },
+    {
+     "field": "south_step_off_clearance",
+     "value": 2.54,
+     "method": "the same rule at z 1.48000"
+    }
+   ]
+  },
+  "entry_spawn": {
+   "rule_source": {
+    "file": "/downloads/00-farfield-46bd3e12.gd",
+    "sha256": "6b397ae5273de714f8a4bd9d279732000d1a3bdec675372be696e8c0dfc926e0",
+    "bytes": 95112,
+    "lines": 1509,
+    "function": "_et_spawn",
+    "function_line": 617,
+    "constants": {
+     "ET_SPAWN_DOOR_R": {
+      "value": 1.5,
+      "line": 616
+     },
+     "ET_FRONT_INNER": {
+      "value": -2.267,
+      "line": 550
+     },
+     "ET_DOOR_X": {
+      "kit": 0,
+      "value": 1.54,
+      "line": 774
+     },
+     "ET_INT": {
+      "kit": 0,
+      "line": 443
+     }
+    },
+    "h1_row_line": 595,
+    "offset_applied_to_the_winning_sample_y": {
+     "value": 0.05,
+     "line": 640
+    },
+    "pin_note": "the pinned sha256 predates the current form of the rule, dated 2026-12-09, and a re-pin is owed when a revised copy of farfield.gd lands. The pin is used here for the constants and the H1 row only, which the change does not touch, and nothing in this record is asserted about the leg_type predicate that the file still contains: that predicate is superseded and the selection below is run without it"
+   },
+   "spawn": [
+    1.4456,
+    0.31,
+    -1.9481
+   ],
+   "spawn_x": 1.4456,
+   "spawn_y": 0.31,
+   "spawn_z": -1.9481,
+   "rest_y": 0.31,
+   "flat_leg_foot": 0.26,
+   "offset": 0.05,
+   "selection": {
+    "ymin_over_every_sample": 0.26,
+    "band_size": 10,
+    "band_route_indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     9,
+     10,
+     11
+    ],
+    "distances_m": [
+     {
+      "route_index": 0,
+      "distance_m": 0.332579
+     },
+     {
+      "route_index": 1,
+      "distance_m": 0.894685
+     },
+     {
+      "route_index": 2,
+      "distance_m": 1.46828
+     },
+     {
+      "route_index": 3,
+      "distance_m": 2.043702
+     },
+     {
+      "route_index": 4,
+      "distance_m": 2.61975
+     },
+     {
+      "route_index": 5,
+      "distance_m": 3.196095
+     },
+     {
+      "route_index": 6,
+      "distance_m": 3.772587
+     },
+     {
+      "route_index": 9,
+      "distance_m": 4.093639
+     },
+     {
+      "route_index": 10,
+      "distance_m": 4.173906
+     },
+     {
+      "route_index": 11,
+      "distance_m": 4.218056
+     }
+    ],
+    "winner_sample": 0,
+    "winner_distance_m": 0.332579,
+    "runner_up_sample": 1,
+    "runner_up_distance_m": 0.894685,
+    "margin_m": 0.562107,
+    "sample_9_distance_m": 4.093639,
+    "sample_10_distance_m": 4.173906,
+    "discard_radius_m": 1.5,
+    "rule": "ymin is the minimum y over every route sample; the candidates are the samples within 0.02 of ymin, with no leg_type predicate; the winner is the candidate with the smallest plan distance to the door point (door_x, ET_FRONT_INNER); if that distance exceeds ET_SPAWN_DOOR_R the winner is discarded and the formula is used; otherwise the spawn is the winner with its y plus the offset read at the return",
+    "rule_source": "the current rule as of 2026-12-09, superseding the earlier form that kept a sample only when its leg_type was exactly flat"
+   },
+   "assertions": {
+    "a1": "exactly one flat leg at the ground floor, leg 'door'; the route also carries one flat leg on level 1 (uf2, every sample at foot 3.380000), which is not counted by a1 and is irrelevant to the selection, which reads y and not the label",
+    "a2": "every sample on it stands at the derived foot 0.260000 within 1e-6: 7 samples, all [0.26]",
+    "c": "the selection re-run on this table with no leg_type predicate: the minimum y over all 38 samples is 0.260000 and 10 samples lie within 0.02 of it, route indices [0, 1, 2, 3, 4, 5, 6, 9, 10, 11]. Their plan distances to the door point (1.540000, -2.267000) are 0: 0.332579, 1: 0.894685, 2: 1.468280, 3: 2.043702, 4: 2.619750, 5: 3.196095, 6: 3.772587, 9: 4.093639, 10: 4.173906, 11: 4.218056. The winner is route sample 0 at 0.332579 m and the runner-up is route sample 1 at 0.894685 m. Route sample 9 is at 4.093639 m and route sample 10 is at 4.173906 m. ET_SPAWN_DOOR_R is 1.500000 m at line 616, so the winner stands, and the margin over the runner-up is 0.562107 m",
+    "d": "spawn y 0.310000 equals the winning sample foot 0.260000 plus the offset 0.050000 read at line 640; difference 0.000000000",
+    "e": "the H1 row rest_y 0.310000 equals its spawn y 0.310000 within 1e-6; this is the tripwire for the older copy, where rest_y reads 0.260000 against spawn y 0.310000"
+   },
+   "mesh_floor_at_the_spawn": 0.25999999046325684,
+   "note": "THE SPAWN IS DERIVED, NOT TYPED, AND IT IS NOT A TABLE CONSTANT. farfield.gd carries no spawn height for house 1: _et_spawn at line 617 derives it from the route table this file writes, and the H1 row at line 595 is the walk record of what it derived, not the input to it. This build re-runs that selection on the route it writes and records the winner, route sample 0 at 0.332579 m from the door point (1.540000, -2.267000). The constants in this record are read from farfield.gd at build time, whose sha256 is recorded above and pinned in the build: if the file is missing, or its sha256 or byte count differs, or the H1 row, ET_INT, ET_DOOR_X, ET_FRONT_INNER, ET_SPAWN_DOOR_R or the offset line cannot be located, the build refuses and names what it could not read. No fallback constant is typed anywhere in the generator. THE RULE THIS FILE IMPLEMENTS CARRIES NO leg_type PREDICATE, AND THE PINNED SHA PREDATES THAT CHANGE. The earlier form of the rule, current before 2026-12-09, kept a sample only when its leg_type was the exact string flat; the current form drops that predicate and keeps every sample within 0.02 of the minimum y. The pinned farfield.gd is the pre-change file and it still contains the predicate, so a re-pin is owed when a revised copy of that file lands; until then the pin is used for the constants and the H1 row only, which the change does not touch, and nothing in this record asserts anything about the predicate from the file. THE EARLIER FORM OF ASSERTION (d) IS WITHDRAWN. It said the table spawn y equals rest_y plus the offset, and on this file that is false: rest_y at line 595 reads 0.310000 and the spawn y reads 0.310000, so that sum is 0.360000 against 0.310000. The relation that holds, and the one this build asserts, is that the spawn y equals the WINNING SAMPLE foot plus the offset read at line 640: 0.260000 plus 0.050000 is 0.310000. The foot is therefore 0.260000, and that is not typed either: it is the table spawn y minus the offset the game itself applies, and it is confirmed against the mesh as a floor face under the spawn point. ASSERTION (e) IS NEW AND IS A TRIPWIRE. On this file the H1 row rest_y equals its spawn y, both 0.310000. It does not on the copy in the gate rig, which reads rest_y 0.260000 against spawn y 0.310000, because the field changed meaning between versions without its name changing. A future cut that flips this refuses. THE CONTRAST IS THE PROOF THAT THIS CUT FIXES THE MECHANISM. Under the withdrawn predicate rule, a route labelled the way v54 and v55 were - door leg step, with the only flat samples on the upper landing at 3.380000 - has no candidate inside the band, so the selection finds nothing and the spawn falls back to the formula door_x, floor + 0.900000, front_z + 0.750000 marked spawn_proven false, which is how the builder in the gate rig entered house 1 at interior-local (1.5400, 1.1339, -1.5170) and how the house stayed shut. Under the rule this file is cut to, the same route table yields sample 0 as the winner at 0.332579 m, the spawn proves, and the door opens. The door leg in this file is typed flat because the plinth is its own leg and the door run itself does not step; that label is a description of the route and is not a relabel to satisfy a selector, and the selector no longer reads it. The previous spawn value 1.160000 is withdrawn: it was the formula fallback and not a capsule centre. The earlier citation of line 588 is withdrawn with the older copy it came from; the H1 row stands at line 595. The line numbers here are recorded as read and they are not the pin: the pin is the sha256, and a different copy carrying the same content at other line numbers is refused by the hash before any line number is used."
+  },
+  "rail_slab": {
+   "thickness": 0.056,
+   "south": {
+    "from_z": 1.438,
+    "to_z": 1.494
+   },
+   "north": {
+    "from_z": 2.406,
+    "to_z": 2.462
+   },
+   "shared_plane_with_guard_band": {
+    "south": 1.494,
+    "north": 2.406
+   }
+  },
+  "coincident_rows_exempt": [
+   {
+    "prim": 5,
+    "rows": [
+     2336,
+     2347,
+     2434,
+     2546
+    ],
+    "cause": "exporter float noise, not a build defect",
+    "detail": "one corner carried by four rows; three of them store z = 5.551115123125783e-17 and the fourth stores z = 0.0, so the corner agrees to seventeen decimals and the difference is 5.6e-17 m. Present in v48 and v49; prim 5 was not touched by either version."
+   }
+  ],
+  "coincident_boundary_groups": [
+   {
+    "prim": 3,
+    "locals": [
+     168,
+     169,
+     348,
+     349,
+     490,
+     491
+    ],
+    "globals": [
+     490,
+     491,
+     670,
+     671,
+     812,
+     813
+    ],
+    "plane_y": 4.324,
+    "reason": "coincident boundary between two solids: the baluster below, whose top is this square, and the top rail cap above, which spans y 4.324000 to 4.380000. The surface is unreachable from either side, so its facing decides nothing a capsule can do. Declared, not fixed: reversing the six would leave two opposing coincident faces at the same plane, and removing them would be a new mesh for six unreachable triangles."
+   }
+  ],
+  "identity_not_carried": [
+   {
+    "field": "clear_path",
+    "reason": "clear_path carries route and step_declarations only, with no mesh, mesh_sha256, mesh_bytes, mesh_triangles or records key, so the gate has no value in it to compare against this mesh. Declared here so the absence is a written statement rather than a silence in the check count."
+   }
+  ],
+  "probe_families_in_schema": [
+   "tread_probes",
+   "edge_probes",
+   "headroom_probes"
+  ],
+  "probe_families_not_in_schema": [
+   {
+    "family": "stair_surface_probes",
+    "reason": "carries no rows in this record, in v50 through v58, and declares no base in probe_family_bases; the stair is covered here by tread_probes and edge_probes. Not part of this record schema."
+   },
+   {
+    "family": "stair_row_endpoint_probes",
+    "reason": "carries no rows in this record, in v50 through v58, and declares no base in probe_family_bases; the stair is covered here by tread_probes and edge_probes. Not part of this record schema."
+   }
+  ],
+  "gate_checks_declared": 129,
+  "geometry_sha256_recipe": {
+   "what": "the recipe behind the digest in geometry_sha256 and in measured_on.geometry_sha256, written out so a reader can compute it without this gate",
+   "inputs": "for each primitive in the order the mesh lists them, the stored bytes of its POSITION accessor, then the stored bytes of its index accessor. Nothing else enters the hash: no normals, no colours, no UVs, no primitive count, no separators.",
+   "framing": "each block is fed as its own length written as a little-endian unsigned 64-bit integer, followed by the block bytes, then the next block. Twelve blocks in all for six primitives.",
+   "order": "primitives in file order, and inside a primitive POSITION before indices",
+   "result": "sha256 over the whole concatenation, written as hex",
+   "why_the_lengths": "the length prefixes are the whole difference between this digest and a digest of the same bytes without them. Both are sha256 over identical byte runs, and only one of them describes these bytes as framed here. A reader who omits the prefixes gets a different number, which is the intended outcome: the framing is part of the recipe, not an implementation detail."
+  },
+  "gate_sites_declared": 75,
+  "gate_cases_declared": 129,
+  "gate_sha256_declared": "e016dabec770c729c4ddd5ad7d8a5e31537bb9370f81018e612e5f48d1415f26",
+  "gate_result": {
+   "gate": "gate_h1b_v58i.py",
+   "mesh": "et_house_1_int_v50-a0241b65.glb",
+   "mesh_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
+   "mesh_bytes": 173248,
+   "mesh_triangles": 1513,
+   "geometry_sha256": [
+    "9f61efacac4504edbec40ce3c87dd5a8f02e893414824e3d191de46da3d3b338",
+    6,
+    [
+     [
+      5904,
+      1968
+     ],
+     [
+      5688,
+      1896
+     ],
+     [
+      19644,
+      6564
+     ],
+     [
+      6336,
+      1056
+     ],
+     [
+      288,
+      72
+     ],
+     [
+      16416,
+      5472
+     ]
+    ],
+    173248
+   ],
+   "checks": 129,
+   "failures": 23,
+   "checks_about_the_file": 117,
+   "checks_about_the_tree": 12,
+   "check_families": {
+    "box centroid outward": 4,
+    "deliverable content": 5,
+    "edge_probes": 31,
+    "gate identity": 5,
+    "headroom_probes": 23,
+    "identity and shas": 3,
+    "identity fields": 13,
+    "lineage": 1,
+    "measured_on identity": 10,
+    "supersedes consistency": 3,
+    "tread_probes": 19
+   },
+   "check_families_tree": {
+    "file reads against the tree": 8,
+    "sha resolution against the tree": 4
+   },
+   "check_families_sum": 129,
+   "check_families_sum_to_checks": true,
+   "ran": "2026-12-11 07:46:27 EET, against these exact bytes",
+   "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
+  }
+ },
+ "historical_shas": [
+  {
+   "sha256": "4699eba1fc43088c9e908dea22c006e90781e16b4a8a15714036620c803c886d",
+   "what": "mesh v27, the mesh collider v45 was cut against; opened in this build to re-cast its rows and retired here"
+  },
+  {
+   "sha256": "63c629d0815cd3ac19a3b7c3126f81d3a6f4a575df50d4b4f0aa6db25264de18",
+   "what": "collider v46, cut against mesh v42 d11f16e8; superseded"
+  },
+  {
+   "sha256": "cb3972b2a1c3869a428640a3b3dab5c05c0780dce4570fa38f86392bb58150dc",
+   "what": "collider v47, cut against mesh v43 668379ce; superseded by this file"
+  },
+  {
+   "sha256": "668379ce1102ce8159f83c9d971a6dbb87e82583fb15137ecfc8be28f1f0c6c9",
+   "what": "mesh v43, the mesh v47 was cut against; v44 is v43 with 38 triangles reversed"
+  },
+  {
+   "sha256": "cd1ef51b636f6242404597a6100d56a50098f4c7d29ee00112a47144ddbd5ef5",
+   "what": "mesh v44, the mesh v48 was cut against; v45 is v44 with 114 normal rows negated"
+  },
+  {
+   "sha256": "38d6ec52666abef9586e66dddd88b5190c31475b8634d9550ea78ab9cd9c071c",
+   "what": "collider v48, cut against mesh v44 cd1ef51b; superseded"
+  },
+  {
+   "sha256": "9abd231ac5a70b4c4fc4968ed52f23dde5c71c04fb5b4c395103df160bd59f03",
+   "what": "mesh v45, the mesh v54 was cut against; v46 is v45 with the plinth top closed, a reversed copy of each of the forty-two open horizontal faces, and COLOR_0 marked normalized"
+  },
+  {
+   "sha256": "d11f16e887e8c1025b23c99acb1c1cc08a034a4dabe4550e4a6de37df2086479",
+   "what": "mesh v42, the mesh v46 was cut against; superseded by mesh v43 668379ce"
+  },
+  {
+   "sha256": "5f21d50664630cd1aa02feff31a3b2e0add7bfa6afe85bba3f7f5268fdcc38fd",
+   "what": "collider v54, cut against mesh v45 9abd231a; superseded by this file"
+  },
+  {
+   "sha256": "99cf096b7b017cbee17ee46fb8c9c730e58dc36f825898dccab5b459a0a04f30",
+   "what": "collider v53, cut against mesh v45 9abd231a; superseded"
+  },
+  {
+   "sha256": "098a0c443941eb139861f4cdded37dd59f3eb1ed387e16d715ddbd81997145a8",
+   "what": "collider v52, cut against mesh v45 9abd231a; superseded"
+  },
+  {
+   "sha256": "1d8daf00aa0c1eb73fb9f3d29e2c5c476d7391c9fdd2fa7518121ca78acfd9e2",
+   "what": "mesh v46, the mesh v55 was cut against; v48 is v46 with the balusters re-wound and the plinth recoloured, no vertex moved"
+  },
+  {
+   "sha256": "fdfc51d069e3f6d6321236bf7ad1d363dab048c97db2cf4cd91450efd4e34c09",
+   "what": "collider v55, cut against mesh v46 1d8daf00; superseded by this file"
+  },
+  {
+   "sha256": "4096ca198e088b7c05c6704eff4fe09d8a0ffbdceb14e3338845d35779d50c4f",
+   "what": "collider v56, cut against mesh v48 773b7284; superseded by this file"
+  }
+ ],
+ "supersedes": "et_house_1_int_v57-773b7284.json sha256 cc1af317ed422f1bb5c634a528b3584dfce8147440c4ef2ccbf0205af5a00012 (167191 B), cut against mesh v48 773b7284, which is the immediate predecessor of this file. v58 is cut against mesh v50 9d1d3c6b00270852f4358b533c965b7ff8df4dd9729d07d5e9c8e052b87fd41e, two mesh revisions on from v48 (v49 18febb05, v50 9d1d3c6b), and changes these things against v57 and nothing else: the six triangles at prim 3 locals 168, 169, 348, 349, 490, 491 leave the inward declaration and become a coincident_boundary_groups entry carrying the baluster-and-rail-cap reason; the top rail carries a rail_slab block and each of the thirty rail boxes carries bounds, rail_slab and shared_plane_z; the coincident vertex rows carry coincident_rows_exempt; measured_on is re-pointed at v50 and the geometry digest is recomputed on v50's own bytes, because v50 moved the geometry and the inherited digest described v48 and v49; and the record declares identity_not_carried, probe_families_in_schema, probe_families_not_in_schema and gate_checks_declared. No box was resized, no probe row was re-measured, and every probe row re-casts true against v50."
+}
