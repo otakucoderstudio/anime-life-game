@@ -15792,6 +15792,13 @@
    "check_families_sum_to_checks": true,
    "ran": "2026-12-08, against these exact bytes",
    "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
+  },
+  "probe_rows_out_of_scope": {
+   "declared": "2026-12-11",
+   "reason": "this interior has no designed walk, so there are no probe rows to cut; rows cut now would be invalidated by the next asset revision",
+   "gate_effect": "the base proof runs zero checks here, and zero checks prove nothing, so the gate must refuse this file rather than pass it",
+   "what_would_change_it": "a walk design and one run per house, on H2's pattern: rows plus tread probes plus a full route re-sample",
+   "not_covered": "this says nothing about the mesh, measured_on or level_openings checks; those are judged exactly as before"
   }
  },
  "lane_failures": []
