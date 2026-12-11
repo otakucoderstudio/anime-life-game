@@ -1,0 +1,824 @@
+{
+ "et_house_3_int": {
+  "note": "SHOP INTERIOR COLLIDER, v1, 2026-12-10: paired with fit_et_house_3_shop_int-9df7c3cb.glb, 115920 bytes, sha256 f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8, 1014 triangles. This is a new record, not a continuation of the house 1 chain, and collider_version restarts at v1. The walking surface is an authored slab whose top is y 0.2400 and which the loader builds 0.3000 m below that top; it is not mesh geometry and no sample in this record carries a triangle under its foot. The paired shell is et_house_3_shop_flat_cut16-a840a34a.glb, sha256 9c79d92df6f58f80b022a6604a3dfb1da629e8835b24e67dbcba80ccd3e8c332, 48520 bytes, the flat shop cut16: that hash is stated here as a reference only and is not bound by any field in this file. extent_x, extent_z, the walking plane y 0.2400 and the shell ceiling y 3.1400 all come from that shell, because this mesh has no up-facing face at the walking plane and no footprint of its own. Superseded pair: d75d41793adb6d3633b82a3fd1fbc01573513872a7444ef1a8cc09e8df80e4a7 was cut against the fit-out before the street-wall cap, when the street wall ran to y 6.2000 through the shell first-floor slab and 2.9400 m into the upper storey. That wall now stops at the shell ceiling: highest vertex y 3.1400, zero vertices above it, triangle count unchanged at 1014, 50 triangles changed and none deleted (40 side faces shortened, 10 tops moved from 6.2000 to 3.1400). The only place this fit-out leaves its own interior is 0.0020 m proud of the side wall inner planes x -3.1000 and x 3.1000, on the ceiling slab top and bottom faces, 8 triangles spanning the full 6.2040 width; every other authored offset is 0.0020 m inside the shell (back wall z 2.5980 against 2.6000, ceiling slab top y 3.1380 against 3.1400, display lining 0.0020 inside its wall opening, entry lining 0.0020 inside its wall opening, furniture box bottoms y 0.2380 against 0.2400). All of those are authored inset so that nothing is coplanar with the shell, and none of them is a defect. The fit-out wall top at y 3.1400 is back-to-back with the shell slab underside at the same plane, enclosed behind the ceiling box at 3.1000..3.1380 and inside the shell slab band 3.1400..3.2600; that is the geometry as delivered and accepted, stated here as geometry only.",
+  "levels_slab_top_y": [
+   0.24
+  ],
+  "extent_x": [
+   -3.1,
+   3.1
+  ],
+  "extent_z": [
+   -3.4,
+   2.6
+  ],
+  "extent_note": "extent_x and extent_z are the paired shell's interior wall inner planes, not a footprint measured on this mesh. Measured on et_house_3_shop_flat_cut16-a840a34a.glb: x -3.1000 (2 triangles, 36.000000 m2) and x 3.1000 (2 triangles, 36.000000 m2), z 2.6000 (2 triangles, 37.200000 m2) and z -3.4000 (23 triangles, 28.624400 m2, both openings cut out). Interior 6.2000 by 6.0000, 37.2000 m2. This mesh has zero up-facing triangles in y 0.2350..0.2450, so it has no ground-plane footprint to measure.",
+  "level_openings": [],
+  "openings_note": "no level openings: this is a single-storey shop interior. The two openings in its street wall are cut through the mesh and are carried as mesh geometry, not as level openings: the display window at x -2.2020..1.2020, sill y 0.2980, head y 2.3020, and the entry at x 1.5980..2.5020, sill y 0.2400, head y 2.2020. Both carry a lining band that projects 0.0195 m out to the shell wall plane, at x -2.2000..1.2000 y 0.3000..2.3000 for the display window and x 1.6000..2.5000 y 0.2400..2.2000 for the entry.",
+  "stairs_runs": 0,
+  "tread_table": [],
+  "tread_probes": [],
+  "edge_probes": [],
+  "headroom_probes": [],
+  "boxes": [],
+  "walk_surfaces": [],
+  "clear_path": {
+   "route": {
+    "legs": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       2.05,
+       0.24,
+       -3.39
+      ],
+      "to": [
+       2.05,
+       0.24,
+       -2.6
+      ],
+      "nearest_solid_m": -0.03
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "samples": 5,
+      "from": [
+       2.05,
+       0.24,
+       -2.6
+      ],
+      "to": [
+       1.4,
+       0.24,
+       -1.6
+      ],
+      "nearest_solid_m": 0.0188
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       1.4,
+       0.24,
+       -1.6
+      ],
+      "to": [
+       0.7,
+       0.24,
+       -0.9
+      ],
+      "nearest_solid_m": 0.04
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "samples": 5,
+      "from": [
+       0.7,
+       0.24,
+       -0.9
+      ],
+      "to": [
+       0.0,
+       0.24,
+       0.0
+      ],
+      "nearest_solid_m": 0.04
+     }
+    ],
+    "samples": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 0,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -3.39,
+      "face_y_above": 2.2,
+      "clearance": 1.96,
+      "triangle_above": 617
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 1,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -3.1267,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 2,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -2.8633,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 3,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -2.6,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 4,
+      "x": 1.92,
+      "y": 0.24,
+      "z": -2.4,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 5,
+      "x": 1.79,
+      "y": 0.24,
+      "z": -2.2,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 6,
+      "x": 1.66,
+      "y": 0.24,
+      "z": -2.0,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 7,
+      "x": 1.53,
+      "y": 0.24,
+      "z": -1.8,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 8,
+      "x": 1.4,
+      "y": 0.24,
+      "z": -1.6,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 9,
+      "x": 1.225,
+      "y": 0.24,
+      "z": -1.425,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 10,
+      "x": 1.05,
+      "y": 0.24,
+      "z": -1.25,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 11,
+      "x": 0.875,
+      "y": 0.24,
+      "z": -1.075,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 12,
+      "x": 0.7,
+      "y": 0.24,
+      "z": -0.9,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 13,
+      "x": 0.56,
+      "y": 0.24,
+      "z": -0.72,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 14,
+      "x": 0.42,
+      "y": 0.24,
+      "z": -0.54,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 15,
+      "x": 0.28,
+      "y": 0.24,
+      "z": -0.36,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 16,
+      "x": 0.14,
+      "y": 0.24,
+      "z": -0.18,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 69
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 17,
+      "x": 0.0,
+      "y": 0.24,
+      "z": 0.0,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 69
+     }
+    ],
+    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. Every sample keeps its foot at the walking plane y 0.2400, face_y_above is the lowest fit-out face above the capsule top and triangle_above names it, clearance is face_y_above minus the foot y in the house convention, which on this record is 0.2400. The search is above the capsule top, y 1.757857, and not above the foot, because a doormat stands on the floor inside this room and a foot-level search would return the mat top as its own headroom. No sample carries a triangle or a min_barycentric: the surface under the foot is the authored slab, which is not mesh geometry, and those fields are omitted rather than sentinelled. nearest_solid_m on a leg is the smallest clearance from the swept capsule, radius 0.2679, to any fit-out or shell surface on that leg, with the shell outdoor landing at y 0.2400 excluded so it cannot mask a nearer solid: -0.0300 on the door leg is the doormat, 0.0188 on the first ground-floor leg is the doormat trailing corner at z -2.7600, and 0.0400 on the last two legs is the shell base slab top at y 0.2000, which is 0.0400 below the walking plane because the authored slab fills that 0.0400. The static capsule test that produced those contacts does not model the Godot controller's step-up, so the doormat's 0.0300 rise is reported as a contact and not as a climbable step."
+   },
+   "step_declarations": {
+    "leg_type_vocabulary": {
+     "flat": "the foot height does not change across the leg: every sample on it is at the same foot height. A flat leg may still have the capsule meet a mesh solid standing above the walking plane, which is declared in mat_rise_note and is not climbed by any sample in this record",
+     "riser": "the foot height rises by one step inside the leg or on entry to it. No leg in this record is typed riser",
+     "stair": "a single tread sample at the tread centre. There is no stair in this shop and no leg of this type",
+     "step": "a leg typed step carries the climb onto a mesh step. No leg in this record is typed step, because the static test does not model step-up"
+    },
+    "risers_note": "no riser anywhere on this route: 0 distinct rises, every sample at foot height 0.2400, from the entry threshold through the doorway to the room centre. The outdoor landing, the entry threshold and the ground floor are all at y 0.2400, so the route is level end to end.",
+    "mat_rise_note": "one mesh solid stands above the walking plane on the route: the doormat, x 1.6200..2.4800, z -3.2400..-2.7600, underside y 0.2380, top y 0.2700, a rise of 0.0300 above the walking plane, leading edge at z -3.2400 with normal (0,0,-1), 90.0000 degrees from up, landing depth behind that edge 0.4800 against the 0.2679 capsule-radius advance cap. The static swept-capsule test reports it as a -0.0300 contact at x 2.0500 on the door leg, which is the geometry of the rise and not a walkability verdict: the test has no step-up, while the game controller arms a step on a face more than 50 degrees from up and climbs a rise of at most 0.22 indoors. The live walk belongs to the asset side."
+   }
+  },
+  "walk_harness": {
+   "route": {
+    "legs": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       2.05,
+       0.24,
+       -3.39
+      ],
+      "to": [
+       2.05,
+       0.24,
+       -2.6
+      ],
+      "nearest_solid_m": -0.03
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "samples": 5,
+      "from": [
+       2.05,
+       0.24,
+       -2.6
+      ],
+      "to": [
+       1.4,
+       0.24,
+       -1.6
+      ],
+      "nearest_solid_m": 0.0188
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "samples": 4,
+      "from": [
+       1.4,
+       0.24,
+       -1.6
+      ],
+      "to": [
+       0.7,
+       0.24,
+       -0.9
+      ],
+      "nearest_solid_m": 0.04
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "samples": 5,
+      "from": [
+       0.7,
+       0.24,
+       -0.9
+      ],
+      "to": [
+       0.0,
+       0.24,
+       0.0
+      ],
+      "nearest_solid_m": 0.04
+     }
+    ],
+    "samples": [
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 0,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -3.39,
+      "face_y_above": 2.2,
+      "clearance": 1.96,
+      "triangle_above": 617
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 1,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -3.1267,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 2,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -2.8633,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "door",
+      "leg_type": "flat",
+      "i": 3,
+      "x": 2.05,
+      "y": 0.24,
+      "z": -2.6,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 4,
+      "x": 1.92,
+      "y": 0.24,
+      "z": -2.4,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 5,
+      "x": 1.79,
+      "y": 0.24,
+      "z": -2.2,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 6,
+      "x": 1.66,
+      "y": 0.24,
+      "z": -2.0,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 7,
+      "x": 1.53,
+      "y": 0.24,
+      "z": -1.8,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf",
+      "leg_type": "flat",
+      "i": 8,
+      "x": 1.4,
+      "y": 0.24,
+      "z": -1.6,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 9,
+      "x": 1.225,
+      "y": 0.24,
+      "z": -1.425,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 10,
+      "x": 1.05,
+      "y": 0.24,
+      "z": -1.25,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 11,
+      "x": 0.875,
+      "y": 0.24,
+      "z": -1.075,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf2",
+      "leg_type": "flat",
+      "i": 12,
+      "x": 0.7,
+      "y": 0.24,
+      "z": -0.9,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 13,
+      "x": 0.56,
+      "y": 0.24,
+      "z": -0.72,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 14,
+      "x": 0.42,
+      "y": 0.24,
+      "z": -0.54,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 15,
+      "x": 0.28,
+      "y": 0.24,
+      "z": -0.36,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 68
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 16,
+      "x": 0.14,
+      "y": 0.24,
+      "z": -0.18,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 69
+     },
+     {
+      "leg": "gf3",
+      "leg_type": "flat",
+      "i": 17,
+      "x": 0.0,
+      "y": 0.24,
+      "z": 0.0,
+      "face_y_above": 3.1,
+      "clearance": 2.86,
+      "triangle_above": 69
+     }
+    ],
+    "note": "four flat legs from the entry threshold at y 0.2400 through the doorway, across the ground floor, to the room centre. Every sample keeps its foot at the walking plane y 0.2400, face_y_above is the lowest fit-out face above the capsule top and triangle_above names it, clearance is face_y_above minus the foot y in the house convention, which on this record is 0.2400. The search is above the capsule top, y 1.757857, and not above the foot, because a doormat stands on the floor inside this room and a foot-level search would return the mat top as its own headroom. No sample carries a triangle or a min_barycentric: the surface under the foot is the authored slab, which is not mesh geometry, and those fields are omitted rather than sentinelled. nearest_solid_m on a leg is the smallest clearance from the swept capsule, radius 0.2679, to any fit-out or shell surface on that leg, with the shell outdoor landing at y 0.2400 excluded so it cannot mask a nearer solid: -0.0300 on the door leg is the doormat, 0.0188 on the first ground-floor leg is the doormat trailing corner at z -2.7600, and 0.0400 on the last two legs is the shell base slab top at y 0.2000, which is 0.0400 below the walking plane because the authored slab fills that 0.0400. The static capsule test that produced those contacts does not model the Godot controller's step-up, so the doormat's 0.0300 rise is reported as a contact and not as a climbable step."
+   },
+   "mesh": "fit_et_house_3_shop_int-9df7c3cb.glb",
+   "mesh_sha256": "f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8",
+   "mesh_bytes": 115920,
+   "triangles": 1014,
+   "scope": "one mesh, one node, six primitives, six distinct POSITION accessors 0, 4, 8, 12, 16 and 20, 3042 position records. Unlike house 1 v47 there is no single-accessor limitation here to warn about: the accessors are separate, so a harness that resolves one position array still sees only its own primitive, but the six primitives are the six materials of one closed interior and no primitive carries a separate structure. No gate verdict is claimed in this record: none was run."
+  },
+  "derived_fields": {
+   "note": "generated from this file own route and the paired shell planes",
+   "generated": [
+    {
+     "field": "ground_floor_clear_height",
+     "value": 2.86,
+     "method": "the fit-out ceiling slab underside y 3.1000 minus the walking plane 0.2400, probed at the room centre (0.0000, 0.0000) and again at (-1.0000, 1.0000)"
+    },
+    {
+     "field": "clear_height_to_shell_ceiling",
+     "value": 2.9,
+     "method": "the shell ceiling plane y 3.1400 minus the walking plane 0.2400"
+    },
+    {
+     "field": "entry_head_clear_height_shell_head",
+     "value": 1.96,
+     "method": "the shell entry head y 2.2000 minus the walking plane 0.2400, at the door point x 2.0500"
+    },
+    {
+     "field": "entry_head_clear_height_fitout_head",
+     "value": 1.962,
+     "method": "the fit-out entry lintel underside y 2.2020 minus the walking plane 0.2400"
+    },
+    {
+     "field": "headroom_above_capsule_top_shell_head",
+     "value": 0.442143,
+     "method": "shell entry head y 2.2000 minus the capsule top, which is 0.2400 + 1.517857 = 1.757857"
+    },
+    {
+     "field": "headroom_above_capsule_top_fitout_head",
+     "value": 0.444143,
+     "method": "fit-out entry lintel underside y 2.2020 minus the capsule top 1.757857"
+    },
+    {
+     "field": "doorway_side_clearance_shell_opening",
+     "value": 0.182143,
+     "method": "(0.9000 - 0.535714) / 2 at the shell entry opening x 1.6000..2.5000, capsule diameter 2 x 0.267857"
+    },
+    {
+     "field": "doorway_side_clearance_fitout_opening",
+     "value": 0.184143,
+     "method": "(0.9040 - 0.535714) / 2 at the fit-out entry opening x 1.5980..2.5020"
+    },
+    {
+     "field": "route_min_clearance",
+     "value": -0.03,
+     "method": "minimum over every sample of the four legs, against the fit-out and the shell together, foot held at 0.2400. The single negative value is the doormat rise on the entry leg; with the doormat excluded the route is clear of every surface except the walking plane itself, whose contact is 0.0000 by construction"
+    },
+    {
+     "field": "doormat_rise",
+     "value": 0.03,
+     "method": "mat top y 0.2700 minus the walking plane 0.2400"
+    },
+    {
+     "field": "doormat_landing_depth",
+     "value": 0.48,
+     "method": "mat extent z -3.2400..-2.7600, measured from the leading edge the walker meets first"
+    },
+    {
+     "field": "walking_surface",
+     "value": "authored slab, top y 0.2400",
+     "method": "not mesh geometry: the fit-out has no up-facing triangle in y 0.2350..0.2450 anywhere, and the doormat underside at y 0.2380 is one of the furniture box bottoms, not a floor"
+    }
+   ]
+  },
+  "triangle_index_base": 0,
+  "walker_height": 1.5179,
+  "model_height": 1.7801,
+  "capsule_radius": 0.2679,
+  "mesh": "fit_et_house_3_shop_int-9df7c3cb.glb",
+  "mesh_sha256": "f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8",
+  "mesh_bytes": 115920,
+  "mesh_triangles": 1014,
+  "mesh_vertices": 3042,
+  "geometry_sha256": [
+   "d61923f2a3ccde8cf053a47ef2dfa0127c2965573e2172a0657733321a9f115b",
+   6,
+   [
+    [
+     57984,
+     7248
+    ],
+    [
+     95376,
+     3768
+    ],
+    [
+     102600,
+     432
+    ],
+    [
+     104184,
+     144
+    ],
+    [
+     106632,
+     288
+    ],
+    [
+     109224,
+     288
+    ]
+   ],
+   115920
+  ],
+  "measured_on": {
+   "file": "fit_et_house_3_shop_int-9df7c3cb.glb",
+   "mesh_sha256": "f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8",
+   "bytes": 115920,
+   "geometry_sha256": [
+    "d61923f2a3ccde8cf053a47ef2dfa0127c2965573e2172a0657733321a9f115b",
+    6,
+    [
+     [
+      57984,
+      7248
+     ],
+     [
+      95376,
+      3768
+     ],
+     [
+      102600,
+      432
+     ],
+     [
+      104184,
+      144
+     ],
+     [
+      106632,
+      288
+     ],
+     [
+      109224,
+      288
+     ]
+    ],
+    115920
+   ]
+  },
+  "collider_version": "v1",
+  "probe_family_bases": {
+   "tread_probes": 0,
+   "edge_probes": 0,
+   "headroom_probes": 0
+  },
+  "supersedes": "supersedes no earlier collider file: this is v1 of a new record, not a continuation of the house 1 chain. What it does supersede is the mesh pair, d75d41793adb6d3633b82a3fd1fbc01573513872a7444ef1a8cc09e8df80e4a7, the bytes the A report measured, replaced because the fit-out street wall ran to y 6.2000 instead of stopping at the shell ceiling.",
+  "historical_shas": [
+   {
+    "sha256": "d75d41793adb6d3633b82a3fd1fbc01573513872a7444ef1a8cc09e8df80e4a7",
+    "what": "the same fit-out before the street-wall cap, 115920 bytes, 1014 triangles: the bytes the A report measured, superseded by this record"
+   }
+  ],
+  "gate_note": "NO gate_result BLOCK IN THIS FILE, and no gate verdict is claimed. No gate was run on this pair. The harness limitation that made house 1 v47 unverifiable applies here in a milder form and is stated so nobody misreads a future result: this mesh is one node with six primitives and six distinct POSITION accessors, 0, 4, 8, 12, 16 and 20, and the six primitives carry 604, 314, 36, 12, 24, 24 triangles, which is 604 of 1014, 59.6 per cent, 314 of 1014, 31.0 per cent, 36 of 1014, 3.6 per cent, 12 of 1014, 1.2 per cent, 24 of 1014, 2.4 per cent, 24 of 1014, 2.4 per cent. A harness that sets its position array once from accessor 0 resolves only the primitive that shares it, so a verdict from such a harness would cover that primitive and silently ignore the rest. Treat any future gate result as covering only the accessors it actually resolved.",
+  "field_index_dependence": {
+   "rule": "fields are grouped by whether they can be invalidated by triangle renumbering, not by file order",
+   "index_keyed": {
+    "fields": [
+     "clear_path.route.samples[].triangle_above (18)",
+     "walk_harness.route.samples[].triangle_above (18)",
+     "geometry_sha256 (a hash over every primitive index bytes)"
+    ],
+    "count": 18,
+    "regenerated_by": "each row re-resolved on this mesh by its own x and z: the triangle whose plan projection covers the point and whose lowest vertex is above 0.2400, taking the lowest such face. No ordinal is carried from any other file",
+    "note": "no sample carries a triangle or a min_barycentric, so the ordinal surface is 18 triangle_above values and nothing else. geometry_sha256 is [sha256, primitive count, [[index byteOffset, index byteLength] per primitive], file bytes], and the sha256 is taken over the concatenated index bytes of the six primitives in primitive order, each slice being that primitive own index bufferView byteOffset and its index count times its component size. The method is verified against this file: the six pairs reproduce from the accessors and the hash reproduces from the bytes. This field is NOT comparable to the geometry_sha256 in house 1 v61d: v61d pairs are vertex bytes and index bytes rather than an offset and a length, and its hash is over an undocumented construction that does not reproduce from v47 by index concatenation in any byte order or combination tried. Treat the two as different quantities that happen to share a name, and do not diff them"
+   },
+   "world_space": {
+    "fields": [
+     "levels_slab_top_y",
+     "extent_x",
+     "extent_z",
+     "extent_note",
+     "level_openings",
+     "openings_note",
+     "stairs_runs",
+     "tread_table",
+     "boxes",
+     "clear_path.route.legs (x, y, z, nearest_solid_m)",
+     "clear_path.route.samples (x, y, z, face_y_above, clearance)",
+     "walk_harness (mesh, bytes, triangles, scope)",
+     "derived_fields",
+     "triangle_index_base",
+     "walker_height",
+     "model_height",
+     "capsule_radius",
+     "mesh_sha256",
+     "mesh_bytes",
+     "mesh_triangles",
+     "mesh_vertices",
+     "geometry_sha256",
+     "measured_on",
+     "collider_version"
+    ],
+    "why": "every one is a coordinate, a size, a height, a count of bytes or triangles, or a statement about them. None references a triangle ordinal or a vertex index",
+    "note": "triangle_index_base is 0 and stays 0: it describes the ordinal space of the rows in this file, which are this mesh ordinals"
+   }
+  },
+  "blocks_not_carried": "walk_surfaces is present and empty because the walking surface is the authored slab, not mesh geometry: this fit-out has no up-facing triangle anywhere in y 0.2350..0.2450 to declare as a walk surface, and the doormat underside at y 0.2380 is a furniture box bottom. v61d blocks with no content here, named so nothing looks silently dropped: retired_probe_rows (no predecessor collider rows to retire), headroom_up_only_audit (no headroom probes, and the file reads it recorded are carried at the top level of this file), headroom_probe_triangle_convention (no headroom row exists for it to govern), reissue_audit (this is v1, not a re-issue), and the tread, edge and headroom probe arrays, which are present and empty because there is no stair. Open-surface inventory, carried here because it decides why boxes is empty: the street wall is one open component of 64 triangles with 12 boundary edges and 4 degree-4 edges, its four base faces omitted; the display reveal ring is open at 8 triangles and 8 boundary edges; the entry reveal ring is open at 6 triangles and 8 boundary edges. Everything else closes: 68 components in this file are closed with zero boundary edges, and three 24-triangle seat cushions carry four degree-4 edges each and no boundary edges. boxes is empty because those openings are the two openings a walker is meant to pass through and the street wall's open base faces the floor, so there is no volume here that the mesh leaves open and a capsule could pass through: raw mode already adds mesh collision for this fit-out and for the shell.",
+  "door": {
+   "note": "THE DOOR, measured 2026-12-10. The clear width is the distance between the lining faces nearest the opening: x 1.6000 and x 2.5000, 0.9000. The 0.9040 is NOT the opening: it is the width between the rebate faces 0.0020 behind each lining face, x 1.5980 and x 2.5020, at station y 1.0000 z -3.3300, where all four planes are present. Nothing here is a leaf width.",
+   "clear_width_m": 0.9,
+   "lining_faces_x": [
+    1.6,
+    2.5
+   ],
+   "behind_rebate": {
+    "width_m": 0.904,
+    "rebate_m": 0.002,
+    "faces_x": [
+     1.598,
+     2.502
+    ],
+    "station_y": 1.0,
+    "station_z": -3.33
+   },
+   "door_x": 2.05,
+   "front_inner_z": -3.38
+  }
+ },
+ "historical_shas": [
+  {
+   "sha256": "d75d41793adb6d3633b82a3fd1fbc01573513872a7444ef1a8cc09e8df80e4a7",
+   "what": "the same fit-out before the street-wall cap, 115920 bytes, 1014 triangles: the bytes the A report measured, superseded by this record"
+  }
+ ],
+ "file_reads": [
+  {
+   "path": "/downloads/fit_et_house_3_shop_int-9df7c3cb.glb",
+   "sha256": "f60b6a95030efeb0f6ee8519476e5f2ce7cdd298a022fbb833e1d2677bdb6fe8",
+   "bytes": 115920,
+   "what": "the mesh this collider is cut against, opened in this build"
+  },
+  {
+   "path": "/downloads/et_house_3_shop_flat_cut16-a840a34a.glb",
+   "sha256": "9c79d92df6f58f80b022a6604a3dfb1da629e8835b24e67dbcba80ccd3e8c332",
+   "bytes": 48520,
+   "what": "the paired flat shell, the source of extent_x, extent_z, the walking plane and the ceiling; opened in this build and referenced, not collided here"
+  }
+ ],
+ "house_5_file_reads": [],
+ "supersedes": "supersedes no earlier collider file: this is v1 of a new record, not a continuation of the house 1 chain. What it does supersede is the mesh pair, d75d41793adb6d3633b82a3fd1fbc01573513872a7444ef1a8cc09e8df80e4a7, the bytes the A report measured, replaced because the fit-out street wall ran to y 6.2000 instead of stopping at the shell ceiling."
+}
