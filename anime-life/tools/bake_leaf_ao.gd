@@ -21,7 +21,6 @@ extends SceneTree
 # The artefact is written beside the room's own, under its own name, and the manifest is keyed to the leaf's own input
 # hash: the room artefact and the leaf artefact each name the file they were made from, so neither can be mistaken for
 # the other's.
-const AO := preload("res://world/interior_ao.gd")
 const RAYS := 24
 const RADIUS := 0.85
 const AO_FLOOR := 0.40
@@ -165,7 +164,6 @@ func _initialize() -> void:
 		"tris": tris.size() / 3,
 		"ms": ms,
 		"ao_min": mn, "ao_mean": mean, "ao_max": mx,
-		"pos_hash": AO.pos_hash(src),
 		"note": "self-occlusion only: the frame and reveal are not in this bake, by design",
 	}
 	var mf := FileAccess.open(dir_abs + "/manifest_leaf.json", FileAccess.WRITE)
