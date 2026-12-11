@@ -56,6 +56,11 @@ const GRAD_LOW := 0.62
 # silently composed over is the bug this replaced.
 
 var room_name := "et_house_1_int"
+# A NODE KEPT OUT OF THE ROOM BAKE. The moving leaf is not a surface of the room: it rotates and slides, so room-space
+# occlusion baked onto it is wrong the moment it opens, and it must not darken the reveal and threshold around it
+# either. This removes it as a bake target AND takes it out of the cast space, because skipping it only in the output
+# would leave it occluding the room it is standing in. It is baked on its own by tools/bake_leaf_ao.gd, object space.
+var exclude := ""
 var want_sha := ""
 var _file_meshes := {}
 var source_file := ""
@@ -70,6 +75,7 @@ func _initialize() -> void:
 		if a.begins_with("--room="): room_name = a.substr(7)
 		elif a.begins_with("--sha="): want_sha = a.substr(6)
 		elif a.begins_with("--out="): out_dir = a.substr(6)
+		elif a.begins_with("--exclude="): exclude = a.substr(10)
 	# the world the game ships, entered the way the game enters it: same spec, same colliders, same transforms
 	m = load("res://world/main.tscn").instantiate()
 	root.add_child(m)
@@ -95,6 +101,8 @@ func _initialize() -> void:
 	m.enter(room_name, Vector3(0, 0, -40))
 	for i in 90: await process_frame
 	org = m.interior.global_position
+	if exclude != "":
+		print("BAKE exclude %s: %s" % [exclude, _exclude_node(exclude)])
 	var spec2: Dictionary = m.interior_specs.get(room_name, {})
 	source_file = String(spec2.get("glb", ""))
 	_file_meshes = _read_meshes_from_file(source_file)
@@ -108,6 +116,11 @@ func _initialize() -> void:
 	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
 		_flagged = 0
 		var mn := String((mi as MeshInstance3D).name)
+		if exclude != "" and mn == exclude:
+			skipped.append({"name": mn, "verts": _count((mi as MeshInstance3D).mesh), "kind": "excluded",
+				"reason": "the moving leaf: not a surface of the room, baked on its own in object space by tools/bake_leaf_ao.gd"})
+			print("BAKE skipped %s (excluded): the moving leaf is baked on its own, object space" % mn)
+			continue
 		var cls := _classify(mi as MeshInstance3D)
 		if String(cls.kind) != "surface":
 			skipped.append({"name": mn, "verts": _count((mi as MeshInstance3D).mesh), "kind": String(cls.kind), "reason": String(cls.why)})
@@ -159,6 +172,34 @@ func _initialize() -> void:
 		print("AO BAKE   %-34s %5d verts  baked=%-5s shader=%-5s data=%s bytes=%d  %s" % [String(e.key), int(e.verts), str(e.baked), str(e.shader), String(e.get("data_hash", "-")).substr(0, 16), int(e.get("bytes", 0)), String(e.reason)])
 	print("AO BAKE manifest sha256 %s" % FileAccess.get_sha256(dir_abs + "/manifest.json"))
 	quit(0)
+
+# Takes the excluded node out of the cast space. A mesh with no collider of its own occludes nothing, so the report says
+# which of the two happened rather than leaving it to be assumed: an exclusion that silently had nothing to exclude is
+# the same trap as a name filter that matches no artefact.
+func _exclude_node(nm: String) -> String:
+	var meshes := 0
+	var disabled := 0
+	for n in m.interior.find_children("*", "MeshInstance3D", true, false):
+		if String((n as MeshInstance3D).name) != nm: continue
+		meshes += 1
+		for ch in n.get_children():
+			if ch is CollisionObject3D:
+				(ch as CollisionObject3D).set_collision_layer(0)
+				(ch as CollisionObject3D).set_collision_mask(0)
+				disabled += 1
+		var par: Node = n.get_parent()
+		while par != null and par != m.interior:
+			if par is CollisionObject3D:
+				(par as CollisionObject3D).set_collision_layer(0)
+				(par as CollisionObject3D).set_collision_mask(0)
+				disabled += 1
+			par = par.get_parent()
+	for b in m.interior.get_children():
+		if b is CollisionObject3D and String(b.name).to_lower().contains(nm.to_lower()):
+			(b as CollisionObject3D).set_collision_layer(0)
+			(b as CollisionObject3D).set_collision_mask(0)
+			disabled += 1
+	return "meshes named %s: %d, collision objects taken out of the cast space: %d" % [nm, meshes, disabled]
 
 func _grad(y: float) -> float:
 	var t: float = clamp((y - GRAD_Y0) / (GRAD_Y1 - GRAD_Y0), 0.0, 1.0)
