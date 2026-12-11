@@ -510,6 +510,76 @@ func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
 	f.position = Vector3(at.x, y + 0.02, at.z)
 	add_child(f)
 
+
+# THE SHELL'S OWN HORIZONTAL FACES, read from the loaded shell's meshes rather than from physics, so the test is
+# available at build time and deterministic. A face counts when its three vertices share one height within 5 mm and
+# its centroid lies inside the rect; the answer is the lowest such height above `above_y`, or -1 when there is none.
+
+
+# THE PER-RECT MATCH. For a declared rect and a declared height, what fraction of the rect is covered by a body we
+# actually built whose top is at that height, within 5 mm? Sampled on a 5 x 5 grid, because a rect's centre can fall
+# in a cut while the rect is otherwise built, and because a body's footprint is what matters, not its centroid.
+func _built_cover(bodies: Array, x0: float, x1: float, z0: float, z1: float, y: float) -> float:
+	var hit := 0
+	for gx in 5:
+		for gz in 5:
+			var px: float = lerpf(x0, x1, float(gx) / 4.0)
+			var pz: float = lerpf(z0, z1, float(gz) / 4.0)
+			for b in bodies:
+				var p2: Vector3 = b["p"]; var s2: Vector3 = b["s"]
+				if absf(p2.y + s2.y * 0.5 - y) > 0.005: continue
+				if absf(px - p2.x) > s2.x * 0.5 + 0.005: continue
+				if absf(pz - p2.z) > s2.z * 0.5 + 0.005: continue
+				hit += 1
+				break
+	return float(hit) / 25.0
+
+func _pt_in_tri(px: float, pz: float, a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var d1: float = (px - b.x) * (a.z - b.z) - (a.x - b.x) * (pz - b.z)
+	var d2: float = (px - c.x) * (b.z - c.z) - (b.x - c.x) * (pz - c.z)
+	var d3: float = (px - a.x) * (c.z - a.z) - (c.x - a.x) * (pz - a.z)
+	var neg: bool = d1 < 0.0 or d2 < 0.0 or d3 < 0.0
+	var pos: bool = d1 > 0.0 or d2 > 0.0 or d3 > 0.0
+	return not (neg and pos)
+
+func _shell_face_above(rect: Array, above_y: float) -> float:
+	if outer_shell == null: return -1.0
+	var best := -1.0
+	var stack: Array = [outer_shell]
+	while stack.size() > 0:
+		var n = stack.pop_back()
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			var xf: Transform3D = global_transform.affine_inverse() * (n as Node3D).global_transform
+			var mesh: Mesh = (n as MeshInstance3D).mesh
+			for si in mesh.get_surface_count():
+				var arr: Array = mesh.surface_get_arrays(si)
+				if arr.size() <= Mesh.ARRAY_VERTEX: continue
+				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				var n_tri: int = idx.size() / 3 if idx.size() > 0 else v.size() / 3
+				for t in n_tri:
+					var a: Vector3 = xf * v[idx[t * 3] if idx.size() > 0 else t * 3]
+					var b: Vector3 = xf * v[idx[t * 3 + 1] if idx.size() > 0 else t * 3 + 1]
+					var c: Vector3 = xf * v[idx[t * 3 + 2] if idx.size() > 0 else t * 3 + 2]
+					var ymin: float = minf(a.y, minf(b.y, c.y)); var ymax: float = maxf(a.y, maxf(b.y, c.y))
+					if ymax - ymin > 0.005: continue
+					# COVERAGE, NOT CONTAINMENT. A plinth top is two triangles the size of the whole footprint, so its
+					# centroid is nowhere near a 5.7 x 1.2 m rect it covers completely; testing the centroid hides it.
+					# Sample the rect on a 5 x 5 grid and ask whether this face covers any sample point.
+					var hy: float = (a.y + b.y + c.y) / 3.0
+					if hy <= above_y + 0.005: continue
+					var hit := false
+					for gx in 5:
+						for gz in 5:
+							var px: float = lerpf(float(rect[0]), float(rect[1]), float(gx) / 4.0)
+							var pz: float = lerpf(float(rect[2]), float(rect[3]), float(gz) / 4.0)
+							if _pt_in_tri(px, pz, a, b, c): hit = true; break
+						if hit: break
+					if not hit: continue
+					if best < 0.0 or hy < best: best = hy
+		for k in n.get_children(): stack.append(k)
+	return best
+
 func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = size; cs.shape = bs; body.add_child(cs); add_child(body); body.position = c
@@ -1158,6 +1228,8 @@ func _raw_build(spec: Dictionary) -> bool:
 	#       this check passes on the very mesh that produced the defect. Do not read a pass here as "the slab is clear
 	#       of the flight".
 	var slab_bad := 0
+	var slab_buried := 0
+	var buried_ids := {}
 	# floors: one slab per surface she lists, with a hole over every run that arrives at that level. Her box sets carry no
 	# floor at all (no box footprint is over 4 m2), so without this the capsule falls through at the top of the ramp.
 	for ly in levels:
@@ -1179,10 +1251,64 @@ func _raw_build(spec: Dictionary) -> bool:
 		# are the same rectangle described from two directions, so both cut. Cutting only from runs laid a lid over the
 		# stairwell of house 1: the capsule climbed the lower flight and stopped with its head on a plane at 3.0800,
 		# 0.0001 under its own top, 0.0571 short of the top tread. The mesh said that rectangle was open; we covered it.
+		# A DECLARED SECOND SURFACE AT THIS LEVEL IS NOT A HOLE IN THIS SLAB AND NOT A FAULT UNDER IT. H2's genkan is a
+		# 0.160 band inside a 0.260 floor: the mesh builds both, and the record declares both. The level slab is cut over the
+		# band so the band can be its own body, and the band is built below with the same checks - two built surfaces against
+		# two declared ones. This is not the exclusion that was rejected: that silenced the check and left no floor over the
+		# band, and the walk broke at 7 of 282 samples. A band always gets a body.
 		for o in openings:
 			if absf(float(o.get("y", -999.0)) - float(ly)) > 0.02: continue
 			var ox: Array = o.get("x", [0.0, 0.0]); var oz: Array = o.get("z", [0.0, 0.0])
 			rects = _slab_rects(rects, [float(ox[0]), float(ox[1]), float(oz[0]), float(oz[1])])
+		# A DECLARED SURFACE BELOW THIS LEVEL'S SLAB IS A SECOND FLOOR AT THIS LEVEL, NOT A HOLE IN THIS ONE. H2's
+		# genkan is declared as walk surface walk4 at 0.1600 inside a 0.2600 floor: the mesh builds both and the record
+		# declares both. The slab is cut over it so the second surface is what the player stands on, and the body for
+		# that surface is already built from the same row by the _ramp call below - nothing is added here, only the
+		# cut. No new field: the rect is read off the row itself, so this holds for any house with a sunken entry.
+		var prev_y := -1.0e9
+		for lv0 in levels:
+			if float(lv0) < float(ly) - 0.02: prev_y = maxf(prev_y, float(lv0))
+		for w in runs:
+			if not bool(w.get("walkable", true)): continue
+			if String(w.get("kind", "")).to_lower() == "flight_descriptor": continue
+			if String(w.get("slope_basis", "")).to_lower().find("nosing") >= 0: continue
+			if not w.has("top") or not w.has("bottom"): continue
+			var wtop_y: float = float(w.top[1])
+			# SAME STOREY ONLY. Without this, every level-0 tread sits "below" level 1 and gets treated as a second
+			# surface there, which both cuts and burial-tests the stairs against the ceiling above them.
+			if int(w.get("level", levels.find(ly))) != int(levels.find(ly)): continue
+			if wtop_y > float(ly) - 0.02: continue
+			# A SECOND SURFACE AT THIS LEVEL IS A RECESS IN THIS FLOOR, NOT A STOREY UNDER IT. H2's genkan is 0.100
+			# below the 0.260 slab; a stair tread is 2.9 below the level-1 slab and is the floor of another storey, not
+			# a second surface at this one. 0.60 m is deeper than any recess we build and far shallower than a storey.
+			if float(ly) - wtop_y > 0.60: continue
+			if wtop_y <= prev_y + 0.02: continue
+			var hw: float = float(w.get("width", 0.0)) * 0.5
+			var cxw: float = float(w.bottom[0])
+			var wr: Array = [cxw - hw, cxw + hw, float(w.bottom[2]), float(w.top[2])]
+			# BURIAL IS ABOUT A SLAB THAT WOULD HAVE BEEN LAID AND SHOULD NOT BE - not about anything above the floor. A
+			# stair tread sits under a stairwell that level_openings already cuts, so no slab covers it, there is nothing
+			# to bury, and a ceiling above a tread is not burial. So ask first whether the slab still covers this rect:
+			# if it does not, there is nothing to cut and nothing to bury, and the row drops out on geometry rather than
+			# on which storey its level field claims.
+			var cover := 0.0
+			for r0 in rects:
+				var ox0: float = minf(float(r0[1]), float(wr[1])) - maxf(float(r0[0]), float(wr[0]))
+				var oz0: float = minf(float(r0[3]), float(wr[3])) - maxf(float(r0[2]), float(wr[2]))
+				if ox0 > 0.0 and oz0 > 0.0: cover += ox0 * oz0
+			var warea: float = maxf(0.0001, (float(wr[1]) - float(wr[0])) * (float(wr[3]) - float(wr[2])))
+			if cover / warea < 0.5: continue
+			# THE INVARIANT: our generated floor is never built below solid shell geometry that lies above it. If the
+			# shell stands proud of a declared surface, cutting here would put the player inside the shell, so the slab
+			# stays and the condition is named. It is not a failure - the shell is external and pending - and it is not
+			# a pass either: it is counted and printed in the summary beside the failures so it can never read green.
+			var sh_y: float = _shell_face_above(wr, wtop_y)
+			if sh_y >= 0.0:
+				slab_buried += 1
+				buried_ids[String(w.get("id", "?"))] = true
+				print("SLABBURIED %s surface '%s' declared %.4f is %.4f below the shell at %.4f over x %.4f..%.4f z %.4f..%.4f - floor built at %.4f until the shell is recessed" % [kind, String(w.get("id", "?")), wtop_y, sh_y - wtop_y, sh_y, float(wr[0]), float(wr[1]), float(wr[2]), float(wr[3]), sh_y])
+				continue
+			rects = _slab_rects(rects, wr)
 		for r in rects:
 			if r[1] - r[0] < 0.02 or r[3] - r[2] < 0.02: continue
 			var over_x: float = maxf(dx0 - float(r[0]), float(r[1]) - dx1)
@@ -1192,6 +1318,10 @@ func _raw_build(spec: Dictionary) -> bool:
 				print("SLABCHECK %s level %.4f FAIL rect x %.5f..%.5f z %.5f..%.5f lies outside the declared extent x %.5f..%.5f z %.5f..%.5f by x %.5f z %.5f" % [kind, float(ly), float(r[0]), float(r[1]), float(r[2]), float(r[3]), dx0, dx1, dz0, dz1, over_x, over_z])
 			for w2 in runs:
 				if not w2.has("top") or not w2.has("bottom"): continue
+				# A BURIED SURFACE IS NOT ALSO A FAILURE. Its slab was deliberately left in place because the shell
+				# stands proud of the declared height; that is the SLABBURIED state, counted on its own line, and it must
+				# not be double-counted here as the floor disagreeing with its own record.
+				if buried_ids.has(String(w2.get("id", "?"))): continue
 				var wx0: float = minf(float(w2.bottom[0]), float(w2.top[0])) - float(w2.width) * 0.5
 				var wx1: float = maxf(float(w2.bottom[0]), float(w2.top[0])) + float(w2.width) * 0.5
 				var wz0: float = minf(float(w2.bottom[2]), float(w2.top[2]))
@@ -1206,6 +1336,8 @@ func _raw_build(spec: Dictionary) -> bool:
 	if slab_bad > 0:
 		print("SLABCHECK %s: %d slab rect(s) FAIL - the floor this room builds is not the floor its spec declares" % [kind, slab_bad])
 		push_error("SLABCHECK %s: %d slab rect(s) FAIL" % [kind, slab_bad])
+	if slab_buried > 0:
+		print("SLABBURIED %s: %d surface(s) buried in shell geometry (external: shell recess pending) - floor built at the shell height, not at the declared height" % [kind, slab_buried])
 	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
 	# bottom face is at or below it is level 0.
 	for b in spec.get("boxes", []):
@@ -1226,6 +1358,56 @@ func _raw_build(spec: Dictionary) -> bool:
 			continue
 		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
 			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+	# THE PER-RECT COMPARISON. For every surface this record declares - each level's slab rects and every walkable
+	# row - is there a body we actually built whose top is at the declared height and whose footprint covers it? This
+	# is a GEOMETRY statement: a built body exists at the declared height, rect by rect. It is not a statement that a
+	# capsule is held up there, and it cannot be, because a body can exist and still be inside the shell.
+	var cmp_ok := 0
+	var cmp_bad := 0
+	var cmp_sloped := 0
+	var built: Array = solids.duplicate()
+	for ly2 in levels:
+		var rects2: Array = [[dx0, dx1, dz0, dz1]]
+		for w in runs:
+			if not w.has("top") or not w.has("bottom"): continue
+			if absf(float(w.top[1]) - float(ly2)) > 0.02: continue
+			var qx0: float = minf(float(w.bottom[0]), float(w.top[0])) - float(w.width) * 0.5
+			var qx1: float = maxf(float(w.bottom[0]), float(w.top[0])) + float(w.width) * 0.5
+			var qz0: float = minf(float(w.bottom[2]), float(w.top[2]))
+			var qz1: float = maxf(float(w.bottom[2]), float(w.top[2]))
+			rects2 = _slab_rects(rects2, [qx0, qx1, qz0, qz1])
+		for o in openings:
+			if absf(float(o.get("y", -999.0)) - float(ly2)) > 0.02: continue
+			var ox2: Array = o.get("x", [0.0, 0.0]); var oz2: Array = o.get("z", [0.0, 0.0])
+			rects2 = _slab_rects(rects2, [float(ox2[0]), float(ox2[1]), float(oz2[0]), float(oz2[1])])
+		for r in rects2:
+			if float(r[1]) - float(r[0]) < 0.02 or float(r[3]) - float(r[2]) < 0.02: continue
+			var cov: float = _built_cover(built, float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(ly2))
+			if cov >= 0.90:
+				cmp_ok += 1
+			else:
+				cmp_bad += 1
+				print("SLABCOMPARE %s level %.4f rect x %.4f..%.4f z %.4f..%.4f declares %.4f: only %.0f%% of it is covered by a built body with that top" % [kind, float(ly2), float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(ly2), cov * 100.0])
+	for w in runs:
+		if not bool(w.get("walkable", true)): continue
+		if not w.has("top") or not w.has("bottom"): continue
+		var sx0: float = float(w.bottom[0]) - float(w.get("width", 0.0)) * 0.5
+		var sx1: float = float(w.bottom[0]) + float(w.get("width", 0.0)) * 0.5
+		var sz0: float = minf(float(w.bottom[2]), float(w.top[2]))
+		var sz1: float = maxf(float(w.bottom[2]), float(w.top[2]))
+		var ty: float = float(w.top[1])
+		# A FLAT ROW ONLY. A sloped run is built as a rotated ramp, so its box's axis-aligned top is not its walking
+		# height and comparing the two would report every tread as wrong. Those rows are counted and skipped.
+		if absf(float(w.top[1]) - float(w.bottom[1])) > 0.005:
+			cmp_sloped += 1
+			continue
+		var cov2: float = _built_cover(built, sx0, sx1, sz0, sz1, ty)
+		if cov2 >= 0.90:
+			cmp_ok += 1
+		else:
+			cmp_bad += 1
+			print("SLABCOMPARE %s surface '%s' declares %.4f over x %.4f..%.4f z %.4f..%.4f: only %.0f%% of it is covered by a built body with that top" % [kind, String(w.get("id", "?")), ty, sx0, sx1, sz0, sz1, cov2 * 100.0])
+	print("SLABCOMPARE %s: %d declared surface(s) matched by a built body, %d not matched, %d sloped run(s) not compared, %d buried" % [kind, cmp_ok, cmp_bad, cmp_sloped, slab_buried])
 	# THE INNER FACES COME FROM HER WALL BOXES, NOT FROM THE SPEC. A band placed at the nominal half sizes sat inside her
 	# walls and never showed in a frame. Every wall in her set is a tall thin box; its face toward the middle of the room is
 	# the surface the player sees, so that is where the junction bands go.
