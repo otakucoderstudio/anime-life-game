@@ -22,6 +22,31 @@ WHY IT LOOKS LIKE THIS (the two traps, both paid for in one morning)
     GLASS IS NOT WALL. The kits carry vertex colour with alpha 0.5 on lit windows and signs; alpha 0 is
     'unspecified', not glass. Only an explicit mid alpha is skipped as coverage.
 
+THREE WAYS A SCAN LIES ABOUT A HOLE (all three paid for on 2026-12-11, all three by instrument, none by the file)
+    3. A FLOOD FROM THE PLANE'S BORDER CANNOT SEE AN OPENING THAT REACHES THE BORDER. The flood starts at the
+       raster edge and walks inward, so a doorway that runs to the bottom of a wall region is reached from
+       outside and never counted. H2 and H5 were reported as having no door opening for exactly this reason.
+       A free region that touches exactly one side of the plane's bounding box and has wall on the other three
+       is an EDGE-CONNECTED aperture, and it must be reported in its own column, never merged with the enclosed
+       ones and never silently dropped. It only counts as an opening on a plane whose triangles span the full
+       wall height: otherwise the gap is a gap in a trim strip, not a hole in a wall. Worked example: H2
+       et_house_2_brick_dormer.glb, plane z -2.267, the full-height inner skin spanning y 0.200..6.200. The
+       enclosed-only test returns zero there. The edge-connected test returns the door: x 1.0606..1.9005,
+       y 0.200..2.200, bottom closed by the floor at y 0.200, and the neighbouring taller opening
+       x 1.9284..2.7961, y 0.260..2.920 with a threshold at y 0.260. The reveal faces that make those two
+       bounded through-cuts are t844..t857, and they span z -2.4137..-2.2668 - which is 0.0002 short of the
+       nominal inner plane, so any tolerance that tests 'inside the wall pair' must be looser than that or it
+       will call a lined opening unlined.
+    4. A TRUNCATED PRINT IS NOT A LIST. The first H2 report said 'no lining faces' because the script built all
+       40 candidates and printed the first 12; the reveals sorted last and were cut off. Any printed list a
+       conclusion rests on must print its total count beside its first N, or print nothing at all. A list that
+       cannot be told apart from a truncated one is not evidence.
+    5. A ZERO RESULT IS A QUESTION ABOUT THE BOX BEFORE IT IS A FACT ABOUT THE FILE. H1's front windows gave
+       zero faces spanning z -2.482..-2.267 and 32 faces spanning -2.4137..-2.2668; the seat was inside the
+       wall pair, 0.068 short of the outer trim plane. H4's five windows give zero against both boxes, which is
+       the finding. Only a second box can tell those two apart, so a zero search must be re-run against the
+       wall pair before it is reported as an absence.
+
 USAGE
     python3 tools/openings_inventory.py --glb=assets/models/easttown/et_house_4_green_bungalow_cut.glb
     python3 tools/openings_inventory.py --self-test
