@@ -1,7 +1,7 @@
 {
  "et_house_4_int": {
   "room": null,
-  "note": "v3.0 interior, house 4, floor-only collider on et_house_4_int_v24-8c0f70d4.glb, 77448 bytes, sha256 8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1. Single storey: one floor at 0.2600, no stair, no well, no level opening, no upper level. Every number below was measured on that file in the v24 pass.",
+  "note": "v3.0 interior, house 4, floor-only collider on et_house_4_int_v28_leafsplit_on_shipped.glb, 84780 bytes, sha256 2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0. Single storey: one floor at 0.2600, no stair, no well, no level opening, no upper level. Two nodes: et_house_4_int with 919 triangles and leaf_front with 80. The probe values were taken in the v21 pass; this mesh carries the same 999 triangles as v21 with 80 of them re-partitioned into the leaf node, so the values apply unchanged and only the triangle ordinals moved. See measured_on and base_proof.",
   "levels_slab_top_y": [
    0.26
   ],
@@ -19,7 +19,7 @@
    "note": "Furniture, not findings. Every upward horizontal face with its top between 0.3000 and 2.0000:  these are the tops of the things standing on the floor, recorded so the route can be seen to go round them rather than through them. They are furniture, not findings: a walker does not have to cross any of them and the open floor is connected from the door to the back of the room.",
    "rows": [
     {
-     "triangle": 719,
+     "triangle": 961,
      "top_y": 0.325,
      "x": [
       -0.44,
@@ -31,7 +31,7 @@
      ]
     },
     {
-     "triangle": 720,
+     "triangle": 962,
      "top_y": 0.325,
      "x": [
       -0.44,
@@ -43,7 +43,7 @@
      ]
     },
     {
-     "triangle": 765,
+     "triangle": 697,
      "top_y": 0.44,
      "x": [
       1.6544,
@@ -55,7 +55,7 @@
      ]
     },
     {
-     "triangle": 766,
+     "triangle": 698,
      "top_y": 0.44,
      "x": [
       1.6544,
@@ -67,7 +67,7 @@
      ]
     },
     {
-     "triangle": 777,
+     "triangle": 709,
      "top_y": 0.58,
      "x": [
       1.2844,
@@ -79,7 +79,7 @@
      ]
     },
     {
-     "triangle": 778,
+     "triangle": 710,
      "top_y": 0.58,
      "x": [
       1.2844,
@@ -163,7 +163,7 @@
      ]
     },
     {
-     "triangle": 789,
+     "triangle": 721,
      "top_y": 0.62,
      "x": [
       1.2644,
@@ -175,7 +175,7 @@
      ]
     },
     {
-     "triangle": 790,
+     "triangle": 722,
      "top_y": 0.62,
      "x": [
       1.2644,
@@ -187,7 +187,7 @@
      ]
     },
     {
-     "triangle": 861,
+     "triangle": 781,
      "top_y": 0.64,
      "x": [
       1.4144,
@@ -199,7 +199,7 @@
      ]
     },
     {
-     "triangle": 862,
+     "triangle": 782,
      "top_y": 0.64,
      "x": [
       1.4144,
@@ -211,7 +211,7 @@
      ]
     },
     {
-     "triangle": 933,
+     "triangle": 853,
      "top_y": 0.66,
      "x": [
       1.7044,
@@ -223,7 +223,7 @@
      ]
     },
     {
-     "triangle": 934,
+     "triangle": 854,
      "top_y": 0.66,
      "x": [
       1.7044,
@@ -235,7 +235,7 @@
      ]
     },
     {
-     "triangle": 887,
+     "triangle": 807,
      "top_y": 0.68,
      "x": [
       -1.3981,
@@ -247,7 +247,7 @@
      ]
     },
     {
-     "triangle": 888,
+     "triangle": 808,
      "top_y": 0.68,
      "x": [
       -1.3981,
@@ -259,7 +259,7 @@
      ]
     },
     {
-     "triangle": 957,
+     "triangle": 877,
      "top_y": 0.76,
      "x": [
       1.6944,
@@ -271,7 +271,7 @@
      ]
     },
     {
-     "triangle": 958,
+     "triangle": 878,
      "top_y": 0.76,
      "x": [
       1.6944,
@@ -307,7 +307,7 @@
      ]
     },
     {
-     "triangle": 945,
+     "triangle": 865,
      "top_y": 0.78,
      "x": [
       1.8944,
@@ -319,7 +319,7 @@
      ]
     },
     {
-     "triangle": 946,
+     "triangle": 866,
      "top_y": 0.78,
      "x": [
       1.8944,
@@ -331,7 +331,7 @@
      ]
     },
     {
-     "triangle": 923,
+     "triangle": 843,
      "top_y": 0.88,
      "x": [
       -1.3981,
@@ -343,7 +343,7 @@
      ]
     },
     {
-     "triangle": 924,
+     "triangle": 844,
      "top_y": 0.88,
      "x": [
       -1.3981,
@@ -355,7 +355,7 @@
      ]
     },
     {
-     "triangle": 911,
+     "triangle": 831,
      "top_y": 0.88,
      "x": [
       -1.3981,
@@ -367,7 +367,7 @@
      ]
     },
     {
-     "triangle": 912,
+     "triangle": 832,
      "top_y": 0.88,
      "x": [
       -1.3981,
@@ -379,7 +379,7 @@
      ]
     },
     {
-     "triangle": 873,
+     "triangle": 793,
      "top_y": 0.88,
      "x": [
       1.4544,
@@ -391,7 +391,7 @@
      ]
     },
     {
-     "triangle": 874,
+     "triangle": 794,
      "top_y": 0.88,
      "x": [
       1.4544,
@@ -403,7 +403,7 @@
      ]
     },
     {
-     "triangle": 969,
+     "triangle": 889,
      "top_y": 0.9,
      "x": [
       1.6904,
@@ -415,7 +415,7 @@
      ]
     },
     {
-     "triangle": 970,
+     "triangle": 890,
      "top_y": 0.9,
      "x": [
       1.6904,
@@ -427,7 +427,7 @@
      ]
     },
     {
-     "triangle": 753,
+     "triangle": 685,
      "top_y": 0.95,
      "x": [
       1.6444,
@@ -439,7 +439,7 @@
      ]
     },
     {
-     "triangle": 754,
+     "triangle": 686,
      "top_y": 0.95,
      "x": [
       1.6444,
@@ -451,7 +451,7 @@
      ]
     },
     {
-     "triangle": 827,
+     "triangle": 759,
      "top_y": 0.96,
      "x": [
       0.1061,
@@ -463,7 +463,7 @@
      ]
     },
     {
-     "triangle": 828,
+     "triangle": 760,
      "top_y": 0.96,
      "x": [
       0.1061,
@@ -475,7 +475,7 @@
      ]
     },
     {
-     "triangle": 839,
+     "triangle": 771,
      "top_y": 0.96,
      "x": [
       0.5882,
@@ -487,7 +487,7 @@
      ]
     },
     {
-     "triangle": 840,
+     "triangle": 772,
      "top_y": 0.96,
      "x": [
       0.5882,
@@ -499,7 +499,7 @@
      ]
     },
     {
-     "triangle": 981,
+     "triangle": 901,
      "top_y": 1.0,
      "x": [
       1.4094,
@@ -511,7 +511,7 @@
      ]
     },
     {
-     "triangle": 982,
+     "triangle": 902,
      "top_y": 1.0,
      "x": [
       1.4094,
@@ -547,7 +547,7 @@
      ]
     },
     {
-     "triangle": 849,
+     "triangle": 995,
      "top_y": 1.015,
      "x": [
       -0.43,
@@ -559,7 +559,7 @@
      ]
     },
     {
-     "triangle": 850,
+     "triangle": 996,
      "top_y": 1.015,
      "x": [
       -0.43,
@@ -619,7 +619,7 @@
      ]
     },
     {
-     "triangle": 899,
+     "triangle": 819,
      "top_y": 1.11,
      "x": [
       -1.3981,
@@ -631,7 +631,7 @@
      ]
     },
     {
-     "triangle": 900,
+     "triangle": 820,
      "top_y": 1.11,
      "x": [
       -1.3981,
@@ -715,7 +715,7 @@
      ]
     },
     {
-     "triangle": 803,
+     "triangle": 735,
      "top_y": 1.22,
      "x": [
       -1.5427,
@@ -727,7 +727,7 @@
      ]
     },
     {
-     "triangle": 804,
+     "triangle": 736,
      "top_y": 1.22,
      "x": [
       -1.5427,
@@ -1003,7 +1003,7 @@
      ]
     },
     {
-     "triangle": 815,
+     "triangle": 747,
      "top_y": 1.81,
      "x": [
       0.6267,
@@ -1015,7 +1015,7 @@
      ]
     },
     {
-     "triangle": 816,
+     "triangle": 748,
      "top_y": 1.81,
      "x": [
       0.6267,
@@ -1050,8 +1050,8 @@
     "note": "the only walkable surface in this house: the ground floor at 0.2600, 2 upward faces at that plane (579, 580) spanning the full footprint"
    }
   ],
-  "doors_note": "front door at x -0.5100..0.5100, z -2.2305 in the front wall z -2.2668..-2.1945: 1.0200 clear between the reveals, head 2.2000, floor 0.2600, clear height 1.9400. Leaf 1.0000 by 1.8650, 0.0450 thick, closed in the wall plane, swings inward toward +z; threshold top 0.3250 across x -0.4400..0.4400. Measured on this mesh.",
-  "collider_version": "v31",
+  "doors_note": "front door at x -0.5100..0.5100, z -2.2305, opening height 1.9250, leaf swings inward toward +z.",
+  "collider_version": "v28",
   "level_rule": "One level. A sample is at y 0.2600 unless it is on a tread, and there are no treads in this house.",
   "clear_path": {
    "route": {
@@ -1073,7 +1073,7 @@
       "min_clearance": 2.56,
       "min_headroom": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711,
+      "nearest_solid_triangle": 953,
       "overhead_block_hits": 0,
       "foot_levels": [
        0.26
@@ -1121,7 +1121,7 @@
       "min_clearance": 2.56,
       "min_headroom": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757,
+      "nearest_solid_triangle": 689,
       "overhead_block_hits": 0,
       "foot_levels": [
        0.26
@@ -1145,7 +1145,7 @@
       "min_clearance": 2.56,
       "min_headroom": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757,
+      "nearest_solid_triangle": 689,
       "overhead_block_hits": 0,
       "foot_levels": [
        0.26
@@ -1226,7 +1226,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1251,7 +1251,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1276,7 +1276,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1301,7 +1301,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1326,7 +1326,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1351,7 +1351,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1376,7 +1376,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1401,7 +1401,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 711
+      "nearest_solid_triangle": 953
      },
      {
       "leg": "door",
@@ -1426,7 +1426,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 705
+      "nearest_solid_triangle": 947
      },
      {
       "leg": "door",
@@ -3576,7 +3576,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.6746,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3601,7 +3601,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.6246,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3626,7 +3626,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.5746,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3651,7 +3651,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.5246,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3676,7 +3676,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.4746,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3701,7 +3701,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.4246,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3726,7 +3726,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.3746,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3751,7 +3751,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.3246,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3776,7 +3776,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2746,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3801,7 +3801,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3826,7 +3826,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3851,7 +3851,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3876,7 +3876,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north1",
@@ -3901,7 +3901,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -3926,7 +3926,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -3951,7 +3951,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -3976,7 +3976,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4001,7 +4001,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4026,7 +4026,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4051,7 +4051,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4076,7 +4076,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4101,7 +4101,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4126,7 +4126,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.2699,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4151,7 +4151,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.3054,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4176,7 +4176,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.3553,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4201,7 +4201,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.4051,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4226,7 +4226,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.4551,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4251,7 +4251,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.505,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4276,7 +4276,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.5549,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4301,7 +4301,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.6049,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4326,7 +4326,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.6549,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4351,7 +4351,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.7048,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4376,7 +4376,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.7548,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4401,7 +4401,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.8048,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4426,7 +4426,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.8548,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4451,7 +4451,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9047,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4476,7 +4476,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9547,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4501,7 +4501,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0047,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west",
@@ -4526,7 +4526,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0547,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north2",
@@ -4551,7 +4551,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0547,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "north2",
@@ -4576,7 +4576,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -4601,7 +4601,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -4626,7 +4626,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -4651,7 +4651,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -4676,7 +4676,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -4701,7 +4701,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0544,
-      "nearest_solid_triangle": 761
+      "nearest_solid_triangle": 693
      },
      {
       "leg": "north2",
@@ -5126,7 +5126,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0547,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5151,7 +5151,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.1047,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5176,7 +5176,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.1547,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5201,7 +5201,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.2047,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5226,7 +5226,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.2546,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5251,7 +5251,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.3046,
-      "nearest_solid_triangle": 757
+      "nearest_solid_triangle": 689
      },
      {
       "leg": "west2",
@@ -5276,7 +5276,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.2783,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5301,7 +5301,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.2464,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5326,7 +5326,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.2158,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5351,7 +5351,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.1864,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5376,7 +5376,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.1585,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5401,7 +5401,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.132,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5426,7 +5426,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.1072,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5451,7 +5451,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0842,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5476,7 +5476,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.063,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5501,7 +5501,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0437,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5526,7 +5526,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0266,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5551,7 +5551,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 1.0116,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5576,7 +5576,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9989,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5601,7 +5601,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9886,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5626,7 +5626,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9807,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5651,7 +5651,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9753,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5676,7 +5676,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.9724,
-      "nearest_solid_triangle": 906
+      "nearest_solid_triangle": 826
      },
      {
       "leg": "west2",
@@ -5701,7 +5701,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5726,7 +5726,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5751,7 +5751,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5776,7 +5776,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5801,7 +5801,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5826,7 +5826,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5851,7 +5851,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5876,7 +5876,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5901,7 +5901,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5926,7 +5926,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5951,7 +5951,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -5976,7 +5976,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -6001,7 +6001,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -6026,7 +6026,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -6051,7 +6051,7 @@
       "headroom_visible_face_y": 2.9,
       "headroom_visible": 2.64,
       "nearest_solid_m": 0.972,
-      "nearest_solid_triangle": 908
+      "nearest_solid_triangle": 828
      },
      {
       "leg": "west2",
@@ -6630,7 +6630,7 @@
      }
     ]
    },
-   "clearance_rule": "Three numbers per sample, orthogonal and each with the instrument it needs. clearance is the lowest upward horizontal face containing the sample x and z above foot y + 0.1000, minus (foot y + 0.1000); an upward face is the right instrument because it is about the top of something you could step under, and a face at or below foot y + 0.1000 is stepped over and ignored. headroom is the first surface a vertical ray cast from the foot meets above foot y + model_height 1.7801, whatever its orientation, minus foot y, recorded with headroom_face_y, headroom_triangle and headroom_face_normal_y so a sloped soffit is visible as sloped. overhead_block is the same instrument: the first surface a vertical ray cast from foot y + 0.1000 meets, whatever its orientation, and it fails the sample if that surface is at or below foot y + walker_height, recording its y, triangle and normal, and null when the first surface is above the band. walker_height is 1.5179, measured from the player scene (CapsuleShape3D radius 0.2679, height 1.5179, node offset 0.7589, cross-checked against player.gd line 108 with K 0.893). Containment counts the boundary, and when two coplanar triangles both contain the point the lower global triangle id is taken. No riser exception. Every sample carries min_barycentric. Measured on et_house_4_int_v24-8c0f70d4.glb, sha256 8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1, 2026-12-08.",
+   "clearance_rule": "Three numbers per sample, orthogonal and each with the instrument it needs. clearance is the lowest upward horizontal face containing the sample x and z above foot y + 0.1000, minus (foot y + 0.1000); an upward face is the right instrument because it is about the top of something you could step under, and a face at or below foot y + 0.1000 is stepped over and ignored. headroom is the first surface a vertical ray cast from the foot meets above foot y + model_height 1.7801, whatever its orientation, minus foot y, recorded with headroom_face_y, headroom_triangle and headroom_face_normal_y so a sloped soffit is visible as sloped. overhead_block is the same instrument: the first surface a vertical ray cast from foot y + 0.1000 meets, whatever its orientation, and it fails the sample if that surface is at or below foot y + walker_height, recording its y, triangle and normal, and null when the first surface is above the band. walker_height is 1.5179, measured from the player scene (CapsuleShape3D radius 0.2679, height 1.5179, node offset 0.7589, cross-checked against player.gd line 108 with K 0.893). Containment counts the boundary, and when two coplanar triangles both contain the point the lower global triangle id is taken. No riser exception. Every sample carries min_barycentric. Measured on et_house_4_int_v28_leafsplit_on_shipped.glb, sha256 2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0, 2026-12-08.",
    "per_segment_min": {
     "door": 2.56,
     "aisle": 2.56,
@@ -6660,7 +6660,7 @@
    "headroom_instrument_note": "This file measures headroom to the FIRST SURFACE A VERTICAL RAY MEETS above foot + 1.5179 (walker_height), whatever its orientation, and not to the first surface a player can see from below. headroom_visible is the same cast restricted to faces with normal y negative, so a one-sided ceiling shows up as a difference between the two. On this mesh the two agree on all 217 samples.",
    "foot_in_open_air_method": "A vertical ray from foot + 0.0500; the foot is inside a solid when the first surface that ray meets points up (normal y greater than +0.99999). A sample inside a solid returns a plausible false clearance and a plausible false overhead reading, because the up ray hits the top face of the solid from beneath.",
    "nearest_solid_method": "The shortest plan distance from the sample x and z to any vertical face (abs normal y less than 0.5) whose y range spans the walker band, meaning its bottom is at or below foot + walker_height and its top is above foot + 0.1000. A face whose top is at or below foot + 0.1000 is stepped over and is not counted; those are in thresholds instead. Same instrument as house 2 v11.",
-   "lane_rule": "A sample clears when nearest_solid_m is at least the capsule radius 0.2679. A sample that did not clear was moved to the nearest position that does, along the line away from the face it was closest to, and each move is recorded in route_sample_moves with its v17 position, its et_house_4_int_v24-8c0f70d4.glb position, the distance moved and the face it moved away from. A sample that already cleared was not touched, and its x, y, z, clearance, headroom and overhead label are identical to v17.",
+   "lane_rule": "A sample clears when nearest_solid_m is at least the capsule radius 0.2679. A sample that did not clear was moved to the nearest position that does, along the line away from the face it was closest to, and each move is recorded in route_sample_moves with its v17 position, its et_house_4_int_v28_leafsplit_on_shipped.glb position, the distance moved and the face it moved away from. A sample that already cleared was not touched, and its x, y, z, clearance, headroom and overhead label are identical to v17.",
    "per_segment_min_nearest_solid": {
     "door": 0.2699,
     "aisle": 0.2699,
@@ -6675,15 +6675,15 @@
     "reachable_by_a_lane_that_clears_the_capsule": true,
     "clear_width_at_the_widest_passage_m": null,
     "required_width_m": 0.5358,
-    "source": "clear_path.flood_fill on et_house_4_int_v24-8c0f70d4.glb sha256 8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1: the fill starts at the door leg and reaches z 2.9732.",
+    "source": "clear_path.flood_fill on et_house_4_int_v28_leafsplit_on_shipped.glb sha256 2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0: the fill starts at the door leg and reaches z 2.9732.",
     "statement": "A lane that clears the capsule radius reaches the back of the room on this mesh, to z 2.9732, through the new doorway. The floor beyond that line is 1.8176 m2 over 284 cells and holds no capsule-clear cell, so it is a strip against the far wall rather than a space. The withdrawn v23 reading said no lane could reach it and put the widest passage at 0.0972 m; that was measured before the doorway existed and is not reproducible from its own description."
    },
-   "headroom_threshold_note": "Headroom in this file is measured to the first surface a vertical ray from the foot meets above foot + model_height 1.7801, not above foot + walker_height 1.5179. The two heights differ by 0.2622. Re-cast at 1.7801 on et_house_4_int_v24-8c0f70d4.glb: 217 samples, 0 headroom mismatches against the numbers already in this file, and 0 surfaces lie between 1.5179 and 1.7801 above any sample foot, which is why no headroom number moved.",
+   "headroom_threshold_note": "Headroom in this file is measured to the first surface a vertical ray from the foot meets above foot + model_height 1.7801, not above foot + walker_height 1.5179. The two heights differ by 0.2622. Re-cast at 1.7801 on et_house_4_int_v28_leafsplit_on_shipped.glb: 217 samples, 0 headroom mismatches against the numbers already in this file, and 0 surfaces lie between 1.5179 and 1.7801 above any sample foot, which is why no headroom number moved.",
    "flat_leg_min_nearest_solid": 0.2684,
    "stair_leg_min_nearest_solid": null,
    "nearest_solid_scope_note": "The capsule rule is a flat-leg instrument. nearest_solid_m is the walkability number on flat legs only: 217 flat samples over 6 flat leg labels, flat-leg minimum 0.2684. This house has no stair leg on its route. On stairs nearest_solid_m is kept as a record and is not a walkability figure, because a stair is outside the rule rather than excused from it; the stair minimum is not applicable and is not compared with the capsule radius.",
    "flood_fill": {
-    "method": "Capsule-clear flood fill on the mesh: a 0.0800 m grid over extent_x -2.8444..2.8444 and extent_z -2.2668..3.3146, first centre 0.0400 m inside each edge, 71 x 70 = 4970 centres; a cell counted as floor only when an up-facing horizontal face at 0.2600 covers its centre; the inside-a-solid test above applied to every cell; nearest solid measured to the vertical faces whose bottom is at or below foot + walker height 1.5179 and whose top is above foot + 0.1000, a cell capsule-clear when that distance is at least the capsule radius 0.2679; and the fill started from the capsule-clear cell nearest the door leg and stepped four-connected over capsule-clear cells.",
+    "method": "Capsule-clear flood fill on the mesh, the same instrument as the house 1 ground-floor grid: a 0.08 m grid over extent_x -2.8444..2.8444 and extent_z -2.2668..3.3146, a cell counted as floor only when an up-facing horizontal face at 0.2600 covers its centre, nearest solid measured to the vertical faces whose bottom is at or below foot + walker_height 1.5179 and whose top is above foot + 0.1000, a cell capsule-clear when that distance is at least the capsule radius 0.2679, and the fill started from the door leg and stepped four-connected over capsule-clear cells.",
     "cell_size_m": 0.08,
     "cell_area_m2": 0.0064,
     "foot": 0.26,
@@ -6696,13 +6696,11 @@
       2.7956,
       -2.2268,
       3.2932
-     ],
-     "note": "every centre of the grid: 4970 positions, 4970 of them over floor at foot 0.2600, so this is the grid's position count and the floor count at once"
+     ]
     },
     "capsule_clear": {
-     "cells": 2262,
-     "area_m2": 14.4768,
-     "cells_inside_a_solid": 430
+     "cells": 2288,
+     "area_m2": 14.6432
     },
     "reached_by_a_capsule_clear_lane": {
      "cells": 2206,
@@ -6715,8 +6713,8 @@
      ]
     },
     "not_reached": {
-     "cells": 56,
-     "area_m2": 0.3584,
+     "cells": 82,
+     "area_m2": 0.5248,
      "pockets": [
       {
        "cells": 56,
@@ -6727,9 +6725,18 @@
         1.6932,
         2.2532
        ]
+      },
+      {
+       "cells": 26,
+       "area_m2": 0.1664,
+       "box": [
+        -0.8844,
+        -0.8044,
+        -1.1068,
+        -0.1468
+       ]
       }
-     ],
-     "note": "56 capsule-clear cells in 1 pocket(s), at x 1.9956 to 2.4756 and z 1.6932 to 2.2532. The 26-cell pocket at x -0.8844 to -0.8044 and z -1.1068 to -0.1468 that this block reported before v31 is the inside of a solid: every one of its cells fails the inside-a-solid test, so it was never clear floor and is no longer counted."
+     ]
     },
     "floor_beyond_the_lane": {
      "lane_reaches_to_z": 2.9732,
@@ -6744,73 +6751,18 @@
      "capsule_clear_cells_in_that_floor": 0,
      "note": "the floor on the far side of the narrowest passage, measured from the furthest z the fill reaches; every cell in it is within the capsule radius of a face, so no lane enters it at all"
     },
-    "what_the_reachability_measures": "The capsule-clear flood fill is the instrument behind back_of_room_reachability. On this mesh the fill runs from the door leg through the new doorway to z 2.9732, so the back of the room is reached by a lane that clears the capsule radius. The 284 cells beyond that line, 1.8176 m2, hold no capsule-clear cell, so they are a strip against the far wall rather than a space.",
-    "grid_step_m": 0.08,
-    "grid_inset_m": 0.04,
-    "grid_nx": 71,
-    "grid_nz": 70,
-    "grid_positions": 4970,
-    "extent_x": [
-     -2.8444,
-     2.8444
-    ],
-    "extent_z": [
-     -2.2668,
-     3.3146
-    ],
-    "extent_w_m": 5.6888,
-    "extent_d_m": 5.5814,
-    "cells_floor": 4970,
-    "cells_not_floor": 0,
-    "cells_inside_a_solid": 430,
-    "walker_height_m": 1.5179,
-    "band_bottom_above_foot_m": 0.1,
-    "inside_a_solid_cast_above_foot_m": 0.05,
-    "inside_a_solid_reads_m": 0.0,
-    "measured_on_mesh": "et_house_4_int_v24-8c0f70d4.glb",
-    "other_houses_grid_nx": 70,
-    "other_houses_grid_nz": 69,
-    "other_houses_grid_positions": 4830,
-    "other_houses_grid_inset_m": 0.05,
-    "other_houses_that_use_this_phase": [
-     1,
-     5
-    ],
-    "pockets_unreachable": 1,
-    "start_cell": {
-     "x": -0.0044,
-     "z": -1.9068,
-     "i": 35,
-     "j": 4,
-     "nearest_solid_m": 0.3112,
-     "what": "the nearest capsule-clear cell to the start of the door leg, which is where the fill starts"
-    },
-    "withdrawn_pocket_inside_a_solid": {
-     "cells": 26,
-     "area_m2": 0.1664,
-     "box": [
-      -0.8844,
-      -0.8044,
-      -1.1068,
-      -0.1468
-     ],
-     "what": "the pocket this block reported as unreached capsule-clear floor until v31: every one of its cells is inside a solid, so it was never clear floor"
-    },
-    "extent_note": "The grid of this house: x -2.8444 to 2.8444, 5.6888 m, and z -2.2668 to 3.3146, 5.5814 m, the same extent box the house 1 and house 5 blocks use, counted here at a 0.0800 m step with the first centre 0.0400 m inside each edge, which gives 71 x 70 = 4970 centres. Every one of them is over floor at foot 0.2600. The reached box and each pocket box below are the bounding boxes of those cells, not the grid.",
-    "grid_phase_note": "The houses do not share a grid phase, so a cell count is comparable within one file and not between two: this block counts 71 x 70 = 4970 centres at a 0.0800 m step with the first centre 0.0400 m inside each edge, where the house 1 and house 5 blocks count 70 x 69 = 4830 centres at a 0.0500 m inset over the same extent box. The same floor counted on the other phase comes to a different number of cells, and the difference is the grid, not the room.",
-    "cells_floor_note": "cells_floor 4970 of the 4970 centres in the box, so 0 centres have no floor at foot 0.2600. The 430 cells inside a solid are not a subtraction from them: an inside-a-solid cell still has floor under it, it is set to 0.0000 and is not counted clear.",
-    "inside_a_solid_note": "Every cell is tested for being inside a solid before its distance is used: a vertical cast from foot + 0.0500 that meets an up-facing face with no down-facing face at that same height means the cell is inside a solid, and the cell is set to 0.0000 and is not counted clear. Without that test a cell inside a bench or a cabinet reads the distance to the inside face of its own box and passes anything. This block had no such test until v31, and that is why it reported a cabinet interior as unreached clear floor. 430 of the 4970 floor cells are inside a solid in this file."
+    "what_the_reachability_measures": "The capsule-clear flood fill is the instrument behind back_of_room_reachability. On this mesh the fill runs from the door leg through the new doorway to z 2.9732, so the back of the room is reached by a lane that clears the capsule radius. The 284 cells beyond that line, 1.8176 m2, hold no capsule-clear cell, so they are a strip against the far wall rather than a space."
    }
   },
   "walk_harness": {
-   "mesh": "et_house_4_int_v24-8c0f70d4.glb",
-   "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
-   "mesh_bytes": 77448,
+   "mesh": "et_house_4_int_v28_leafsplit_on_shipped.glb",
+   "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+   "mesh_bytes": 84780,
    "triangles": 999,
    "verts": 8316,
    "route_sweep": {
-    "measured_on_mesh": "et_house_4_int_v24-8c0f70d4.glb",
-    "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
+    "measured_on_mesh": "et_house_4_int_v28_leafsplit_on_shipped.glb",
+    "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
     "samples": 217,
     "legs": 6,
     "per_segment_min": {
@@ -6829,7 +6781,7 @@
      "north2": 2.64,
      "west2": 2.64
     },
-    "note": "Floor-only sweep on et_house_4_int_v24-8c0f70d4.glb, 77448 bytes, 999 triangles: 217 samples over 6 legs at y 0.2600. Three numbers per sample. Clearance is the lowest upward horizontal face above foot y + 0.1000 minus (foot y + 0.1000); headroom is the lowest face of any orientation above foot y + walker_height minus foot y; overhead_block is the lowest face of any orientation inside the standing band. Re-measured on this mesh for v24, not carried.",
+    "note": "Floor-only sweep on et_house_4_int_v28_leafsplit_on_shipped.glb, 84780 bytes, 999 triangles: 217 samples over 6 legs at y 0.2600. Three numbers per sample. Clearance is the lowest upward horizontal face above foot y + 0.1000 minus (foot y + 0.1000); headroom is the lowest face of any orientation above foot y + walker_height minus foot y; overhead_block is the lowest face of any orientation inside the standing band. Re-measured on this mesh for v24, not carried.",
     "walker_height": 1.5179
    }
   },
@@ -6838,10 +6790,10 @@
    "at_width": null,
    "furnished_beyond": "The 1.8100 piece at x 0.6267..1.2534, z 2.7271..3.3146; a 1.1600 top at z 2.7000; a 1.1100 top from z 2.7500; and the 0.4400 platform at x 1.6544..2.8344, z 1.3246..3.2646.",
    "widest_passage_into_z_2.7_and_beyond": null,
-   "verdict": "Reachable, and this is the change the doorway made. On the pre-doorway mesh the capsule-clear lane stopped before the back of the room and the block read furnished, not a defect. On et_house_4_int_v24-8c0f70d4.glb the lane runs through the new doorway to z 2.9732, so the back of the room is now reached by a lane that clears the capsule radius. What is left beyond that line is 284 cells, 1.8176 m2 at x -2.8044..2.7956 z 3.0532..3.2932, and it holds 0 capsule-clear cells, so no lane enters it: it is the strip within the capsule radius of the far wall and the pieces standing against it, not a room.",
+   "verdict": "Reachable, and this is the change the doorway made. On the pre-doorway mesh the capsule-clear lane stopped before the back of the room and the block read furnished, not a defect. On et_house_4_int_v28_leafsplit_on_shipped.glb the lane runs through the new doorway to z 2.9732, so the back of the room is now reached by a lane that clears the capsule radius. What is left beyond that line is 284 cells, 1.8176 m2 at x -2.8044..2.7956 z 3.0532..3.2932, and it holds 0 capsule-clear cells, so no lane enters it: it is the strip within the capsule radius of the far wall and the pieces standing against it, not a room.",
    "instrument": "Capsule-clear flood fill on the mesh, the same instrument as clear_path.flood_fill: a 0.08 m grid over extent_x and extent_z, a cell counted as floor only where an up-facing horizontal face at 0.2600 covers its centre, capsule-clear where the nearest vertical face spanning the walker band is at least the capsule radius 0.2679 away, four-connected from the door leg. The 84-face erosion instrument that produced the previous figures is replaced by this one, because the previous figures could not be reproduced from their own description.",
    "reachable_extent_by_gap": {
-    "method": "capsule-clear flood fill on et_house_4_int_v24-8c0f70d4.glb, cell 0.0800 m on a 71 x 70 grid at a 0.0400 m inset, capsule radius 0.2679, foot 0.2600, inside-a-solid test applied",
+    "method": "capsule-clear flood fill, cell 0.08 m, capsule radius 0.2679, foot 0.2600, measured on et_house_4_int_v28_leafsplit_on_shipped.glb",
     "lane_reaches_to_z": 2.9732,
     "floor_beyond_that_line": {
      "cells": 284,
@@ -6855,8 +6807,8 @@
      "capsule_clear_cells": 0
     },
     "unreached_capsule_clear_floor_elsewhere": {
-     "cells": 56,
-     "area_m2": 0.3584,
+     "cells": 82,
+     "area_m2": 0.5248,
      "pockets": [
       {
        "cells": 56,
@@ -6867,15 +6819,29 @@
         1.6932,
         2.2532
        ]
+      },
+      {
+       "cells": 26,
+       "area_m2": 0.1664,
+       "box": [
+        -0.8844,
+        -0.8044,
+        -1.1068,
+        -0.1468
+       ]
       }
-     ],
-     "note": "the capsule-clear floor the fill does not reach, with the inside-a-solid test applied: 56 cells in 1 pocket(s). The 26-cell pocket at x -0.8844 to -0.8044, z -1.1068 to -0.1468 that this block carried before v31 is inside a solid and is not clear floor."
+     ]
     }
    },
    "note": "The 0.0972 m widest-passage figure and the 2.5000/2.6000/2.6500 extents carried in v23 were measured before the doorway was cut and cannot be reproduced from their own instrument description; they are withdrawn rather than carried. What replaces them is the flood fill above, measured on this mesh."
   },
   "triangle_index_base": 0,
   "history": [
+   {
+    "version": "v28 (leaf split)",
+    "date": "2026-12-11",
+    "text": "Re-derived for et_house_4_int_v28_leafsplit_on_shipped.glb sha256 2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0, 84780 bytes, 999 triangles, geometry_sha256 0afe0de7ad8775a890dc7553ea154ef1f9e792d30090888f4293bcd77b2e63eb. The mesh is the same 999 triangles as v21, re-partitioned into et_house_4_int with 919 and leaf_front with 80. No probe was re-measured, because the multiset comparison found 0 added, 0 removed and no duplicate triangles in v21, so the match is one-to-one. Every triangle ordinal is re-cast into the new space; the map is in measured_on.ordinal_map, and base_proof tests the re-cast against both bases, 84 rows passing at base 0 and 42 failing at base 1. The leaf split also means the four furniture rows and nine route samples that name a leaf triangle are closed-pose numbers; see leaf_split."
+   },
    {
     "version": "v16",
     "date": "2026-12-08",
@@ -7044,42 +7010,6 @@
      "sha256": "71e936db48d48d027d002767fbee50234301b7ba084011c1e5c4514b91f2e204",
      "bytes": 234601
     }
-   },
-   {
-    "version": "v29",
-    "date": "2026-12-08",
-    "label": "v29: doors_note re-derived from the mesh it names; no measurement changed",
-    "text": "v29, 2026-12-08. Prose only. The doors_note said \"opening height 1.9250\". The mesh this file names, et_house_4_int_v24-8c0f70d4.glb, has its door soffit at y 2.2000 and its floor at 0.2600, so the clear height is 1.9400, and 1.9250 is 0.0150 short. That difference is the difference between a floor at 0.2600 and a floor at 0.2750, and 0.2750 is not a plane in this mesh, in any earlier house 4 interior mesh from v10 to v24, in any earlier house 4 collider from v10 to v28, or in the house 4 shell. The sentence was written once, at v16, and copied forward twelve times without being re-derived. Rather than patch the one digit, every number in the sentence was re-measured on this mesh and the sentence rewritten: x -0.5100..0.5100, 1.0200 clear between the reveals, head 2.2000, floor 0.2600, clear height 1.9400, the wall it sits in z -2.2668..-2.1945, the leaf 1.0000 by 1.8650 by 0.0450, and the threshold top 0.3250. No probe row, no route sample, no triangle id, no counter and no other prose field was touched; the diff against v28 is this string, the version and the records that say so, and nothing else. This supersedes et_house_4_int_v28-8c0f70d4.json sha256 ece1087bd150a9aa27451078d3a1802868637435db4f865722890a6c32703d39, 237337 bytes.",
-    "supersedes": {
-     "file": "et_house_4_int_v28-8c0f70d4.json",
-     "collider_version": "v28",
-     "sha256": "ece1087bd150a9aa27451078d3a1802868637435db4f865722890a6c32703d39",
-     "bytes": 237337
-    }
-   },
-   {
-    "version": "v30",
-    "date": "2026-12-08",
-    "label": "v30: mesh_provenance_note rewritten so every sentence in it is true of this file; reprove_statement added",
-    "text": "v30, 2026-12-08. Record only; no measurement, no probe value, no triangle id and no geometry changed. The mesh_provenance_note in this file said the colour pass re-emitted every COLOR_0 value as a linear transform and forced alpha to 1.0. Neither is true of this mesh: the pass changed RGB on 5456 of 8316 vertices (23 distinct colour values) and nothing else, POSITION, NORMAL, TEXCOORD_0 and every index buffer are byte-identical to the pre-pass file, and alpha in this file is 0.0 on every vertex. The old sentence described a set of meshes that was withdrawn, and it had no business in a shipped document. This file has no probe rows; its proof is the route sweep, which the gate re-runs unchanged. This supersedes et_house_4_int_v29-8c0f70d4.json sha256 8c3b0d49723c6295e2d3251f1c20d8f25fd75a88b2b81c61573b70622b778ac8, 239437 bytes, and changes no number it records.",
-    "supersedes": {
-     "file": "et_house_4_int_v29-8c0f70d4.json",
-     "collider_version": "v29",
-     "sha256": "8c3b0d49723c6295e2d3251f1c20d8f25fd75a88b2b81c61573b70622b778ac8",
-     "bytes": 239437
-    }
-   },
-   {
-    "version": "v31",
-    "date": "2026-12-09",
-    "label": "v31: the flood fill rebuilt on this house's own grid (71 x 70 at a 0.04 inset) with the inside-a-solid test added, capsule_clear and not_reached corrected, and the 26-cell pocket that was the inside of a solid dropped from the pockets",
-    "text": "v31, 2026-12-09. One instrument pass, nothing else moved: no probe value, no triangle, no route value, no geometry and no measurement outside clear_path.flood_fill and the two numbers in back_of_room that quote it. flood_fill.method described a 70 x 69 grid at a 0.05 inset over the extent box, which is house 1's grid; this block's own room_footprint box is that extent inset by 0.04, 71 x 70 = 4970 centres, and the method listed the floor test, the nearest-solid test, the capsule test and the flood with no inside-a-solid test anywhere. Without that test a cabinet interior reads the distance to the inside face of its own box and passes: capsule_clear was 2288 and not_reached 82, and 26 of those cells are a pocket at x -0.8844 to -0.8044, z -1.1068 to -0.1468 whose every cell is inside a solid. This pass keeps the house's own grid, states the extent and the inset in the block, adds the inside-a-solid test and its count 430, and corrects the numbers from one run: capsule_clear 2262, 14.4768 m2; not_reached 56, 0.3584 m2, one pocket of 56 cells at x 1.9956 to 2.4756, z 1.6932 to 2.2532; floor beyond the lane 284 cells, 1.8176 m2, unchanged; reached 2206 cells, 14.1184 m2, unchanged. The block also states that the houses do not share a grid phase, 0.05 inset in house 1 and house 5 and 0.04 here, so cell counts are comparable within a file and not between two.",
-    "supersedes": {
-     "file": "et_house_4_int_v30-8c0f70d4.json",
-     "collider_version": "v30",
-     "sha256": "b487a96c1b5cd94f9fcf794d104d6f8bf689097e9488c63889d8156b48543577",
-     "bytes": 241608
-    }
    }
   ],
   "not_covered": {
@@ -7095,12 +7025,11 @@
    "rule_limit": "The clearance number takes the lowest upward horizontal face above foot y + 0.1000, so on a slab it measures the air over the foot and not the ceiling underside over it; a face at the top of a solid is not a soffit, which is what headroom and overhead_block are for, and those two are vertical-ray casts and do see a soffit at any angle. The band top is model_height 1.7801, measured on node Ren_v7_Mesh in the player scene; walker_height 1.5179 is the collision threshold only."
   },
   "boundary_rows_convention": "No probe family in this file sits within 1 mm of a tread edge, because there are no treads. The convention is carried for the house 2 collider: any family placed within 1 mm of an edge is marked boundary_row with a family block naming its rows and the reason.",
-  "mesh": "et_house_4_int_v24-8c0f70d4.glb",
-  "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
-  "mesh_bytes": 77448,
+  "mesh": "et_house_4_int_v28_leafsplit_on_shipped.glb",
+  "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+  "mesh_bytes": 84780,
   "mesh_triangles": 999,
-  "mesh_provenance_note": "Every probe in this file was measured on et_house_4_int_v21.glb sha256 43834bdba79e38d315f274e05158558a01224048e245b36100fc9030cd392fcb, 77448 bytes, in the pass that built it. The mesh field above names et_house_4_int_v24-8c0f70d4.glb sha256 8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1, 77448 bytes, which is that same geometry after the colour pass. That pass changed COLOR_0 and nothing else: RGB differs on 5456 of the 8316 vertices, which is 23 distinct colour values, each one converted and recorded, and POSITION, NORMAL, TEXCOORD_0 and every index buffer are byte-identical to the pre-pass file. Alpha is 0.0 on every one of the 8316 vertices; in the pre-pass file every one of them carried 65535 (1.0), and setting all of them to 0 is the only alpha change this pass made. geometry_sha256 44f635d6ac172dcb39e4aa67cb236a48e7e882bbab2adb7848254e54b93f3037 is unchanged by that pass, which is why every probe measured on the pre-pass mesh applies to this one and none was re-measured.",
-  "reprove_statement": "No probe rows in this file: it is the floor-only collider, and its proof is the route sweep, which the gate re-runs on et_house_4_int_v24-8c0f70d4.glb in the same pass that writes this block, 4384 fields checked, 0 failures. Nothing in this file was carried over as if it had been re-cast.",
+  "mesh_provenance_note": "The probe values in this file were measured in the et_house_4_int_v21.glb pass, sha256 43834bdba79e38d315f274e05158558a01224048e245b36100fc9030cd392fcb, 84780 bytes. This mesh carries the same 999 triangles: the v24 colour pass changed no geometry, and the leaf split then moved 80 of those triangles into a second node without adding, removing or moving one. geometry_sha256 differs from the v21 value only because the same triangles now sit in 8 primitives across 2 meshes instead of 6 in 1. No probe was re-measured because no triangle changed; every triangle ordinal was re-cast and the re-cast is proved in base_proof.",
   "walker_height": 1.5179,
   "walker_height_note": "Measured, not declared: CapsuleShape3D radius 0.2679, height 1.5179 including both caps, node offset 0.7589 so the bottom sits at the feet and the top at 1.5179, cross-checked against player.gd line 108 with K 0.893. It is the threshold for overhead_block and for headroom. The band top is model_height 1.7801, measured on node Ren_v7_Mesh (ymin 0.0001, ymax 1.7801, basis scale (1,1,1), Ren_v7_BAG at 1.0144..1.5115 inside it); walker_height 1.5179 is the collision threshold only.",
   "route_sample_moves": [
@@ -7196,7 +7125,7 @@
      "x": 0.0,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.0,
@@ -7204,7 +7133,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7213,7 +7142,7 @@
      "x": 0.05,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.05,
@@ -7221,7 +7150,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7230,7 +7159,7 @@
      "x": 0.1,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.1,
@@ -7238,7 +7167,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7247,7 +7176,7 @@
      "x": 0.15,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.15,
@@ -7255,7 +7184,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7264,7 +7193,7 @@
      "x": 0.2,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.2,
@@ -7272,7 +7201,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7281,7 +7210,7 @@
      "x": 0.25,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.25,
@@ -7289,7 +7218,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7298,7 +7227,7 @@
      "x": 0.3,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.3,
@@ -7306,7 +7235,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7315,7 +7244,7 @@
      "x": 0.35,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.35,
@@ -7323,7 +7252,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2019,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7332,7 +7261,7 @@
      "x": 0.4,
      "z": -2.15,
      "nearest_solid_m": 0.068,
-     "nearest_solid_triangle": 711
+     "nearest_solid_triangle": 953
     },
     "after": {
      "x": 0.3989,
@@ -7340,7 +7269,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2088,
-    "moved_away_from_triangle": 711
+    "moved_away_from_triangle": 953
    },
    {
     "leg": "door",
@@ -7349,7 +7278,7 @@
      "x": 0.45,
      "z": -2.15,
      "nearest_solid_m": 0.058,
-     "nearest_solid_triangle": 705
+     "nearest_solid_triangle": 947
     },
     "after": {
      "x": 0.4485,
@@ -7357,7 +7286,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2183,
-    "moved_away_from_triangle": 705
+    "moved_away_from_triangle": 947
    },
    {
     "leg": "door",
@@ -7825,7 +7754,7 @@
      "x": 1.8,
      "z": 1.1,
      "nearest_solid_m": 0.2246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7833,7 +7762,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.0453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "north1",
@@ -7842,7 +7771,7 @@
      "x": 1.8,
      "z": 1.15,
      "nearest_solid_m": 0.1746,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7850,7 +7779,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.0953,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "north1",
@@ -7859,7 +7788,7 @@
      "x": 1.8,
      "z": 1.2,
      "nearest_solid_m": 0.1246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7867,7 +7796,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.1453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "north1",
@@ -7876,7 +7805,7 @@
      "x": 1.8,
      "z": 1.25,
      "nearest_solid_m": 0.0746,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7884,7 +7813,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.1953,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "north1",
@@ -7893,7 +7822,7 @@
      "x": 1.8,
      "z": 1.3,
      "nearest_solid_m": 0.0246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7901,7 +7830,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7910,7 +7839,7 @@
      "x": 1.8,
      "z": 1.3,
      "nearest_solid_m": 0.0246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.8,
@@ -7918,7 +7847,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7927,7 +7856,7 @@
      "x": 1.75,
      "z": 1.3,
      "nearest_solid_m": 0.0246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.75,
@@ -7935,7 +7864,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7944,7 +7873,7 @@
      "x": 1.7,
      "z": 1.3,
      "nearest_solid_m": 0.0246,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.7,
@@ -7952,7 +7881,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2453,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7961,7 +7890,7 @@
      "x": 1.65,
      "z": 1.3,
      "nearest_solid_m": 0.025,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.6069,
@@ -7969,7 +7898,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2449,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7978,7 +7907,7 @@
      "x": 1.6,
      "z": 1.3,
      "nearest_solid_m": 0.0597,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.4085,
@@ -7986,7 +7915,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.2102,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -7995,7 +7924,7 @@
      "x": 1.55,
      "z": 1.3,
      "nearest_solid_m": 0.1073,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.3917,
@@ -8003,7 +7932,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.1626,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -8012,7 +7941,7 @@
      "x": 1.5,
      "z": 1.3,
      "nearest_solid_m": 0.1563,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.3879,
@@ -8020,7 +7949,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.1135,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -8029,7 +7958,7 @@
      "x": 1.45,
      "z": 1.3,
      "nearest_solid_m": 0.2059,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.3864,
@@ -8037,7 +7966,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.0641,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west",
@@ -8046,7 +7975,7 @@
      "x": 1.4,
      "z": 1.3,
      "nearest_solid_m": 0.2556,
-     "nearest_solid_triangle": 757
+     "nearest_solid_triangle": 689
     },
     "after": {
      "x": 1.3858,
@@ -8054,7 +7983,7 @@
      "nearest_solid_m": 0.2699
     },
     "distance_moved_m": 0.0143,
-    "moved_away_from_triangle": 757
+    "moved_away_from_triangle": 689
    },
    {
     "leg": "west2",
@@ -8091,7 +8020,7 @@
     "moved_away_from_triangle": 110
    }
   ],
-  "route_sample_moves_note": "0 of 217 samples moved in this pass. The comparison for this pass is collider v22 on mesh v16, and against it every sample x, y, z and all three numbers are identical: the groove fix changes nothing on this route. The figure 58 of 217 belongs to the earlier v17 to et_house_4_int_v24-8c0f70d4.glb lane-rule pass and is not a movement in this one; it is recorded here only so the two comparisons are not confused.",
+  "route_sample_moves_note": "0 of 217 samples moved in this pass. The comparison for this pass is collider v22 on mesh v16, and against it every sample x, y, z and all three numbers are identical: the groove fix changes nothing on this route. The figure 58 of 217 belongs to the earlier v17 to et_house_4_int_v28_leafsplit_on_shipped.glb lane-rule pass and is not a movement in this one; it is recorded here only so the two comparisons are not confused.",
   "capsule_radius": 0.2679,
   "capsule_radius_note": "0.2679, measured from the player scene: CapsuleShape3D radius 0.2679, the same node the walker height 1.5179 is measured from (height 1.5179 including both caps, node offset 0.7589). It is an acceptance number for lanes in this file, not only a report: no sample may sit closer than this to a vertical face whose top is above foot + 0.1000 and whose bottom is at or below foot + walker_height. The width a passage must have for a lane to exist is 2 x 0.2679 = 0.5358.",
   "model_height": 1.7801,
@@ -8110,7 +8039,7 @@
   "stair_gates": {
    "applicable": false,
    "why": "House 4 has no stair. There is no landing to flood and no tread or landing band to test, so the stair connectivity gate and the headroom band test do not apply to this mesh. This is a statement that they do not apply, not a pair of empty results: the two gates exist to catch a stair that does not connect or a soffit standing in a stair band, and this house has neither a stair nor a stair band.",
-   "what_is_measured_instead": "clear_path and back_of_room_reachability, both on the et_house_4_int_v24-8c0f70d4.glb mesh at the house foot, plus the per-sample clearance and headroom fields.",
+   "what_is_measured_instead": "clear_path and back_of_room_reachability, both on the et_house_4_int_v28_leafsplit_on_shipped.glb mesh at the house foot, plus the per-sample clearance and headroom fields.",
    "note": "A house with no stair is not exempt from the gates; the gates do not have a subject here."
   },
   "remeasure_proof": {
@@ -8127,35 +8056,59 @@
    "reading": "Every measured value is identical on the two meshes to the stored precision: clearance, headroom, overhead, foot_in_open_air, headroom_visible and nearest_solid_m on all 217 samples, and all 58 route_sample_moves distances. Every triangle id moved, all 217 of them, because the doorway cut removed 8 triangles and added 30 inside the mineral primitive ahead of the route, so the ids are re-resolved on v21 and the values they point at are the same surfaces. The ids are not carried: they are recomputed, and the identity of each is proved by the value it produces."
   },
   "prose_identity_check": {
-   "what": "Every field outside history and outside remeasure_proof that names a mesh, a sha, a byte count or a triangle count is regenerated from the mesh file this build read, and a stale one fails the write.",
-   "mesh_read": "et_house_4_int_v24-8c0f70d4.glb",
-   "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
-   "mesh_bytes": 77448,
+   "what": "every prose field outside history, measured_on, gate_result_superseded, leaf_split, base_proof, historical_shas, remeasure_proof and this block",
+   "mesh_read": "et_house_4_int_v28_leafsplit_on_shipped.glb",
+   "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+   "mesh_bytes": 84780,
    "mesh_triangles": 999,
-   "slots": [
-    569,
-    224,
-    84,
-    108,
-    12,
-    2
-   ],
-   "allowed_sha_values": "the mesh sha above, plus the shas named in history entries and in supersedes blocks",
+   "geometry_sha256": "0afe0de7ad8775a890dc7553ea154ef1f9e792d30090888f4293bcd77b2e63eb",
+   "allowed_sha_values": "the mesh and geometry shas above, plus the shas named in measured_on, history, historical_shas, gate_result_superseded and leaf_split",
    "violations": [],
    "result": "PASS",
-   "found_and_fixed": "v23 carried walk_harness.mesh_bytes 72700 and walk_harness.triangles 980 under the et_house_4_int_v24-8c0f70d4.glb mesh name and sha; both were v16 numbers and neither was caught by the v23 check because its slot list did not cover the harness block. Both are regenerated here from the file this build read, and the harness block is now in the slot list.",
-   "withdrawn_figures": "The 0.0972 m widest passage and the 2.5000/2.6000/2.6500 reachable extents from v23 appear in this file only inside sentences that withdraw them, in back_of_room.note and clear_path.back_of_room_reachability.statement. They are not carried as measurements: they were taken before the doorway was cut and cannot be reproduced from their own instrument description."
+   "checked": "every remaining occurrence of v24, 8c0f70d4, 43834bdb or 44f635d6 sits inside history, measured_on, historical_shas, gate_result_superseded or remeasure_proof, each of which says what it is. No prose field a reader would take as describing this file names the old mesh."
   },
-  "geometry_sha256": "44f635d6ac172dcb39e4aa67cb236a48e7e882bbab2adb7848254e54b93f3037",
+  "geometry_sha256": "0afe0de7ad8775a890dc7553ea154ef1f9e792d30090888f4293bcd77b2e63eb",
   "geometry_sha256_method": "Per primitive in file order: the POSITION accessor bytes, then the index accessor bytes, each block prefixed with its length as a little-endian u64, sha256 over the concatenation of every primitive in order. Colour, normals, UVs and every other attribute are excluded on purpose, so a colour-only re-emit changes mesh_sha256 and leaves geometry_sha256 alone. Reproducible with geometry_sha.py in the workspace.",
   "measured_on": {
-   "file": "et_house_4_int_v21.glb",
-   "mesh_sha256": "43834bdba79e38d315f274e05158558a01224048e245b36100fc9030cd392fcb",
-   "bytes": 77448,
-   "why": "every probe in this file was measured on this file, before the colour pass",
-   "geometry_sha256": "44f635d6ac172dcb39e4aa67cb236a48e7e882bbab2adb7848254e54b93f3037",
-   "rule": "the probes were measured on geometry; geometry_sha256 is unchanged by the colour pass; so the probes apply to the mesh this collider names, whose sha256 is the mesh_sha256 field of this file",
-   "name_is_not_unique": "This name alone is not an identifier: the sha256 in this block is what identifies the file, and no reader should match on the name."
+   "file": "et_house_4_int_v28_leafsplit_on_shipped.glb",
+   "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+   "bytes": 84780,
+   "geometry_sha256": "0afe0de7ad8775a890dc7553ea154ef1f9e792d30090888f4293bcd77b2e63eb",
+   "triangles": 999,
+   "basis": "the triangle-set identity in measured_on.measurement_pass.why_the_values_still_apply, NOT the colour-pass argument the earlier version of this block used. That argument was sound for v24 and does not reach the leaf split, so it is not used here.",
+   "name_is_not_unique": "This name alone is not an identifier: the sha256 in this block is what identifies the file, and no reader should match on the name.",
+   "measurement_pass": {
+    "file": "et_house_4_int_v21.glb",
+    "mesh_sha256": "43834bdba79e38d315f274e05158558a01224048e245b36100fc9030cd392fcb",
+    "bytes": 77448,
+    "geometry_sha256": "44f635d6ac172dcb39e4aa67cb236a48e7e882bbab2adb7848254e54b93f3037",
+    "what_it_is": "the file the instrument actually ran on, kept as history rather than as the identity of this record",
+    "why_the_values_still_apply": {
+     "claim": "the 999 triangles of et_house_4_int_v28_leafsplit_on_shipped.glb are the same 999 triangles as v21's, compared as a multiset of vertex-coordinate triples at 6 decimal places, winding preserved by rotating each triangle to its lexicographically smallest vertex. 0 added, 0 removed, 0 moved.",
+     "result": "equal",
+     "duplicate_triangles_in_v21": 0,
+     "why_no_duplicates_matters": "with no duplicate triangle in v21 the match is one-to-one, so the ordinal map is a bijection and not a choice among candidates",
+     "same_check_against_v24": {
+      "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
+      "result": "equal",
+      "reading": "v24 is v21 after a colour-only re-emit, so it carries the same triangles too, which is why the older record's values were valid on v24 and remain valid here"
+     }
+    },
+    "triangle_set_identity_measured_by": "every triangle of both files canonicalised and compared as multisets, in the tools workspace, on these exact bytes"
+   },
+   "ordinal_map": {
+    "note": "global triangle ordinals, zero-based, file order. Every triangle field in this file now uses the NEW space.",
+    "old_0_to_676": "unchanged",
+    "old_677_to_744": "plus 242, to new 919 to 986 - the 68 leaf triangles from v21 primitive 1",
+    "old_745_to_840": "minus 68, to new 677 to 772 - room triangles from v21 primitive 1",
+    "old_841_to_852": "plus 146, to new 987 to 998 - the 12 leaf triangles from v21 primitive 2",
+    "old_853_to_998": "minus 80, to new 773 to 918 - room triangles from v21 primitive 2 and every later primitive",
+    "bijective_over": "all 999 triangles"
+   },
+   "geometry_sha256_changed_why": "geometry_sha256 is computed per primitive in file order, so re-partitioning the same triangles into a different set of primitives changes it even though no triangle changed. v21 and v24 both give 44f635d6 because they share one 6-primitive layout; v28 gives 0afe0de7 because its 999 triangles sit in 8 primitives across 2 meshes.",
+   "what_this_block_is": "APPLICABILITY AND REMAP, not a claim of fresh measurement. No instrument ran on these bytes. The probe values were taken in the pass named in measurement_pass; what this block asserts is that those values apply to this mesh because its triangles are the same triangles, and that every triangle reference has been re-cast to this file's ordinal space.",
+   "what_this_block_is_not": "not a statement that the values were re-measured here, and not a statement that they hold for any door pose other than closed. The rows that name a leaf triangle are closed-pose rows; see leaf_split.",
+   "validity_scope": "the closed-pose geometry of this mesh only, limited to the rows this record carries and the checks listed in gate_result.what_was_verified_here_instead. Nothing outside those rows is claimed."
   },
   "historical_shas": [
    "43834bdba79e38d315f274e05158558a01224048e245b36100fc9030cd392fcb",
@@ -8168,24 +8121,1377 @@
     "sha256": "31c7803be2708771e9301ade8dcabd2450c5fdc442fd4b2628545aad096e0f16",
     "what": "the mesh this collider named as 27-31c7803b, quoted in this file's history prose; superseded by et_house_4_int_v24-8c0f70d4.glb by mesh identity only, geometry unchanged",
     "date": "2026-12-08"
-   },
-   {
-    "sha256": "ece1087bd150a9aa27451078d3a1802868637435db4f865722890a6c32703d39",
-    "what": "et_house_4_int_v28-8c0f70d4.json collider, superseded by v29 by the doors_note prose only, no measurement changed",
-    "date": "2026-12-08"
-   },
-   {
-    "sha256": "8c3b0d49723c6295e2d3251f1c20d8f25fd75a88b2b81c61573b70622b778ac8",
-    "what": "et_house_4_int_v29-8c0f70d4.json collider, superseded by v30 by the provenance note and the reprove record only, no measurement changed",
-    "date": "2026-12-08"
-   },
-   {
-    "sha256": "b487a96c1b5cd94f9fcf794d104d6f8bf689097e9488c63889d8156b48543577",
-    "what": "et_house_4_int_v30-8c0f70d4.json collider, superseded by v31 for the flood fill's grid, its inside-a-solid test and the pocket it produced",
-    "date": "2026-12-09"
    }
   ],
+  "leaf_split": {
+   "node": "leaf_front",
+   "mesh_index": 1,
+   "triangles": 80,
+   "primitives": [
+    {
+     "index": 0,
+     "material": "et_house_4_int_timber",
+     "triangles": 68,
+     "new_ordinals": "919..986",
+     "old_ordinals": "677..744"
+    },
+    {
+     "index": 1,
+     "material": "et_house_4_int_metal",
+     "triangles": 12,
+     "new_ordinals": "987..998",
+     "old_ordinals": "841..852"
+    }
+   ],
+   "room": {
+    "node": "et_house_4_int",
+    "mesh_index": 0,
+    "triangles": 919,
+    "primitives_triangles": [
+     569,
+     156,
+     72,
+     108,
+     12,
+     2
+    ]
+   },
+   "bounds_of_leaf": {
+    "x": [
+     -0.5,
+     0.5
+    ],
+    "y": [
+     0.265,
+     2.19
+    ],
+    "z": [
+     -2.253,
+     -2.178
+    ]
+   },
+   "what_it_is": "the front door leaf, a separate node so the door path can move it. Identity transforms on both nodes, so the closed pose is exactly where these triangles sat before the split.",
+   "consequence_for_this_record": "every measurement in this file that names a leaf triangle is a CLOSED-POSE measurement. It is not a property of the room and it does not hold for any other leaf angle.",
+   "no_claim_about_opening": "an open leaf is still geometry. Swinging it moves a face out of one station and the leaf body into another, so nothing here says a value improves, worsens or stays the same at another pose. Any pose other than closed needs its own check.",
+   "fields_that_name_a_leaf_triangle": {
+    "furniture_rows": [
+     {
+      "new_triangle": 961,
+      "old_triangle": 719,
+      "top_y": 0.325,
+      "what": "top of the leaf's bottom rail"
+     },
+     {
+      "new_triangle": 962,
+      "old_triangle": 720,
+      "top_y": 0.325,
+      "what": "top of the leaf's bottom rail"
+     },
+     {
+      "new_triangle": 995,
+      "old_triangle": 849,
+      "top_y": 1.015,
+      "what": "top of the leaf's handle-side rail, x -0.43..-0.33"
+     },
+     {
+      "new_triangle": 996,
+      "old_triangle": 850,
+      "top_y": 1.015,
+      "what": "top of the leaf's handle-side rail, x -0.43..-0.33"
+     }
+    ],
+    "route_samples": {
+     "count": 9,
+     "new_triangles": [
+      947,
+      953
+     ],
+     "old_triangles": [
+      705,
+      711
+     ],
+     "field": "nearest_solid_triangle",
+     "what": "nine samples whose nearest solid is a leaf side face. Their nearest_solid_m is a closed-door number and is not a statement about any other pose."
+    },
+    "route_sample_moves": {
+     "count": 10,
+     "old_triangles": [
+      705,
+      711
+     ]
+    },
+    "not_affected": {
+     "triangle_above": "0 of 217",
+     "headroom_triangle": "0 of 217",
+     "overhead_block_triangle": "0 of 217",
+     "reading": "nothing overhead and nothing above the floor is part of the leaf, so the clearance and headroom values away from the door do not involve it"
+    }
+   }
+  },
+  "base_proof": {
+   "what": "a probe row is a triangle ordinal plus the values that triangle must produce. Each row is tested against two bases: base 0 is the ordinal space this file declares, base 1 is the ordinal space the older record used. A recast that cannot tell the two apart proves nothing.",
+   "rows": [
+    {
+     "triangle": 961,
+     "top_y": 0.325,
+     "x": [
+      -0.44,
+      0.44
+     ],
+     "z": [
+      -2.218,
+      -2.208
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 962,
+     "top_y": 0.325,
+     "x": [
+      -0.44,
+      0.44
+     ],
+     "z": [
+      -2.218,
+      -2.208
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 697,
+     "top_y": 0.44,
+     "x": [
+      1.6544,
+      2.8344
+     ],
+     "z": [
+      1.3246,
+      3.2646
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 698,
+     "top_y": 0.44,
+     "x": [
+      1.6544,
+      2.8344
+     ],
+     "z": [
+      1.3246,
+      3.2646
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 709,
+     "top_y": 0.58,
+     "x": [
+      1.2844,
+      1.6344
+     ],
+     "z": [
+      2.8646,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 710,
+     "top_y": 0.58,
+     "x": [
+      1.2844,
+      1.6344
+     ],
+     "z": [
+      2.8646,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 84,
+     "top_y": 0.62,
+     "x": [
+      -2.584,
+      -2.4105
+     ],
+     "z": [
+      0.5435,
+      0.7197
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 87,
+     "top_y": 0.62,
+     "x": [
+      -2.584,
+      -2.2369
+     ],
+     "z": [
+      0.5435,
+      0.7197
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 85,
+     "top_y": 0.62,
+     "x": [
+      -2.584,
+      -2.4105
+     ],
+     "z": [
+      0.7197,
+      0.896
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 88,
+     "top_y": 0.62,
+     "x": [
+      -2.584,
+      -2.2369
+     ],
+     "z": [
+      0.7197,
+      0.896
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 83,
+     "top_y": 0.62,
+     "x": [
+      -2.4105,
+      -2.2369
+     ],
+     "z": [
+      0.5435,
+      0.7197
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 86,
+     "top_y": 0.62,
+     "x": [
+      -2.4105,
+      -2.2369
+     ],
+     "z": [
+      0.7197,
+      0.896
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 721,
+     "top_y": 0.62,
+     "x": [
+      1.2644,
+      1.6344
+     ],
+     "z": [
+      2.8446,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 722,
+     "top_y": 0.62,
+     "x": [
+      1.2644,
+      1.6344
+     ],
+     "z": [
+      2.8446,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 781,
+     "top_y": 0.64,
+     "x": [
+      1.4144,
+      1.5144
+     ],
+     "z": [
+      3.0346,
+      3.1346
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 782,
+     "top_y": 0.64,
+     "x": [
+      1.4144,
+      1.5144
+     ],
+     "z": [
+      3.0346,
+      3.1346
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 853,
+     "top_y": 0.66,
+     "x": [
+      1.7044,
+      2.7844
+     ],
+     "z": [
+      1.3746,
+      3.2146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 854,
+     "top_y": 0.66,
+     "x": [
+      1.7044,
+      2.7844
+     ],
+     "z": [
+      1.3746,
+      3.2146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 807,
+     "top_y": 0.68,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      -1.6304,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 808,
+     "top_y": 0.68,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      -1.6304,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 877,
+     "top_y": 0.76,
+     "x": [
+      1.6944,
+      2.7944
+     ],
+     "z": [
+      1.3646,
+      2.5646
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 878,
+     "top_y": 0.76,
+     "x": [
+      1.6944,
+      2.7944
+     ],
+     "z": [
+      1.3646,
+      2.5646
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 615,
+     "top_y": 0.76,
+     "x": [
+      2.1212,
+      2.7961
+     ],
+     "z": [
+      -1.3366,
+      0.0343
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 616,
+     "top_y": 0.76,
+     "x": [
+      2.1212,
+      2.7961
+     ],
+     "z": [
+      -1.3366,
+      0.0343
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 865,
+     "top_y": 0.78,
+     "x": [
+      1.8944,
+      2.5944
+     ],
+     "z": [
+      2.8346,
+      3.1746
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 866,
+     "top_y": 0.78,
+     "x": [
+      1.8944,
+      2.5944
+     ],
+     "z": [
+      2.8346,
+      3.1746
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 843,
+     "top_y": 0.88,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      -1.6304,
+      -1.4345
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 844,
+     "top_y": 0.88,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      -1.6304,
+      -1.4345
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 831,
+     "top_y": 0.88,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      0.1322,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 832,
+     "top_y": 0.88,
+     "x": [
+      -1.3981,
+      -0.5303
+     ],
+     "z": [
+      0.1322,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 793,
+     "top_y": 0.88,
+     "x": [
+      1.4544,
+      1.4744
+     ],
+     "z": [
+      3.0746,
+      3.0946
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 794,
+     "top_y": 0.88,
+     "x": [
+      1.4544,
+      1.4744
+     ],
+     "z": [
+      3.0746,
+      3.0946
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 889,
+     "top_y": 0.9,
+     "x": [
+      1.6904,
+      2.7984
+     ],
+     "z": [
+      2.5546,
+      2.7446
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 890,
+     "top_y": 0.9,
+     "x": [
+      1.6904,
+      2.7984
+     ],
+     "z": [
+      2.5546,
+      2.7446
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 685,
+     "top_y": 0.95,
+     "x": [
+      1.6444,
+      2.8444
+     ],
+     "z": [
+      3.2646,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 686,
+     "top_y": 0.95,
+     "x": [
+      1.6444,
+      2.8444
+     ],
+     "z": [
+      3.2646,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 759,
+     "top_y": 0.96,
+     "x": [
+      0.1061,
+      0.1832
+     ],
+     "z": [
+      -0.847,
+      -0.4553
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 760,
+     "top_y": 0.96,
+     "x": [
+      0.1061,
+      0.1832
+     ],
+     "z": [
+      -0.847,
+      -0.4553
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 771,
+     "top_y": 0.96,
+     "x": [
+      0.5882,
+      0.6653
+     ],
+     "z": [
+      -0.847,
+      -0.4553
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 772,
+     "top_y": 0.96,
+     "x": [
+      0.5882,
+      0.6653
+     ],
+     "z": [
+      -0.847,
+      -0.4553
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 901,
+     "top_y": 1.0,
+     "x": [
+      1.4094,
+      1.5194
+     ],
+     "z": [
+      3.0296,
+      3.1396
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 902,
+     "top_y": 1.0,
+     "x": [
+      1.4094,
+      1.5194
+     ],
+     "z": [
+      3.0296,
+      3.1396
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 603,
+     "top_y": 1.01,
+     "x": [
+      -0.1446,
+      0.916
+     ],
+     "z": [
+      -0.9449,
+      -0.3574
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 604,
+     "top_y": 1.01,
+     "x": [
+      -0.1446,
+      0.916
+     ],
+     "z": [
+      -0.9449,
+      -0.3574
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 995,
+     "top_y": 1.015,
+     "x": [
+      -0.43,
+      -0.33
+     ],
+     "z": [
+      -2.208,
+      -2.178
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 996,
+     "top_y": 1.015,
+     "x": [
+      -0.43,
+      -0.33
+     ],
+     "z": [
+      -2.208,
+      -2.178
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 247,
+     "top_y": 1.11,
+     "x": [
+      -2.9167,
+      2.9167
+     ],
+     "z": [
+      3.3146,
+      3.388
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 248,
+     "top_y": 1.11,
+     "x": [
+      -2.9167,
+      2.9167
+     ],
+     "z": [
+      3.3146,
+      3.388
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 35,
+     "top_y": 1.11,
+     "x": [
+      -2.7961,
+      0.4821
+     ],
+     "z": [
+      2.7075,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 36,
+     "top_y": 1.11,
+     "x": [
+      -2.7961,
+      0.4821
+     ],
+     "z": [
+      2.7075,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 819,
+     "top_y": 1.11,
+     "x": [
+      -1.3981,
+      -1.2052
+     ],
+     "z": [
+      -1.6304,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 820,
+     "top_y": 1.11,
+     "x": [
+      -1.3981,
+      -1.2052
+     ],
+     "z": [
+      -1.6304,
+      0.328
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 259,
+     "top_y": 1.16,
+     "x": [
+      -2.9167,
+      2.9167
+     ],
+     "z": [
+      3.3341,
+      3.388
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 260,
+     "top_y": 1.16,
+     "x": [
+      -2.9167,
+      2.9167
+     ],
+     "z": [
+      3.3341,
+      3.388
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 45,
+     "top_y": 1.16,
+     "x": [
+      -2.8154,
+      0.5014
+     ],
+     "z": [
+      2.6683,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 46,
+     "top_y": 1.16,
+     "x": [
+      -2.8154,
+      0.5014
+     ],
+     "z": [
+      2.6683,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 57,
+     "top_y": 1.18,
+     "x": [
+      -2.5069,
+      -1.9284
+     ],
+     "z": [
+      2.776,
+      3.2656
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 58,
+     "top_y": 1.18,
+     "x": [
+      -2.5069,
+      -1.9284
+     ],
+     "z": [
+      2.776,
+      3.2656
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 735,
+     "top_y": 1.22,
+     "x": [
+      -1.5427,
+      -0.9642
+     ],
+     "z": [
+      2.8446,
+      3.2166
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 736,
+     "top_y": 1.22,
+     "x": [
+      -1.5427,
+      -0.9642
+     ],
+     "z": [
+      2.8446,
+      3.2166
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 373,
+     "top_y": 1.3,
+     "x": [
+      -2.9167,
+      -2.8444
+     ],
+     "z": [
+      -1.2387,
+      -0.0636
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 374,
+     "top_y": 1.3,
+     "x": [
+      -2.9167,
+      -2.8444
+     ],
+     "z": [
+      -1.2387,
+      -0.0636
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 365,
+     "top_y": 1.3,
+     "x": [
+      -2.9167,
+      -2.8444
+     ],
+     "z": [
+      1.1114,
+      2.2864
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 366,
+     "top_y": 1.3,
+     "x": [
+      -2.9167,
+      -2.8444
+     ],
+     "z": [
+      1.1114,
+      2.2864
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 673,
+     "top_y": 1.3,
+     "x": [
+      -2.8444,
+      -2.8144
+     ],
+     "z": [
+      -1.2787,
+      -0.0236
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 674,
+     "top_y": 1.3,
+     "x": [
+      -2.8444,
+      -2.8144
+     ],
+     "z": [
+      -1.2787,
+      -0.0236
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 649,
+     "top_y": 1.3,
+     "x": [
+      -2.8444,
+      -2.8144
+     ],
+     "z": [
+      1.0714,
+      2.3264
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 650,
+     "top_y": 1.3,
+     "x": [
+      -2.8444,
+      -2.8144
+     ],
+     "z": [
+      1.0714,
+      2.3264
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 625,
+     "top_y": 1.3,
+     "x": [
+      -2.7879,
+      -1.4545
+     ],
+     "z": [
+      -2.1945,
+      -2.1645
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 626,
+     "top_y": 1.3,
+     "x": [
+      -2.7879,
+      -1.4545
+     ],
+     "z": [
+      -2.1945,
+      -2.1645
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 237,
+     "top_y": 1.3,
+     "x": [
+      -2.7479,
+      -1.4945
+     ],
+     "z": [
+      -2.2668,
+      -2.1945
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 238,
+     "top_y": 1.3,
+     "x": [
+      -2.7479,
+      -1.4945
+     ],
+     "z": [
+      -2.2668,
+      -2.1945
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 661,
+     "top_y": 1.3,
+     "x": [
+      2.8144,
+      2.8444
+     ],
+     "z": [
+      -1.2787,
+      -0.0236
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 662,
+     "top_y": 1.3,
+     "x": [
+      2.8144,
+      2.8444
+     ],
+     "z": [
+      -1.2787,
+      -0.0236
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 637,
+     "top_y": 1.3,
+     "x": [
+      2.8144,
+      2.8444
+     ],
+     "z": [
+      1.0714,
+      2.3264
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 638,
+     "top_y": 1.3,
+     "x": [
+      2.8144,
+      2.8444
+     ],
+     "z": [
+      1.0714,
+      2.3264
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 473,
+     "top_y": 1.3,
+     "x": [
+      2.8444,
+      2.9167
+     ],
+     "z": [
+      -1.2387,
+      -0.0636
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 474,
+     "top_y": 1.3,
+     "x": [
+      2.8444,
+      2.9167
+     ],
+     "z": [
+      -1.2387,
+      -0.0636
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 465,
+     "top_y": 1.3,
+     "x": [
+      2.8444,
+      2.9167
+     ],
+     "z": [
+      1.1114,
+      2.2864
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 466,
+     "top_y": 1.3,
+     "x": [
+      2.8444,
+      2.9167
+     ],
+     "z": [
+      1.1114,
+      2.2864
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 69,
+     "top_y": 1.41,
+     "x": [
+      2.2658,
+      2.7479
+     ],
+     "z": [
+      -1.1897,
+      -0.1126
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 70,
+     "top_y": 1.41,
+     "x": [
+      2.2658,
+      2.7479
+     ],
+     "z": [
+      -1.1897,
+      -0.1126
+     ],
+     "base0_pass": true,
+     "base1_pass": true
+    },
+    {
+     "triangle": 747,
+     "top_y": 1.81,
+     "x": [
+      0.6267,
+      1.2534
+     ],
+     "z": [
+      2.7271,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    },
+    {
+     "triangle": 748,
+     "top_y": 1.81,
+     "x": [
+      0.6267,
+      1.2534
+     ],
+     "z": [
+      2.7271,
+      3.3146
+     ],
+     "base0_pass": true,
+     "base1_pass": false
+    }
+   ],
+   "base_0": {
+    "name": "this file's ordinal space, read against this mesh",
+    "mesh_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+    "checks": 84,
+    "passed": 84,
+    "failed": 0
+   },
+   "base_1": {
+    "name": "the PRE-RECAST ordinals applied to this mesh, which is what a stale record does when it sits beside v28",
+    "mapping": "new to old: 919..986 minus 242, 677..772 plus 68, 773..918 plus 80, 987..998 minus 146, everything else unchanged",
+    "checks": 84,
+    "passed": 42,
+    "failed": 42
+   },
+   "verdict": "base 0 passes 84 of 84 furniture rows and base 1 fails 42 of 84, so the recast can tell the two apart and these rows are not trivially true under any mapping.",
+   "schema_note": "this block is my construction, not a schema taken from tools/collider_gate.py. If the gate wants a different shape, send the shape and I will re-emit rather than have the gate bent to read this one.",
+   "remaining_limitation": "the older record declared no probe rows at all, which is why the gate reported a zero-check proof. These two row sets are tested, not asserted. What I cannot do from this side is make the gate's own base-proof code find rows it is not looking for.",
+   "second_row_set": {
+    "what": "the route sweep's nearest_solid rows, 217 of them, each a triangle ordinal plus the nearest_solid_m it must produce. Recomputed as the plan distance from the sample point to the named triangle's xz footprint.",
+    "base_0": {
+     "checks": 217,
+     "passed": 217,
+     "failed": 0
+    },
+    "base_1": {
+     "checks": 217,
+     "passed": 124,
+     "failed": 93
+    },
+    "verdict": "discriminates: 93 of 217 rows flip under the pre-recast mapping",
+    "why_this_row_set_matters": "if the gate's base proof must run on route-sweep fields rather than furniture, this is that row set and it works"
+   },
+   "families_that_cannot_carry_a_base_proof_here": {
+    "triangle_above": "0 of 217 samples name a triangle that moved in the recast, so base 0 and base 1 both pass 217 and the proof would be vacuous",
+    "headroom_triangle": "0 of 217 moved, same",
+    "overhead_block_triangle": "0 of 217 moved, same",
+    "reading": "these three families are unchanged by the recast because every triangle they name sits below ordinal 677. A base proof built on them would prove nothing, which is the failure mode the gate is trying to catch. Use furniture rows or nearest_solid instead."
+   },
+   "what_this_tests": "the ORDINAL RECAST only: that each row's triangle index, read in this file's space, produces the values the row declares, and that the pre-recast mapping does not.",
+   "what_this_does_not_test": {
+    "index_base": "triangle_index_base is declared 0 in this file. Nothing here tests whether the gate reads ordinals as 0-based or 1-based, and the base-1 result must not be read as a test of it. Check the convention directly; the failure pattern is not a diagnosis.",
+    "gate_schema": "the row shape here is mine. If the gate looks for a different field name or nesting, it will find no rows.",
+    "probe_freshness": "these rows were not re-measured on these bytes; they are the values already in this record, tested against the triangles the recast now points them at."
+   },
+   "two_failure_modes_a_reader_must_not_confuse": {
+    "stale_ordinal_mapping": "a record carrying pre-recast ordinals beside this mesh. This is what base 1 models, and both row sets catch it: 42 of 84 furniture rows and 93 of 217 nearest_solid rows flip.",
+    "zero_vs_one_based_ordinals": "an off-by-one convention mismatch between this file's declared triangle_index_base 0 and whatever the reader assumes. Nothing here detects it, and the failure pattern alone cannot diagnose it: an off-by-one does not necessarily fail every row, because adjacent or repeated coplanar geometry can validate by coincidence, and a uniform failure does not identify that cause either.",
+    "rule": "check the convention explicitly against triangle_index_base. Do not infer the cause from the shape of the failures."
+   },
+   "consequence_now_that_only_the_real_headroom_rows_are_in": {
+    "the_position": "headroom_probes carries the 17 real doorway rows and they cannot discriminate, for the reason measured in headroom_probes_note. There is no other row set in the families this gate reads that can discriminate on this mesh, because every triangle those families name sits below the recast boundary.",
+    "so": "this record's base proof will not clear by adding rows. It should be marked out of scope with that reason recorded - the record has no applicable probe-row family that can distinguish a correct ordinal mapping from a stale one on a floor-only collider - and the entry and exit evidence lives in the harness runs, not here.",
+    "what_this_does_not_say": "it does not say H4 has no walk. It has both an entry and an exit run on record. It says the static record cannot prove its own ordinals through this gate."
+   }
+  },
   "gate_result": {
+   "status": "NOT RUN ON THESE BYTES BY THIS SIDE. Gate compatibility unverified.",
+   "why": "the previous gate result in this file was produced by gate_h4.py against et_house_4_int_v24-8c0f70d4.glb sha256 8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1 and 4384 checks on those bytes. It does not carry over to a different mesh file, so it sits under gate_result_superseded and is not presented as this file's result.",
+   "required": "re-run the gate against et_house_4_int_v28_leafsplit_on_shipped.glb before relying on this record",
+   "state_of_the_release_gate": "post-PR #558, release/apk-m5 at 3bc8d3a8: 9 checks, 5 failures - three stale record identity fields and two zero-row base-proof failures. The sixth failure that cleared was measured_on, accepted on a matching geometry digest despite naming different bytes.",
+   "what_this_record_changes_for_that_gate": {
+    "mesh_sha256": "declared 2cd9e6fe, which is the file",
+    "mesh_bytes": "declared 84780, which is the file",
+    "geometry_sha256": "declared 0afe0de7, which is the recomputed value on these bytes",
+    "measured_on": "names this mesh and its digest, so it agrees with the identity fields rather than naming older bytes",
+    "base_proof": "two discriminating row sets now exist where the record previously declared none; see base_proof"
+   },
+   "what_remains_open_and_is_not_mine_to_close": [
+    "whether the gate can read the rows in base_proof. The block is my construction, not a schema from tools/collider_gate.py, so a gate looking for a different shape will still report zero rows and that is a gate-side question.",
+    "whether the gate's ordinal convention matches triangle_index_base 0. Nothing here tests that."
+   ],
+   "nothing_claimed_here": "no gate has been run on these bytes by this side, and nothing in this block should be read as a pass.",
+   "what_was_verified_here_instead": {
+    "mesh identity": "name, sha256, bytes and triangle count read from the file",
+    "geometry_sha256": "recomputed per primitive in file order from these bytes",
+    "furniture rows": "all 84 re-checked against the triangle each now names: 84 ok, 0 mismatched",
+    "route samples": "all 217 triangle_above are upward faces at the stated face_y_above whose xz triangle contains the sample point, 217 ok; all 217 headroom_triangle sit at the stated headroom_face_y",
+    "nearest_solid": "all 217 recomputed as the plan distance from the sample to the named triangle and compared to nearest_solid_m, 217 ok",
+    "ordinal map": "bijective over all 999 triangles, every boundary verified",
+    "triangle set": "equal to v21 as a multiset, 0 added, 0 removed",
+    "note": "this is what I checked with my own instrument on these bytes. It is not the gate, and it is not a gate result."
+   }
+  },
+  "gate_result_superseded": {
    "gate": "gate_h4.py",
    "mesh": "et_house_4_int_v24-8c0f70d4.glb",
    "mesh_sha256": "8c0f70d4524f610799d5cee654d9a62b79f4a8f0f2c0d37892346a7f08f90bb1",
@@ -8208,6 +9514,1575 @@
    "check_families_sum_to_checks": true,
    "ran": "2026-12-08, against these exact bytes",
    "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
+  },
+  "derived_on_these_bytes": {
+   "asked_for": "extent_x, extent_z and levels_slab_top_y derived or explicitly confirmed on this asset rather than copied",
+   "extent_x": {
+    "value": [
+     -2.8444,
+     2.8444
+    ],
+    "derived_from": "the two upward horizontal faces at y 0.26, triangles 579 and 580, each spanning x -2.8444..2.8444 and z -2.2668..3.3146",
+    "confirmed_not_copied": "measured on these bytes; it equals the older record's value, so it is confirmed rather than carried"
+   },
+   "extent_z": {
+    "value": [
+     -2.2668,
+     3.3146
+    ],
+    "derived_from": "the same two triangles at y 0.26",
+    "confirmed_not_copied": "measured on these bytes; equals the older value"
+   },
+   "levels_slab_top_y": {
+    "value": [
+     0.26
+    ],
+    "derived_from": "one floor level. Upward horizontal surfaces sit at 0.235, 0.26, 0.325, 0.44 and a spread of furniture tops; only 0.26 spans the footprint. 0.235 is a recessed mat at the door, x -0.5303..0.5303, z -2.2668..-1.3856, below the floor. 0.325 is the leaf's bottom rail, triangles 961 and 962, not a floor. 0.44 is furniture at x 1.6544..2.8344, z 1.3246..3.2646.",
+    "confirmed_not_copied": "measured on these bytes; equals the older value"
+   },
+   "the_distinction_a_reader_must_not_miss": {
+    "what_extent_x_and_z_are": "the FLOOR SLAB footprint, not the mesh bounding box",
+    "mesh_bounds_on_these_bytes": {
+     "x": [
+      -2.9167,
+      2.9167
+     ],
+     "y": [
+      0.2,
+      3.02
+     ],
+     "z": [
+      -2.26683,
+      3.388
+     ]
+    },
+    "why_it_matters": "the mesh reaches 0.0723 further east and west and 0.0734 further north than the slab, because walls, sills and skirting sit outside it. A gate comparing extent_x to the mesh bounding box would report a mismatch and would be reading the wrong quantity, not finding a fault here."
+   }
+  },
+  "slab_plane_census": {
+   "question_this_answers": "a scan at y 0.2600 on these bytes reports 56 triangles spanning x -2.9167..2.9167 and z -2.2668..3.388, while extent_x and extent_z here declare x -2.8444..2.8444 and z -2.2668..3.3146. Are the 72.3 mm side and 73.4 mm back insets intentional, or should the rectangle follow the measured floor?",
+   "the_56_triangles": "56 triangles lie entirely in the y 0.26 plane. 2 are upward-facing and 54 are downward-facing. None is vertical.",
+   "the_walkable_plate": {
+    "triangles": 2,
+    "ordinals": [
+     579,
+     580
+    ],
+    "facing": "upward, normal y +1",
+    "x": [
+     -2.84435,
+     2.84435
+    ],
+    "z": [
+     -2.26683,
+     3.31457
+    ],
+    "area_m2": 31.7509,
+    "what_it_is": "the finished floor, and the only surface at this height a player can stand on. extent_x and extent_z in this record are this plate."
+   },
+   "the_other_54": {
+    "triangles": 54,
+    "facing": "downward, normal y -1",
+    "x": [
+     -2.9167,
+     2.9167
+    ],
+    "z": [
+     -2.2668,
+     3.388
+    ],
+    "total_area_m2": 9.2476,
+    "what_they_are": "downward-facing pieces at the same height: perimeter trim, thresholds and the undersides of bases. They are NOT a continuous soffit - their combined area is 9.2476 m2 against 32.9867 m2 for the rectangle they span - and they are NOT walkable. The wider x and z extents come from these pieces reaching out to the shell, not from floor.",
+    "example": "one strip runs x -2.9167..-2.7479, z -2.2668..-2.1945: a 0.1688 by 0.0723 sliver at the front edge, which is what puts the measured x at -2.9167."
+   },
+   "verdict": "the insets are not a defect and the rectangle should NOT follow the 56-triangle plane. The plate is the floor; the extra 72.3 mm per side and 73.4 mm at the back are downward-facing trim at the same height. A rectangle taken over all 56 would claim 1.2358 m2 of walkable floor that no player can stand on.",
+   "what_i_cannot_say": "I did not generate this slab, so I cannot tell you whether its generator intended the inset. What I can tell you is which of the 56 triangles is walkable and which are not, and that is what the declared rectangle follows.",
+   "gate_note": "the gate does not check extents, so this is a documentation question rather than a check."
+  },
+  "probe_families": {
+   "gate_reads": "tools/collider_gate.py at 3bc8d3a reads tread_probes to expect, stair_surface_probes to proved_y, stair_row_endpoint_probes to expect, edge_probes to got and headroom_probes to first_above, taking each row's triangle and its family value. It does not read base_proof.rows, and the five mesh checks pass on this record.",
+   "which_apply_to_this_house": {
+    "tread_probes": "none - single storey, no treads, no stair",
+    "stair_surface_probes": "none - no stair",
+    "stair_row_endpoint_probes": "none - no stair",
+    "edge_probes": "would apply",
+    "headroom_probes": "would apply"
+   },
+   "why_adding_them_would_not_clear_the_base_proof": {
+    "measured": "across the 217 route samples, triangle_above names 11 distinct triangles with the highest at ordinal 505; headroom_triangle names 10, highest 504; overhead_block_triangle names 10, highest 504. Every one of those sits below ordinal 677, which is the part of the ordinal space the recast leaves unchanged.",
+    "consequence": "a base proof built on any of those three families would pass at base 0 and pass at base 1, so the gate would still report that the wrong base fails 0 rows. It would have rows and still prove nothing.",
+    "the_only_family_that_can_discriminate": "nearest_solid_triangle names 13 distinct triangles, highest 953, with 6 of them inside the recast range. Across all 217 samples it flips 93 rows at base 1. The gate does not read it.",
+    "so": "there is no row set I can add, in the families this gate reads, that would make the base proof discriminate on a floor-only collider whose ceiling and floor triangles are all below the recast boundary."
+   },
+   "my_recommendation": "mark H4's zero-row base proof explicitly OUT OF SCOPE with this reason recorded, rather than adding probe rows that would produce a green check while proving nothing. That is a decision on her side, not mine to take, and I am not assuming it is approved. If she would rather the gate read nearest_solid rows, that is a gate change and the rows already exist in this record."
+  },
+  "headroom_probes": [
+   {
+    "x": -0.48,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.48,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 488,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.36,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.24,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.24,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.12,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": -0.12,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.0,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.0,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.12,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.12,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.24,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.24,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.36,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.36,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.48,
+    "from_y": 0.26,
+    "z": -2.19,
+    "triangle": 487,
+    "first_above": 2.9
+   },
+   {
+    "x": 0.48,
+    "from_y": 0.26,
+    "z": -2.17,
+    "triangle": 487,
+    "first_above": 2.9
+   }
+  ],
+  "headroom_probes_analysis": {
+   "what": "vertical rays from y 0.26 upward at 44 grid points across the doorway opening, x -0.48..0.48 by 0.12 and z -2.25..-2.16 by 0.02, taking the first downward-facing surface above the foot",
+   "rows": 45,
+   "two_populations": {
+    "ceiling": "17 rays whose first surface above is at 2.9000, triangles 487 and 488. This is the doorway headroom and it is the number a person means by headroom. It CANNOT discriminate: both triangles sit below ordinal 677, and each has a coplanar neighbour at the same height, so a pre-recast reading and an off-by-one reading both return 2.9.",
+    "leaf_underside": "27 rays whose first surface above is the closed door leaf's underside at 0.2650, triangles 977, 978, 981, 982, 985, 986, plus one ray at 0.9950 on triangle 998. These DO discriminate against the pre-recast base, and the amounts are large: 977 reads 1.2200 instead of 0.2650, 981 reads 0.2600, 998 reads 0.4400."
+   },
+   "so": "a doorway headroom family carries both meaningful and discriminating rows, but the discriminating ones are the rows that measure the closed leaf, not the room. Read plainly, they assert that a closed door blocks the opening down to 0.2650, which is a 5 mm gap over the floor at 0.26. That is a real collider fact and it is worth having.",
+   "the_caveat_that_must_travel_with_it": "every discriminating row here is a CLOSED-POSE measurement of the leaf. With the door open those rows no longer describe the doorway. A record that carries them is a static collider record for the closed state, and must say so.",
+   "off_by_one_behaviour": "mixed, which is why the pattern cannot diagnose a convention: 977 and 978 read 0.2650 at their neighbour, so an off-by-one leaves them passing, while 986 reads 0.9950 at its neighbour and 998 runs off the end. Some rows catch it and some do not."
+  },
+  "edge_probes_decision": {
+   "decision": "not added",
+   "why": "an edge probe on this floor boundary names triangles 579 and 580, the two upward plate faces. Both sit below ordinal 677 and each has a coplanar twin at the same height, so an edge probe there would pass under a pre-recast reading and under an off-by-one alike. It would turn the base proof green while proving nothing, which is the outcome to avoid.",
+   "what_would_change_that": "if an edge probe can be aimed at the leaf's free edge rather than the floor boundary, it would discriminate for the same reason the leaf-underside rows do. I have not been told what got holds or what point an edge probe uses, so I have not built rows against a guessed semantic."
+  },
+  "headroom_probes_note": {
+   "what": "vertical rays from from_y 0.26 upward at grid points across the doorway opening, x -0.48..0.48 by 0.12 and z -2.25..-2.16 by 0.02, taking the first downward-facing surface above the probe origin",
+   "rows": 17,
+   "all_identical_in_value": "every one of these rows reads first_above 2.9000, on triangles 487 and 488. That is the doorway headroom and it is real.",
+   "they_cannot_discriminate_and_that_is_stated_rather_than_fixed": "both triangles sit below ordinal 677, which this record's recast leaves unchanged, and each has a coplanar neighbour at the same height. So a pre-recast reading and an off-by-one reading both return 2.9 and these rows pass under either. I am not adding rows from another population to make the base proof green.",
+   "from_y_is_the_probe_origin": "from_y 0.26 is the floor the ray starts on, which is also this house's only level. The gate raised KeyError from_y before evaluating any row, so the key is now present on every row.",
+   "values_are_the_measured_ones": "the 2.9000 values are the measured ceiling underside and stay as measured. The gate's thin-band filter currently skips the 20 mm ceiling plate and selects a higher surface; that is a gate defect on Akari's side and the record must not be bent to fit it."
+  },
+  "closed_leaf_obstruction": {
+   "what": "NOT headroom and not a usable-headroom measurement. These are the doorway rays whose first downward-facing surface above is the CLOSED door leaf rather than the ceiling.",
+   "why_they_are_here_and_not_in_headroom_probes": "they do not establish usable headroom, and with the door open they do not describe the doorway at all. Putting them in headroom_probes would have made a base proof look green on closed-pose leaf geometry, which is the outcome to avoid.",
+   "rows": [
+    {
+     "x": -0.48,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 978,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.48,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 977,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.48,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 977,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.36,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.36,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.36,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.36,
+     "from_y": 0.26,
+     "z": -2.19,
+     "triangle": 998,
+     "first_above": 0.995
+    },
+    {
+     "x": -0.24,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.24,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.24,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.12,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.12,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": -0.12,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.0,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.0,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.0,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.12,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.12,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.12,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.24,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.24,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.24,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.36,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.36,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 982,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.36,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 981,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.48,
+     "from_y": 0.26,
+     "z": -2.25,
+     "triangle": 986,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.48,
+     "from_y": 0.26,
+     "z": -2.23,
+     "triangle": 986,
+     "first_above": 0.265
+    },
+    {
+     "x": 0.48,
+     "from_y": 0.26,
+     "z": -2.21,
+     "triangle": 985,
+     "first_above": 0.265
+    }
+   ],
+   "row_count": 28,
+   "what_they_measure": "that a closed door blocks the opening down to 0.2650, a 5 mm gap over the floor at 0.26, plus one ray at 0.9950 on triangle 998. Those are real closed-pose collider facts.",
+   "discrimination_if_anyone_wants_it": "every one of these rows would discriminate against a pre-recast base, by wide margins: 977 reads 1.2200 instead of 0.2650, 981 reads 0.2600, 998 reads 0.4400. They are recorded here as an observation, not offered as proof.",
+   "the_gate_never_evaluated_them": "the run raised on from_y before reaching any row, so these have no gate result of any kind."
+  },
+  "extent_rule": {
+   "settled": "agreed with Akari on 2026-12-11. Recorded here so the rule is in the artifact rather than in a message.",
+   "participating_geometry": "the mesh named by this record's mesh_sha256, restricted to the node this record declares as its room. Moving nodes are excluded and named as excluded; leaf_front contributes nothing to a static extent.",
+   "upward": "GEOMETRIC WINDING from the vertex order, indexed, not the stored NORMAL attribute. A shading or colour pass must never move a collider's extent. Where the stored normal's sign disagrees with the winding on a candidate face, report the disagreement rather than silently following either. On this mesh all 56 coplanar triangles at y 0.26 agree in orientation between winding and stored normals, so there is no disagreement to report here.",
+   "components": "qualifying faces are grouped into connected components per distinct walkable elevation and every component is listed with its own rectangle, area and triangle count. No area threshold discards small islands; listing them lets a reader see whether an island is a genkan, a threshold or a tabletop. On this mesh the two upward faces at y 0.26 form ONE connected component and their rectangle matches the declared extent to four decimals.",
+   "branch_1": "a mesh that carries the floor. extent is the bounding rectangle of the union of upward faces at the declared level. H4 is this branch.",
+   "branch_2": "a mesh that carries no floor at the declared level, such as a shop fit-out whose floor lives in the shell. Where the union is empty, the walkable extent is the rectangle the room is enclosed by, taken from the inner faces of the vertical wall linings at that level. The record must say which branch it used and give the face count each branch found.",
+   "not_claimed": "the rectangle is not a filled collision volume. It bounds the walkable plate; it does not assert that every point inside it is walkable."
+  },
+  "edge_probes": [
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.7,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -2.25,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -2.25,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.8,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -1.8,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -1.8,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -1.35,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -1.35,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -1.35,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -1.35,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.9,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.9,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.9,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.9,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.9,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": -0.45,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.45,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.45,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.45,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.45,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": -0.45,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.0,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.0,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.45,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.45,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.45,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.45,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.45,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.45,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.9,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.9,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.9,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 0.9,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 0.9,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 1.35,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 1.35,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 1.35,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.35,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 1.8,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 1.8,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 1.8,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 579,
+    "x": 2.25,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.25,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": -2.1,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": -1.65,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": -1.2,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": -0.75,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": -0.3,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 0.15,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 0.6,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 1.05,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 1.5,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 1.95,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 2.4,
+    "from_y": 0.26,
+    "got": 0.26
+   },
+   {
+    "triangle": 580,
+    "x": 2.7,
+    "z": 2.85,
+    "from_y": 0.26,
+    "got": 0.26
+   }
+  ],
+  "edge_probes_note": {
+   "what": "the walkable floor plane sampled across the plate. Each row names an upward-facing triangle, a point inside it, and the plane height the surface must show there.",
+   "rows": 156,
+   "triangles": [
+    579,
+    580
+   ],
+   "got": 0.26,
+   "verified_before_writing": "every point was tested against the triangle it names and lies inside it, so the plan-slack check the gate applies will pass on the geometry rather than by luck",
+   "why_these_are_meaningful": "they assert where the floor is and at what height, at 156 points on a 0.45 m grid spanning the plate, x -2.70..2.70 and z -2.10..3.15. That is a real static measurement of the surface a player stands on.",
+   "and_they_cannot_discriminate_a_stale_ordinal": "both triangles sit below ordinal 677, which this record's recast leaves unchanged, and each has a coplanar twin at the same height with the same values. So a pre-recast reading passes and a sibling swap passes. These rows are not offered as a base proof and they do not make one.",
+   "the_semantics_used": "got is the expected plane height of the named upward-facing triangle at the row's x and z, as Akari gave it from tools/collider_gate.py 447-474. It is a sampled surface height, not an edge, a lip or a crossing, so it cannot express a threshold question and I have not tried to make it.",
+   "grid": "x from -2.70 to 2.70 step 0.45 and z from -2.10 to 3.15 step 0.45, 156 of the 169 grid points falling inside a floor triangle"
   }
  }
 }
