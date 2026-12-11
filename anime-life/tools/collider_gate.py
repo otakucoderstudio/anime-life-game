@@ -363,6 +363,13 @@ def main():
         # is still a failure, which is what catches a record naming a mesh that is not here at all.
         _dg = (gdecl[0] if isinstance(gdecl, list) and gdecl else (gdecl if isinstance(gdecl, str) else ''))
         geo_ok = bool(blk.get('geometry_sha256')) and str(blk.get('geometry_sha256')) == str(_dg)
+        if geo_ok and str(blk.get('mesh_sha256', '')) != sha:
+            # A TOLERANCE THAT PASSES QUIETLY IS INDISTINGUISHABLE FROM A CHECK THAT NEVER RAN. Say on the check
+            # itself that the file differs and why it is still accepted, so a later reader never has to guess
+            # whether this measurement was taken on these bytes or on the ones before the repaint.
+            print('NOTE measured_on    %s names %s sha256 %s, geometry_sha256 %s matches this file, accepted: the '
+                  'measurement is on this geometry in an earlier file'
+                  % (k, str(blk.get('mesh', '?'))[:34], str(blk.get('mesh_sha256', ''))[:16], str(blk.get('geometry_sha256'))[:16]))
         g.check('measured_on', str(blk.get('mesh_sha256', '')) == sha or geo_ok,
                 '%s names mesh %s sha256 %s%s' % (k, str(blk.get('mesh', '?'))[:34], str(blk.get('mesh_sha256', ''))[:16],
                                                  ' (a different file, same geometry %s)' % str(blk.get('geometry_sha256'))[:12] if geo_ok and str(blk.get('mesh_sha256', '')) != sha else ''))
