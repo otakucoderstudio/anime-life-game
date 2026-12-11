@@ -5868,13 +5868,28 @@
   },
   "rail_slab": {
    "thickness": 0.056,
-   "south": {
-    "from_z": 1.438,
-    "to_z": 1.494
-   },
+   "height": 1.0,
+   "height_source": "measured on this mesh, a0241b65: the rail's top stands at 4.3800 against the level-1 floor at 3.3800, checked at x -1.00 z 2.434 and x 0.00 z 1.466",
    "north": {
     "from_z": 2.406,
-    "to_z": 2.462
+    "to_z": 2.462,
+    "x_from": -2.8444,
+    "x_to": 0.9606
+   },
+   "south": {
+    "from_z": 1.438,
+    "to_z": 1.494,
+    "x_from": -2.0944,
+    "x_to": 0.9606,
+    "joint": [
+     -0.5694,
+     -0.5594
+    ]
+   },
+   "southwest_gap": {
+    "x_from": -2.8444,
+    "x_to": -2.0944,
+    "what": "deliberately open, and it is the way off the flight: the top tread sits at x -2.4700 inside this gap, so a player who climbs the flight steps onto the level-1 floor through it. Do not close it and do not treat it as a missing rail."
    },
    "shared_plane_with_guard_band": {
     "south": 1.494,
@@ -6025,7 +6040,7 @@
    },
    "check_families_sum": 138,
    "check_families_sum_to_checks": true,
-   "ran": "2026-12-11 07:47:49 EET, against these exact bytes",
+   "ran": "2026-12-11 08:46:54 EET, against these exact bytes",
    "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
   }
  },
