@@ -30,6 +30,15 @@
 # Remove an entry to walk the route exactly as the file draws it.
 #
 # PASS: every sample reached and the player above y 3.30 (the level-1 floor is 3.38).
+#
+# THE RECORD'S OWN MESH BINDING IS PRINTED BESIDE THE GLB THIS RUN LOADED, AND A MISMATCH IS AN ERROR. The record and the
+# glb are two files that can drift apart without either one looking wrong: on 2026-12-11 an H4 walk loaded a record
+# declaring v24 (8c0f70d4, 77448 B) while the room was built from the shipped v28 mesh (2cd9e6fe, 84780 B), and the stop
+# it printed was quoted for six hours as evidence about the route. Nothing in that log said the two disagreed, because
+# nothing compared them. The `mesh`, `mesh_sha256` and `mesh_bytes` fields build no collision - the room's collision is
+# the trimesh of the glb the scene loads - so a stale binding is invisible to the physics and to the walk. It is a label
+# fault, and this is the check that makes it loud. Same class as the record-field warning in farfield.gd: a declaration
+# that nothing compares is a declaration that can be wrong.
 extends SceneTree
 const SPEC := "res://data/east_town_v293/et_house_2_int.json"
 const KIND := "et_house_2_int"
@@ -75,7 +84,21 @@ func _identity(path: String) -> String:
 
 func _initialize() -> void:
 	print("WALK RECORD %s" % _identity(SPEC))
-	print("WALK MESH %s" % _identity("res://assets/models/easttown/interiors/%s.glb" % KIND))
+	var glb_path := "res://assets/models/easttown/interiors/%s.glb" % KIND
+	print("WALK MESH %s" % _identity(glb_path))
+	# THE RECORD'S DECLARED BINDING, AGAINST THE GLB THIS RUN ACTUALLY LOADED. See the docstring: a record can name a
+	# mesh the room is not built from, and then the walk's numbers are about neither file. One comparison, loud on failure.
+	var rf := FileAccess.open(SPEC, FileAccess.READ)
+	var rj = JSON.parse_string(rf.get_as_text()) if rf != null else null
+	if rj != null:
+		var rroom: String = String(rj.keys()[0])
+		var decl_mesh: String = String(rj[rroom].get("mesh", "?"))
+		var decl_sha: String = String(rj[rroom].get("mesh_sha256", "?"))
+		var decl_bytes: int = int(rj[rroom].get("mesh_bytes", 0))
+		var bound: bool = _identity(glb_path).contains(decl_sha)
+		print("WALK BIND record declares mesh '%s' sha %s %d B | glb loaded %s -> %s" % [decl_mesh, decl_sha.substr(0, 8), decl_bytes, glb_path.get_file(), "MATCH" if bound else "MISMATCH"])
+		if not bound:
+			push_error("WALK BIND MISMATCH %s: the record declares mesh %s (%s) but the room is built from %s - this run is not a measurement of the route on these bytes" % [KIND, decl_mesh, decl_sha.substr(0, 8), glb_path.get_file()])
 	var S := _route()
 	if S.is_empty(): quit(1); return
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
