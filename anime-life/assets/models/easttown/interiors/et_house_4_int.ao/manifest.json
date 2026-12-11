@@ -17,7 +17,7 @@
     {
       "baked": true,
       "bytes": 265733,
-      "data_hash": "7edb0d7a0cdb2038c1a1767972d60177efdb178c967f09289a370e9562d43679",
+      "data_hash": "f51aece27dd72e42f68f269d8eef852a4437858bc53c15a31d4c82ecaa00603e",
       "file": "FloorGrain.ao.res",
       "flagged": 0,
       "key": "FloorGrain",
@@ -30,34 +30,34 @@
     },
     {
       "baked": true,
-      "bytes": 46199,
-      "data_hash": "5f8fed5903d14d211d58b8de1c8f3b2baa1481b8da936a33322262017e1b63d8",
+      "bytes": 45323,
+      "data_hash": "0cffdefca6364192b863c9855cc11a7b547fc3e167660fe57450c0daee6e0b2e",
       "file": "et_house_4_green_bungalow_v2.ao.res",
       "flagged": 24,
       "key": "et_house_4_green_bungalow_v2",
       "name": "et_house_4_green_bungalow_v2",
-      "pos_hash": "977f3772fc4def8047722abb12078809c70e224ebc5c3c31c81a6a28c7eddde1",
+      "pos_hash": "ce3aa4106957482675b478229d7f12f8c76e9fbaa2acef4d42315e14d0ff92b0",
       "reason": "no texture: composed shader",
       "shader": true,
       "surfaces": 1,
-      "verts": 1570
+      "verts": 1538
     },
     {
       "baked": true,
-      "bytes": 61321,
-      "data_hash": "4433c80484a1d1bff90cc96fc896e6be641db4060cff0f39bee434bda5789d3d",
+      "bytes": 60084,
+      "data_hash": "198e428b6f614f103e904e5e05879f19223805c008c785de1dfc108022b50081",
       "file": "et_house_4_int.ao.res",
       "flagged": 0,
       "key": "et_house_4_int",
       "name": "et_house_4_int",
-      "pos_hash": "19838a91edae6885a7d31a62ede9c14caf7948179660932dcf95ecb307c6911a",
+      "pos_hash": "dec5ce0f8691213ff0965a4a6148fdd6c8921bfdaf49f92bc1ed7761bbefcdd7",
       "reason": "no texture: composed shader",
       "shader": true,
-      "surfaces": 5,
-      "verts": 1572
+      "surfaces": 6,
+      "verts": 1535
     }
   ],
-  "output_hash": "7b04b3bece445b904ff087daedb3ab447eae9e6ee5cb0aa3a5ba03aa96221c43",
+  "output_hash": "50080d2cdf4f717605b390e414183289bbe7f1951c91d04619e16ea274367c4e",
   "params": {
     "ao_floor": 0.4,
     "grad_low": 0.62,
@@ -68,6 +68,12 @@
   },
   "room": "et_house_4_int",
   "skipped": [
+    {
+      "kind": "excluded",
+      "name": "leaf_front",
+      "reason": "the moving leaf: not a surface of the room, baked on its own in object space by tools/bake_leaf_ao.gd",
+      "verts": 108
+    },
     {
       "kind": "lighting",
       "name": "CeilingPool",
@@ -84,7 +90,7 @@
       "kind": "unknown",
       "name": "Contacts",
       "reason": "unshaded with a flat colour, which could be a decal or a glow",
-      "verts": 2688
+      "verts": 2304
     },
     {
       "kind": "unknown",
@@ -94,7 +100,7 @@
     }
   ],
   "source_file": "res://assets/models/easttown/interiors/et_house_4_int.glb",
-  "source_sha256": "4696181e4922fd80ee4657a06832dd880793e6e6e2b49e693e3f79ad96760315",
+  "source_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
   "tool": "res://tools/bake_interior_ao.gd",
-  "tool_sha256": "b2f1781d2853490f7ee6c9f690a9fd4074559b38f9c82b0de19412a16e1aaec3"
+  "tool_sha256": "5f16063ae85891bf2e921d8f5256d237b9b441b6b481b073159f99554edc675d"
 }
