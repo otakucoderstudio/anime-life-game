@@ -716,18 +716,30 @@ func _et_interior(kit: int) -> void:
 		"mesh_bytes": 1, "mesh_triangles": 1, "mesh_provenance_note": 1, "collider_version": 1, "rule_version": 1,
 		"reprove_statement": 1, "v23_changes": 1, "v23_current_pairing": 1, "route_sample_moves": 1,
 		"lane_moves_v21": 1, "probe_family_bases": 1}
-	var uncarried: Array = []
+	# A FIELD ABSENT FROM THE SPEC IS NOT THE SAME AS A FIELD UNUSED. Some keys a record carries are read by another
+	# consumer - a tool, the gate, a harness - and are simply not this builder's to carry; printing those alongside
+	# the ones nothing reads turns the line into a list a person learns to skip. This set is the result of one grep:
+	#   grep -rl <key> world/ tools/     over every uncarried key in the four east town records, 2026-12-11
+	# The eight below are read by world/ or tools/. A new key is not in it, so a new key still prints.
+	var read_elsewhere := {"furniture": 1, "gates": 1, "geometry_sha256": 1, "perimeter": 1,
+		"probe_rows_out_of_scope": 1, "probes": 1, "thresholds": 1, "triangle_index_base": 1}
+	var elsewhere: Array = []
+	var unread: Array = []
 	for kk in d.keys():
 		var ks := String(kk)
 		if carried.has(ks) or evidence.has(ks): continue
 		if ks.ends_with("_note") or ks.ends_with("_probes") or ks.ends_with("_measured_on"): continue
 		if ks.ends_with("_4dp") or ks.ends_with("_method"): continue
-		uncarried.append(ks)
-	uncarried.sort()
-	if uncarried.is_empty():
-		print("ETRECORD %s: every top-level field is either carried into the spec or a documented evidence block" % k)
+		if read_elsewhere.has(ks): elsewhere.append(ks)
+		else: unread.append(ks)
+	unread.sort()
+	elsewhere.sort()
+	if not elsewhere.is_empty():
+		print("ETRECORD %s: %d field(s) not carried here but read elsewhere in world/ or tools/ - %s (not a defect)" % [k, elsewhere.size(), ", ".join(elsewhere)])
+	if unread.is_empty():
+		print("ETRECORD %s: every remaining top-level field is either carried into the spec or read by another consumer" % k)
 	else:
-		print("ETRECORD %s: %d top-level field(s) the builder does not carry - %s. A field nobody honours is a data field that is not a behaviour; carry it or classify it." % [k, uncarried.size(), ", ".join(uncarried)])
+		print("ETRECORD %s: %d top-level field(s) read by nothing in world/ or tools/ and not carried into this spec - %s. Each one needs carrying or a decision that it carries no behaviour." % [k, unread.size(), ", ".join(unread)])
 	var dx := float(ET_DOOR_X[kit])
 	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
 	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
