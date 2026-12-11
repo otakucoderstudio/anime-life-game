@@ -424,10 +424,13 @@ def main():
             if kind == 'headroom':
                 y0 = float(r['from_y'])
                 want = float(r[value_key])
-                kept, skipped = skip_thin_bands(upcast_all(tris, x, z, y0, cos_lim), tol)
-                if skipped and not g.quiet:
-                    print('  headroom %s: thin bands skipped %s'
-                          % (r.get('label', '?'), ', '.join('%.5f/t%d..%.5f/t%d' % s for s in skipped)))
+                # HEADROOM IS THE LOWEST HORIZONTAL FACE ABOVE from_y, WHATEVER ITS THICKNESS.
+                # The thin-band skip (skip_thin_bands, RAIL_BAND_MAX_DEPTH) belongs to the surface families,
+                # where it stops a nosing or a trim strip being mistaken for the surface you stand on. Above a
+                # head a 20 mm ceiling plate is the first thing met, not the second: skipping it reports the
+                # plate's top and fails a row that names the underside correctly. H4's 17 headroom rows on
+                # 1e15f3da failed exactly that way, naming triangles 487 and 488 at 2.900.
+                kept = upcast_all(tris, x, z, y0, cos_lim)
                 hit = kept[0] if kept else None
                 ok_id = tid is not None and 0 <= tid < len(tris)
                 checks += 1
@@ -525,8 +528,18 @@ def main():
     # discrimination line still reported on them: zero checks cannot tell two bases apart, and a recast that
     # exercises nothing is not evidence. The count itself is now part of what is checked.
     if not out_of_scope:
-        g.check('base', base_fails[other][1] > 0,
-                'the wrong base %d fails %d rows, so the recast can tell them apart' % (other, base_fails[other][1]))
+        if base_fails[declared_base][1] > 0:
+            # BASE 0 FAILING 34 AND BASE 1 FAILING 34 IS NOT DISCRIMINATION, IT IS COINCIDENCE. A
+            # discrimination line that reads green because the wrong base also failed says nothing about
+            # the recast, so when the declared base already fails this reports that it could not be
+            # evaluated instead of passing for a reason unrelated to what it claims to check.
+            g.check('base', False,
+                    'the discrimination check could not be evaluated: the declared base %d already fails %d rows, '
+                    'so the wrong base %d failing %d proves nothing about the remap'
+                    % (declared_base, base_fails[declared_base][1], other, base_fails[other][1]))
+        else:
+            g.check('base', base_fails[other][1] > 0,
+                    'the wrong base %d fails %d rows, so the recast can tell them apart' % (other, base_fails[other][1]))
         g.check('base', base_fails[0][0] > 0 and base_fails[1][0] > 0,
                 'the base proof ran %d checks at base 0 and %d at base 1; a base proof with zero checks proves nothing, '
                 'and this file declares no probe rows at all' % (base_fails[0][0], base_fails[1][0]))
