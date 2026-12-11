@@ -25,6 +25,7 @@ const LEAF_WINDOW := 1.50
 # DOORS THAT DO NOT OPEN TODAY, by position, with what is actually at them. The harness fails if one of these starts
 # working (good: delete the row) or if a door outside this list stops working (bad: find it). Measured, not asserted.
 #   leaf none  - no leaf of any mechanism within 1.50 m: the doorway is a painted front
+#   leaf far   - a leaf of a NEIGHBOURING front sits 1.65 to 2.21 m away and does not move for this door
 #   leaf far   - the nearest leaf is 1.65 to 2.21 m away, which is a neighbouring front's leaf, not this door's
 const PENDING := [
 	[-9.72, -130.70, "supermarket", "leaf far 2.04 m"],
@@ -41,7 +42,6 @@ const PENDING := [
 	[-82.80, 190.10, "electronics", "leaf none, nearest 9.92 m"],
 	[82.80, 185.20, "clothing", "leaf none, nearest 10.36 m"],
 	[57.20, 190.10, "bookstore", "leaf none, nearest 9.92 m"],
-	[10.70, 6.00, "phone", "leaf far 0.45 m but never leaves 0"],
 ]
 
 var report_only := false
@@ -54,7 +54,11 @@ func _state(pl: Dictionary) -> float:
 		"anim_door":
 			return (pl["ap"] as AnimationPlayer).current_animation_position / maxf(0.001, pl["len"])
 		"door_leaf", "far_leaf":
-			return float(pl["t"])
+			# READ THE RECORD, NOT A COPY. Both mechanisms keep their open fraction in the record dictionary the driver
+			# updates every frame; capturing the number once at build time freezes it at 0 and every one of these doors
+			# reads as stuck. This was the harness's own defect: it reported 9 doors stuck that were only being watched
+			# through a stale copy of the value.
+			return float((pl["ref"] as Dictionary)["t"])
 		"et_leaf", "inf_leaf":
 			return float(pl["ops"][pl["i"]])
 	return -1.0
