@@ -40,7 +40,25 @@ func _route() -> Array:
 		var x: float = LANE.get(String(s["leg"]), float(s["x"]))
 		out.append(Vector3(x, float(s["y"]), float(s["z"])))
 	return out
+# WHAT THIS RUN READ, PRINTED AT RUNTIME. The record and the mesh are named here with their sha256 and byte size, read from
+# disk as this run starts, so a walk log says which bytes it walked instead of leaving that to whoever shipped them.
+func _identity(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null: return "MISSING"
+	var n: int = f.get_length()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	var left := n
+	while left > 0:
+		var chunk: PackedByteArray = f.get_buffer(mini(left, 65536))
+		if chunk.is_empty(): break
+		ctx.update(chunk); left -= chunk.size()
+	f.close()
+	return "%s bytes %d sha256 %s" % [path, n, ctx.finish().hex_encode()]
+
 func _initialize() -> void:
+	print("WALK RECORD %s" % _identity(SPEC))
+	print("WALK MESH %s" % _identity("res://assets/models/easttown/interiors/%s.glb" % KIND))
 	var S := _route()
 	if S.is_empty(): quit(1); return
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
