@@ -45,13 +45,42 @@ const LAYOUT_SPEC := {
 const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: reported, never enforced
 
 # ENTRY GATE. A shell front may be entered only when its lot has BOTH a real leaf and a room that is actually inside the
-# building. Today no lot has either: the door is painted into the tower's facade and the room is built 300 m out on bare
-# ground (see main.gd enter()), so crossing the line teleports the player off the street through a picture of a door. The
-# gate is per lot and the re-enable is one entry in ENTER_OK, so a lot comes back the day it has both and nothing else
-# has to change. Measured on 2026-12-11: 40 lots, 0 with a shell asset, 40 held.
-const ENTER_OK := []      # lot ids whose shell front may be entered, e.g. ["G7"] - empty means none
+# building. Neither is a file that has to arrive: the leaf is a node the facade itself carries, and the room is the lot's
+# room built where the lot stands. Both are read off the world, and both are false for every lot today - the door is
+# painted into the facade surface, merged into it with no node of its own, and the room is built 300 m out on bare ground
+# (main.gd enter()) - so crossing the line teleports the player off the street through a picture of a door.
+# Measured on 2026-12-11: 40 lots, 0 with a leaf node, 0 with a room inside the building, 40 held.
 func lot_enterable(e: Dictionary) -> bool:
-	return bool(e.get("ready", false)) and ENTER_OK.has(String(e.l.get("id", "")))
+	return facade_leaf(String(e.tower)) and bool(e.get("room_inside", false))
+
+var _leaf_cache := {}   # asset path -> true when that facade carries a leaf node of its own
+
+# THE FACADE'S OWN LEAF. True when the model carries the door leaf as its own node: a separate mesh roughly 1.00 m wide,
+# 1.95 m high and thin, standing on the floor. A painted door is part of the facade surface, merged into it, so there is no
+# node to find and this is false for every tower today; it becomes true the day a leaf node is delivered in the facade.
+# It reads a shape and a size, not a node name, so it does not depend on what anyone calls the node. The informal and east
+# town kit doors (inf_door_w100, et_door_w100) carry such a leaf and answer true, which is how the test is known to work.
+func facade_leaf(path: String) -> bool:
+	if _leaf_cache.has(path): return _leaf_cache[path]
+	var out := false
+	if ResourceLoader.exists(path):
+		var root: Node = load(path).instantiate()
+		var stack: Array = [root]
+		while not stack.is_empty() and not out:
+			var n: Node = stack.pop_back()
+			for c in n.get_children(): stack.append(c)
+			if not (n is MeshInstance3D): continue
+			var mi := n as MeshInstance3D
+			if mi.mesh == null: continue
+			var s: Vector3 = mi.get_aabb().size
+			var wide: float = maxf(s.x, s.z); var thin: float = minf(s.x, s.z)
+			if s.y < 1.85 or s.y > 2.10: continue
+			if wide < 0.85 or wide > 1.15: continue
+			if thin > 0.20: continue
+			out = true
+		root.free()
+	_leaf_cache[path] = out
+	return out
 
 const PALETTES := [
 	[Color(0.86, 0.82, 0.74), Color(0.62, 0.58, 0.52)],
