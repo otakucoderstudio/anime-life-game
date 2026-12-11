@@ -701,6 +701,33 @@ func _et_interior(kit: int) -> void:
 	var ops: Array = []
 	for o in d.get("level_openings", []):
 		ops.append({"level": o.get("level", 0), "y": float(o.get("y", 0.0)), "x": o.get("x", [0.0, 0.0]), "z": o.get("z", [0.0, 0.0])})
+	# A FIELD THE RECORD CARRIES AND THIS BUILDER DOES NOT IS A FIELD NOBODY HONOURS. level_bands was added to H2's
+	# record this afternoon and silently did nothing, because the spec below is built from a fixed field list and a
+	# whitelist drops what it does not name - no error, no warning, a data field that is not a behaviour. So every
+	# record is checked against the spec it produced: any top-level key that is neither carried nor a documented
+	# evidence block is named here, once, with the count, so the next field added has to be either honoured or
+	# classified on purpose.
+	var carried := {"kind": 1, "raw": 1, "glb": 1, "shell_glb": 1, "hx": 1, "hz": 1, "door_x": 1, "front_z": 1,
+		"door_tol": 1, "extent_x": 1, "extent_z": 1, "levels_slab_top_y": 1, "walk_surfaces": 1, "boxes": 1,
+		"level_openings": 1, "spawn": 1, "spawn_proven": 1}
+	var evidence := {"room": 1, "note": 1, "history": 1, "history_note": 1, "gate_result": 1, "measured_on": 1,
+		"clear_path": 1, "stairs_runs": 1, "open_items": 1, "not_covered": 1, "file_reads": 1,
+		"probe_reproval": 1, "prose_identity_check": 1, "historical_shas": 1, "mesh": 1, "mesh_sha256": 1,
+		"mesh_bytes": 1, "mesh_triangles": 1, "mesh_provenance_note": 1, "collider_version": 1, "rule_version": 1,
+		"reprove_statement": 1, "v23_changes": 1, "v23_current_pairing": 1, "route_sample_moves": 1,
+		"lane_moves_v21": 1, "probe_family_bases": 1}
+	var uncarried: Array = []
+	for kk in d.keys():
+		var ks := String(kk)
+		if carried.has(ks) or evidence.has(ks): continue
+		if ks.ends_with("_note") or ks.ends_with("_probes") or ks.ends_with("_measured_on"): continue
+		if ks.ends_with("_4dp") or ks.ends_with("_method"): continue
+		uncarried.append(ks)
+	uncarried.sort()
+	if uncarried.is_empty():
+		print("ETRECORD %s: every top-level field is either carried into the spec or a documented evidence block" % k)
+	else:
+		print("ETRECORD %s: %d top-level field(s) the builder does not carry - %s. A field nobody honours is a data field that is not a behaviour; carry it or classify it." % [k, uncarried.size(), ", ".join(uncarried)])
 	var dx := float(ET_DOOR_X[kit])
 	# A ROOM IS A PAIR. Her interiors are interior-only by design - floor, slabs, ceiling, flight, guards, furniture - and
 	# the walls live in the shell, identity transform, same origin. Loaded alone a room opens onto the field, which is
