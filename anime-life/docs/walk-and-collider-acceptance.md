@@ -413,3 +413,44 @@ it to `423e7d8e22643827`. That is why v43 `6ac1578a` and v44 `62cef680` differ, 
 and why v44 and v45 share `62cef680`, only NORMAL changing between them. The two rows have to be read together: the
 winding was reversed in v44 and the normals negated in v45, and only the pair makes the stored and the geometric
 normals agree.
+
+## A slow run was drawing, not stepping
+
+The H2 route walk spent 2026-12-11 dying at the sandbox's execution limit with no result, and the two explanations tried
+first were both wrong: that the world brought up more geometry than the route needs, and then that the walk's physics
+stepping was the cost. Measured instead of guessed: `tests/_buildtime.gd` puts the world build at 21297 ms and the H2
+room build at 4635 ms, 25.9 s together, and the route itself is 506 physics frames. The remaining 90 s was the
+rasteriser, drawing those frames through llvmpipe under xvfb at a few frames a second.
+
+`--disable-render-loop` removes it. The renderer stays up, so `create_trimesh_collision` still builds the room's
+colliders, and only the drawing stops. The same run then finishes in 4.1 s, and the unpatched release line at
+`1b3200d0` walks 282 of 282 in 4.4 s with final (1.3752, 3.3875, 2.1895) and max_y 3.3876. Every route harness in
+`tests/` is run this way now.
+
+`--headless` is not the substitute: the dummy renderer leaves the trimesh collision with nothing to build against, the
+room arrives with no colliders, and every walk fails. `--fixed-fps 60` is safe to keep: it holds the simulated step at
+1/60 while the loop stops waiting on the clock, and a run with it and a run without it reach identical positions - 200
+of 282 samples compared, every x, y and z equal to six decimals, on 2026-12-11. What that comparison also showed is that
+the harness's own setup waits have to be in simulated time, not in process frames: the same harness waiting on process
+frames completed 282 of 282 with `--fixed-fps` and stopped at 200 without it, which is the wait and not the flag.
+
+The lesson generalises past Godot: when a run is too slow to finish, measure the parts before naming the expensive one,
+and check whether the cost is in the thing being tested at all. Here it was in the thing drawing the test.
+
+## A green walk says nothing about a floor
+
+On 2026-12-11 the H2 route walk passed 282 of 282 while the floor it walked on stood at 0.2666 against a declared
+genkan of 0.160. It passed because each stop is compared to its sample within `TOL_Y` 0.40, and 0.40 cannot see a
+0.100 error. The room's SLABCHECK was the only instrument that caught it, and it had been failing all along.
+
+So a walk result is a statement about the path: the capsule can get from the door to the exit, over the things in the
+way, within 0.40 vertically. It is not a statement about the height of any surface it stood on, and quoting one as
+evidence about a floor is a misreading of the number.
+
+What the error means in the game is not bookkeeping. At H2 the player stands 0.100 above the genkan they can see, at
+the door of the house, which is visible in the first five seconds of walking in.
+
+The way to make a walk able to see it: at each sample, compare the body's own y against the surface height the record
+declares for that point, at a tolerance tight enough to matter, and print it as its own line with its own count. That
+is a floor check the route can carry, and like every check here it needs a positive control - a record carrying a
+deliberately wrong surface height, and the log showing the new line naming it - before any of its passes are quoted.

@@ -1,6 +1,23 @@
 # H2 ROUTE WALK. Walks a player from the door to the level-1 exit along the collider file's own route.
 #
-#   KIND unset or et_house_2_int:  godot --headless --path anime-life --fixed-fps 60 -s tests/_h2route.gd
+#   KIND unset or et_house_2_int:
+#     xvfb-run -a -s '-screen 0 320x240x24' godot --path anime-life --fixed-fps 60 \
+#         --disable-render-loop -s tests/_h2route.gd
+#
+# --disable-render-loop IS NOT OPTIONAL. Without it this harness draws every frame through llvmpipe, and a route that
+# is 4.4 s of work takes longer than 115 s of wall clock, which is more than one sandbox execution allows, so the walk
+# dies before it prints and the next reader blames the physics. It was never the stepping: measured 2026-12-11, the
+# world builds in 21297 ms and the H2 room in 4635 ms, and the rest of the wait was the rasteriser drawing ~5000
+# frames. --headless is not the substitute: the dummy renderer leaves create_trimesh_collision with nothing to build
+# against, the room gets no colliders, and every walk fails. --fixed-fps 60 keeps the simulated step at 1/60 while the
+# loop stops waiting on the clock, and its positions agree with a run without it sample for sample (200 of 282 samples
+# identical to six decimals, 2026-12-11).
+#
+# A PASS IS A STATEMENT ABOUT THE PATH, NOT ABOUT THE FLOOR. Every stop is compared to its sample within TOL_Y 0.40,
+# four times the 0.100 error the H2 genkan carried: this harness passed 282 of 282 on 2026-12-11 while the room's floor
+# stood at 0.260 against a declared 0.160, because a 0.40 tolerance cannot see a 0.100 mistake. A green walk says the
+# capsule gets from the door to the exit. It says nothing about the height of anything it stood on. That is SLABCHECK's
+# job, and a walk result quoted as evidence about a floor is a misreading of this number.
 #
 # The route is read at run time from res://data/east_town_v293/et_house_2_int.json (clear_path.route.samples),
 # so this tests the collider the tree actually ships and needs no numbers pasted in. The player enters through
