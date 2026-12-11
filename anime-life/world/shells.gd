@@ -44,6 +44,15 @@ const LAYOUT_SPEC := {
 }
 const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: reported, never enforced
 
+# ENTRY GATE. A shell front may be entered only when its lot has BOTH a real leaf and a room that is actually inside the
+# building. Today no lot has either: the door is painted into the tower's facade and the room is built 300 m out on bare
+# ground (see main.gd enter()), so crossing the line teleports the player off the street through a picture of a door. The
+# gate is per lot and the re-enable is one entry in ENTER_OK, so a lot comes back the day it has both and nothing else
+# has to change. Measured on 2026-12-11: 40 lots, 0 with a shell asset, 40 held.
+const ENTER_OK := []      # lot ids whose shell front may be entered, e.g. ["G7"] - empty means none
+func lot_enterable(e: Dictionary) -> bool:
+	return bool(e.get("ready", false)) and ENTER_OK.has(String(e.l.get("id", "")))
+
 const PALETTES := [
 	[Color(0.86, 0.82, 0.74), Color(0.62, 0.58, 0.52)],
 	[Color(0.72, 0.78, 0.80), Color(0.44, 0.50, 0.55)],
