@@ -1,0 +1,129 @@
+{
+ "shop_cafe_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 24->9 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "shop_cafe_exterior_b0",
+    "center": [
+     -3.5,
+     2.425,
+     0.05
+    ],
+    "size": [
+     0.27,
+     4.1,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b1",
+    "center": [
+     -3.5,
+     5.0,
+     0.05
+    ],
+    "size": [
+     0.27,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b2",
+    "center": [
+     0.875,
+     0.625,
+     -3.5
+    ],
+    "size": [
+     1.8,
+     0.5,
+     0.44
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b3",
+    "center": [
+     0.95,
+     1.975,
+     -3.5
+    ],
+    "size": [
+     1.65,
+     1.8,
+     0.44
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b4",
+    "center": [
+     3.5,
+     2.425,
+     0.075
+    ],
+    "size": [
+     0.205,
+     4.1,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b5",
+    "center": [
+     3.5,
+     5.0,
+     0.075
+    ],
+    "size": [
+     0.205,
+     0.75,
+     0.15
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b6",
+    "center": [
+     0.045,
+     3.825,
+     -3.0
+    ],
+    "size": [
+     0.15,
+     3.15,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b7",
+    "center": [
+     0.05,
+     3.5,
+     3.5
+    ],
+    "size": [
+     0.15,
+     1.9,
+     0.12
+    ]
+   },
+   {
+    "id": "shop_cafe_exterior_b8",
+    "center": [
+     0.05,
+     5.025,
+     3.5
+    ],
+    "size": [
+     0.15,
+     0.75,
+     0.12
+    ]
+   }
+  ]
+ }
+}

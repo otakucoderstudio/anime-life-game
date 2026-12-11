@@ -1,0 +1,100 @@
+extends SceneTree
+# Vertex AO bake, runtime, for the level-1 stairwell. Per-vertex occlusion over the upper
+# hemisphere, written into ARRAY_COLOR and multiplied into albedo. Plus a vertical gradient
+# down the well. No realtime shadows, no extra lights.
+var m: Node
+var org: Vector3
+var cam: Camera3D
+const RAYS := 24
+const RADIUS := 0.85
+const FLOOR_AO := 0.40
+
+func _initialize():
+	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	for i in 60: await process_frame
+	m._fading = true
+	m.enter("et_house_1_int", Vector3(0, 0, -40))
+	for i in 90: await process_frame
+	org = m.interior.global_position
+	for c in m.find_children("*", "CanvasLayer", true, false):
+		c.visible = false
+	var t0 := Time.get_ticks_msec()
+	var nverts := 0
+	for mi in m.interior.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not (mi.mesh is ArrayMesh): continue
+		nverts += _bake(mi)
+	print("AO baked %d vertices in %d ms" % [nverts, Time.get_ticks_msec() - t0])
+	cam = Camera3D.new(); root.add_child(cam); cam.near = 0.05; cam.far = 200.0; cam.fov = 70.0
+	cam.global_position = org + Vector3(-1.90, 2.10, 0.90)
+	cam.look_at(org + Vector3(1.40, 1.20, 0.90), Vector3.UP)
+	cam.make_current()
+	for i in 10: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("/downloads/after-05-ao.png")
+	print("AO shot saved /downloads/after-05-ao.png")
+	cam.global_position = org + Vector3(1.85, 4.98, 2.20)
+	cam.look_at(org + Vector3(1.85, 2.20, -0.60), Vector3.UP)
+	for i in 8: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("/downloads/after-07-ao.png")
+	print("AO shot saved /downloads/after-07-ao.png")
+	print("AO done")
+	quit()
+
+func _grad(y: float) -> float:
+	var t: float = clamp((y - 0.26) / (3.38 - 0.26), 0.0, 1.0)
+	return lerp(0.62, 1.0, t)
+
+func _bake(mi: MeshInstance3D) -> int:
+	var am: ArrayMesh = mi.mesh
+	var total := 0
+	var space: PhysicsDirectSpaceState3D = mi.get_world_3d().direct_space_state
+	for s in am.get_surface_count():
+		var arr := am.surface_get_arrays(s)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var srccol := PackedColorArray()
+		if arr[Mesh.ARRAY_COLOR] != null: srccol = arr[Mesh.ARRAY_COLOR]
+		var cols := PackedColorArray()
+		cols.resize(verts.size())
+		var gt: Transform3D = mi.global_transform
+		for i in verts.size():
+			var wp: Vector3 = gt * verts[i]
+			var wn: Vector3 = (gt.basis * norms[i]).normalized()
+			var hits := 0
+			var basis := _basis(wn)
+			for r in RAYS:
+				var d: Vector3 = basis[r % 3] * 1.0
+				# cosine-weighted-ish spread
+				var ang := TAU * float(r) / float(RAYS)
+				var tilt := 0.9 * float((r % 5) + 1) / 5.0
+				d = (wn + (basis[0] * cos(ang) + basis[1] * sin(ang)) * tilt).normalized()
+				var q := PhysicsRayQueryParameters3D.create(wp + wn * 0.006, wp + wn * 0.006 + d * RADIUS)
+				var h: Dictionary = space.intersect_ray(q)
+				if not h.is_empty() and (h.position as Vector3).distance_to(wp) > 0.02:
+					hits += 1
+			var ao: float = clamp(1.0 - float(hits) / float(RAYS) * 1.15, FLOOR_AO, 1.0)
+			var g: float = _grad(wp.y - org.y)
+			var v: float = clamp(ao * g, FLOOR_AO, 1.0)
+			var base := Color(1, 1, 1, 1)
+			if srccol.size() == verts.size(): base = srccol[i]
+			cols[i] = Color(base.r * v, base.g * v, base.b * v, base.a)
+			total += 1
+		var newarr := []
+		newarr.resize(Mesh.ARRAY_MAX)
+		for k in Mesh.ARRAY_MAX: newarr[k] = arr[k]
+		newarr[Mesh.ARRAY_COLOR] = cols
+		var mat: Material = am.surface_get_material(s)
+		if mat is StandardMaterial3D:
+			var sm: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
+			sm.vertex_color_use_as_albedo = true
+			mi.set_surface_override_material(s, sm)
+		am.clear_surfaces()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, newarr)
+	return total
+
+func _basis(n: Vector3) -> Array:
+	var up := Vector3.UP if abs(n.y) < 0.9 else Vector3.RIGHT
+	var a := n.cross(up).normalized()
+	var b := n.cross(a).normalized()
+	return [a, b, n]

@@ -1,0 +1,389 @@
+{
+ "highway_tunnel_portal": {
+  "room": null,
+  "note": "v6 mesh-derived (tube). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). highway_tunnel_portal band17 axis2: BAND OVER BUDGET (10) tube walls + roof slab hard-clamped 189->30 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes). Removed 1 flush apron/road-line strip box(es) across the portal mouth (real geometry is 5-7cm tall; a 0.9m box would block traffic).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "highway_tunnel_portal_b0",
+    "center": [
+     11.042,
+     0.75,
+     -2.592
+    ],
+    "size": [
+     0.306,
+     0.5,
+     0.15
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b1",
+    "center": [
+     -28.66,
+     0.5,
+     -10.058
+    ],
+    "size": [
+     0.95,
+     1.0,
+     0.51
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b2",
+    "center": [
+     0.003,
+     5.75,
+     -4.323
+    ],
+    "size": [
+     4.15,
+     0.9,
+     0.567
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b3",
+    "center": [
+     -4.886,
+     5.75,
+     -4.323
+    ],
+    "size": [
+     0.973,
+     0.9,
+     0.567
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b4",
+    "center": [
+     4.888,
+     5.75,
+     -4.323
+    ],
+    "size": [
+     0.979,
+     0.9,
+     0.567
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b5",
+    "center": [
+     11.042,
+     0.6,
+     -5.846
+    ],
+    "size": [
+     0.306,
+     0.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b6",
+    "center": [
+     -11.107,
+     0.6,
+     -5.846
+    ],
+    "size": [
+     0.436,
+     0.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b7",
+    "center": [
+     -28.001,
+     0.9,
+     -8.565
+    ],
+    "size": [
+     1.0,
+     1.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b8",
+    "center": [
+     -26.733,
+     2.1,
+     -5.846
+    ],
+    "size": [
+     1.0,
+     3.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b9",
+    "center": [
+     -25.465,
+     3.6,
+     -3.127
+    ],
+    "size": [
+     1.0,
+     7.2,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b10",
+    "center": [
+     -27.367,
+     1.4,
+     -7.205
+    ],
+    "size": [
+     1.0,
+     2.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b11",
+    "center": [
+     26.717,
+     2.1,
+     -5.846
+    ],
+    "size": [
+     1.0,
+     3.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b12",
+    "center": [
+     -26.099,
+     2.775,
+     -4.486
+    ],
+    "size": [
+     1.0,
+     5.45,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b13",
+    "center": [
+     26.101,
+     2.775,
+     -4.486
+    ],
+    "size": [
+     1.0,
+     5.45,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b14",
+    "center": [
+     27.358,
+     1.4,
+     -7.205
+    ],
+    "size": [
+     1.05,
+     2.8,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b15",
+    "center": [
+     25.46,
+     3.6,
+     -3.127
+    ],
+    "size": [
+     1.05,
+     7.2,
+     0.779
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b16",
+    "center": [
+     -17.925,
+     2.625,
+     3.09
+    ],
+    "size": [
+     12.15,
+     5.25,
+     0.32
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b17",
+    "center": [
+     18.0,
+     2.625,
+     3.09
+    ],
+    "size": [
+     12.2,
+     5.25,
+     0.32
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b18",
+    "center": [
+     -9.439,
+     8.374,
+     1.415
+    ],
+    "size": [
+     0.202,
+     5.45,
+     3.3
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b19",
+    "center": [
+     11.399,
+     3.325,
+     -4.203
+    ],
+    "size": [
+     1.021,
+     6.65,
+     0.807
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b20",
+    "center": [
+     -11.4,
+     3.325,
+     -4.203
+    ],
+    "size": [
+     1.022,
+     6.65,
+     0.807
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b21",
+    "center": [
+     28.367,
+     0.9,
+     -9.244
+    ],
+    "size": [
+     1.736,
+     1.8,
+     2.138
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b22",
+    "center": [
+     17.9,
+     4.025,
+     -0.003
+    ],
+    "size": [
+     12.3,
+     8.05,
+     0.335
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b23",
+    "center": [
+     -24.457,
+     4.5,
+     0.443
+    ],
+    "size": [
+     1.748,
+     9.0,
+     5.2
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b24",
+    "center": [
+     -17.9,
+     4.025,
+     -0.218
+    ],
+    "size": [
+     12.3,
+     8.05,
+     0.764
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b25",
+    "center": [
+     24.451,
+     4.5,
+     0.443
+    ],
+    "size": [
+     1.736,
+     9.0,
+     5.2
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b26",
+    "center": [
+     -11.845,
+     5.525,
+     3.625
+    ],
+    "size": [
+     1.911,
+     11.05,
+     12.75
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b27",
+    "center": [
+     0.0,
+     8.675,
+     2.792
+    ],
+    "size": [
+     52.13,
+     5.45,
+     12.616
+    ]
+   },
+   {
+    "id": "highway_tunnel_portal_b28",
+    "center": [
+     12.157,
+     5.55,
+     3.65
+    ],
+    "size": [
+     2.536,
+     11.1,
+     12.7
+    ]
+   }
+  ]
+ }
+}

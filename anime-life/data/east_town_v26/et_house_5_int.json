@@ -1,0 +1,560 @@
+{
+ "et_house_5_int": {
+  "room": null,
+  "note": "v6 mesh-derived (int). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). furniture merged to budget | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged | v2.3: levels_slab_top_y carries the slab tops [0.2, 3.38, 6.38]; level on all 30 boxes and 2 run(s); walk_surfaces ends on the slab top (1 row(s) adjusted); box id, centre and size unchanged from v2.1 | v2.4: walk_surfaces re-cut to the stair axis (x 2.36225 centre, 0.8677 wide, z footprint 4.4259, slopes 35.182, 34.131); boxes untouched, walk rows only | v2.5: ground surface 0.260 (finish floor) in the four interior files, 0.200 kept in the four exteriors; level rule states the lowest surface as default; 0 box level flips | v2.6: 2 walk row(s) re-ended at the landing front face; boxes, levels and stairs_runs untouched",
+  "levels_slab_top_y": [
+   0.26,
+   3.38,
+   6.38
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     1.7163,
+     0.23,
+     -1.6793
+    ],
+    "top": [
+     2.5069,
+     3.26,
+     -5.8507
+    ],
+    "width": 1.157,
+    "slope_deg": 36.0,
+    "steps": 34,
+    "level": 0
+   },
+   {
+    "kind": "ramp",
+    "bottom": [
+     2.2176,
+     3.58,
+     2.5704
+    ],
+    "top": [
+     2.5069,
+     6.38,
+     -1.4443
+    ],
+    "width": 0.5785,
+    "slope_deg": 34.9,
+    "steps": 32,
+    "level": 1
+   }
+  ],
+  "boxes": [
+   {
+    "id": "et_house_5_int_b0",
+    "center": [
+     -2.6698,
+     0.55,
+     2.9963
+    ],
+    "size": [
+     0.3481,
+     0.6,
+     0.6365
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b1",
+    "center": [
+     -2.6698,
+     2.15,
+     3.1432
+    ],
+    "size": [
+     0.3481,
+     0.7,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b2",
+    "center": [
+     -1.2775,
+     0.685,
+     -0.6267
+    ],
+    "size": [
+     0.241,
+     0.85,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b3",
+    "center": [
+     -0.5062,
+     0.485,
+     -0.6267
+    ],
+    "size": [
+     0.1157,
+     0.45,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b4",
+    "center": [
+     0.5737,
+     0.61,
+     -0.6512
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.3917
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b5",
+    "center": [
+     0.5737,
+     0.61,
+     2.9963
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.6365
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b6",
+    "center": [
+     0.5737,
+     1.51,
+     3.0208
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.5875
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b7",
+    "center": [
+     1.4656,
+     1.06,
+     3.0208
+    ],
+    "size": [
+     0.4242,
+     1.6,
+     0.5875
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b8",
+    "center": [
+     1.4656,
+     3.71,
+     -0.847
+    ],
+    "size": [
+     0.4242,
+     0.7,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b9",
+    "center": [
+     1.4656,
+     3.71,
+     2.9963
+    ],
+    "size": [
+     0.4242,
+     0.7,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b10",
+    "center": [
+     1.4656,
+     4.71,
+     2.9963
+    ],
+    "size": [
+     0.4242,
+     1.2,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b11",
+    "center": [
+     1.9274,
+     0.475,
+     -1.1016
+    ],
+    "size": [
+     0.4416,
+     0.55,
+     2.3501
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b12",
+    "center": [
+     1.9274,
+     2.925,
+     -5.459
+    ],
+    "size": [
+     0.4416,
+     0.55,
+     1.175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b13",
+    "center": [
+     1.9274,
+     3.85,
+     -6.022
+    ],
+    "size": [
+     0.4416,
+     0.9,
+     0.2448
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b14",
+    "center": [
+     1.9274,
+     3.65,
+     -0.1714
+    ],
+    "size": [
+     0.4416,
+     0.5,
+     0.4896
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b15",
+    "center": [
+     1.9274,
+     6.85,
+     -1.6157
+    ],
+    "size": [
+     0.4416,
+     0.9,
+     0.2448
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b16",
+    "center": [
+     1.9274,
+     6.75,
+     0.4162
+    ],
+    "size": [
+     0.4416,
+     0.7,
+     0.3917
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b17",
+    "center": [
+     1.9274,
+     6.65,
+     1.1016
+    ],
+    "size": [
+     0.4416,
+     0.5,
+     0.4896
+    ],
+    "level": 2
+   },
+   {
+    "id": "et_house_5_int_b18",
+    "center": [
+     2.2996,
+     1.085,
+     -0.6365
+    ],
+    "size": [
+     0.3182,
+     0.65,
+     1.1261
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b19",
+    "center": [
+     2.2996,
+     3.585,
+     -0.8568
+    ],
+    "size": [
+     0.3182,
+     0.45,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b20",
+    "center": [
+     2.6756,
+     0.525,
+     -0.6365
+    ],
+    "size": [
+     0.3375,
+     0.55,
+     1.4198
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b21",
+    "center": [
+     2.6756,
+     1.1,
+     -0.6365
+    ],
+    "size": [
+     0.3375,
+     0.7,
+     1.1261
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b22",
+    "center": [
+     2.6756,
+     4.45,
+     2.9865
+    ],
+    "size": [
+     0.3375,
+     1.7,
+     0.6365
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b23",
+    "center": [
+     2.4587,
+     0.475,
+     -1.2876
+    ],
+    "size": [
+     0.6749,
+     0.45,
+     0.2938
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b24",
+    "center": [
+     2.5069,
+     1.15,
+     -1.2876
+    ],
+    "size": [
+     0.4821,
+     0.5,
+     0.2938
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b25",
+    "center": [
+     -1.7114,
+     3.735,
+     -0.9058
+    ],
+    "size": [
+     1.6873,
+     0.75,
+     0.3133
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b26",
+    "center": [
+     2.3623,
+     5.86,
+     -0.9058
+    ],
+    "size": [
+     0.8678,
+     0.6,
+     0.3133
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b27",
+    "center": [
+     2.5069,
+     1.135,
+     -0.0147
+    ],
+    "size": [
+     0.4821,
+     0.55,
+     0.3917
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_5_int_b28",
+    "center": [
+     1.9284,
+     4.11,
+     -0.0147
+    ],
+    "size": [
+     0.4821,
+     0.6,
+     0.3917
+    ],
+    "level": 1
+   },
+   {
+    "id": "et_house_5_int_b29",
+    "center": [
+     2.3623,
+     5.26,
+     -0.0147
+    ],
+    "size": [
+     0.8678,
+     0.6,
+     0.3917
+    ],
+    "level": 1
+   }
+  ],
+  "walk_surfaces": [
+   {
+    "id": "et_house_5_int_walk0",
+    "kind": "ramp",
+    "walkable": true,
+    "level": 0,
+    "run": 0,
+    "bottom": [
+     2.36225,
+     0.26,
+     -1.6304
+    ],
+    "top": [
+     2.36225,
+     3.38,
+     -5.743
+    ],
+    "width": 0.8677,
+    "slope_deg": 37.186,
+    "steps": 15,
+    "axis": "z",
+    "slope_basis": "footprint to landing front face",
+    "derived_from": "mesh",
+    "v21_row": {
+     "bottom": [
+      1.7163,
+      0.23,
+      -1.6793
+     ],
+     "top": [
+      2.5069,
+      3.26,
+      -5.8507
+     ],
+     "width": 1.157,
+     "slope_deg": 36.0,
+     "steps": 34
+    },
+    "dz": 4.1126,
+    "rise": 3.12,
+    "run_length": 5.1622,
+    "landing_front_face_z": -5.743,
+    "top_edge_prior_v25": -6.0563
+   },
+   {
+    "id": "et_house_5_int_walk1",
+    "kind": "ramp",
+    "walkable": true,
+    "level": 1,
+    "run": 1,
+    "bottom": [
+     2.36225,
+     3.38,
+     2.776
+    ],
+    "top": [
+     2.36225,
+     6.38,
+     -1.3366
+    ],
+    "width": 0.8677,
+    "slope_deg": 36.109,
+    "steps": 15,
+    "axis": "z",
+    "slope_basis": "footprint to landing front face",
+    "derived_from": "mesh",
+    "v21_row": {
+     "bottom": [
+      2.2176,
+      3.58,
+      2.5704
+     ],
+     "top": [
+      2.5069,
+      6.38,
+      -1.4443
+     ],
+     "width": 0.5785,
+     "slope_deg": 34.9,
+     "steps": 32
+    },
+    "dz": 4.1126,
+    "rise": 3.0,
+    "run_length": 5.0905,
+    "landing_front_face_z": -1.3366,
+    "top_edge_prior_v25": -1.6499
+   }
+  ],
+  "walk_surfaces_note": "v2.6: a ramp row ends at the landing block front face, not at the landing outer edge. Past the front face the surface is under the landing block and 0.221 m below the floor it lands on, which stalls a capsule short of the top step. External runs: footprint z -1.6304 to -5.7430, dz 4.1126, rise 3.120, slope 37.186. tall_rust's internal run: footprint z 2.7760 to -1.3366, dz 4.1126, rise 3.000, slope 36.109. Centre, width, levels and steps unchanged from v2.4/v2.5.",
+  "collider_version": "2.6",
+  "level_rule": "levels_slab_top_y lists the walkable surfaces per file. The lowest listed surface is the default level: a box whose bottom face sits at or below it is level 0. Above that, level = the highest listed surface at or below the box bottom face, 2 cm tolerance. Interior files carry the finish floor 0.260, not the structural slab 0.200; the four exteriors carry 0.200 because nothing stands on a finish floor in a shell."
+ }
+}

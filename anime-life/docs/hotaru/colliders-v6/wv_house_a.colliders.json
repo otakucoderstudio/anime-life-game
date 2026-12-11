@@ -1,0 +1,142 @@
+{
+ "wv_house_a": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 33->10 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "wv_house_a_b0",
+    "center": [
+     -4.5,
+     2.4,
+     -0.049
+    ],
+    "size": [
+     0.342,
+     1.4,
+     0.25
+    ]
+   },
+   {
+    "id": "wv_house_a_b1",
+    "center": [
+     -4.5,
+     4.05,
+     -0.049
+    ],
+    "size": [
+     0.342,
+     1.2,
+     0.25
+    ]
+   },
+   {
+    "id": "wv_house_a_b2",
+    "center": [
+     -2.38,
+     1.92,
+     -3.5
+    ],
+    "size": [
+     1.7,
+     0.95,
+     0.27
+    ]
+   },
+   {
+    "id": "wv_house_a_b3",
+    "center": [
+     1.395,
+     1.92,
+     -3.5
+    ],
+    "size": [
+     3.25,
+     0.95,
+     0.27
+    ]
+   },
+   {
+    "id": "wv_house_a_b4",
+    "center": [
+     4.5,
+     2.4,
+     -0.049
+    ],
+    "size": [
+     0.45,
+     1.4,
+     0.25
+    ]
+   },
+   {
+    "id": "wv_house_a_b5",
+    "center": [
+     4.5,
+     4.05,
+     -0.049
+    ],
+    "size": [
+     0.45,
+     1.2,
+     0.25
+    ]
+   },
+   {
+    "id": "wv_house_a_b6",
+    "center": [
+     -4.445,
+     2.425,
+     -2.0
+    ],
+    "size": [
+     0.2,
+     1.45,
+     0.14
+    ]
+   },
+   {
+    "id": "wv_house_a_b7",
+    "center": [
+     4.48,
+     2.425,
+     -2.0
+    ],
+    "size": [
+     0.25,
+     1.45,
+     0.14
+    ]
+   },
+   {
+    "id": "wv_house_a_b8",
+    "center": [
+     -4.445,
+     2.425,
+     2.0
+    ],
+    "size": [
+     0.2,
+     1.45,
+     0.14
+    ]
+   },
+   {
+    "id": "wv_house_a_b9",
+    "center": [
+     4.48,
+     2.425,
+     2.0
+    ],
+    "size": [
+     0.25,
+     1.45,
+     0.14
+    ]
+   }
+  ]
+ }
+}

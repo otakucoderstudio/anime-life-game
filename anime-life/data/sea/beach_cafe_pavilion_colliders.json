@@ -1,0 +1,521 @@
+{
+ "piece": "beach_cafe_pavilion",
+ "stage": 2,
+ "space": "GLB local (origin building centre on the ground, metres, Y-up, front -Z)",
+ "extent_x": 14.0,
+ "extent_z": 8.0,
+ "levels_slab_top_y": [
+  0.0
+ ],
+ "walls": [
+  {
+   "centre": [
+    -3.9,
+    1.8,
+    -3.9
+   ],
+   "size": [
+    6.2,
+    3.6,
+    0.2
+   ]
+  },
+  {
+   "centre": [
+    3.9,
+    1.8,
+    -3.9
+   ],
+   "size": [
+    6.2,
+    3.6,
+    0.2
+   ]
+  },
+  {
+   "centre": [
+    0,
+    2.95,
+    -3.9
+   ],
+   "size": [
+    1.6,
+    1.3,
+    0.2
+   ]
+  },
+  {
+   "centre": [
+    0,
+    1.8,
+    3.9
+   ],
+   "size": [
+    14.0,
+    3.6,
+    0.2
+   ]
+  },
+  {
+   "centre": [
+    -6.9,
+    1.8,
+    0
+   ],
+   "size": [
+    0.2,
+    3.6,
+    8.0
+   ]
+  },
+  {
+   "centre": [
+    6.9,
+    1.8,
+    0
+   ],
+   "size": [
+    0.2,
+    3.6,
+    8.0
+   ]
+  }
+ ],
+ "slabs": [
+  {
+   "centre": [
+    0,
+    -0.15,
+    0
+   ],
+   "size": [
+    14.0,
+    0.3,
+    8.0
+   ]
+  },
+  {
+   "centre": [
+    0,
+    3.75,
+    0
+   ],
+   "size": [
+    14.6,
+    0.3,
+    8.6
+   ]
+  },
+  {
+   "centre": [
+    0,
+    0.175,
+    -6.5
+   ],
+   "size": [
+    14.0,
+    0.35,
+    5.0
+   ]
+  }
+ ],
+ "props_exterior": [
+  {
+   "centre": [
+    -6.8,
+    1.675,
+    -8.7
+   ],
+   "size": [
+    0.18,
+    2.65,
+    0.18
+   ]
+  },
+  {
+   "centre": [
+    -2.3,
+    1.675,
+    -8.7
+   ],
+   "size": [
+    0.18,
+    2.65,
+    0.18
+   ]
+  },
+  {
+   "centre": [
+    2.3,
+    1.675,
+    -8.7
+   ],
+   "size": [
+    0.18,
+    2.65,
+    0.18
+   ]
+  },
+  {
+   "centre": [
+    6.8,
+    1.675,
+    -8.7
+   ],
+   "size": [
+    0.18,
+    2.65,
+    0.18
+   ]
+  },
+  {
+   "centre": [
+    -6.95,
+    0.8,
+    -6.5
+   ],
+   "size": [
+    0.07,
+    0.9,
+    5.0
+   ]
+  },
+  {
+   "centre": [
+    6.95,
+    0.8,
+    -6.5
+   ],
+   "size": [
+    0.07,
+    0.9,
+    5.0
+   ]
+  },
+  {
+   "centre": [
+    -4.375,
+    0.8,
+    -8.95
+   ],
+   "size": [
+    5.15,
+    0.9,
+    0.07
+   ]
+  },
+  {
+   "centre": [
+    4.375,
+    0.8,
+    -8.95
+   ],
+   "size": [
+    5.15,
+    0.9,
+    0.07
+   ]
+  },
+  {
+   "centre": [
+    0,
+    0.09,
+    -9.5
+   ],
+   "size": [
+    3.0,
+    0.18,
+    0.6
+   ]
+  },
+  {
+   "centre": [
+    -4.5,
+    0.68,
+    -6.9
+   ],
+   "size": [
+    0.95,
+    0.66,
+    0.95
+   ]
+  },
+  {
+   "centre": [
+    0.0,
+    0.68,
+    -7.6
+   ],
+   "size": [
+    0.95,
+    0.66,
+    0.95
+   ]
+  },
+  {
+   "centre": [
+    4.5,
+    0.68,
+    -6.9
+   ],
+   "size": [
+    0.95,
+    0.66,
+    0.95
+   ]
+  }
+ ],
+ "interior_walls": [
+  {
+   "level": 0,
+   "centre": [
+    -3.75,
+    1.75,
+    1.5
+   ],
+   "size": [
+    6.1,
+    3.5,
+    0.12
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    3.65,
+    1.75,
+    1.5
+   ],
+   "size": [
+    6.7,
+    3.5,
+    0.12
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "level": 0,
+   "centre": [
+    1.2,
+    0.5,
+    -2.35
+   ],
+   "size": [
+    0.55,
+    1.0,
+    3.0
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    3.6,
+    0.5,
+    -0.8
+   ],
+   "size": [
+    4.8,
+    1.0,
+    0.55
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    6.5,
+    0.45,
+    -2.6
+   ],
+   "size": [
+    0.55,
+    0.9,
+    2.0
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    2.3,
+    0.95,
+    -3.5
+   ],
+   "size": [
+    0.7,
+    1.9,
+    0.7
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -5.0,
+    0.35,
+    -2.8
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.9
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -2.4,
+    0.35,
+    -2.8
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.9
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -4.9,
+    0.35,
+    -0.2
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -6.5,
+    0.2,
+    -3.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -6.5,
+    0.2,
+    0.9
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    0.2,
+    0.2,
+    -3.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -5.5,
+    0.45,
+    3.45
+   ],
+   "size": [
+    2.2,
+    0.9,
+    0.6
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -2.0,
+    0.45,
+    3.45
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -3.2,
+    0.45,
+    2.5
+   ],
+   "size": [
+    2.0,
+    0.9,
+    0.8
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    6.2,
+    0.9,
+    3.3
+   ],
+   "size": [
+    0.8,
+    1.8,
+    0.7
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    2.6,
+    0.45,
+    3.5
+   ],
+   "size": [
+    1.6,
+    0.9,
+    0.6
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    -6.5,
+    0.95,
+    2.2
+   ],
+   "size": [
+    0.4,
+    1.9,
+    1.4
+   ]
+  },
+  {
+   "level": 0,
+   "centre": [
+    0.9,
+    0.3,
+    3.4
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.4
+   ]
+  }
+ ],
+ "stairs_runs": [],
+ "note": "v1.0.1 (stage 2 interior, duplicate counter-L interior_walls box removed; the counter leg is the furniture box at (1.2, 0.5, -2.35)). Same collider field layout as the hotel (confirmed). furniture: centre [x, y, z] with x,z building-centre, y UP FROM THE FLOOR (size full box), level 0. Chairs, stools, thin counter-top items, plants-foliage, lamps have no collider. Kitchen partition gap x -0.7..0.3 at z 1.5; staff gap in the counter x 6.0..6.8 at z -0.8. Front door gap x -0.8..0.8, 2.3 m high. Deck rails are in props_exterior; the centre gap x -1.8..1.8 is the way onto the deck."
+}

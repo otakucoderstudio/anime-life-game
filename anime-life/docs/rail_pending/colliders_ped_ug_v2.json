@@ -1,0 +1,213 @@
+{
+ "ped_ug_tunnel": {
+  "extent_x": 8.0,
+  "extent_z": 2.8,
+  "note": "one 8 m module, floor-centre origin, heading +X; boxes in module coordinates (centre,size), Y up",
+  "boxes": [
+   {
+    "id": "ped_ug_tunnel_floor",
+    "kind": "floor",
+    "center": [
+     0,
+     -0.075,
+     0
+    ],
+    "size": [
+     8.0,
+     0.15,
+     2.8
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_wall_n",
+    "kind": "wall",
+    "center": [
+     0,
+     1.275,
+     1.2375
+    ],
+    "size": [
+     8.0,
+     2.85,
+     0.325
+    ],
+    "note": "inner face z 1.075 (tile plane 1.071)"
+   },
+   {
+    "id": "ped_ug_tunnel_wall_s",
+    "kind": "wall",
+    "center": [
+     0,
+     1.275,
+     -1.2375
+    ],
+    "size": [
+     8.0,
+     2.85,
+     0.325
+    ]
+   },
+   {
+    "id": "ped_ug_tunnel_roof",
+    "kind": "roof",
+    "center": [
+     0,
+     2.525,
+     0
+    ],
+    "size": [
+     8.0,
+     0.35,
+     2.8
+    ],
+    "note": "underside y 2.35, top y 2.7 = grade when the module floor is at world -2.70"
+   }
+  ]
+ },
+ "ped_ug_stair": {
+  "extent_x": 7.02,
+  "extent_z": 2.5,
+  "note": "origin at the bottom landing edge, ascends toward +X; for the other side rotate the module 180 deg about Y (colliders rotate with it)",
+  "boxes": [
+   {
+    "id": "ped_ug_stair_floor",
+    "kind": "floor",
+    "center": [
+     0.6,
+     -0.075,
+     0
+    ],
+    "size": [
+     1.2,
+     0.15,
+     2.34
+    ],
+    "note": "bottom landing, top y 0"
+   },
+   {
+    "id": "ped_ug_stair_ramp",
+    "kind": "ramp",
+    "center": [
+     3.201,
+     1.264,
+     0
+    ],
+    "size": [
+     5.248,
+     0.2,
+     2.0
+    ],
+    "rot_deg": [
+     0,
+     0,
+     30.964
+    ],
+    "note": "top surface = line through all 15 nosings (toe on the floor at x 0.9, y 0 -> x 5.4, y 2.7); rises toward +X; rotation about Z, right-handed, Y up"
+   },
+   {
+    "id": "ped_ug_stair_landing",
+    "kind": "floor",
+    "center": [
+     6.05,
+     2.6,
+     0
+    ],
+    "size": [
+     1.3,
+     0.2,
+     2.0
+    ],
+    "note": "top landing x 5.4..6.7, top y 2.7 (= grade)"
+   },
+   {
+    "id": "ped_ug_stair_wall_n",
+    "kind": "wall",
+    "center": [
+     3.35,
+     1.76,
+     1.125
+    ],
+    "size": [
+     6.7,
+     3.98,
+     0.25
+    ],
+    "note": "inner face z 1.0 (original has 1.015 on the bottom landing)"
+   },
+   {
+    "id": "ped_ug_stair_wall_s",
+    "kind": "wall",
+    "center": [
+     3.35,
+     1.76,
+     -1.125
+    ],
+    "size": [
+     6.7,
+     3.98,
+     0.25
+    ]
+   },
+   {
+    "id": "ped_ug_stair_post_1",
+    "kind": "post",
+    "center": [
+     5.055,
+     3.85,
+     0.88
+    ],
+    "size": [
+     0.1,
+     2.3,
+     0.1
+    ],
+    "note": "canopy post, y 2.7..5.0"
+   },
+   {
+    "id": "ped_ug_stair_post_2",
+    "kind": "post",
+    "center": [
+     5.055,
+     3.85,
+     -0.88
+    ],
+    "size": [
+     0.1,
+     2.3,
+     0.1
+    ],
+    "note": "canopy post, y 2.7..5.0"
+   },
+   {
+    "id": "ped_ug_stair_post_3",
+    "kind": "post",
+    "center": [
+     6.805,
+     3.85,
+     0.88
+    ],
+    "size": [
+     0.1,
+     2.3,
+     0.1
+    ],
+    "note": "canopy post, y 2.7..5.0"
+   },
+   {
+    "id": "ped_ug_stair_post_4",
+    "kind": "post",
+    "center": [
+     6.805,
+     3.85,
+     -0.88
+    ],
+    "size": [
+     0.1,
+     2.3,
+     0.1
+    ],
+    "note": "canopy post, y 2.7..5.0"
+   }
+  ]
+ }
+}

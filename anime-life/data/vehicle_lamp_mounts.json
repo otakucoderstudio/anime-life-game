@@ -1,0 +1,344 @@
+{
+ "bus_city": {
+  "headlight": {
+   "module": "veh_headlight_bus",
+   "x": 0.8,
+   "y": 1.05,
+   "z": -5.51
+  },
+  "indicator": {
+   "module": "veh_indicator_bus",
+   "x": 0.8,
+   "y": 0.78,
+   "z": -5.51
+  },
+  "taillight": {
+   "module": "veh_taillight_bus",
+   "x": 1.04,
+   "y": 1.0,
+   "z": 5.51
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.6,
+   "y": 0.55,
+   "z": 5.51
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "bus_enter": {
+  "headlight": {
+   "module": "veh_headlight_bus",
+   "x": 0.8,
+   "y": 1.05,
+   "z": -5.72
+  },
+  "indicator": {
+   "module": "veh_indicator_bus",
+   "x": 0.8,
+   "y": 0.78,
+   "z": -5.72
+  },
+  "taillight": {
+   "module": "veh_taillight_bus",
+   "x": 1.05,
+   "y": 1.0,
+   "z": 5.7
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.6,
+   "y": 0.55,
+   "z": 5.7
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "car_hatch": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.65,
+   "y": 0.62,
+   "z": -1.95
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.74,
+   "y": 0.5,
+   "z": -1.95
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.67,
+   "y": 0.62,
+   "z": 1.94
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.42,
+   "y": 0.53,
+   "z": 1.94
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "car_kei_van": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.58,
+   "y": 0.67,
+   "z": -2.0
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.66,
+   "y": 0.51,
+   "z": -2.0
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.6,
+   "y": 0.67,
+   "z": 1.84
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.37,
+   "y": 0.5,
+   "z": 1.84
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "car_suv": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.76,
+   "y": 0.79,
+   "z": -2.43
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.86,
+   "y": 0.64,
+   "z": -2.43
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.78,
+   "y": 0.79,
+   "z": 2.43
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.49,
+   "y": 0.67,
+   "z": 2.43
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "car_taxi": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.69,
+   "y": 0.68,
+   "z": -2.43
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.78,
+   "y": 0.55,
+   "z": -2.43
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.71,
+   "y": 0.68,
+   "z": 2.47
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.44,
+   "y": 0.59,
+   "z": 2.47
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "emerg_ambulance": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.78,
+   "y": 0.85,
+   "z": -3.15
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.9,
+   "y": 0.64,
+   "z": -3.15
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.81,
+   "y": 0.85,
+   "z": 3.04
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.5,
+   "y": 0.6,
+   "z": 3.04
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear).",
+  "lightbar": {
+   "module": "veh_lightbar_ambulance",
+   "x": 0,
+   "y": 2.51,
+   "z": 0.2
+  }
+ },
+ "emerg_firetruck": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.97,
+   "y": 0.91,
+   "z": -4.12
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 1.1,
+   "y": 0.64,
+   "z": -4.12
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.99,
+   "y": 0.91,
+   "z": 4.12
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.62,
+   "y": 0.59,
+   "z": 4.12
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear).",
+  "lightbar": {
+   "module": "veh_lightbar_firetruck",
+   "x": 0,
+   "y": 2.69,
+   "z": -2.27
+  }
+ },
+ "emerg_police": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.7,
+   "y": 0.69,
+   "z": -2.51
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.8,
+   "y": 0.56,
+   "z": -2.51
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.72,
+   "y": 0.69,
+   "z": 2.44
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.45,
+   "y": 0.59,
+   "z": 2.44
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear).",
+  "lightbar": {
+   "module": "veh_lightbar_police",
+   "x": 0,
+   "y": 1.56,
+   "z": 0.22
+  }
+ },
+ "truck_box": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.94,
+   "y": 0.85,
+   "z": -3.35
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 1.08,
+   "y": 0.62,
+   "z": -3.35
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.97,
+   "y": 0.85,
+   "z": 3.37
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.61,
+   "y": 0.62,
+   "z": 3.37
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "truck_pickup": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.75,
+   "y": 0.72,
+   "z": -2.68
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.86,
+   "y": 0.55,
+   "z": -2.68
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.77,
+   "y": 0.72,
+   "z": 2.9
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.48,
+   "y": 0.59,
+   "z": 2.9
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ },
+ "van_micro": {
+  "headlight": {
+   "module": "veh_headlight_car",
+   "x": 0.76,
+   "y": 0.83,
+   "z": -2.68
+  },
+  "indicator": {
+   "module": "veh_indicator_car",
+   "x": 0.87,
+   "y": 0.63,
+   "z": -2.68
+  },
+  "taillight": {
+   "module": "veh_taillight_car",
+   "x": 0.78,
+   "y": 0.83,
+   "z": 2.69
+  },
+  "reverse": {
+   "module": "veh_reverse",
+   "x": 0.49,
+   "y": 0.6,
+   "z": 2.69
+  },
+  "note": "Godot coords, mirrored for -x. Lamp origin = back-centre, set ON the bbox plane z (front -Z / rear +Z); headlight/indicator lens faces -Z, tail/reverse +Z (rotate 180 deg Y for rear)."
+ }
+}

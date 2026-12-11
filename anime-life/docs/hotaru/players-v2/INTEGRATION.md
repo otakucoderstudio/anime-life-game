@@ -1,0 +1,6 @@
+# Player characters v2 (female + male), self-made, rigged. Replaces v1.
+Files: player_female_v2.glb (1.62 m, 6,396 tris), player_male_v2.glb (1.74 m, 5,620 tris). Each: 1 mesh, 1 primitive, 1 material, vertex colours (alpha 0.1 = solid per prop.gdshader), 1 skin, same 18-bone rig and same 5 animations as v1 (idle, walk, run, sit, wave). Same heights, same bone names, so v1 animation setup works unchanged.
+FRONT IS FILE +Z (glTF/VRM standard, like fumi/shino). Buildings and vehicles face -Z. Y-up, metres, origin at the feet.
+What changed from v1: smooth lofted limbs and joint caps (no gaps at elbows/knees), real hands with 4 fingers + thumb (rigid on the hand bone), bigger anime eyes (iris, pupil, two highlights, lashes, brows), nose, mouth, blush, ears; layered hair (long hair + side locks + bangs + clip for her, spiky fringe for him); her sailor-style uniform (collar, ribbon, cuffs, pleated skirt with hem band, socks with bands, loafers); his jacket (collar, zip, pockets, belt, cuffs, trousers, sneakers with soles).
+Cost: about 2x the triangles of v1; 1 draw call each. If it is too heavy for the crowd, v1 stays as a low LOD.
+Limits: fingers are rigid (no finger animation), skirt and hair are rigid so they can clip the legs when sitting or running, hair is not physics-driven. Rendered in Blender only, not walked in Godot.

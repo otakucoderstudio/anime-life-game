@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c3x45pl03o354"
+
+[deps]
+
+files=["res://docs/hotaru/streetprops_placement_v6.x.translation", "res://docs/hotaru/streetprops_placement_v6.z.translation", "res://docs/hotaru/streetprops_placement_v6.yaw.translation", "res://docs/hotaru/streetprops_placement_v6.note.translation"]
+
+source_file="res://docs/hotaru/streetprops_placement_v6.csv"
+dest_files=["res://docs/hotaru/streetprops_placement_v6.x.translation", "res://docs/hotaru/streetprops_placement_v6.z.translation", "res://docs/hotaru/streetprops_placement_v6.yaw.translation", "res://docs/hotaru/streetprops_placement_v6.note.translation"]
+
+[params]
+
+compress=true
+delimiter=0

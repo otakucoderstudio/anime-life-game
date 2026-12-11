@@ -1,0 +1,5 @@
+v5: identical geometry, rig, animations and colours to v4 (verts, tris, joints and
+the 5 animation clips verified unchanged). Fixed the glTF export so COLOR_0 is
+VEC4 (RGBA) instead of VEC3 (RGB). v4 dropped the vertex-colour alpha channel:
+every vertex imports with alpha=1.0 instead of the intended 0.1 (solid per
+prop.gdshader's COLOR.a<0.25 band). Replace the v4 files entirely.

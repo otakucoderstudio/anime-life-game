@@ -1,0 +1,173 @@
+[
+ {
+  "file": "et_house_1_int.json",
+  "kit": "et_house_1_int",
+  "sha_v25": "cc5f5ae78557a974866b27361e62cec0c5d7ead8052b59f9fb03a86ea232ea31",
+  "sha_v26": "8a558f97b021ce8c0ba00c2defdf9e458f94120760b93a602ae5e398bc3c939b",
+  "geom_v25": "dedc45a330c70e0edae3e7983bcdd2351733b83b62deb4fbe9ed54e0708ff9bb",
+  "geom_v26": "dedc45a330c70e0edae3e7983bcdd2351733b83b62deb4fbe9ed54e0708ff9bb",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 30,
+  "walks": 1,
+  "edits": [
+   {
+    "id": "et_house_1_int_walk0",
+    "old_top_z": -6.0563,
+    "new_top_z": -5.743,
+    "old_slope": 35.182,
+    "new_slope": 37.186,
+    "dz": 4.1126,
+    "rise": 3.12,
+    "length": 5.1622,
+    "old_dz": 4.4259,
+    "old_length": 5.4151
+   }
+  ]
+ },
+ {
+  "file": "et_house_1_sand_shed_v2.json",
+  "kit": "et_house_1_sand_shed_v2",
+  "sha_v25": "451fb4e88391e7f752f15438e2ef37d2b3e70878401fd9b9d2ccb51254e19c85",
+  "sha_v26": "ff8d5aa7a732c78940689d7997c38f0b36aead7a505a5b32bcee01938db4719e",
+  "geom_v25": "e539c45023767608c81af5204d076d91ff7374d4eff2933675408028d4da59c0",
+  "geom_v26": "e539c45023767608c81af5204d076d91ff7374d4eff2933675408028d4da59c0",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 8,
+  "walks": 0,
+  "edits": []
+ },
+ {
+  "file": "et_house_2_brick_dormer_v2.json",
+  "kit": "et_house_2_brick_dormer_v2",
+  "sha_v25": "81e5031f9236788970e5d09478e4775023d475c96cf76c3263963d527c857c37",
+  "sha_v26": "017c31eb37264b119bd936f0200a23d6489a38d919b7df3966a2d0a3684c6284",
+  "geom_v25": "f1bfd21187267eef57924449ad93532e83b89653b32407e6f7fa029fd20ee31a",
+  "geom_v26": "f1bfd21187267eef57924449ad93532e83b89653b32407e6f7fa029fd20ee31a",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 8,
+  "walks": 0,
+  "edits": []
+ },
+ {
+  "file": "et_house_2_int.json",
+  "kit": "et_house_2_int",
+  "sha_v25": "8046801f06d81620d063e2f10c13dc56fd377713ac64b8e7ac7f5f2445883555",
+  "sha_v26": "1a1cd0af1bf742d82357e226dd71ed6893ba1347e197a5e52bc1897915dd40c3",
+  "geom_v25": "a66a49e232cc2f4a5a29d988656bf9532beeecec2b9068571cd7e95bdce9d927",
+  "geom_v26": "a66a49e232cc2f4a5a29d988656bf9532beeecec2b9068571cd7e95bdce9d927",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 30,
+  "walks": 1,
+  "edits": [
+   {
+    "id": "et_house_2_int_walk0",
+    "old_top_z": -6.0563,
+    "new_top_z": -5.743,
+    "old_slope": 35.182,
+    "new_slope": 37.186,
+    "dz": 4.1126,
+    "rise": 3.12,
+    "length": 5.1622,
+    "old_dz": 4.4259,
+    "old_length": 5.4151
+   }
+  ]
+ },
+ {
+  "file": "et_house_4_green_bungalow_v2.json",
+  "kit": "et_house_4_green_bungalow_v2",
+  "sha_v25": "0b8fceb3156b441e3e3c859ad4d8edaba7323bcdad90928fee79d40f05f56e11",
+  "sha_v26": "812fc016c5a4f68ac662479d82d5367a4ee5de2df70da5a3111d6943d55db3a2",
+  "geom_v25": "a8bd4d67c1c57b8b968e313e743efab198b190ecd3538bcb8dd7eb1b753a7083",
+  "geom_v26": "a8bd4d67c1c57b8b968e313e743efab198b190ecd3538bcb8dd7eb1b753a7083",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 11,
+  "walks": 0,
+  "edits": []
+ },
+ {
+  "file": "et_house_4_int.json",
+  "kit": "et_house_4_int",
+  "sha_v25": "d6cf46a974b1916b5f1f67cc9b0d09797f7820fdde85826b76f98d0cb0e7d207",
+  "sha_v26": "813175444babec69fdb009b9deac7be33ef272a236985c5bc5feb61ce71c0e33",
+  "geom_v25": "9a7750a8a22a3c2265555b3d34200a2347a04c0fa8e3adce967bedaa2d3bac63",
+  "geom_v26": "9a7750a8a22a3c2265555b3d34200a2347a04c0fa8e3adce967bedaa2d3bac63",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 24,
+  "walks": 0,
+  "edits": []
+ },
+ {
+  "file": "et_house_5_int.json",
+  "kit": "et_house_5_int",
+  "sha_v25": "a240c71881034d23761f9e361a55c7ba155921ac806153e46a7f6c1352b41f73",
+  "sha_v26": "cb4174c1a1148493b1fb4467f1012d85d7d92466a45ab6bc19061a8f8312c3d2",
+  "geom_v25": "9c6754ea0f0e88ca93e340295b0035a5ebc7674800c6ca09daaacab8dfee7913",
+  "geom_v26": "9c6754ea0f0e88ca93e340295b0035a5ebc7674800c6ca09daaacab8dfee7913",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 30,
+  "walks": 2,
+  "edits": [
+   {
+    "id": "et_house_5_int_walk0",
+    "old_top_z": -6.0563,
+    "new_top_z": -5.743,
+    "old_slope": 35.182,
+    "new_slope": 37.186,
+    "dz": 4.1126,
+    "rise": 3.12,
+    "length": 5.1622,
+    "old_dz": 4.4259,
+    "old_length": 5.4151
+   },
+   {
+    "id": "et_house_5_int_walk1",
+    "old_top_z": -1.6499,
+    "new_top_z": -1.3366,
+    "old_slope": 34.131,
+    "new_slope": 36.109,
+    "dz": 4.1126,
+    "rise": 3.0,
+    "length": 5.0905,
+    "old_dz": 4.4259,
+    "old_length": 5.3468
+   }
+  ]
+ },
+ {
+  "file": "et_house_5_tall_rust_v2.json",
+  "kit": "et_house_5_tall_rust_v2",
+  "sha_v25": "1621d65e6a9b3a06d5fa2ea12e944d04ca2c9d0f1998de523ce3542b6731fef5",
+  "sha_v26": "a6ef9ff813da39456c8c40601abb87e032e0e57e9c6e50cd47caaa2ea3cf4c3e",
+  "geom_v25": "41f989c4d06fc1d467aa55b1435d9618818c6c46c6ffde13693530c8aa1cf76d",
+  "geom_v26": "41f989c4d06fc1d467aa55b1435d9618818c6c46c6ffde13693530c8aa1cf76d",
+  "geom_match": true,
+  "boxes_same": true,
+  "levels_same": true,
+  "runs_same": true,
+  "boxes": 8,
+  "walks": 0,
+  "edits": []
+ }
+]

@@ -1,0 +1,352 @@
+{
+ "et_house_4_int": {
+  "room": null,
+  "note": "v6 mesh-derived (int). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). | v2.1 bake applied: x*0.9641873 about 0.000, z*0.9791921 about -0.935, y unchanged | v2.3: levels_slab_top_y carries the slab tops [0.2]; level on all 24 boxes and 0 run(s); walk_surfaces ends on the slab top (0 row(s) adjusted); box id, centre and size unchanged from v2.1 | v2.4: walk_surfaces re-cut to the stair axis (x 2.36225 centre, 0.8677 wide, z footprint 4.4259, slopes ); boxes untouched, walk rows only | v2.5: ground surface 0.260 (finish floor) in the four interior files, 0.200 kept in the four exteriors; level rule states the lowest surface as default; 0 box level flips | v2.6: 0 walk row(s) re-ended at the landing front face; boxes, levels and stairs_runs untouched",
+  "levels_slab_top_y": [
+   0.26
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_4_int_b0",
+    "center": [
+     -2.6747,
+     2.15,
+     3.1432
+    ],
+    "size": [
+     0.3394,
+     0.7,
+     0.3427
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b1",
+    "center": [
+     -1.4704,
+     0.685,
+     -0.6267
+    ],
+    "size": [
+     0.1446,
+     0.85,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b2",
+    "center": [
+     -0.5062,
+     0.475,
+     -0.6267
+    ],
+    "size": [
+     0.1157,
+     0.45,
+     2.0073
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b3",
+    "center": [
+     0.5737,
+     0.6,
+     -0.6512
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.3917
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b4",
+    "center": [
+     0.5737,
+     0.6,
+     2.9963
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.6365
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b5",
+    "center": [
+     0.5737,
+     1.5,
+     3.0208
+    ],
+    "size": [
+     0.1832,
+     0.7,
+     0.5875
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b6",
+    "center": [
+     2.1935,
+     0.51,
+     -0.6267
+    ],
+    "size": [
+     0.1446,
+     0.5,
+     1.4198
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b7",
+    "center": [
+     2.1935,
+     1.085,
+     -0.6512
+    ],
+    "size": [
+     0.1446,
+     0.65,
+     1.0771
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b8",
+    "center": [
+     2.7961,
+     0.5,
+     -0.6267
+    ],
+    "size": [
+     0.1157,
+     0.5,
+     1.4198
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b9",
+    "center": [
+     2.7961,
+     1.1,
+     -0.6512
+    ],
+    "size": [
+     0.1157,
+     0.6,
+     1.0771
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b10",
+    "center": [
+     -0.9642,
+     0.5,
+     -1.4835
+    ],
+    "size": [
+     0.8678,
+     0.5,
+     0.2938
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b11",
+    "center": [
+     2.4587,
+     0.5,
+     -1.4835
+    ],
+    "size": [
+     0.6749,
+     0.5,
+     0.2938
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b12",
+    "center": [
+     -1.1281,
+     0.71,
+     2.7564
+    ],
+    "size": [
+     3.3747,
+     0.9,
+     0.1763
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b13",
+    "center": [
+     0.9449,
+     0.71,
+     2.7564
+    ],
+    "size": [
+     0.6749,
+     0.9,
+     0.1763
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b14",
+    "center": [
+     0.9449,
+     1.535,
+     2.7564
+    ],
+    "size": [
+     0.6749,
+     0.65,
+     0.1763
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b15",
+    "center": [
+     -1.157,
+     0.675,
+     3.2754
+    ],
+    "size": [
+     3.3747,
+     0.85,
+     0.1175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b16",
+    "center": [
+     0.9401,
+     0.675,
+     3.2754
+    ],
+    "size": [
+     0.6267,
+     0.85,
+     0.1175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b17",
+    "center": [
+     0.9401,
+     1.5,
+     3.2754
+    ],
+    "size": [
+     0.6267,
+     0.6,
+     0.1175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b18",
+    "center": [
+     -1.4945,
+     2.175,
+     3.2754
+    ],
+    "size": [
+     2.6997,
+     0.65,
+     0.1175
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b19",
+    "center": [
+     -0.4339,
+     0.655,
+     -0.9694
+    ],
+    "size": [
+     1.9284,
+     0.91,
+     2.5949
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b20",
+    "center": [
+     2.4587,
+     0.51,
+     -0.6512
+    ],
+    "size": [
+     0.6749,
+     0.5,
+     1.3709
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b21",
+    "center": [
+     -1.157,
+     1.165,
+     3.0012
+    ],
+    "size": [
+     3.3168,
+     0.11,
+     0.6659
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b22",
+    "center": [
+     -2.4326,
+     0.556,
+     0.7226
+    ],
+    "size": [
+     0.565,
+     0.591,
+     0.5973
+    ],
+    "level": 0
+   },
+   {
+    "id": "et_house_4_int_b23",
+    "center": [
+     -2.3767,
+     1.337,
+     0.7275
+    ],
+    "size": [
+     0.5698,
+     0.279,
+     0.6198
+    ],
+    "level": 0
+   }
+  ],
+  "walk_surfaces": [],
+  "walk_surfaces_note": "v2.6: a ramp row ends at the landing block front face, not at the landing outer edge. Past the front face the surface is under the landing block and 0.221 m below the floor it lands on, which stalls a capsule short of the top step. External runs: footprint z -1.6304 to -5.7430, dz 4.1126, rise 3.120, slope 37.186. tall_rust's internal run: footprint z 2.7760 to -1.3366, dz 4.1126, rise 3.000, slope 36.109. Centre, width, levels and steps unchanged from v2.4/v2.5.",
+  "collider_version": "2.6",
+  "level_rule": "levels_slab_top_y lists the walkable surfaces per file. The lowest listed surface is the default level: a box whose bottom face sits at or below it is level 0. Above that, level = the highest listed surface at or below the box bottom face, 2 cm tolerance. Interior files carry the finish floor 0.260, not the structural slab 0.200; the four exteriors carry 0.200 because nothing stands on a finish floor in a shell."
+ }
+}

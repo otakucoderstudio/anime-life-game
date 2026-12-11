@@ -1,0 +1,67 @@
+{
+ "note": "Hotaru wv_forest v2, 60x60 m patches on the WZ_FOREST lot (-740..-570, 100..480). Two columns (centres -710 and -598) and six rows (130..430) keep the wz_main_ns road at x -641 and its sidewalks clear: the west column covers -740..-680, the east one -628..-568. Yaw alternates 0/180 so neighbouring patches do not repeat the same tree layout; the path is centred on both edges so it stays continuous. Akari: her collider pack is a flat ground box plus trunk and rock boxes, which does not follow her 2.5 m mound, so each patch gets its mesh as a trimesh instead (trees and ground exactly as drawn); her pack is kept for reference only. Patches sit 4 cm low (y -0.04) so their ground plane meets the flat zone ground instead of showing a bright seam.",
+ "model": "wv_forest",
+ "placements": [
+  [
+   -710.0,
+   130.0,
+   0.0
+  ],
+  [
+   -710.0,
+   190.0,
+   180.0
+  ],
+  [
+   -710.0,
+   250.0,
+   0.0
+  ],
+  [
+   -710.0,
+   310.0,
+   180.0
+  ],
+  [
+   -710.0,
+   370.0,
+   0.0
+  ],
+  [
+   -710.0,
+   430.0,
+   180.0
+  ],
+  [
+   -598.0,
+   130.0,
+   0.0
+  ],
+  [
+   -598.0,
+   190.0,
+   180.0
+  ],
+  [
+   -598.0,
+   250.0,
+   0.0
+  ],
+  [
+   -598.0,
+   310.0,
+   180.0
+  ],
+  [
+   -598.0,
+   370.0,
+   0.0
+  ],
+  [
+   -598.0,
+   430.0,
+   180.0
+  ]
+ ],
+ "y": -0.04
+}

@@ -1,0 +1,24 @@
+{
+  "ao_max": 1,
+  "ao_mean": 0.819714507570973,
+  "ao_min": 0.400000005960464,
+  "file": "leaf_front.ao.res",
+  "kind": "leaf_object_space_self_occlusion",
+  "ms": 35,
+  "node": "leaf_front",
+  "note": "self-occlusion only: the frame and reveal are not in this bake, by design",
+  "output_hash": "2e0191632535932d6b02b71e1f4a4d76dac1ab1f3ef22e7e3346785e4e1b349f",
+  "params": {
+    "ao_floor": 0.4,
+    "radius": 0.85,
+    "rays": 24,
+    "space": "object"
+  },
+  "pos_hash": "2ecf4640e00766c5d6f7e335cc893891c9752ec7048408ee9d62144087466195",
+  "source_file": "res://assets/models/easttown/interiors/et_house_4_int.glb",
+  "source_sha256": "2cd9e6fe689617c51101b688b115ea38a46ca0e36a39f407c1c3b7611800fdf0",
+  "tool": "res://tools/bake_leaf_ao.gd",
+  "tool_sha256": "b32c6508148a10cec0e3c99881296830588e4d384817b52d672dc8024367e4de",
+  "tris": 80,
+  "verts": 108
+}

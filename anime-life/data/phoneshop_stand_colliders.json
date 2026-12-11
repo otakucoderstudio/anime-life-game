@@ -1,0 +1,569 @@
+{
+ "y_convention": {
+  "glb_and_slots": "y is absolute up, metres, stand base at slot origin",
+  "furniture_colliders": "level-relative, 0-based level. This shop is level 0 with its floor at world y=0, so level-relative y == absolute y for every box here. For a level whose floor sits at world y = L, subtract L from every centre y (sizes unchanged)."
+ },
+ "frame": "shop-local = same origin/axes as shop_phone_int GLB; game-world = shop placed at (15,0,6) rot_y 90, front faces -X: world=(15+z_local, y_local, 6-x_local), x/z sizes swap",
+ "boxes": [
+  {
+   "id": "stand_PH01",
+   "slot": "PH01",
+   "shop_local": {
+    "center": [
+     -2.8,
+     2.0115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     2.0115,
+     8.8
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH02",
+   "slot": "PH02",
+   "shop_local": {
+    "center": [
+     -1.4,
+     2.0115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     2.0115,
+     7.4
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH03",
+   "slot": "PH03",
+   "shop_local": {
+    "center": [
+     0.0,
+     2.0115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     2.0115,
+     6.0
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH04",
+   "slot": "PH04",
+   "shop_local": {
+    "center": [
+     1.4,
+     2.0115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     2.0115,
+     4.6
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH05",
+   "slot": "PH05",
+   "shop_local": {
+    "center": [
+     2.8,
+     2.0115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     2.0115,
+     3.2
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH06",
+   "slot": "PH06",
+   "shop_local": {
+    "center": [
+     -2.8,
+     1.4115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     1.4115,
+     8.8
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH07",
+   "slot": "PH07",
+   "shop_local": {
+    "center": [
+     -1.4,
+     1.4115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     1.4115,
+     7.4
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH08",
+   "slot": "PH08",
+   "shop_local": {
+    "center": [
+     0.0,
+     1.4115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     1.4115,
+     6.0
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH09",
+   "slot": "PH09",
+   "shop_local": {
+    "center": [
+     1.4,
+     1.4115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     1.4115,
+     4.6
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH10",
+   "slot": "PH10",
+   "shop_local": {
+    "center": [
+     2.8,
+     1.4115,
+     3.456
+    ],
+    "size": [
+     0.15,
+     0.203,
+     0.2096
+    ]
+   },
+   "game_world": {
+    "center": [
+     18.456,
+     1.4115,
+     3.2
+    ],
+    "size": [
+     0.2096,
+     0.203,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH11",
+   "slot": "PH11",
+   "shop_local": {
+    "center": [
+     -2.8,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     8.8
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH12",
+   "slot": "PH12",
+   "shop_local": {
+    "center": [
+     -2.2,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     8.2
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH13",
+   "slot": "PH13",
+   "shop_local": {
+    "center": [
+     -1.6,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     7.6
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH14",
+   "slot": "PH14",
+   "shop_local": {
+    "center": [
+     1.6,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     4.4
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH15",
+   "slot": "PH15",
+   "shop_local": {
+    "center": [
+     2.2,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     3.8
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH16",
+   "slot": "PH16",
+   "shop_local": {
+    "center": [
+     2.8,
+     0.9782,
+     0.3272
+    ],
+    "size": [
+     0.15,
+     0.1364,
+     0.3121
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.3272,
+     0.9782,
+     3.2
+    ],
+    "size": [
+     0.3121,
+     0.1364,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "stand_PH17",
+   "slot": "PH17",
+   "shop_local": {
+    "center": [
+     4.1506,
+     1.1625,
+     2.4
+    ],
+    "size": [
+     0.2589,
+     0.185,
+     0.15
+    ]
+   },
+   "game_world": {
+    "center": [
+     17.4,
+     1.1625,
+     1.8494
+    ],
+    "size": [
+     0.15,
+     0.185,
+     0.2589
+    ]
+   }
+  },
+  {
+   "id": "stand_PH18",
+   "slot": "PH18",
+   "shop_local": {
+    "center": [
+     4.1506,
+     1.1625,
+     1.4
+    ],
+    "size": [
+     0.2589,
+     0.185,
+     0.15
+    ]
+   },
+   "game_world": {
+    "center": [
+     16.4,
+     1.1625,
+     1.8494
+    ],
+    "size": [
+     0.15,
+     0.185,
+     0.2589
+    ]
+   }
+  },
+  {
+   "id": "stand_PH19",
+   "slot": "PH19",
+   "shop_local": {
+    "center": [
+     4.1506,
+     1.1625,
+     0.4
+    ],
+    "size": [
+     0.2589,
+     0.185,
+     0.15
+    ]
+   },
+   "game_world": {
+    "center": [
+     15.4,
+     1.1625,
+     1.8494
+    ],
+    "size": [
+     0.15,
+     0.185,
+     0.2589
+    ]
+   }
+  },
+  {
+   "id": "stand_PH20",
+   "slot": "PH20",
+   "shop_local": {
+    "center": [
+     4.1506,
+     1.1625,
+     -0.6
+    ],
+    "size": [
+     0.2589,
+     0.185,
+     0.15
+    ]
+   },
+   "game_world": {
+    "center": [
+     14.4,
+     1.1625,
+     1.8494
+    ],
+    "size": [
+     0.15,
+     0.185,
+     0.2589
+    ]
+   }
+  }
+ ]
+}

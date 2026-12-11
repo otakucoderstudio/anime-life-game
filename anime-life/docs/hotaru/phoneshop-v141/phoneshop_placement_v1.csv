@@ -1,0 +1,5 @@
+asset,x,y,z,rot_y_deg,note
+shop_phone_ext,15.0,0,6.0,90,"lot x 11..19 z 1..11 from Akari, front faces -X toward Main Street, apron x 8.03..11"
+shop_phone_int,15.0,0,6.0,90,"same origin as ext"
+shop_door_slide_double_240,11.15,0,6.0,90,"front door, front wall plane x=11.15"
+shop_door_slide_single_100,18.85,0,2.4,270,"back door (faces +X)"

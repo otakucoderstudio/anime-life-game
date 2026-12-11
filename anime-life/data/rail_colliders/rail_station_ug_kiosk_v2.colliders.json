@@ -1,0 +1,363 @@
+{
+ "rail_station_ug_kiosk_v2": {
+  "room": null,
+  "note": "v6 mesh-derived (room). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). ",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "rail_station_ug_kiosk_b0",
+    "center": [
+     -2.7,
+     -2.5,
+     0.0
+    ],
+    "size": [
+     0.3,
+     5.0,
+     2.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b1",
+    "center": [
+     -2.222,
+     -2.525,
+     -1.325
+    ],
+    "size": [
+     0.305,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b2",
+    "center": [
+     -2.222,
+     -2.525,
+     1.325
+    ],
+    "size": [
+     0.305,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b3",
+    "center": [
+     -2.222,
+     0.625,
+     -1.1
+    ],
+    "size": [
+     0.305,
+     0.85,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b4",
+    "center": [
+     -2.222,
+     0.625,
+     1.1
+    ],
+    "size": [
+     0.305,
+     0.85,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b5",
+    "center": [
+     -2.222,
+     1.5,
+     -1.1
+    ],
+    "size": [
+     0.305,
+     0.9,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b6",
+    "center": [
+     -2.222,
+     1.5,
+     1.1
+    ],
+    "size": [
+     0.305,
+     0.9,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b7",
+    "center": [
+     -2.222,
+     2.25,
+     0.025
+    ],
+    "size": [
+     0.305,
+     0.6,
+     2.7
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b8",
+    "center": [
+     3.212,
+     -2.475,
+     -1.33
+    ],
+    "size": [
+     0.375,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b9",
+    "center": [
+     3.212,
+     -2.475,
+     1.345
+    ],
+    "size": [
+     0.375,
+     5.05,
+     0.25
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b10",
+    "center": [
+     3.212,
+     0.7,
+     -0.005
+    ],
+    "size": [
+     0.375,
+     0.7,
+     2.35
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b11",
+    "center": [
+     3.212,
+     1.725,
+     -0.005
+    ],
+    "size": [
+     0.375,
+     1.35,
+     2.35
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b12",
+    "center": [
+     3.575,
+     -2.5,
+     0.0
+    ],
+    "size": [
+     0.25,
+     5.0,
+     2.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b13",
+    "center": [
+     3.888,
+     -2.525,
+     0.0
+    ],
+    "size": [
+     0.125,
+     5.05,
+     2.45
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b14",
+    "center": [
+     0.575,
+     -2.525,
+     -1.512
+    ],
+    "size": [
+     5.8,
+     5.05,
+     0.425
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b15",
+    "center": [
+     -2.725,
+     -2.5,
+     -1.113
+    ],
+    "size": [
+     0.25,
+     5.1,
+     0.175
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b16",
+    "center": [
+     0.55,
+     -2.5,
+     -1.113
+    ],
+    "size": [
+     5.8,
+     5.1,
+     0.175
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b17",
+    "center": [
+     3.825,
+     -2.5,
+     -1.113
+    ],
+    "size": [
+     0.25,
+     5.1,
+     0.175
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b18",
+    "center": [
+     0.55,
+     1.375,
+     -1.113
+    ],
+    "size": [
+     5.3,
+     2.05,
+     0.175
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b19",
+    "center": [
+     -2.725,
+     -2.525,
+     1.175
+    ],
+    "size": [
+     0.25,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b20",
+    "center": [
+     0.55,
+     -2.525,
+     1.175
+    ],
+    "size": [
+     5.8,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b21",
+    "center": [
+     3.825,
+     -2.525,
+     1.175
+    ],
+    "size": [
+     0.25,
+     5.05,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b22",
+    "center": [
+     0.55,
+     1.15,
+     1.175
+    ],
+    "size": [
+     5.3,
+     1.6,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b23",
+    "center": [
+     0.525,
+     2.175,
+     1.175
+    ],
+    "size": [
+     5.35,
+     0.45,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b24",
+    "center": [
+     0.575,
+     -2.525,
+     1.537
+    ],
+    "size": [
+     5.8,
+     5.05,
+     0.275
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b25",
+    "center": [
+     3.487,
+     0.175,
+     0.0
+    ],
+    "size": [
+     0.925,
+     0.35,
+     3.35
+    ]
+   },
+   {
+    "id": "rail_station_ug_kiosk_b26",
+    "center": [
+     -2.155,
+     0.1,
+     0.0
+    ],
+    "size": [
+     1.39,
+     0.2,
+     3.35
+    ]
+   }
+  ]
+ }
+}

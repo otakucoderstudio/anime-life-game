@@ -1,0 +1,224 @@
+{
+ "rail_station_ug_stair": {
+  "room": null,
+  "note": "v6 mesh-derived (ramp). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). sloped run fitted from mesh",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [
+   {
+    "kind": "ramp",
+    "bottom": [
+     3.4,
+     2.67,
+     -1.13
+    ],
+    "top": [
+     0.0,
+     0.18,
+     1.13
+    ],
+    "width": 2.87,
+    "slope_deg": -31.4,
+    "steps": 0
+   }
+  ],
+  "boxes": [
+   {
+    "id": "rail_station_ug_stair_b0",
+    "center": [
+     0.72,
+     0.711,
+     0.625
+    ],
+    "size": [
+     0.36,
+     0.55,
+     1.05
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b1",
+    "center": [
+     0.72,
+     3.311,
+     -0.6
+    ],
+    "size": [
+     0.36,
+     1.85,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b2",
+    "center": [
+     1.28,
+     0.609,
+     0.605
+    ],
+    "size": [
+     0.36,
+     0.5,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b3",
+    "center": [
+     1.28,
+     1.159,
+     0.63
+    ],
+    "size": [
+     0.36,
+     0.6,
+     1.05
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b4",
+    "center": [
+     1.28,
+     2.959,
+     -0.62
+    ],
+    "size": [
+     0.36,
+     1.5,
+     1.05
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b5",
+    "center": [
+     1.7,
+     1.131,
+     0.6
+    ],
+    "size": [
+     0.12,
+     1.2,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b6",
+    "center": [
+     1.7,
+     2.781,
+     -0.6
+    ],
+    "size": [
+     0.12,
+     1.3,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b7",
+    "center": [
+     1.98,
+     1.118,
+     0.605
+    ],
+    "size": [
+     0.12,
+     1.2,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b8",
+    "center": [
+     1.98,
+     2.643,
+     -0.62
+    ],
+    "size": [
+     0.12,
+     1.15,
+     1.05
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b9",
+    "center": [
+     2.26,
+     1.329,
+     0.6
+    ],
+    "size": [
+     0.12,
+     1.25,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b10",
+    "center": [
+     2.26,
+     2.604,
+     -0.6
+    ],
+    "size": [
+     0.12,
+     0.7,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b11",
+    "center": [
+     2.54,
+     1.34,
+     0.6
+    ],
+    "size": [
+     0.12,
+     1.1,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b12",
+    "center": [
+     2.82,
+     1.126,
+     0.6
+    ],
+    "size": [
+     0.12,
+     0.8,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b13",
+    "center": [
+     2.82,
+     2.126,
+     -0.6
+    ],
+    "size": [
+     0.12,
+     0.6,
+     1.0
+    ]
+   },
+   {
+    "id": "rail_station_ug_stair_b14",
+    "center": [
+     2.82,
+     2.126,
+     0.6
+    ],
+    "size": [
+     0.12,
+     0.6,
+     1.0
+    ]
+   }
+  ]
+ }
+}

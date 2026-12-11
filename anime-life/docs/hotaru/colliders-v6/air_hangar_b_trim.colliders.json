@@ -1,0 +1,168 @@
+{
+ "air_hangar_b_trim": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 155->33 (file budget 12) hard-clamped 33->12 (adjacency-only AABB merge, max gap 0.5m; dropped 1 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "air_hangar_b_trim_b0",
+    "center": [
+     17.272,
+     3.7,
+     13.0
+    ],
+    "size": [
+     0.15,
+     3.1,
+     0.6
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b1",
+    "center": [
+     -8.17,
+     2.025,
+     -19.075
+    ],
+    "size": [
+     0.94,
+     2.75,
+     0.35
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b2",
+    "center": [
+     -5.175,
+     3.075,
+     -16.0
+    ],
+    "size": [
+     0.75,
+     5.15,
+     0.3
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b3",
+    "center": [
+     7.5,
+     3.15,
+     -16.325
+    ],
+    "size": [
+     0.54,
+     5.0,
+     0.45
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b4",
+    "center": [
+     7.935,
+     3.15,
+     -19.05
+    ],
+    "size": [
+     1.41,
+     5.0,
+     0.4
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b5",
+    "center": [
+     -17.765,
+     3.05,
+     -7.9
+    ],
+    "size": [
+     0.73,
+     5.0,
+     0.8
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b6",
+    "center": [
+     -17.228,
+     2.875,
+     0.405
+    ],
+    "size": [
+     0.724,
+     5.35,
+     0.9
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b7",
+    "center": [
+     -17.777,
+     2.975,
+     2.5
+    ],
+    "size": [
+     0.705,
+     5.15,
+     1.12
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b8",
+    "center": [
+     16.9,
+     1.95,
+     2.5
+    ],
+    "size": [
+     3.4,
+     3.1,
+     1.12
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b9",
+    "center": [
+     -11.275,
+     3.075,
+     -16.375
+    ],
+    "size": [
+     8.75,
+     5.15,
+     1.05
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b10",
+    "center": [
+     -0.075,
+     2.925,
+     16.033
+    ],
+    "size": [
+     31.15,
+     5.45,
+     0.284
+    ]
+   },
+   {
+    "id": "air_hangar_b_trim_b11",
+    "center": [
+     16.5,
+     2.875,
+     -7.8
+    ],
+    "size": [
+     2.6,
+     5.35,
+     17.3
+    ]
+   }
+  ]
+ }
+}

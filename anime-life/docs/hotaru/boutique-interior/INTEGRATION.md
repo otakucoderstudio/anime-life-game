@@ -1,0 +1,5 @@
+# Boutique interior v1
+Pairs with ext_boutique_v3 (body 6.6 x 4.4 m = room 6.2 x 4.0 plus 0.2 m walls). Room 6.2 x 4.0 x 3.0 m, origin floor centre, entrance wall at file -Z, door opening 1.3 m wide at x +1.9 (same x as the exterior door), display window at x -2.8..0.4. Open top. One GLB, one material, 3,908 tris, 1 draw call (probed).
+Contents: window display platform with three mannequins, two-row hanging rail on the left wall, two fitting booths with curtains and mirrors (back-left), checkout counter with register, flowers and bags (back-right) with shelves above, round clothes rack and a folded-clothes table in the middle, right-wall shelves, floor mirror, hat stand, plants, entrance mat.
+Walkways (from the layout): 0.75 to 0.85 m between the middle pieces and the counter/booths, about 0.8 m rack to table. Entrance path at x 1.9 is clear to the counter front.
+Spawn: (1.9, 0, -1.5) file coords, facing +Z. colliders_boutique.json: 12 boxes, Godot coords (centre, size, z = -y), hand-written.

@@ -1,0 +1,5990 @@
+{
+ "PROVISIONAL": "preview only, nothing installed",
+ "gauge_m": 1.067,
+ "platform_surface_m": [
+  1.55,
+  1.55
+ ],
+ "floor_m": 1.1,
+ "height_source": "deck y -4.0 and track y -5.55 as relayed (Akari): deck is 1.55 m above rail top. data/rail_b2.json and data/rail_south.json were not found in the repo, so this is unconfirmed. rail kit collider rail_platform_20 gives a 1.115 m deck, which conflicts.",
+ "gauge_source": "assumed 1067 mm from the rail kit collider widths, not from rail_b2.json",
+ "consist": [
+  "train_lead_16_v8",
+  "train_sleep_16_v8",
+  "train_games_16_v8",
+  "train_dance_16_v8"
+ ],
+ "cars": {
+  "train_lead_16_v8": {
+   "car": "train_lead_16_v8",
+   "theme": "lounge",
+   "gangways": [
+    {
+     "id": "train_lead_16_v8_gangway_front",
+     "end": "front",
+     "z": -10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      -10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward +Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       -8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    },
+    {
+     "id": "train_lead_16_v8_gangway_rear",
+     "end": "rear",
+     "z": 10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward -Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    }
+   ],
+   "conventions": {
+    "up": "Y",
+    "units": "m",
+    "origin": "base centre at rail top",
+    "front": "-Z",
+    "floor_y": 1.1
+   },
+   "seats": [
+    {
+     "id": "train_lead_16_v8_s01",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s02",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s03",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s04",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s05",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s06",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s07",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s08",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s09",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s10",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s11",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s12",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s13",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s14",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s15",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s16",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s17",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s18",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s19",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s20",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s21",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s22",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s23",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s24",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s25",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s26",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s27",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s28",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s29",
+     "car": "train_lead_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s30",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s31",
+     "car": "train_lead_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_lead_16_v8_s32",
+     "car": "train_lead_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    }
+   ],
+   "sleep_anchors": [],
+   "doors": [
+    {
+     "id": "train_lead_16_v8_d1_right_0",
+     "car": "train_lead_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -31.292
+    },
+    {
+     "id": "train_lead_16_v8_d1_right_1",
+     "car": "train_lead_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -30.653
+    },
+    {
+     "id": "train_lead_16_v8_d1_left_0",
+     "car": "train_lead_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -31.292
+    },
+    {
+     "id": "train_lead_16_v8_d1_left_1",
+     "car": "train_lead_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -30.653
+    },
+    {
+     "id": "train_lead_16_v8_d2_right_0",
+     "car": "train_lead_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -27.293
+    },
+    {
+     "id": "train_lead_16_v8_d2_right_1",
+     "car": "train_lead_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -26.653
+    },
+    {
+     "id": "train_lead_16_v8_d2_left_0",
+     "car": "train_lead_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -27.293
+    },
+    {
+     "id": "train_lead_16_v8_d2_left_1",
+     "car": "train_lead_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -26.653
+    },
+    {
+     "id": "train_lead_16_v8_d3_right_0",
+     "car": "train_lead_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -22.892
+    },
+    {
+     "id": "train_lead_16_v8_d3_right_1",
+     "car": "train_lead_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -22.252
+    },
+    {
+     "id": "train_lead_16_v8_d3_left_0",
+     "car": "train_lead_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -22.892
+    },
+    {
+     "id": "train_lead_16_v8_d3_left_1",
+     "car": "train_lead_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -22.252
+    },
+    {
+     "id": "train_lead_16_v8_d4_right_0",
+     "car": "train_lead_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -18.892
+    },
+    {
+     "id": "train_lead_16_v8_d4_right_1",
+     "car": "train_lead_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -18.252
+    },
+    {
+     "id": "train_lead_16_v8_d4_left_0",
+     "car": "train_lead_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -18.892
+    },
+    {
+     "id": "train_lead_16_v8_d4_left_1",
+     "car": "train_lead_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": -18.252
+    }
+   ],
+   "emergency_brakes": [
+    {
+     "id": "train_lead_16_v8_eb_f",
+     "pos": [
+      1.26,
+      2.1,
+      -5.52
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    },
+    {
+     "id": "train_lead_16_v8_eb_r",
+     "pos": [
+      -1.26,
+      2.1,
+      5.44
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    }
+   ],
+   "cab": {
+    "driver_seat": {
+     "sit_point": [
+      -0.92,
+      1.6,
+      -6.44
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    "master_controller": {
+     "pos": [
+      -0.95,
+      1.44,
+      -7.04
+     ],
+     "axis": "Y",
+     "range_deg": [
+      -90,
+      90
+     ],
+     "notches": [
+      "EB",
+      "N",
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+     ]
+    },
+    "brake_handle": {
+     "pos": [
+      -0.52,
+      1.4,
+      -7.056
+     ],
+     "axis": "Y",
+     "range_deg": [
+      -40,
+      60
+     ],
+     "notches": [
+      "REL",
+      "B1",
+      "B2",
+      "B3",
+      "EMERGENCY"
+     ]
+    },
+    "driver_screen": {
+     "pos": [
+      0.12,
+      1.88,
+      -7.424
+     ]
+    },
+    "door_open_button": {
+     "pos": [
+      -0.95,
+      1.96,
+      -7.36
+     ],
+     "radius": 0.2
+    },
+    "door_close_button": {
+     "pos": [
+      -0.72,
+      1.96,
+      -7.36
+     ],
+     "radius": 0.2
+    },
+    "headlights": [
+     {
+      "pos": [
+       0.87,
+       1.17,
+       -8.048
+      ],
+      "colour": "warm_white"
+     },
+     {
+      "pos": [
+       -0.87,
+       1.17,
+       -8.048
+      ],
+      "colour": "warm_white"
+     }
+    ],
+    "cab_emergency_brake": {
+     "id": "eb_cab",
+     "pos": [
+      0.9,
+      1.85,
+      -6.048
+     ],
+     "radius": 0.35,
+     "states": [
+      "idle",
+      "pulled"
+     ]
+    }
+   }
+  },
+  "train_sleep_16_v8": {
+   "car": "train_sleep_16_v8",
+   "theme": "sleep",
+   "gangways": [
+    {
+     "id": "train_sleep_16_v8_gangway_front",
+     "end": "front",
+     "z": -10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      -10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward +Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       -8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    },
+    {
+     "id": "train_sleep_16_v8_gangway_rear",
+     "end": "rear",
+     "z": 10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward -Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    }
+   ],
+   "conventions": {
+    "up": "Y",
+    "units": "m",
+    "origin": "base centre at rail top",
+    "front": "-Z",
+    "floor_y": 1.1
+   },
+   "seats": [],
+   "sleep_anchors": [
+    {
+     "id": "train_sleep_16_v8_b01",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_r",
+     "sleep_point": [
+      0.92,
+      1.62,
+      -8.395
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b02",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_l",
+     "sleep_point": [
+      -0.92,
+      1.62,
+      -8.395
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b03",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_r",
+     "sleep_point": [
+      0.92,
+      1.62,
+      -4.2
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b04",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_l",
+     "sleep_point": [
+      -0.92,
+      1.62,
+      -4.2
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b05",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_r",
+     "sleep_point": [
+      0.92,
+      1.62,
+      0.0
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b06",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_l",
+     "sleep_point": [
+      -0.92,
+      1.62,
+      0.0
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b07",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_r",
+     "sleep_point": [
+      0.92,
+      1.62,
+      4.2
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b08",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_l",
+     "sleep_point": [
+      -0.92,
+      1.62,
+      4.2
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b09",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_r",
+     "sleep_point": [
+      0.92,
+      1.62,
+      8.395
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    },
+    {
+     "id": "train_sleep_16_v8_b10",
+     "car": "train_sleep_16_v8",
+     "kind": "berth_l",
+     "sleep_point": [
+      -0.92,
+      1.62,
+      8.395
+     ],
+     "yaw": 0.0,
+     "lie": "along_z",
+     "face": "-Z"
+    }
+   ],
+   "doors": [
+    {
+     "id": "train_sleep_16_v8_d1_right_0",
+     "car": "train_sleep_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -14.892
+    },
+    {
+     "id": "train_sleep_16_v8_d1_right_1",
+     "car": "train_sleep_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -14.253
+    },
+    {
+     "id": "train_sleep_16_v8_d1_left_0",
+     "car": "train_sleep_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -14.892
+    },
+    {
+     "id": "train_sleep_16_v8_d1_left_1",
+     "car": "train_sleep_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -14.253
+    },
+    {
+     "id": "train_sleep_16_v8_d2_right_0",
+     "car": "train_sleep_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -10.893
+    },
+    {
+     "id": "train_sleep_16_v8_d2_right_1",
+     "car": "train_sleep_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -10.253
+    },
+    {
+     "id": "train_sleep_16_v8_d2_left_0",
+     "car": "train_sleep_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -10.893
+    },
+    {
+     "id": "train_sleep_16_v8_d2_left_1",
+     "car": "train_sleep_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -10.253
+    },
+    {
+     "id": "train_sleep_16_v8_d3_right_0",
+     "car": "train_sleep_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -6.492
+    },
+    {
+     "id": "train_sleep_16_v8_d3_right_1",
+     "car": "train_sleep_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -5.852
+    },
+    {
+     "id": "train_sleep_16_v8_d3_left_0",
+     "car": "train_sleep_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -6.492
+    },
+    {
+     "id": "train_sleep_16_v8_d3_left_1",
+     "car": "train_sleep_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -5.852
+    },
+    {
+     "id": "train_sleep_16_v8_d4_right_0",
+     "car": "train_sleep_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -2.492
+    },
+    {
+     "id": "train_sleep_16_v8_d4_right_1",
+     "car": "train_sleep_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -1.852
+    },
+    {
+     "id": "train_sleep_16_v8_d4_left_0",
+     "car": "train_sleep_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -2.492
+    },
+    {
+     "id": "train_sleep_16_v8_d4_left_1",
+     "car": "train_sleep_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": -1.852
+    }
+   ],
+   "emergency_brakes": [
+    {
+     "id": "train_sleep_16_v8_eb_f",
+     "pos": [
+      1.26,
+      2.1,
+      -5.52
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    },
+    {
+     "id": "train_sleep_16_v8_eb_r",
+     "pos": [
+      -1.26,
+      2.1,
+      5.44
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    }
+   ]
+  },
+  "train_games_16_v8": {
+   "car": "train_games_16_v8",
+   "theme": "games",
+   "gangways": [
+    {
+     "id": "train_games_16_v8_gangway_front",
+     "end": "front",
+     "z": -10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      -10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward +Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       -8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    },
+    {
+     "id": "train_games_16_v8_gangway_rear",
+     "end": "rear",
+     "z": 10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward -Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    }
+   ],
+   "conventions": {
+    "up": "Y",
+    "units": "m",
+    "origin": "base centre at rail top",
+    "front": "-Z",
+    "floor_y": 1.1
+   },
+   "seats": [
+    {
+     "id": "train_games_16_v8_cab01",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      0.72,
+      1.1,
+      -6.716
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab02",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      -0.72,
+      1.1,
+      -6.716
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab03",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      0.72,
+      1.1,
+      -3.36
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab04",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      -0.72,
+      1.1,
+      -3.36
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab05",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      0.72,
+      1.1,
+      0.0
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab06",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      -0.72,
+      1.1,
+      0.0
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab07",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      0.72,
+      1.1,
+      3.36
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab08",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      -0.72,
+      1.1,
+      3.36
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab09",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      0.72,
+      1.1,
+      6.716
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_cab10",
+     "car": "train_games_16_v8",
+     "kind": "arcade_stand",
+     "sit_point": [
+      -0.72,
+      1.1,
+      6.716
+     ],
+     "yaw": 0.0,
+     "face": "-Z",
+     "note": "standing play point, 0.72 m off the wall"
+    },
+    {
+     "id": "train_games_16_v8_st1_1",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      -0.55,
+      1.54,
+      -3.48
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st1_2",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      -0.55,
+      1.54,
+      -2.28
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st1_3",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      0.55,
+      1.54,
+      -3.48
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st1_4",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      0.55,
+      1.54,
+      -2.28
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st2_1",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      -0.55,
+      1.54,
+      2.28
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st2_2",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      -0.55,
+      1.54,
+      3.48
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st2_3",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      0.55,
+      1.54,
+      2.28
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    },
+    {
+     "id": "train_games_16_v8_st2_4",
+     "car": "train_games_16_v8",
+     "kind": "stool",
+     "sit_point": [
+      0.55,
+      1.54,
+      3.48
+     ],
+     "yaw": 0.0,
+     "face": "table"
+    }
+   ],
+   "sleep_anchors": [],
+   "doors": [
+    {
+     "id": "train_games_16_v8_d1_right_0",
+     "car": "train_games_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 1.508
+    },
+    {
+     "id": "train_games_16_v8_d1_right_1",
+     "car": "train_games_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 2.147
+    },
+    {
+     "id": "train_games_16_v8_d1_left_0",
+     "car": "train_games_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 1.508
+    },
+    {
+     "id": "train_games_16_v8_d1_left_1",
+     "car": "train_games_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 2.147
+    },
+    {
+     "id": "train_games_16_v8_d2_right_0",
+     "car": "train_games_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 5.507
+    },
+    {
+     "id": "train_games_16_v8_d2_right_1",
+     "car": "train_games_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 6.147
+    },
+    {
+     "id": "train_games_16_v8_d2_left_0",
+     "car": "train_games_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 5.507
+    },
+    {
+     "id": "train_games_16_v8_d2_left_1",
+     "car": "train_games_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 6.147
+    },
+    {
+     "id": "train_games_16_v8_d3_right_0",
+     "car": "train_games_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 9.908
+    },
+    {
+     "id": "train_games_16_v8_d3_right_1",
+     "car": "train_games_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 10.548
+    },
+    {
+     "id": "train_games_16_v8_d3_left_0",
+     "car": "train_games_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 9.908
+    },
+    {
+     "id": "train_games_16_v8_d3_left_1",
+     "car": "train_games_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 10.548
+    },
+    {
+     "id": "train_games_16_v8_d4_right_0",
+     "car": "train_games_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 13.908
+    },
+    {
+     "id": "train_games_16_v8_d4_right_1",
+     "car": "train_games_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 14.548
+    },
+    {
+     "id": "train_games_16_v8_d4_left_0",
+     "car": "train_games_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 13.908
+    },
+    {
+     "id": "train_games_16_v8_d4_left_1",
+     "car": "train_games_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": true,
+     "world_z_at_stop": 14.548
+    }
+   ],
+   "emergency_brakes": [
+    {
+     "id": "train_games_16_v8_eb_f",
+     "pos": [
+      1.26,
+      2.1,
+      -5.52
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    },
+    {
+     "id": "train_games_16_v8_eb_r",
+     "pos": [
+      -1.26,
+      2.1,
+      5.44
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    }
+   ]
+  },
+  "train_dance_16_v8": {
+   "car": "train_dance_16_v8",
+   "theme": "dance",
+   "gangways": [
+    {
+     "id": "train_dance_16_v8_gangway_front",
+     "end": "front",
+     "z": -10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      -10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward +Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       -8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    },
+    {
+     "id": "train_dance_16_v8_gangway_rear",
+     "end": "rear",
+     "z": 10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward -Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    }
+   ],
+   "conventions": {
+    "up": "Y",
+    "units": "m",
+    "origin": "base centre at rail top",
+    "front": "-Z",
+    "floor_y": 1.1
+   },
+   "seats": [
+    {
+     "id": "train_dance_16_v8_dance1",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      -2.56
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dance2",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      -1.52
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dance3",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      -0.48
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dance4",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      0.56
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dance5",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      1.6
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dance6",
+     "car": "train_dance_16_v8",
+     "kind": "dance_floor",
+     "sit_point": [
+      0.0,
+      1.1,
+      2.64
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_dance_16_v8_dj",
+     "car": "train_dance_16_v8",
+     "kind": "dj",
+     "sit_point": [
+      0.0,
+      1.1,
+      -6.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    }
+   ],
+   "sleep_anchors": [],
+   "doors": [
+    {
+     "id": "train_dance_16_v8_d1_right_0",
+     "car": "train_dance_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 17.908
+    },
+    {
+     "id": "train_dance_16_v8_d1_right_1",
+     "car": "train_dance_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 18.547
+    },
+    {
+     "id": "train_dance_16_v8_d1_left_0",
+     "car": "train_dance_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 17.908
+    },
+    {
+     "id": "train_dance_16_v8_d1_left_1",
+     "car": "train_dance_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 18.547
+    },
+    {
+     "id": "train_dance_16_v8_d2_right_0",
+     "car": "train_dance_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 21.907
+    },
+    {
+     "id": "train_dance_16_v8_d2_right_1",
+     "car": "train_dance_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 22.547
+    },
+    {
+     "id": "train_dance_16_v8_d2_left_0",
+     "car": "train_dance_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 21.907
+    },
+    {
+     "id": "train_dance_16_v8_d2_left_1",
+     "car": "train_dance_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 22.547
+    },
+    {
+     "id": "train_dance_16_v8_d3_right_0",
+     "car": "train_dance_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 26.308
+    },
+    {
+     "id": "train_dance_16_v8_d3_right_1",
+     "car": "train_dance_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 26.948
+    },
+    {
+     "id": "train_dance_16_v8_d3_left_0",
+     "car": "train_dance_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 26.308
+    },
+    {
+     "id": "train_dance_16_v8_d3_left_1",
+     "car": "train_dance_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 26.948
+    },
+    {
+     "id": "train_dance_16_v8_d4_right_0",
+     "car": "train_dance_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 30.308
+    },
+    {
+     "id": "train_dance_16_v8_d4_right_1",
+     "car": "train_dance_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 30.948
+    },
+    {
+     "id": "train_dance_16_v8_d4_left_0",
+     "car": "train_dance_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 30.308
+    },
+    {
+     "id": "train_dance_16_v8_d4_left_1",
+     "car": "train_dance_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "platform_zone": false,
+     "world_z_at_stop": 30.948
+    }
+   ],
+   "emergency_brakes": [
+    {
+     "id": "train_dance_16_v8_eb_f",
+     "pos": [
+      1.26,
+      2.1,
+      -5.52
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    },
+    {
+     "id": "train_dance_16_v8_eb_r",
+     "pos": [
+      -1.26,
+      2.1,
+      5.44
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    }
+   ]
+  },
+  "train_mid_16_v8": {
+   "car": "train_mid_16_v8",
+   "theme": "plain",
+   "gangways": [
+    {
+     "id": "train_mid_16_v8_gangway_front",
+     "end": "front",
+     "z": -10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      -10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward +Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       -8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    },
+    {
+     "id": "train_mid_16_v8_gangway_rear",
+     "end": "rear",
+     "z": 10.0,
+     "door_pivot": [
+      -0.55,
+      1.1,
+      10.11
+     ],
+     "door_width_m": 1.1,
+     "open_deg": 95.0,
+     "open_axis": "Y",
+     "open_state": "swings into the bellows, toward -Z",
+     "bellows_travel_m": 0.12,
+     "bellows_note": "frames pull back to the end wall when uncoupled",
+     "collider_closed": {
+      "center": [
+       0.0,
+       2.0,
+       8.068
+      ],
+      "size": [
+       1.1,
+       1.8,
+       0.08
+      ]
+     },
+     "collider_open": null,
+     "collider_open_note": "passable when open; the bellows frames still block the sides"
+    }
+   ],
+   "conventions": {
+    "up": "Y",
+    "units": "m",
+    "origin": "base centre at rail top",
+    "front": "-Z",
+    "floor_y": 1.1
+   },
+   "seats": [
+    {
+     "id": "train_mid_16_v8_s01",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s02",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s03",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s04",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s05",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s06",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s07",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s08",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s09",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s10",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s11",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s12",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s13",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s14",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s15",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s16",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      -2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s17",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s18",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s19",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s20",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      2.04
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s21",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s22",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s23",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s24",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      2.96
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s25",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s26",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s27",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s28",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      3.88
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s29",
+     "car": "train_mid_16_v8",
+     "kind": "window_r",
+     "sit_point": [
+      1.08,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s30",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_r",
+     "sit_point": [
+      0.58,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s31",
+     "car": "train_mid_16_v8",
+     "kind": "window_l",
+     "sit_point": [
+      -1.08,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    },
+    {
+     "id": "train_mid_16_v8_s32",
+     "car": "train_mid_16_v8",
+     "kind": "aisle_l",
+     "sit_point": [
+      -0.58,
+      1.56,
+      4.8
+     ],
+     "yaw": 0.0,
+     "face": "-Z"
+    }
+   ],
+   "sleep_anchors": [],
+   "doors": [
+    {
+     "id": "train_mid_16_v8_d1_right_0",
+     "car": "train_mid_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d1_right_1",
+     "car": "train_mid_16_v8",
+     "bay": 1,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d1_left_0",
+     "car": "train_mid_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.692
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -6.072
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -5.3536
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8576
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d1_left_1",
+     "car": "train_mid_16_v8",
+     "bay": 1,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -6.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -5.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.8424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -4.3464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d2_right_0",
+     "car": "train_mid_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d2_right_1",
+     "car": "train_mid_16_v8",
+     "bay": 2,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d2_left_0",
+     "car": "train_mid_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.693
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -2.073
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -2.1544
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6584
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d2_left_1",
+     "car": "train_mid_16_v8",
+     "bay": 2,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      -2.053
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      -1.433
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.6424
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       -1.1464
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d3_right_0",
+     "car": "train_mid_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d3_right_1",
+     "car": "train_mid_16_v8",
+     "bay": 3,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d3_left_0",
+     "car": "train_mid_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      1.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.3664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d3_left_1",
+     "car": "train_mid_16_v8",
+     "bay": 3,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      2.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      2.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       1.8784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       2.3744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d4_right_0",
+     "car": "train_mid_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d4_right_1",
+     "car": "train_mid_16_v8",
+     "bay": 4,
+     "side": "right",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d4_left_0",
+     "car": "train_mid_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      5.708
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.328
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       4.5664
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0624
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    },
+    {
+     "id": "train_mid_16_v8_d4_left_1",
+     "car": "train_mid_16_v8",
+     "bay": 4,
+     "side": "left",
+     "leaf_mesh": "train_door_leaf_v8.glb",
+     "closed_origin": [
+      -1.41,
+      1.1,
+      6.348
+     ],
+     "open_origin": [
+      -1.41,
+      1.1,
+      6.968
+     ],
+     "travel": [
+      0.0,
+      0.0,
+      0.62
+     ],
+     "open_time_s": 1.6,
+     "mode": "slide_z",
+     "collider_closed": {
+      "center": [
+       -1.41,
+       2.0,
+       5.0784
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     },
+     "collider_open": {
+      "center": [
+       -1.41,
+       2.0,
+       5.5744
+      ],
+      "size": [
+       0.06,
+       1.8,
+       0.512
+      ]
+     }
+    }
+   ],
+   "emergency_brakes": [
+    {
+     "id": "train_mid_16_v8_eb_f",
+     "pos": [
+      1.26,
+      2.1,
+      -5.52
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    },
+    {
+     "id": "train_mid_16_v8_eb_r",
+     "pos": [
+      -1.26,
+      2.1,
+      5.44
+     ],
+     "radius": 0.4,
+     "states": [
+      "idle",
+      "pulled"
+     ],
+     "action": "full_service_brake_plus_alarm",
+     "reset": "driver key or 30 s after the train stops"
+    }
+   ]
+  }
+ },
+ "platform_stop": {
+  "preview_only": true,
+  "platform_length_m": 36.0,
+  "consist_length_m": 65.2,
+  "pitch_m": 16.4,
+  "stop_offset_m": 0.0,
+  "rule": "a bay opens only when the whole 1.30 m bay is inside the 36 m platform zone",
+  "note": "selective doors: only bays fully inside the platform zone open; the consist stops centred on the platform.",
+  "cars": [
+   {
+    "car": "train_lead_16_v8",
+    "centre_z_at_stop": -24.6,
+    "bay_centres_z": [
+     -31.29,
+     -27.29,
+     -22.89,
+     -18.89
+    ],
+    "bays_open": 0,
+    "bays_closed": 4,
+    "doors_open": [],
+    "doors_closed": [
+     "train_lead_16_v8_d1_right_0",
+     "train_lead_16_v8_d1_right_1",
+     "train_lead_16_v8_d1_left_0",
+     "train_lead_16_v8_d1_left_1",
+     "train_lead_16_v8_d2_right_0",
+     "train_lead_16_v8_d2_right_1",
+     "train_lead_16_v8_d2_left_0",
+     "train_lead_16_v8_d2_left_1",
+     "train_lead_16_v8_d3_right_0",
+     "train_lead_16_v8_d3_right_1",
+     "train_lead_16_v8_d3_left_0",
+     "train_lead_16_v8_d3_left_1",
+     "train_lead_16_v8_d4_right_0",
+     "train_lead_16_v8_d4_right_1",
+     "train_lead_16_v8_d4_left_0",
+     "train_lead_16_v8_d4_left_1"
+    ]
+   },
+   {
+    "car": "train_sleep_16_v8",
+    "centre_z_at_stop": -8.2,
+    "bay_centres_z": [
+     -14.89,
+     -10.89,
+     -6.49,
+     -2.49
+    ],
+    "bays_open": 8,
+    "bays_closed": -4,
+    "doors_open": [
+     "train_sleep_16_v8_d1_right_0",
+     "train_sleep_16_v8_d1_right_1",
+     "train_sleep_16_v8_d1_left_0",
+     "train_sleep_16_v8_d1_left_1",
+     "train_sleep_16_v8_d2_right_0",
+     "train_sleep_16_v8_d2_right_1",
+     "train_sleep_16_v8_d2_left_0",
+     "train_sleep_16_v8_d2_left_1",
+     "train_sleep_16_v8_d3_right_0",
+     "train_sleep_16_v8_d3_right_1",
+     "train_sleep_16_v8_d3_left_0",
+     "train_sleep_16_v8_d3_left_1",
+     "train_sleep_16_v8_d4_right_0",
+     "train_sleep_16_v8_d4_right_1",
+     "train_sleep_16_v8_d4_left_0",
+     "train_sleep_16_v8_d4_left_1"
+    ],
+    "doors_closed": []
+   },
+   {
+    "car": "train_games_16_v8",
+    "centre_z_at_stop": 8.2,
+    "bay_centres_z": [
+     1.51,
+     5.51,
+     9.91,
+     13.91
+    ],
+    "bays_open": 8,
+    "bays_closed": -4,
+    "doors_open": [
+     "train_games_16_v8_d1_right_0",
+     "train_games_16_v8_d1_right_1",
+     "train_games_16_v8_d1_left_0",
+     "train_games_16_v8_d1_left_1",
+     "train_games_16_v8_d2_right_0",
+     "train_games_16_v8_d2_right_1",
+     "train_games_16_v8_d2_left_0",
+     "train_games_16_v8_d2_left_1",
+     "train_games_16_v8_d3_right_0",
+     "train_games_16_v8_d3_right_1",
+     "train_games_16_v8_d3_left_0",
+     "train_games_16_v8_d3_left_1",
+     "train_games_16_v8_d4_right_0",
+     "train_games_16_v8_d4_right_1",
+     "train_games_16_v8_d4_left_0",
+     "train_games_16_v8_d4_left_1"
+    ],
+    "doors_closed": []
+   },
+   {
+    "car": "train_dance_16_v8",
+    "centre_z_at_stop": 24.6,
+    "bay_centres_z": [
+     17.91,
+     21.91,
+     26.31,
+     30.31
+    ],
+    "bays_open": 0,
+    "bays_closed": 4,
+    "doors_open": [],
+    "doors_closed": [
+     "train_dance_16_v8_d1_right_0",
+     "train_dance_16_v8_d1_right_1",
+     "train_dance_16_v8_d1_left_0",
+     "train_dance_16_v8_d1_left_1",
+     "train_dance_16_v8_d2_right_0",
+     "train_dance_16_v8_d2_right_1",
+     "train_dance_16_v8_d2_left_0",
+     "train_dance_16_v8_d2_left_1",
+     "train_dance_16_v8_d3_right_0",
+     "train_dance_16_v8_d3_right_1",
+     "train_dance_16_v8_d3_left_0",
+     "train_dance_16_v8_d3_left_1",
+     "train_dance_16_v8_d4_right_0",
+     "train_dance_16_v8_d4_right_1",
+     "train_dance_16_v8_d4_left_0",
+     "train_dance_16_v8_d4_left_1"
+    ]
+   }
+  ],
+  "bays_open_total": 16,
+  "bays_closed_total": 16,
+  "leaves_open_total": 32,
+  "platform_coverage_m": 32.8,
+  "overhang_each_end_m": 14.6,
+  "answer": "cars 2 (sleep) and 3 (games) open: 16 bays, 32 leaves. Cars 1 (lead) and 4 (dance) shut. Car 1's nearest bay centre is z -18.89, so that bay's inner edge is 0.54 m past the platform end."
+ }
+}

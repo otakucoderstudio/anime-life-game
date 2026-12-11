@@ -16,3 +16,34 @@ Free for personal and commercial projects. Credit "Assets by Kobo Assets". The p
 ## WAFU Sound Works - Japanese Rain Music Pack Vol.31 (free)
 https://wafusoundworks.itch.io/wafu-vol31-japanese-rain-music-pack
 Royalty-free, commercial OK, no credit required. Author states tracks were made with generative AI plus human editing. Raw audio not redistributed in this repo (licence); built into the APK only.
+
+## Hotaru textures
+Road, sidewalk and wall textures: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+
+## Hotaru assets
+Assets built by Instinct for the Anime Life game. Free to use within this game project only. Covers the trees and plants, phone icons, tableware props, phones, bicycle, street cats and textures.
+
+## Godot Engine
+Made with Godot Engine 4.3, https://godotengine.org. The boot splash image is turned off, but the license notice stays here.
+
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+## Hotaru player home
+Player house exterior, floors, door and girl/boy bedrooms: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+## Hotaru houses
+Houses and office tower: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+## Hotaru houses
+Houses and office tower (house_bungalow, cottage, duplex, machiya, minka, villa, aframe, mediterranean, pencil, terrace, office_tower): assets built by Instinct for the Anime Life game. Free to use within this game project only.
+## Hotaru school
+School building, gate, classroom, corridor and gym: assets built by Instinct for the Anime Life game. Free to use within this game project only.
+
+## Cairo font
+Cairo by The Cairo Project Authors, SIL Open Font License 1.1 (fonts/Cairo-OFL.txt). Used as the game font.
+## Hotaru UI, vehicles and props (m5)
+Phone UI kit, PC icons and window kit, phone nav icons, cars, trucks and emergency vehicles, food and street props: assets built by Instinct for the Anime Life game. Free to use within this game project only.

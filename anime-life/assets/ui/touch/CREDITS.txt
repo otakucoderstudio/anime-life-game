@@ -1,0 +1,3 @@
+Assets built by Instinct for the Anime Life game. Free to use within this game project only.
+Touch-control art by Hotaru (joystick base/knob, jump, interact), used as delivered in the UI HUD v2 pack.
+Hotaru UI HUD v2 extras (bag, crouch, menu, phone, sprint, health, clock, wanted stars, fps counter) and day/night sky art (stars, moon) are installed but not wired to any feature yet.

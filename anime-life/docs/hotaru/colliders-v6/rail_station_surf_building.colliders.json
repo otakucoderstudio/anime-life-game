@@ -1,0 +1,220 @@
+{
+ "rail_station_surf_building": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 42->16 (file budget 12)",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "rail_station_surf_building_b0",
+    "center": [
+     -4.5,
+     2.025,
+     -0.0
+    ],
+    "size": [
+     0.35,
+     3.15,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b1",
+    "center": [
+     -4.5,
+     4.025,
+     -0.0
+    ],
+    "size": [
+     0.35,
+     0.45,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b2",
+    "center": [
+     -2.5,
+     1.775,
+     -3.3
+    ],
+    "size": [
+     0.3,
+     2.4,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b3",
+    "center": [
+     -2.5,
+     3.575,
+     -3.3
+    ],
+    "size": [
+     0.3,
+     0.8,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b4",
+    "center": [
+     -2.025,
+     1.45,
+     -5.0
+    ],
+    "size": [
+     0.25,
+     1.7,
+     0.2
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b5",
+    "center": [
+     2.35,
+     1.45,
+     -5.0
+    ],
+    "size": [
+     0.2,
+     1.7,
+     0.2
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b6",
+    "center": [
+     -3.05,
+     2.25,
+     -3.5
+    ],
+    "size": [
+     1.4,
+     1.4,
+     0.275
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b7",
+    "center": [
+     3.05,
+     2.25,
+     -3.5
+    ],
+    "size": [
+     1.5,
+     1.4,
+     0.275
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b8",
+    "center": [
+     -1.0,
+     0.925,
+     -1.44
+    ],
+    "size": [
+     0.22,
+     0.65,
+     0.35
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b9",
+    "center": [
+     -1.0,
+     0.925,
+     -0.215
+    ],
+    "size": [
+     0.22,
+     0.65,
+     0.3
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b10",
+    "center": [
+     2.5,
+     2.25,
+     -3.325
+    ],
+    "size": [
+     0.21,
+     1.6,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b11",
+    "center": [
+     2.5,
+     3.75,
+     -3.325
+    ],
+    "size": [
+     0.21,
+     1.1,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b12",
+    "center": [
+     4.5,
+     2.8,
+     0.05
+    ],
+    "size": [
+     0.388,
+     1.6,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b13",
+    "center": [
+     4.5,
+     4.025,
+     0.05
+    ],
+    "size": [
+     0.388,
+     0.45,
+     0.15
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b14",
+    "center": [
+     -3.05,
+     2.725,
+     -3.0
+    ],
+    "size": [
+     1.4,
+     2.4,
+     0.12
+    ]
+   },
+   {
+    "id": "rail_station_surf_building_b15",
+    "center": [
+     3.1,
+     2.725,
+     -3.0
+    ],
+    "size": [
+     1.4,
+     2.4,
+     0.12
+    ]
+   }
+  ]
+ }
+}

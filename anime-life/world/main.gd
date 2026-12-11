@@ -1,0 +1,757 @@
+extends Node3D
+# Entry point. Builds the district from data/map_v4.json, then the player, touch UI and door/interior logic.
+const Builder := preload("res://world/district.gd")
+const PlayerScript := preload("res://player/player.gd")
+var mapfly: CanvasLayer
+var driving: CanvasLayer
+var train_cab: CanvasLayer
+var player: CharacterBody3D
+var district: Node3D
+var far_field: Node3D
+var mall: Node3D
+var streaming: Node = null   # district streaming manager (world/streaming.gd)
+var daynight: Node
+var crossing: Node = null
+var train: Node3D
+var train_north: Node3D
+var night_lights: Node3D
+var env: Environment
+var sun: DirectionalLight3D
+var interior: Node3D
+var inside_kind := ""
+var return_pos := Vector3.ZERO
+var interior_specs := {}
+var doors: Array = []
+var closed_doors := 0
+# DOORS CLOSED UNTIL THEY HAVE A LEAF OF THEIR OWN AND A ROOM INSIDE THE BUILDING. These fourteen fronts are enterable in the
+# data but carry no leaf mechanism at all, so crossing the line fades the player into a room built 300 m away through a
+# painted doorway. Same rule as the outer-ring shell fronts (#548): the front stays exactly as it looks, the trigger goes,
+# and each door comes back by deleting its row here the day it has both. Positions are the door points, to 0.05 m.
+const CLOSED_DOORS := [
+	Vector2(9.72, -65.25),      # home
+	Vector2(-9.72, -86.10),     # library
+	Vector2(-9.72, -130.70),    # supermarket
+	Vector2(-9.72, -68.45),     # boutique
+	Vector2(10.15, -80.00),     # metro
+	Vector2(-9.72, -58.00),     # apartment_a
+	Vector2(-30.71, -56.00),    # apartment_b
+	Vector2(-29.31, -68.00),    # house_a
+	Vector2(-30.11, -80.00),    # house_b
+	Vector2(36.20, -110.40),    # school
+	Vector2(12.80, 184.50),     # barber
+	Vector2(-82.80, 190.10),    # electronics
+	Vector2(82.80, 185.20),     # clothing
+	Vector2(57.20, 190.10),     # bookstore
+]
+func door_closed(x: float, z: float) -> bool:
+	for c in CLOSED_DOORS:
+		if absf(c.x - x) < 0.05 and absf(c.y - z) < 0.05: return true
+	return false
+
+var _fading := false        # a door fade is running: no second entry, no prompts acted on
+var _door_tex: ImageTexture = null   # the street seen from the door, photographed on the way in and put in the doorway
+var mission: Node3D                  # the one mission (world/mission.gd): keepers, the countdown, the two ways to fail
+var fade_rect: ColorRect
+var kind_idx := {}
+var colliders := {}
+var street_lights_on := true
+# Fog reach in metres. Begin is where the fade starts (just past the buildings across the street) and End is where
+# the far field is fully sky. Tuned by eye on the long view down the street, which is the shot that shows it.
+const FOG_BEGIN := 28.0
+const FOG_END := 150.0
+var _shadow_core := 40.0     # the quality tier's shadow distance, used outside the east zone
+var _shadow_now := -1.0
+var traffic: Node3D
+var bus: Node3D
+var car: Node3D
+const InteriorScript := preload("res://world/interior.gd")
+# Shadow reach follows the player's zone. The east zone (the mall lot and the far towers) needs a longer reach to
+# cast anything; measured at the mall viewpoint, 120 m costs +2 draw calls and +8% primitives there, while raising
+# it for the whole map costs +26 draw calls and +29% primitives downtown. Set SHADOW_EAST_DIST to 0 to switch off.
+const SHADOW_EAST_X := 100.0
+const SHADOW_EAST_DIST := 60.0
+# The second consist runs the S1 service down in the dip tunnel and is out of sight from most of the map, but GL
+# Compatibility has no occlusion culling, so it was still drawing 22 calls from the south alleys 144 m away. Hide it
+# past this distance, measured to the nearest point of the set. 0 = off.
+const SECOND_CONSIST_CULL_M := 140.0
+# Ultra look: more shadow distance and cascades, glow, filmic tonemap and a light colour grade. Lower tiers keep the original flat look.
+func _apply_look() -> void:
+	var c: Dictionary = Quality.cfg()
+	_shadow_core = float(c.get("shadow_dist", 26.0))
+	sun.directional_shadow_max_distance = _shadow_core
+	_shadow_now = -1.0
+	# One tight box around the player on every tier a phone can reach; Ultra keeps its four splits because it has the
+	# atlas and the draw budget for a long reach, and nothing below it can afford four passes over the street.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(c.get("splits", 1)) >= 4 else DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.shadow_blur = 1.6 if int(c.get("soft", 2)) >= 4 else 1.0
+	env.glow_enabled = bool(c.get("glow", false)); env.glow_intensity = 0.4; env.glow_strength = 0.8; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.3; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if bool(c.get("filmic", false)) else Environment.TONE_MAPPER_LINEAR
+	# Forward Mobile (Vulkan) only: SSAO, real HDR glow and a filmic tonemap on the top tier. GL Compatibility (the default) skips all of this: no SSAO there and its glow whitens the sky.
+	var mob: bool = RenderingServer.get_rendering_device() != null
+	var top: bool = bool(c.get("grade", false)) and mob
+	env.ssao_enabled = top; env.ssao_radius = 1.6; env.ssao_intensity = 2.2; env.ssao_power = 1.6
+	env.glow_enabled = top; env.glow_intensity = 0.6; env.glow_strength = 0.9; env.glow_bloom = 0.06; env.glow_hdr_threshold = 1.1; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	if top: env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 6.0
+	env.adjustment_enabled = bool(c.get("grade", false)); env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.06; env.adjustment_brightness = 1.0
+func _ready():
+	var wenv := WorldEnvironment.new()
+	var e := Environment.new()
+	env = e
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.72, 0.84, 0.95)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.85, 0.88, 0.95)
+	e.ambient_light_energy = 0.45
+	# Aerial perspective. Exponential fog at density 0.0014 does nothing until 300 m, which is why the far buildings
+	# arrived at exactly the contrast of the near ones and the street ended at a line. Depth fog with a near start
+	# fades distance into the horizon colour instead: at 60 m a facade is 15% sky, at 150 m it is most of the way
+	# there. fog_sky_affect is 0 so the sky itself is not fogged (that is what turns a fogged sky grey), and the
+	# colour is written every frame from the sky's own horizon band in daynight.gd.
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_light_color = Color(0.78, 0.86, 0.95)
+	e.fog_light_energy = 1.0
+	e.fog_depth_begin = FOG_BEGIN
+	e.fog_depth_end = FOG_END
+	e.fog_depth_curve = 1.0
+	e.fog_sky_affect = 0.0
+	e.fog_aerial_perspective = 0.0
+	wenv.environment = e
+	add_child(wenv)
+	sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 30, 0)
+	sun.light_energy = 0.6
+	sun.shadow_enabled = Quality.cfg().shadows
+	# One orthogonal map, sized to the player, not a cascade. The bias that used to be needed (16 / 20, for the train's
+	# lining) was measured against a 40 m box spread over two splits; a single 26 m box puts the same atlas over a
+	# quarter of the area, so the depth precision is there and the bias can come back down to where the shadow starts
+	# at the sole of the shoe instead of a hand's width away. 0.05 / 0.4 at 2048 over 52 m is 2.5 cm per texel and the
+	# contact is clean on the road; 0.12 / 1.6 left a visible gap under a standing character. No acne at either on the
+	# road, the kerb or the crossing markings. The train at this bias is not re-checked yet: its lining is the reason
+	# the old value was 16 / 20, and the 26 m box rarely reaches it.
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.4
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 26.0
+	add_child(sun)
+	var d := Builder.new()
+	d.name = "District"
+	district = d
+	add_child(d)
+	d.build()
+	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
+	var ml := preload("res://world/mall.gd").new(); add_child(ml); ml.build(); mall = ml   # east mall, Hotaru v13
+	var zn := preload("res://world/zones.gd").new(); zn.name = "Zones"; add_child(zn); zn.build()
+	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
+	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
+	var nl := preload("res://world/nightlights.gd").new(); nl.name = "NightLights"; add_child(nl); nl.build(); nl.build_lanterns(ff.lantern_xf); night_lights = nl
+	var rs := preload("res://world/rail.gd").new(); rs.name = "RailSouth"; add_child(rs); rs.build_south()
+	var rj := preload("res://world/rail.gd").new(); rj.name = "RailJog"; add_child(rj); rj.build_jog()
+	var re := preload("res://world/rail.gd").new(); re.name = "RailEast"; add_child(re); re.build_east()
+	var rped := preload("res://world/rail.gd").new(); rped.name = "RailPed"; add_child(rped); rped.build_underpass()
+	var rxing := preload("res://world/rail.gd").new(); rxing.name = "RailCrossing"; add_child(rxing); rxing.build_crossing(); crossing = rxing
+	var rt := preload("res://world/train.gd").new(); rt.name = "Train"
+	rt.cfg = {"board_pos": Vector3(-4.2, -1.6, 38.0), "board_yaw": -90.0, "deck": [11.0, 47.0], "stop_bias": -14.6, "path": [[-18.2, -5.55], [12.0, -5.55], [47.0, -5.55], [72.0, -0.05], [113.9, -0.05], [138.9, -5.55], [150.5, -5.55]], "curve_r": 14.0, "curve_ext": 40.0}
+	add_child(rt); rt.build(); train = rt
+	# north leg service: x 18, tunnel -> S1 hall -> jog straight, stopping at the S1 platform (no level crossing up there)
+	var rt2 := preload("res://world/train.gd").new(); rt2.name = "TrainNorth"
+	rt2.cfg = {"x": 18.0, "path": [[-112.0, -5.55], [-46.5, -5.55]], "stop": -67.0, "gate_z": [], "board_pos": Vector3(13.2, -1.6, -58.0), "board_yaw": 90.0, "deck": [-85.0, -49.0], "stop_bias": -12.4}
+	add_child(rt2); rt2.build(); train_north = rt2
+	# zones.gd owns the outer perimeter (core edge is open to the W/E/S zones)
+	_build_outdoor_benches()
+	_build_frontage()
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
+	for it in map.interiors: interior_specs[it.kind] = it
+	var have := {}
+	closed_doors = 0
+	for l in map.lots:
+		if l.kind != "numbered" and l.kind != "school": continue
+		var kd: String = String(l.name).replace("shop_", "").replace("_exterior", "").replace("station", "metro")
+		if l.kind == "school": kd = "school"
+		if have.has(kd): continue
+		have[kd] = true
+		# front of the lot follows the yaw rule (yaw 90 faces -X, -90 faces +X, 180 faces +Z)
+		var fdir := Vector3(-1, 0, 0) if int(l.yaw) == 90 else (Vector3(1, 0, 0) if int(l.yaw) == -90 else Vector3(0, 0, 1))
+		var dp := Vector3(l.cx, 0, l.cz)
+		if fdir.x < 0: dp.x = l.x0 - 0.3
+		elif fdir.x > 0: dp.x = l.x1 + 0.3
+		else: dp.z = l.z1 + 0.3
+		if l.get("door_x") != null and l.get("door_z") != null: dp = Vector3(l.door_x, 0, l.door_z)
+		if kd == "school" and l.get("door_x") == null: dp.x = l.cx + 3.0  # opening centre: model local x -3.0, mirrored by yaw 180
+		var rp := dp + fdir * 1.9
+		if door_closed(dp.x, dp.z): closed_doors += 1
+		else: doors.append({"kind": kd, "p": [dp.x, 0, dp.z], "side": 1 if fdir.x >= 0 else -1, "ret": [rp.x, 0, rp.z]})
+		if not interior_specs.has(kd): interior_specs[kd] = {"kind": kd, "hx": 3.0, "hz": 3.0, "door_x": 0.0}
+	# shell blocks: the installer reports a door trigger per block and one interior spec per layout class
+	for dr in district.shell_doors: doors.append(dr)
+	for kd in district.shell_specs: interior_specs[kd] = district.shell_specs[kd]
+	colliders = JSON.parse_string(FileAccess.get_file_as_string("res://docs/hotaru/colliders-v1/colliders.json"))
+	var ffs: Dictionary = ff.inf_specs(); var ffc: Dictionary = ff.inf_colliders()
+	for kd in ffs: interior_specs[kd] = ffs[kd]; colliders[kd] = ffc[kd]
+	for dr in ff.inf_enter_doors: doors.append(dr)
+	for kd in ff.et_specs(): interior_specs[kd] = ff.et_specs()[kd]
+	for dr in ff.et_enter_doors: doors.append(dr)
+	for dr in ff.far_enter_doors:
+		if door_closed(float(dr.p[0]), float(dr.p[2])): closed_doors += 1
+		else: doors.append(dr)
+	print("DOORS enterable=%d closed_until_leaf=%d" % [doors.size(), closed_doors])
+	player = PlayerScript.new()
+	var zb: Dictionary = zn.bounds()
+	player.fly_bounds = Rect2(zb.x.x, zb.z.x, zb.x.y - zb.x.x, zb.z.y - zb.z.x)
+	player.fly_wall_top = zb.top
+	var np = load("res://world/net_play.gd").new(); np.name = "NetPlay"; np.player = player; add_child(np)
+	np.train = train; np.train_north = train_north
+	player.name = "Player"
+	add_child(player)
+	mall.player = player   # the mall escalators carry whoever stands on a ramp
+	var fst = load("res://world/footsteps.gd").new(); fst.name = "Footsteps"; fst.player = player; fst.net = np; add_child(fst)
+	district.player_ref = player
+	player.global_position = Vector3(0, 0.1, 0)
+	var TouchScript = load("res://ui/touch.gd")
+	var tc = TouchScript.new()
+	tc.dance_pressed.connect(dance_pressed)
+	tc.name = "Touch"
+	_build_fade()
+	add_child(tc)
+	player.touch = tc
+	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
+	var phost = load("res://ui/phone_host.gd").new(); phost.name = "PhoneHost"; phost.touch = tc; phost.mapfly = mapfly; mapfly.phone = phost; add_child(phost); tc.phone_host = phost
+	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
+	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
+	var ped := preload("res://world/pedestrians.gd").new(); ped.name = "Pedestrians"; add_child(ped)
+	mission = load("res://world/mission.gd").new(); add_child(mission); mission.setup(self)
+	var grb := preload("res://world/grab.gd").new(); grb.name = "Grab"; grb.player = player; grb.net = np; grb.touch = tc
+	add_child(grb)
+	# V2.0 section 5: districts are registered with their world rectangle and stop being drawn when the player is far
+	# away. Nothing is freed, so the trains and the traffic keep their state.
+	var stg := preload("res://world/streaming.gd").new(); stg.name = "Streaming"; add_child(stg); streaming = stg
+	stg.player = player
+	stg.add("mall", ml, 118.0, -180.0, 234.0, -45.0)
+	stg.add("rail_east", re, 10.0, 155.0, 200.0, 175.0)
+	stg.add("rail_south", rs, -10.0, 10.0, 10.0, 152.0)
+	stg.add("rail_jog", rj, 6.0, -52.0, 22.0, -14.0)
+	train.player = player
+	if train_north != null: train_north.player = player
+	traffic = load("res://world/traffic.gd").new()
+	traffic.name = "Traffic"
+	add_child(traffic)
+	traffic.build(int(Quality.cfg().cars), player)
+	bus = preload("res://world/bus_enter.gd").new(); bus.name = "BusEnter"; add_child(bus)
+	bus.hud = driving; bus.build(Vector3(18.0, 0.0, 39.0), -90.0)   # at the prop_bus_stop (18, 41.5), door side to the kerb at z 40.5, nose to +X
+	var sbumps := preload("res://world/speed_bumps.gd").new(); sbumps.name = "SpeedBumps"; add_child(sbumps)
+	car = preload("res://world/car_drive.gd").new(); car.name = "CarDrive"; add_child(car)
+	car.hud = driving; car.build(Vector3(5.0, 0.0, 39.5), 90.0)   # parked on the road a few metres behind the bus, nose to -X (away from it)
+	mapfly.targets.append({"node": bus, "label": "Bus"})
+	if train != null: mapfly.targets.append({"node": train, "label": "Train", "len": train.span(), "dir": train.dir})
+	_map_markers()
+	tc.sit_pressed.connect(func():
+		if player.sitting: player.stand_up(); return
+		if player.fly: return
+		var seat: Dictionary = train.nearest_seat(player.global_position) if train != null else {}
+		if not seat.is_empty():
+			player.sit_on(seat.pos)     # a real seat in a car: the anchor from Hotaru's file, not the floor
+		else:
+			player.sit_here())
+	tc.sleep_pressed.connect(func():
+		if _sleeping or player.fly: return
+		var berth: Dictionary = train.nearest_berth(player.global_position) if train != null else {}
+		if not berth.is_empty():
+			player.sit_on(berth.pos)
+		_sleep())
+	tc.view_pressed.connect(func(): player.set_third_person(not player.third_person))
+	tc.cam_pressed.connect(func(): Quality.cam_pick((Quality.cam + 1) % Quality.CAM_DISTS.size()))
+	Quality.cam_changed.connect(func():
+		player.set_view_distance(Quality.cam_dist())
+		tc.cbtn.text = "%.1fm" % Quality.cam_dist())
+	player.set_view_distance(Quality.cam_dist())
+	tc.cbtn.text = "%.1fm" % Quality.cam_dist()
+	tc.quality_pressed.connect(func(): Quality.pick((Quality.tier + 1) % Quality.CYCLE))
+	Quality.changed.connect(func():
+		sun.shadow_enabled = Quality.cfg().shadows and inside_kind == ""
+		_apply_look()
+		tc.qbtn.text = "Quality: " + String(Quality.cfg().name))
+	tc.qbtn.text = "Quality: " + String(Quality.cfg().name)
+	_apply_look()
+	shadow_casters()
+	if OS.get_environment("AL_STATS") != "":
+		get_tree().create_timer(1.0).timeout.connect(_stats)
+# Shadow casters. 1073 of the scene's 1150 drawable objects were set to cast nothing, which is why the street had no
+# shadows even with the map enabled: the sun was drawing an empty shadow map every frame. Everything solid casts now,
+# and what is skipped is what cannot contribute: the far field (it lives outside the 26 m box by design), flat ground
+# and road markings (a plane's shadow lands on itself), water, the sky sphere and the perimeter meshes. The box does
+# the culling, so the cost is only what is actually within 26 m of the player.
+func shadow_casters() -> void:
+	var n := 0
+	var skipped := 0
+	for g in find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = g
+		var top: Node = gi
+		while top.get_parent() != null and top.get_parent() != self: top = top.get_parent()
+		if top.name == "FarField":
+			skipped += 1; continue
+		if gi is MeshInstance3D:
+			var mm := gi as MeshInstance3D
+			if mm.mesh == null: skipped += 1; continue
+			var ab: AABB = mm.mesh.get_aabb()
+			if ab.size.y < 0.05 or maxf(ab.size.x, ab.size.z) > 80.0:
+				skipped += 1; continue
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		n += 1
+	if OS.get_environment("AL_SHADOW_LOG") != "":
+		print("SHADOW casters=", n, " skipped=", skipped)
+
+func _stats():
+	var rs := RenderingServer
+	print("STATS draws=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", rs.get_rendering_info(rs.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	get_tree().quit()
+
+# ENTERING A SHOP. Walking in is the normal way now; the Open button is still there for a tap, and for anyone who
+# would rather not walk through. Three numbers do the work:
+#   DOOR_SHOW_R  how far away the prompt appears - the same 3.5 m the shop's own door leaves slide open at, so the
+#                doorway starts reading as a doorway before you reach it
+#   WALK_IN_R    how close the body has to be to the door point to count as crossing the threshold
+#   WALK_IN_V    how fast it has to be MOVING TOWARD the door. The pavement is 5.4 m wide and the doors sit on its
+#                centre line, so distance alone would suck the player into every shop they walk past. Direction is
+#                what separates crossing a doorway from walking along the street in front of it.
+const DOOR_SHOW_R := 3.5
+const WALK_IN_R := 0.75
+const WALK_IN_V := 0.2
+const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
+const IN_AMBIENT_SCALE := 0.55                # ... and dimmer than the world's, so the room's own lights dominate the floor
+var _out_ambient := Color(0.85, 0.88, 0.95)   # the world's ambient, put back on the way out
+# A ROOM AT NIGHT IS LIT BY ITS OWN LAMPS. Entering an interior used to pin it to one look - a 0.42 warm ambient and a 0.5
+# sun fill that never moved - so 13:00 and 23:00 were the same picture while the street outside was telling the player it
+# was dark. No new light and no new shadow map: the same room lights and the same ambient, with the sky's share following
+# the hour and the lamps taking over as it goes.
+const IN_AMBIENT_NIGHT := Color(1.0, 0.87, 0.74)   # what is left in the room at night: a warm, dim bounce, not the sky
+const IN_AMB_NIGHT := 0.30                          # ... at 30% of the daytime energy
+const IN_SUN_NIGHT := 0.10                          # the sun fill inside drops to a tenth
+const IN_SUN_DAY := 0.5                             # what enter() used to pin it at, kept as the daytime value
+var _amb_saved := false
+const FADE_T := 0.18        # seconds out, seconds back in: long enough to read as entering, short enough not to feel like a load
+
+# Dance car: the Dance button appears while the player stands in the dance car. The first tap starts the default
+# track (techno_128, Marwan's pick) with the first dance loop; each tap after that moves to the next track, and
+# walking out of the car stops the music and the dance.
+var _dancing := false
+func _tick_dance() -> void:
+	var t = player.touch
+	var near: bool = train != null and not player.fly and train.in_dance_car(player.global_position)
+	t.dncbtn.visible = near
+	if _dancing and (not near or train == null):
+		_dancing = false
+		train.stop_music()
+		player.dancing = ""
+func dance_pressed() -> void:
+	if train == null: return
+	if _dancing:
+		train.next_song()
+		return
+	_dancing = true
+	train.play_song(0)
+	player.dancing = str(train.DANCE_CLIPS[train.dance_clip])   # the local player is first person: this is what the other player sees, sent by the net layer
+# Zone shadow reach: one comparison a frame, and the sun only changes when the player crosses the zone line.
+func _tick_view_distance() -> void:
+	if sun == null or player == null: return
+	var want: float = _shadow_core
+	if SHADOW_EAST_DIST > 0.0 and player.global_position.x > SHADOW_EAST_X:
+		want = maxf(_shadow_core, SHADOW_EAST_DIST)
+	if not is_equal_approx(want, _shadow_now):
+		_shadow_now = want
+		sun.directional_shadow_max_distance = want
+	if train_north != null and SECOND_CONSIST_CULL_M > 0.0:
+		train_north.visible = _dist_to_consist(train_north) < SECOND_CONSIST_CULL_M
+
+# Horizontal distance from the player to the nearest point of a set. A set's node sits at its leading end and the cars
+# run backwards along -dir, so the distance to the set is the distance to that segment, not to its origin.
+func _dist_to_consist(t: Node3D) -> float:
+	var a: Vector3 = t.global_position
+	var b: Vector3 = a + Vector3(0.0, 0.0, -float(t.dir) * t.span())
+	var ab := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var ap := Vector3(player.global_position.x - a.x, 0.0, player.global_position.z - a.z)
+	var l2: float = ab.length_squared()
+	var u: float = 0.0 if l2 < 0.0001 else clampf(ap.dot(ab) / l2, 0.0, 1.0)
+	return (a + ab * u).distance_to(player.global_position)
+
+func _physics_process(_dt: float) -> void:
+	if player == null: return
+	_tick_view_distance()
+	var t = player.touch
+	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
+	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere
+	t.vbtn.visible = t.sitbtn.visible; t.vbtn.text = "1st" if player.third_person else "3rd"
+	t.cbtn.visible = t.vbtn.visible and player.third_person   # only means something in third person   # View: the label is the view a tap gives you
+	_tick_dance()
+	t.sitbtn.text = "Stand" if player.sitting else "Sit"
+	if player.fly: t.hint.text = ""; t.hide_open(); return   # free flight: no door prompts or bus
+	var want := false
+	if car != null and inside_kind == "" and bus.state == "out" and car.tick(player, t, _dt): return
+	if car != null and car.state != "out": return
+	if bus != null and inside_kind == "" and bus.tick(player, t, _dt): return
+	# carriage emergency brake: stand at one of the handles in any car and the prompt offers to pull it
+	if train != null and not player.fly:
+		var ebh: Dictionary = train.nearest_eb(player.global_position, 2.0)
+		if not ebh.is_empty():
+			t.hint.text = ""
+			t.show_open("Emergency brake")
+			if t.take_open(): train.pull_eb(int(ebh.index))
+			return
+	if inside_kind == "":
+		var near: Dictionary = {}
+		var best: float = DOOR_SHOW_R
+		for dr in doors:
+			var dd: float = player.global_position.distance_to(Vector3(dr.p[0], 0, dr.p[2]))
+			if dd < best: best = dd; near = dr
+		t.hint.text = ""
+		if not near.is_empty():
+			want = true; t.show_open("Enter " + String(near.get("label", near.kind)))
+			var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
+			if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
+			if not _fading and (_crossing_in(near) or t.take_open()):
+				_enter_fade(String(near.kind), ret)
+		if player.sitting:   # outdoors: sit on any bench, Stand up (or just walk) to leave
+			want = true; t.show_open("Stand up")
+			if t.take_open(): player.stand_up()
+		elif not want:
+			var bo := 1.5; var bsp := Vector3.ZERO; var found := false
+			for sd in outdoor_seats:
+				var dd: float = Vector2(player.global_position.x - sd.x, player.global_position.z - sd.z).length()
+				if dd < bo: bo = dd; bsp = sd; found = true
+			if found:
+				want = true; t.show_open("Sit")
+				if t.take_open(): player.sit_on(bsp)
+	else:
+		t.hint.text = inside_kind
+		var sp: Dictionary = interior_specs[inside_kind]
+		var lp: Vector3 = player.global_position - interior.global_position
+		var target := ""
+		if sp.has("links") and nested_parent == "":
+			for lk in sp.links:
+				var dx: float = absf(lp.x - float(lk.x)); var dz: float = absf(lp.z - float(lk.z))
+				if link_block == String(lk.kind):
+					if dx > 1.4 or dz > 1.2: link_block = ""
+					continue
+				if dx < 0.9 and dz < 1.1:
+					want = true; t.show_open("Open " + String(lk.kind))
+					if t.take_open():
+						enter_nested(String(lk.kind), Vector3(lk.back[0], lk.back[1], lk.back[2]))
+					return
+		# THE DOOR'S OWN NUMBERS, NOT THE ROOM'S HALF SIZE. front_z is the kit's front inner face (the shops sit
+		# 1.1130 deeper than the houses) and door_tol is the door's half-width plus a margin, so the prompt and the
+		# walk-through test are about the opening rather than about a 2.4 m span of wall beside it.
+		var fz: float = float(sp.get("front_z", -float(sp.hz)))
+		var dtol: float = float(sp.get("door_tol", 1.2))
+		if lp.y < 1.0 and lp.z < fz + 0.5 and absf(lp.x - float(sp.door_x)) < dtol:
+			want = true; t.show_open("Go outside")
+			# the same rule on the way out: stand at the door and walk through it, or tap
+			var out_walk: bool = lp.z < fz + 0.3 and player.input_dir().z < -WALK_IN_V
+			if not _fading and (out_walk or t.take_open()):
+				_leave_fade()
+	if inside_kind != "" and interior != null:   # sit on a chair: a Sit button near any chair, Stand up while seated
+		if player.sitting:
+			want = true; t.show_open("Stand up")
+			if t.take_open(): player.stand_up()
+		elif not want and inside_kind == "phone" and not interior.stands.is_empty():
+			var bst := 0.45; var bi := -1   # the stand you look at (within 2.4 m, 26 degrees of the view centre): wall rows are stacked, so distance alone cannot tell them apart
+			var cpos: Vector3 = player.cam.global_position; var cfw: Vector3 = -player.cam.global_transform.basis.z
+			for st in interior.stands:
+				var dv: Vector3 = st.p + Vector3(0, 0.08, 0) - cpos
+				if dv.length() > 2.4: continue
+				var ang: float = cfw.angle_to(dv)
+				if ang < bst: bst = ang; bi = int(st.idx)
+			if bi >= 0 and bi < _catalog().size():
+				var ph: Dictionary = _catalog()[bi]
+				want = true; t.show_open("Try " + String(ph.name))
+				if t.take_open(): phone_host_try(ph)   # free trial
+		if not want and inside_kind == "home" and interior.upstairs and not _sleeping:   # Sleep at the bedroom bed: fade to black, wake at a random morning hour
+			var bedw: Vector3 = interior.global_position + Vector3(2.6, 3.41, 1.67)
+			if Vector2(player.global_position.x - bedw.x, player.global_position.z - bedw.z).length() < 2.4 and absf(player.global_position.y - (bedw.y - 0.6)) < 1.6:
+				want = true; t.show_open("Sleep")
+				if t.take_open(): _sleep()
+		if not want:
+			var best := 1.2
+			var bs: Dictionary = {}
+			for sd in interior.seats:
+				var dd: float = Vector2(player.global_position.x - sd.p.x, player.global_position.z - sd.p.z).length()
+				if dd < best: best = dd; bs = sd
+			if not bs.is_empty():
+				want = true; t.show_open("Sit")
+				if t.take_open(): player.sit_on(bs.p)
+	if not want:
+		t.hide_open(); t._open = false
+
+# ---- walking through a doorway -----------------------------------------------------------------------------------
+# The room is built 300 m away with the district hidden, so the swap itself is instant; the fade is what makes it
+# read as a doorway rather than a teleport. It is also the only thing on screen for two frames, so it stays a plain
+# black rect and costs one draw while it is up.
+func _build_fade() -> void:
+	var layer := CanvasLayer.new(); layer.name = "Fade"; layer.layer = 128; add_child(layer)
+	fade_rect = ColorRect.new(); fade_rect.name = "FadeRect"
+	fade_rect.color = Color(0, 0, 0, 0)
+	fade_rect.anchor_right = 1.0; fade_rect.anchor_bottom = 1.0
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(fade_rect)
+
+func _fade_to(a: float) -> void:
+	if fade_rect == null: return
+	var tw := create_tween(); tw.tween_property(fade_rect, "color:a", a, FADE_T)
+	await tw.finished
+
+func _enter_fade(kind: String, ret: Vector3) -> void:
+	if _fading: return
+	_fading = true
+	await _fade_to(1.0)
+	if OS.get_environment("AL_NO_DOORVIEW") == "1": _door_tex = null   # test switch: the doorway as it looked before this
+	else: await _snap_door_view(ret, player.yaw + PI)
+	enter(kind, ret)
+	await _fade_to(0.0)
+	_fading = false
+
+# The street you came from, photographed from the doorway while the screen is black. It goes into the room's own door
+# hole: the interiors are built 300 m out where there is nothing but the bare ground plane, so without this the doorway
+# shows green ground and sky instead of the street. One offscreen frame per entry, and one extra draw while inside.
+func _snap_door_view(ret: Vector3, yaw: float) -> void:
+	_door_tex = null
+	var sv := SubViewport.new()
+	sv.size = Vector2i(1280, 720)
+	sv.own_world_3d = false
+	sv.world_3d = get_world_3d()
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(sv)
+	var cam := Camera3D.new()
+	cam.fov = 70.0; cam.near = 0.05; cam.far = 600.0
+	sv.add_child(cam)
+	cam.global_position = Vector3(ret.x, ret.y + 1.55, ret.z)
+	cam.global_rotation = Vector3(-0.04, yaw, 0.0)
+	# NOBODY IN THE PICTURE. A walking body caught in this one still frame reads as a statue standing in the doorway, and the
+	# player's own body can stand in it too. Every character root is hidden for the frame and put back afterwards, whatever
+	# the frame ends up holding: this runs under the fade, so the street is never seen without them.
+	var hidden: Array = []
+	var ped := get_node_or_null("Pedestrians")
+	if ped is Node3D: hidden.append(ped)
+	if player is Node3D: hidden.append(player)
+	for g in ["characters", "actors"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n is Node3D and not hidden.has(n): hidden.append(n)
+	for n in hidden: (n as Node3D).visible = false
+	for i in 4: await get_tree().process_frame
+	var img: Image = sv.get_texture().get_image()
+	for n in hidden: (n as Node3D).visible = true
+	if img != null and img.get_width() > 0: _door_tex = ImageTexture.create_from_image(img)
+	sv.queue_free()
+
+func _leave_fade() -> void:
+	if _fading: return
+	_fading = true
+	await _fade_to(1.0)
+	exit_interior()
+	await _fade_to(0.0)
+	_fading = false
+
+# Is the player crossing this threshold, as opposed to standing near it or walking past it? Close to the door point
+# AND moving toward the shop. The inward direction is the door point minus the spot the player is put back on when
+# they come out, which every door in the map already carries; the fallback is the side flag.
+func _crossing_in(dr: Dictionary) -> bool:
+	var p := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	var flat := Vector3(player.global_position.x, 0.0, player.global_position.z)
+	if flat.distance_to(p) > WALK_IN_R: return false
+	# outward = the way the door faces; every door carries the spot the player is put back on when they come out,
+	# 1.9 m along that line, so the vector between the two is the door's own normal.
+	var outward := Vector3(float(dr.get("side", 1)), 0.0, 0.0)
+	if dr.has("ret"):
+		var r := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+		if r.distance_to(p) > 0.01: outward = (r - p).normalized()
+	return player.input_dir().dot(-outward) > WALK_IN_V
+
+# The interior's light for the current hour. Called on entry and from daynight.apply() while the player is inside, so a room
+# changes with the clock the same way the street does. Quality's indoor ambient knob still scales the daytime level.
+func apply_interior_light() -> void:
+	if interior == null or inside_kind == "": return
+	var d: float = 1.0
+	if daynight != null and daynight.get("daylight") != null: d = clampf(float(daynight.daylight), 0.0, 1.0)
+	env.ambient_light_color = IN_AMBIENT.lerp(IN_AMBIENT_NIGHT, 1.0 - d)
+	env.ambient_light_energy = float(Quality.cfg().int_ambient) * IN_AMBIENT_SCALE * lerpf(IN_AMB_NIGHT, 1.0, d)
+	sun.light_energy = IN_SUN_DAY * lerpf(IN_SUN_NIGHT, 1.0, d)
+	if interior.has_method("set_daylight"): interior.set_daylight(d)
+
+func enter(kind: String, ret: Vector3) -> void:
+	if player != null and player.sitting: player.stand_up()
+	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
+	var idx: int = kind_idx[kind]
+	var it: Node3D = InteriorScript.new()
+	it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
+	it.door_tex = _door_tex
+	add_child(it)
+	if not it.build(kind, interior_specs[kind], colliders):
+		it.queue_free(); return
+	interior = it; inside_kind = kind; return_pos = ret
+	if mission != null: mission.on_enter(kind, it)
+	district.visible = false; far_field.visible = false
+	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
+	# is why daylight whites are not yellow. Indoors there is no sky, and at 0.45 it was the strongest light on the floor:
+	# it pulled every floor texture cool, so three tan variants rendered blue and 2 counts apart. Warm it toward neutral
+	# and drop it so the room's own lights do the work, and put the world colour back on the way out, since it is the
+	# same Environment object the street is lit by.
+	if not _amb_saved: _out_ambient = env.ambient_light_color; _amb_saved = true
+	apply_interior_light()
+	env.fog_enabled = false
+	player.indoor = true
+	player.teleport(it.spawn_point())
+	player.yaw = PI
+
+var nested_parent := ""
+var nested_back := Vector3.ZERO
+var link_block := ""
+
+# Rooms linked from another interior (school corridor -> classroom, gym). Wiring choice by me, Hotaru left the stitching open.
+var nested_busy := false
+
+func enter_nested(kind: String, back_local: Vector3) -> void:
+	if nested_busy: return
+	nested_busy = true
+	var parent := inside_kind; var ret := return_pos
+	# THE ROOM YOU ARE LEAVING IS THE PICTURE IN THE NEXT ROOM'S DOOR. Without this the classroom's doorway shows the street
+	# outside the building, because the photo is only taken when entering from the street. One extra frame, under the fade.
+	if interior != null:
+		var at: Vector3 = interior.global_position + back_local
+		await _snap_door_view(at, player.yaw + PI)
+	interior.queue_free(); interior = null; inside_kind = ""
+	enter(kind, ret)
+	if interior == null:   # the room failed to build (missing model): put the player back outside instead of leaving them
+		nested_parent = ""; exit_interior(); return   # standing at the interior origin with the district hidden
+	nested_parent = parent; nested_back = back_local
+	nested_busy = false
+
+func exit_interior() -> void:
+	if nested_parent != "":
+		var parent := nested_parent; var back := nested_back; var ret := return_pos; var parent_link_kind := inside_kind
+		nested_parent = ""
+		interior.queue_free(); interior = null; inside_kind = ""
+		enter(parent, ret)
+		player.teleport(interior.global_position + back + Vector3(0, 0.1, 0))
+		player.yaw = PI
+		link_block = parent_link_kind
+		return
+	player.teleport(return_pos)
+	player.yaw = 0.0
+	player.indoor = false
+	district.visible = true; far_field.visible = true
+	sun.light_energy = 0.6
+	env.ambient_light_energy = 0.45
+	env.ambient_light_color = _out_ambient; _amb_saved = false
+	env.fog_enabled = true
+	if interior != null: interior.queue_free()
+	interior = null; inside_kind = ""
+	if mission != null: mission.on_exit()
+
+
+# invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
+const EDGE_X0 := -340.0; const EDGE_X1 := 451.0; const EDGE_Z0 := -190.0; const EDGE_Z1 := 261.0   # core edge, only used for the zone-less build
+func _build_perimeter() -> void:
+	var body := StaticBody3D.new(); body.name = "Perimeter"; add_child(body)
+	var t := 4.0; var h := 60.0; var w := EDGE_X1 - EDGE_X0 + 2.0 * t; var d := EDGE_Z1 - EDGE_Z0 + 2.0 * t
+	var cx := (EDGE_X0 + EDGE_X1) * 0.5; var cz := (EDGE_Z0 + EDGE_Z1) * 0.5
+	for spec in [[Vector3(cx, 0, EDGE_Z0 - t * 0.5), Vector3(w, h, t)], [Vector3(cx, 0, EDGE_Z1 + t * 0.5), Vector3(w, h, t)], [Vector3(EDGE_X0 - t * 0.5, 0, cz), Vector3(t, h, d)], [Vector3(EDGE_X1 + t * 0.5, 0, cz), Vector3(t, h, d)]]:
+		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = spec[1]; cs.shape = bs
+		cs.position = spec[0] + Vector3(0, h * 0.5 - 20.0, 0); body.add_child(cs)
+
+var _cat: Array = []
+var _trial_i := 0
+func _catalog() -> Array:
+	if _cat.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/phones_catalog.json"))
+		if d is Dictionary: _cat = d.phones
+	return _cat
+func phone_host_try(ph: Dictionary) -> void:
+	var h = get_node_or_null("PhoneHost")
+	if h != null: h.try_catalog(ph)
+
+var _sleeping := false
+# a random wake-up time in one of three bands: morning (6 to 9), noon (11 to 14) or night (20 to 23)
+static func random_wake_hour() -> float:
+	var b: int = randi() % 3
+	return [randf_range(6.0, 9.0), randf_range(11.0, 14.0), randf_range(20.0, 23.0)][b]
+# Sleep (anywhere: HUD Sleep button, or the bed): black screen, the clock jumps to a random wake time (morning, noon or night), then the screen fades back in.
+func _sleep() -> void:
+	_sleeping = true
+	var cl := CanvasLayer.new(); cl.layer = 90; add_child(cl)
+	var r := ColorRect.new(); r.color = Color(0, 0, 0, 0); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_STOP; cl.add_child(r)
+	var tw := create_tween(); tw.tween_property(r, "color:a", 1.0, 0.8)
+	await tw.finished
+	if daynight != null: daynight.hour = random_wake_hour()
+	await get_tree().create_timer(0.8).timeout
+	var tw2 := create_tween(); tw2.tween_property(r, "color:a", 0.0, 1.0)
+	await tw2.finished
+	cl.queue_free(); _sleeping = false
+
+# Outdoor benches: one Hotaru prop_bench beside each bus stop (sidewalk side, 2.2 m along the stop's x axis), two seats each. The player can Sit on them (sitting works outdoors too).
+# Hotaru frontage kit v6 (29 pieces, world coordinates, identity): lamps, trees, planters, benches, bins, flags,
+# bollards, portal piers and a sign band on the avenue_1 sidewalk in front of the mall. It replaces the old
+# streetlight at x 136 and the zelkova at x 160, both removed from props.json. The kit carries no collision, so each
+# piece gets a box; the four benches join the outdoor seat list with the seat points from her table.
+func _build_frontage() -> void:
+	var ps = load("res://assets/models/mall/facade_kit_v6.glb")
+	if ps == null: return
+	var n: Node3D = ps.instantiate(); n.name = "Frontage"; add_child(n)
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/frontage_kit.json"))
+	if not d is Array: return
+	var body := StaticBody3D.new(); body.name = "FrontageBodies"; add_child(body)
+	for r in d:
+		var piece := String(r["piece"])
+		if piece == "portal_sign": continue
+		var w := float(r["w"]); var h := float(r["h"]); var dep := float(r["d"])
+		if piece == "lamp":                          # collide the post, not the arm over the road
+			w = minf(w, 0.72); dep = minf(dep, 0.72)
+		elif piece == "tree":
+			w = 0.5; dep = 0.5                       # trunk only, the canopy is overhead
+		elif piece == "flag":
+			w = 0.4; dep = 0.4                       # base only, the banner hangs over the seat line
+		var ch: float = minf(h, 1.3)
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+		bx.size = Vector3(w, ch, dep); cs.shape = bx
+		cs.position = Vector3(float(r["x"]), float(r["y"]) + ch * 0.5, float(r["z"]))
+		body.add_child(cs)
+		if piece == "bench":
+			for k in ["seat_1", "seat_2"]:
+				if r.has(k):
+					var sp = r[k]
+					outdoor_seats.append(Vector3(float(sp[0]), float(sp[1]), float(sp[2])))
+
+var outdoor_seats: Array = []
+func _build_outdoor_benches() -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
+	if not d is Dictionary: return
+	var bs = load("res://assets/models/props/prop_bench.glb")
+	if bs == null: return
+	var body := StaticBody3D.new(); body.name = "BenchBodies"; add_child(body)
+	for r in d.props:
+		if String(r[0]) != "prop_bus_stop": continue
+		var yaw := deg_to_rad(float(r[4]))
+		var basis := Basis(Vector3.UP, yaw)
+		var pos := Vector3(float(r[1]), float(r[2]) - 0.35, float(r[3])) + basis * Vector3(2.2, 0, 0)
+		var b: Node3D = (bs as PackedScene).instantiate(); b.position = pos; b.basis = basis; add_child(b)
+		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.75, 0.6, 0.7); cs.shape = bx
+		cs.transform = Transform3D(basis, pos + Vector3(0, 0.3, 0)); body.add_child(cs)
+		for dx in [-0.45, 0.45]: outdoor_seats.append(pos + basis * Vector3(dx, 0, 0.0))
+
+# Hotaru map icons, one pin per place type. S2 pin = its kiosk entrance (-8.3, 18.5, same spot as rail.gd _kiosk). Door kinds map to an icon; the big far-field buildings are placed by hand. Houses, schools, barber and electronics have no icon yet.
+const MAP_ICON := {"cafe": "cafe", "konbini": "kiosk", "inf3_b_blue_kiosk": "kiosk", "inf3_g_yellow_tin_shop": "kiosk", "inf3_d_mint_tin_low": "home", "inf3_a_ochre_two": "home", "inf3_c_pink_tin_two": "home", "inf3_e_cream_three": "home", "inf3_f_grey_unfinished": "home", "inf3_h_teal_three": "home", "inf3_i_brick_row_three": "home", "ramen": "restaurant", "bakery": "bakery", "supermarket": "supermarket", "library": "library", "pharmacy": "pharmacy",
+	"boutique": "clothes", "clothing": "clothes", "metro": "station", "home": "home", "bookstore": "bookshop", "phone": "phoneshop",
+	"barber": "barber", "electronics": "electronics", "school": "school", "apartment_a": "apartment", "apartment_b": "apartment"}
+func _map_markers() -> void:
+	for dr in doors:
+		var k := String(dr.kind)
+		if MAP_ICON.has(k) and k != "school": mapfly.markers.append({"icon": MAP_ICON[k], "p": Vector2(float(dr.p[0]), float(dr.p[2]))})
+	# houses of the playable town (house_a, house_b, lane houses) get a home pin at the lot centre
+	var m4 = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
+	for l in m4.lots:
+		var nm := String(l.name)
+		if nm.begins_with("house_") or nm.begins_with("lane_house"):
+			mapfly.markers.append({"icon": "home", "p": Vector2(float(l.cx), float(l.cz))})
+	for dr in doors:
+		if String(dr.kind) == "school":
+			for off in [-2.5, 2.5]: mapfly.markers.append({"icon": "school", "p": Vector2(float(dr.p[0]) + off, float(dr.p[2]))})
+	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", -8.3, 18.5]]:
+		mapfly.markers.append({"icon": fx[0], "p": Vector2(fx[1], fx[2])})

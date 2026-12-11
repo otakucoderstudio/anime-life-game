@@ -1,0 +1,168 @@
+{
+ "hills_onsen_exterior": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z).  consolidated 97->19 (file budget 12) hard-clamped 19->12 (adjacency-only AABB merge, max gap 0.5m; dropped 0 dust boxes).",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "hills_onsen_exterior_b0",
+    "center": [
+     -5.5,
+     0.7,
+     -8.123
+    ],
+    "size": [
+     0.25,
+     0.45,
+     0.7
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b1",
+    "center": [
+     -5.5,
+     0.7,
+     -2.398
+    ],
+    "size": [
+     0.25,
+     0.45,
+     5.05
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b2",
+    "center": [
+     -5.004,
+     2.225,
+     -5.0
+    ],
+    "size": [
+     1.15,
+     1.6,
+     0.606
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b3",
+    "center": [
+     3.0,
+     2.15,
+     -4.924
+    ],
+    "size": [
+     0.21,
+     2.6,
+     0.25
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b4",
+    "center": [
+     4.5,
+     5.35,
+     3.514
+    ],
+    "size": [
+     0.4,
+     0.55,
+     1.0
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b5",
+    "center": [
+     6.0,
+     1.2,
+     -3.839
+    ],
+    "size": [
+     0.556,
+     0.7,
+     0.25
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b6",
+    "center": [
+     6.0,
+     1.2,
+     -1.564
+    ],
+    "size": [
+     0.556,
+     0.7,
+     1.1
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b7",
+    "center": [
+     8.52,
+     1.65,
+     0.0
+    ],
+    "size": [
+     0.539,
+     2.85,
+     0.3
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b8",
+    "center": [
+     -2.725,
+     1.8,
+     -6.099
+    ],
+    "size": [
+     0.7,
+     1.9,
+     0.6
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b9",
+    "center": [
+     -7.653,
+     1.675,
+     -6.118
+    ],
+    "size": [
+     1.15,
+     1.65,
+     0.562
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b10",
+    "center": [
+     2.74,
+     1.8,
+     -6.099
+    ],
+    "size": [
+     0.73,
+     1.9,
+     0.6
+    ]
+   },
+   {
+    "id": "hills_onsen_exterior_b11",
+    "center": [
+     0.021,
+     1.088,
+     -4.857
+    ],
+    "size": [
+     11.2,
+     0.725,
+     0.891
+    ]
+   }
+  ]
+ }
+}

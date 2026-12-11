@@ -1,0 +1,116 @@
+{
+ "villa_gate": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). ",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "villa_gate_b0",
+    "center": [
+     -2.34,
+     1.1,
+     -0.01
+    ],
+    "size": [
+     0.24,
+     2.2,
+     0.6
+    ]
+   },
+   {
+    "id": "villa_gate_b1",
+    "center": [
+     -1.82,
+     1.1,
+     -0.01
+    ],
+    "size": [
+     0.32,
+     2.2,
+     0.6
+    ]
+   },
+   {
+    "id": "villa_gate_b2",
+    "center": [
+     1.695,
+     1.1,
+     -0.01
+    ],
+    "size": [
+     0.29,
+     2.2,
+     0.6
+    ]
+   },
+   {
+    "id": "villa_gate_b3",
+    "center": [
+     2.34,
+     1.1,
+     -0.01
+    ],
+    "size": [
+     0.24,
+     2.2,
+     0.6
+    ]
+   },
+   {
+    "id": "villa_gate_b4",
+    "center": [
+     -2.035,
+     0.925,
+     -0.13
+    ],
+    "size": [
+     0.75,
+     1.55,
+     0.46
+    ]
+   },
+   {
+    "id": "villa_gate_b5",
+    "center": [
+     2.065,
+     0.925,
+     -0.13
+    ],
+    "size": [
+     0.65,
+     1.55,
+     0.46
+    ]
+   },
+   {
+    "id": "villa_gate_b6",
+    "center": [
+     -2.11,
+     1.1,
+     0.33
+    ],
+    "size": [
+     0.6,
+     2.2,
+     0.12
+    ]
+   },
+   {
+    "id": "villa_gate_b7",
+    "center": [
+     2.09,
+     1.1,
+     0.33
+    ],
+    "size": [
+     0.6,
+     2.2,
+     0.12
+    ]
+   }
+  ]
+ }
+}

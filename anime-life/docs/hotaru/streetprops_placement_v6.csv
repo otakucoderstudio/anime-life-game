@@ -1,0 +1,352 @@
+asset,x,z,yaw_deg,note
+prop_streetlight,7.3,-178.0,270,z-road
+prop_streetlight,7.3,-130.0,270,z-road
+prop_streetlight,7.3,-82.0,270,z-road
+prop_streetlight,-7.3,-58.0,90,z-road
+prop_streetlight,-7.3,-10.0,90,z-road
+prop_streetlight,77.3,-178.0,270,z-road
+prop_streetlight,77.3,-130.0,270,z-road
+prop_streetlight,77.3,-82.0,270,z-road
+prop_streetlight,62.7,-58.0,90,z-road
+prop_streetlight,62.7,-10.0,90,z-road
+prop_streetlight,-62.7,-178.0,270,z-road
+prop_streetlight,-62.7,-130.0,270,z-road
+prop_streetlight,-62.7,-82.0,270,z-road
+prop_streetlight,-77.3,-58.0,90,z-road
+prop_streetlight,-77.3,-10.0,90,z-road
+prop_streetlight,177.3,-178.0,270,z-road
+prop_streetlight,177.3,-130.0,270,z-road
+prop_streetlight,177.3,-82.0,270,z-road
+prop_streetlight,162.7,-58.0,90,z-road
+prop_streetlight,162.7,-10.0,90,z-road
+prop_streetlight,177.3,14.0,270,z-road
+prop_streetlight,215.7,-88.0,90,z-road
+prop_streetlight,230.3,-64.0,270,z-road
+prop_streetlight,215.7,-40.0,90,z-road
+prop_streetlight,230.3,-16.0,270,z-road
+prop_streetlight,282.7,-88.0,90,z-road
+prop_streetlight,297.3,-64.0,270,z-road
+prop_streetlight,282.7,-40.0,90,z-road
+prop_streetlight,297.3,-16.0,270,z-road
+prop_streetlight,297.3,32.0,270,z-road
+prop_streetlight,297.3,80.0,270,z-road
+prop_streetlight,342.7,-88.0,90,z-road
+prop_streetlight,357.3,-64.0,270,z-road
+prop_streetlight,342.7,-40.0,90,z-road
+prop_streetlight,357.3,-16.0,270,z-road
+prop_streetlight,357.3,32.0,270,z-road
+prop_streetlight,402.7,-88.0,90,z-road
+prop_streetlight,417.3,-64.0,270,z-road
+prop_streetlight,402.7,-40.0,90,z-road
+prop_streetlight,417.3,-16.0,270,z-road
+prop_streetlight,417.3,32.0,270,z-road
+prop_streetlight,-42.7,172.0,270,z-road
+prop_streetlight,-224.0,-31.4,180,x-road
+prop_streetlight,-200.0,-46.0,0,x-road
+prop_streetlight,-176.0,-31.4,180,x-road
+prop_streetlight,-152.0,-46.0,0,x-road
+prop_streetlight,-128.0,-31.4,180,x-road
+prop_streetlight,-104.0,-46.0,0,x-road
+prop_streetlight,-80.0,-31.4,180,x-road
+prop_streetlight,-56.0,-46.0,0,x-road
+prop_streetlight,-32.0,-31.4,180,x-road
+prop_streetlight,16.0,-31.4,180,x-road
+prop_streetlight,40.0,-46.0,0,x-road
+prop_streetlight,88.0,-46.0,0,x-road
+prop_streetlight,112.0,-31.4,180,x-road
+prop_streetlight,136.0,-46.0,0,x-road
+prop_streetlight,160.0,-31.4,180,x-road
+prop_streetlight,184.0,-46.0,0,x-road
+prop_streetlight,208.0,-31.4,180,x-road
+prop_streetlight,-224.0,-92.7,180,x-road
+prop_streetlight,-200.0,-107.3,0,x-road
+prop_streetlight,-176.0,-92.7,180,x-road
+prop_streetlight,-152.0,-107.3,0,x-road
+prop_streetlight,-128.0,-92.7,180,x-road
+prop_streetlight,-104.0,-107.3,0,x-road
+prop_streetlight,-80.0,-92.7,180,x-road
+prop_streetlight,-56.0,-107.3,0,x-road
+prop_streetlight,-32.0,-92.7,180,x-road
+prop_streetlight,16.0,-92.7,180,x-road
+prop_streetlight,40.0,-107.3,0,x-road
+prop_streetlight,88.0,-107.3,0,x-road
+prop_streetlight,112.0,-92.7,180,x-road
+prop_streetlight,136.0,-107.3,0,x-road
+prop_streetlight,160.0,-92.7,180,x-road
+prop_streetlight,184.0,-107.3,0,x-road
+prop_streetlight,208.0,-92.7,180,x-road
+prop_streetlight,-112.0,-142.7,180,x-road
+prop_streetlight,-88.0,-157.3,0,x-road
+prop_streetlight,-40.0,-157.3,0,x-road
+prop_streetlight,-16.0,-142.7,180,x-road
+prop_streetlight,32.0,-142.7,180,x-road
+prop_streetlight,56.0,-157.3,0,x-road
+prop_streetlight,80.0,-142.7,180,x-road
+prop_streetlight,104.0,-157.3,0,x-road
+prop_streetlight,128.0,-142.7,180,x-road
+prop_streetlight,152.0,-157.3,0,x-road
+prop_streetlight,200.0,-157.3,0,x-road
+prop_streetlight,-224.0,41.3,180,x-road
+prop_streetlight,-200.0,26.7,0,x-road
+prop_streetlight,-176.0,41.3,180,x-road
+prop_streetlight,-152.0,26.7,0,x-road
+prop_streetlight,-128.0,41.3,180,x-road
+prop_streetlight,-104.0,26.7,0,x-road
+prop_streetlight,-80.0,41.3,180,x-road
+prop_streetlight,-56.0,26.7,0,x-road
+prop_streetlight,-32.0,41.3,180,x-road
+prop_streetlight,-8.0,26.7,0,x-road
+prop_streetlight,16.0,41.3,180,x-road
+prop_streetlight,40.0,26.7,0,x-road
+prop_streetlight,64.0,41.3,180,x-road
+prop_streetlight,88.0,26.7,0,x-road
+prop_streetlight,112.0,41.3,180,x-road
+prop_streetlight,136.0,26.7,0,x-road
+prop_streetlight,160.0,41.3,180,x-road
+prop_streetlight,184.0,26.7,0,x-road
+prop_streetlight,-224.0,107.3,180,x-road
+prop_streetlight,-200.0,92.7,0,x-road
+prop_streetlight,-176.0,107.3,180,x-road
+prop_streetlight,-152.0,92.7,0,x-road
+prop_streetlight,-128.0,107.3,180,x-road
+prop_streetlight,-104.0,92.7,0,x-road
+prop_streetlight,-80.0,107.3,180,x-road
+prop_streetlight,-56.0,92.7,0,x-road
+prop_streetlight,-32.0,107.3,180,x-road
+prop_streetlight,-8.0,92.7,0,x-road
+prop_streetlight,16.0,107.3,180,x-road
+prop_streetlight,40.0,92.7,0,x-road
+prop_streetlight,64.0,107.3,180,x-road
+prop_streetlight,88.0,92.7,0,x-road
+prop_streetlight,112.0,107.3,180,x-road
+prop_streetlight,136.0,92.7,0,x-road
+prop_streetlight,160.0,107.3,180,x-road
+prop_streetlight,184.0,92.7,0,x-road
+prop_streetlight,208.0,107.3,180,x-road
+prop_streetlight,232.0,92.7,0,x-road
+prop_streetlight,256.0,107.3,180,x-road
+prop_streetlight,280.0,92.7,0,x-road
+prop_streetlight,248.0,-125.3,0,x-road
+prop_streetlight,272.0,-110.7,180,x-road
+prop_streetlight,320.0,-110.7,180,x-road
+prop_streetlight,368.0,-110.7,180,x-road
+prop_streetlight,392.0,-125.3,0,x-road
+prop_streetlight,440.0,-125.3,0,x-road
+prop_streetlight,248.0,-61.3,0,x-road
+prop_streetlight,272.0,-46.7,180,x-road
+prop_streetlight,320.0,-46.7,180,x-road
+prop_streetlight,368.0,-46.7,180,x-road
+prop_streetlight,392.0,-61.3,0,x-road
+prop_streetlight,440.0,-61.3,0,x-road
+prop_streetlight,248.0,2.7,0,x-road
+prop_streetlight,272.0,17.3,180,x-road
+prop_streetlight,320.0,17.3,180,x-road
+prop_streetlight,368.0,17.3,180,x-road
+prop_streetlight,392.0,2.7,0,x-road
+prop_streetlight,440.0,2.7,0,x-road
+prop_streetlight,320.0,52.7,0,x-road
+prop_streetlight,368.0,52.7,0,x-road
+prop_streetlight,392.0,67.3,180,x-road
+prop_traffic_light,7.6,-46.4,270,major junction
+prop_traffic_light,-7.6,-31.1,90,major junction
+road_crosswalk_zebra,0,-48.8,0,crossing
+road_crosswalk_zebra,0,-28.8,0,crossing
+road_stopline,0,-46.8,0,
+road_stopline,0,-30.8,0,
+road_crosswalk_zebra,-10,-38.8,90,crossing
+road_crosswalk_zebra,10,-38.8,90,crossing
+prop_traffic_light,77.6,-46.4,270,major junction
+prop_traffic_light,62.4,-31.1,90,major junction
+road_crosswalk_zebra,70,-48.8,0,crossing
+road_crosswalk_zebra,70,-28.8,0,crossing
+road_stopline,70,-46.8,0,
+road_stopline,70,-30.8,0,
+road_crosswalk_zebra,60,-38.8,90,crossing
+road_crosswalk_zebra,80,-38.8,90,crossing
+prop_traffic_light,-62.4,-46.4,270,major junction
+prop_traffic_light,-77.6,-31.1,90,major junction
+road_crosswalk_zebra,-70,-48.8,0,crossing
+road_crosswalk_zebra,-70,-28.8,0,crossing
+road_stopline,-70,-46.8,0,
+road_stopline,-70,-30.8,0,
+road_crosswalk_zebra,-80,-38.8,90,crossing
+road_crosswalk_zebra,-60,-38.8,90,crossing
+prop_traffic_light,177.6,-46.4,270,major junction
+prop_traffic_light,162.4,-31.1,90,major junction
+road_crosswalk_zebra,170,-48.8,0,crossing
+road_crosswalk_zebra,170,-28.8,0,crossing
+road_stopline,170,-46.8,0,
+road_stopline,170,-30.8,0,
+road_crosswalk_zebra,160,-38.8,90,crossing
+road_crosswalk_zebra,180,-38.8,90,crossing
+prop_traffic_light,177.6,-157.6,270,major junction
+prop_traffic_light,162.4,-142.4,90,major junction
+road_crosswalk_zebra,170,-160,0,crossing
+road_crosswalk_zebra,170,-140,0,crossing
+road_stopline,170,-158.0,0,
+road_stopline,170,-142.0,0,
+road_crosswalk_zebra,160,-150,90,crossing
+road_crosswalk_zebra,180,-150,90,crossing
+prop_traffic_light,230.6,2.4,270,major junction
+prop_traffic_light,215.4,17.6,90,major junction
+road_crosswalk_zebra,223,0,0,crossing
+road_crosswalk_zebra,223,20,0,crossing
+road_stopline,223,2.0,0,
+road_stopline,223,18.0,0,
+road_crosswalk_zebra,213,10,90,crossing
+road_crosswalk_zebra,233,10,90,crossing
+prop_traffic_light,297.6,2.4,270,major junction
+prop_traffic_light,282.4,17.6,90,major junction
+road_crosswalk_zebra,290,0,0,crossing
+road_crosswalk_zebra,290,20,0,crossing
+road_stopline,290,2.0,0,
+road_stopline,290,18.0,0,
+road_crosswalk_zebra,280,10,90,crossing
+road_crosswalk_zebra,300,10,90,crossing
+prop_traffic_light,297.6,92.4,270,major junction
+prop_traffic_light,282.4,107.6,90,major junction
+road_crosswalk_zebra,290,90,0,crossing
+road_crosswalk_zebra,290,110,0,crossing
+road_stopline,290,92.0,0,
+road_stopline,290,108.0,0,
+road_crosswalk_zebra,280,100,90,crossing
+road_crosswalk_zebra,300,100,90,crossing
+prop_bench,-14,-100,90,"plaza, faces roundabout"
+prop_bench,14,-100,270,"plaza, faces roundabout"
+prop_bench,0,-84.5,180,"plaza, faces roundabout"
+prop_bench,0,-115.5,0,"plaza, faces roundabout"
+prop_planter,-10,-88,0,plaza
+prop_planter,10,-88,0,plaza
+prop_planter,-10,-112,0,plaza
+prop_planter,10,-112,0,plaza
+prop_trash_bin,-12.5,-97,90,plaza
+prop_trash_bin,12.5,-103,270,plaza
+prop_bench,15,-3.5,0,park edge
+prop_planter,20,-3.5,0,park edge
+prop_bench,30,-3.5,0,park edge
+prop_planter,35,-3.5,0,park edge
+prop_bench,45,-3.5,0,park edge
+prop_planter,50,-3.5,0,park edge
+prop_trash_bin,32,-4.5,0,park
+prop_bench,-150,-186.5,0,seafront promenade (proposal 7)
+prop_bench,-102,-186.5,0,seafront promenade (proposal 7)
+prop_bench,-54,-186.5,0,seafront promenade (proposal 7)
+prop_bench,-6,-186.5,0,seafront promenade (proposal 7)
+prop_bench,42,-186.5,0,seafront promenade (proposal 7)
+prop_bench,90,-186.5,0,seafront promenade (proposal 7)
+prop_bench,138,-186.5,0,seafront promenade (proposal 7)
+prop_bench,186,-186.5,0,seafront promenade (proposal 7)
+prop_bench,234,-186.5,0,seafront promenade (proposal 7)
+prop_bench,282,-186.5,0,seafront promenade (proposal 7)
+prop_bench,330,-186.5,0,seafront promenade (proposal 7)
+prop_bench,378,-186.5,0,seafront promenade (proposal 7)
+prop_bench,426,-186.5,0,seafront promenade (proposal 7)
+tree_zelkova,-100,-46.6,0,av1 north side
+tree_zelkova,-87,-30.9,0,av1 south side
+tree_zelkova,-48,-46.6,0,av1 north side
+tree_zelkova,-35,-30.9,0,av1 south side
+tree_zelkova,-22,-46.6,0,av1 north side
+tree_zelkova,-9,-30.9,0,av1 south side
+tree_zelkova,30,-46.6,0,av1 north side
+tree_zelkova,43,-30.9,0,av1 south side
+tree_zelkova,56,-46.6,0,av1 north side
+tree_zelkova,69,-30.9,0,av1 south side
+tree_zelkova,82,-46.6,0,av1 north side
+tree_zelkova,95,-30.9,0,av1 south side
+tree_zelkova,108,-46.6,0,av1 north side
+tree_zelkova,121,-30.9,0,av1 south side
+tree_zelkova,134,-46.6,0,av1 north side
+tree_zelkova,147,-30.9,0,av1 south side
+tree_zelkova,160,-46.6,0,av1 north side
+tree_zelkova,173,-30.9,0,av1 south side
+tree_zelkova,186,-46.6,0,av1 north side
+tree_zelkova,199,-30.9,0,av1 south side
+tree_zelkova,-96,-107.9,0,av2 north side
+tree_zelkova,-83,-92.1,0,av2 south side
+tree_zelkova,-44,-107.9,0,av2 north side
+tree_zelkova,-31,-92.1,0,av2 south side
+tree_zelkova,21,-92.1,0,av2 south side
+tree_zelkova,34,-107.9,0,av2 north side
+tree_zelkova,47,-92.1,0,av2 south side
+tree_zelkova,60,-107.9,0,av2 north side
+tree_zelkova,73,-92.1,0,av2 south side
+tree_zelkova,86,-107.9,0,av2 north side
+tree_zelkova,99,-92.1,0,av2 south side
+tree_zelkova,112,-107.9,0,av2 north side
+tree_zelkova,125,-92.1,0,av2 south side
+tree_zelkova,138,-107.9,0,av2 north side
+tree_zelkova,151,-92.1,0,av2 south side
+tree_zelkova,190,-107.9,0,av2 north side
+tree_zelkova,203,-92.1,0,av2 south side
+tree_sakura,34.6,-88,0,sakura lane west side
+tree_sakura,34.6,-66,0,sakura lane west side
+tree_sakura,34.6,-44,0,sakura lane west side
+tree_sakura,-100,26.1,0,av4 north side (old town edge)
+tree_sakura,-72,26.1,0,av4 north side (old town edge)
+tree_sakura,-44,26.1,0,av4 north side (old town edge)
+tree_sakura,-16,26.1,0,av4 north side (old town edge)
+tree_sakura,12,26.1,0,av4 north side (old town edge)
+tree_sakura,40,26.1,0,av4 north side (old town edge)
+tree_sakura,68,26.1,0,av4 north side (old town edge)
+tree_sakura,96,26.1,0,av4 north side (old town edge)
+tree_sakura,124,26.1,0,av4 north side (old town edge)
+tree_sakura,152,26.1,0,av4 north side (old town edge)
+tree_sakura,180,26.1,0,av4 north side (old town edge)
+tree_pine,-225,92.1,0,"av5 north side, near hills"
+tree_pine,-201,92.1,0,"av5 north side, near hills"
+tree_pine,-177,92.1,0,"av5 north side, near hills"
+tree_pine,-153,92.1,0,"av5 north side, near hills"
+prop_bus_stop,24,-31.2,0,"av1 south side, east of Main St"
+prop_bus_stop,152,-31.2,0,"av1 south side, near east_street_2"
+prop_bus_stop,88,-92.5,0,"av2 south side, near side_street_e"
+prop_bus_stop,283,92.5,180,"av5 north side, airport terminal access"
+prop_bus_stop,18,41.5,0,"av4 south side, old town edge"
+prop_trash_bin,26,-30.2,0,at bus stop
+prop_trash_bin,154,-30.2,0,at bus stop
+prop_trash_bin,90,-91.5,0,at bus stop
+prop_trash_bin,285,93.5,0,at bus stop
+prop_trash_bin,20,40.5,0,at bus stop
+prop_utility_pole,298,-110,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,298,-86,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,298,-62,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,298,-38,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,298,-14,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,298,34,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,-110,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,-86,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,-62,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,-38,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,-14,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,358,34,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,-110,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,-86,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,-62,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,-38,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,-14,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,418,34,0,"east town, 24 m spacing matches wire pair"
+prop_utility_pole,-220,42,0,av4 south side
+prop_utility_pole,-196,42,0,av4 south side
+prop_utility_pole,-172,42,0,av4 south side
+prop_utility_pole,-148,42,0,av4 south side
+prop_utility_pole,-124,42,0,av4 south side
+prop_utility_pole,-100,42,0,av4 south side
+prop_utility_pole,-76,42,0,av4 south side
+prop_utility_pole,-52,42,0,av4 south side
+prop_utility_pole,-28,42,0,av4 south side
+prop_utility_pole,-4,42,0,av4 south side
+prop_utility_pole,20,42,0,av4 south side
+prop_utility_pole,44,42,0,av4 south side
+prop_utility_pole,68,42,0,av4 south side
+prop_utility_pole,92,42,0,av4 south side
+prop_utility_pole,116,42,0,av4 south side
+prop_utility_pole,140,42,0,av4 south side
+prop_utility_pole,-34.6,-90,0,west lane
+prop_utility_pole,-34.6,-66,0,west lane
+prop_utility_pole,-34.6,-42,0,west lane
+prop_utility_pole,-34.6,-18,0,west lane
+prop_bollard,-6.5,-85.5,0,plaza north approach
+prop_bollard,-6.5,-114.5,0,plaza south approach
+prop_bollard,0,-85.5,0,plaza north approach
+prop_bollard,0,-114.5,0,plaza south approach
+prop_bollard,6.5,-85.5,0,plaza north approach
+prop_bollard,6.5,-114.5,0,plaza south approach

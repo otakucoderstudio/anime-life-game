@@ -1,0 +1,1789 @@
+{
+ "rail_tunnel_curve90_L": {
+  "extent_x": 17.75,
+  "extent_z": 17.75,
+  "boxes": [
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_01",
+    "center": [
+     0.105,
+     2.3,
+     -3.906
+    ],
+    "size": [
+     0.211,
+     4.6,
+     0.408
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_02",
+    "center": [
+     0.316,
+     2.3,
+     -3.93
+    ],
+    "size": [
+     0.632,
+     4.6,
+     0.424
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_03",
+    "center": [
+     0.642,
+     2.3,
+     -3.971
+    ],
+    "size": [
+     0.819,
+     4.6,
+     0.44
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_04",
+    "center": [
+     1.062,
+     2.3,
+     -4.027
+    ],
+    "size": [
+     0.818,
+     4.6,
+     0.456
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_05",
+    "center": [
+     1.479,
+     2.3,
+     -4.099
+    ],
+    "size": [
+     0.815,
+     4.6,
+     0.472
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_06",
+    "center": [
+     1.895,
+     2.3,
+     -4.187
+    ],
+    "size": [
+     0.812,
+     4.6,
+     0.488
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_07",
+    "center": [
+     2.307,
+     2.3,
+     -4.291
+    ],
+    "size": [
+     0.808,
+     4.6,
+     0.504
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_08",
+    "center": [
+     2.715,
+     2.3,
+     -4.411
+    ],
+    "size": [
+     0.804,
+     4.6,
+     0.519
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_09",
+    "center": [
+     3.12,
+     2.3,
+     -4.546
+    ],
+    "size": [
+     0.799,
+     4.6,
+     0.535
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_10",
+    "center": [
+     3.519,
+     2.3,
+     -4.696
+    ],
+    "size": [
+     0.794,
+     4.6,
+     0.55
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_11",
+    "center": [
+     3.913,
+     2.3,
+     -4.861
+    ],
+    "size": [
+     0.788,
+     4.6,
+     0.565
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_12",
+    "center": [
+     4.301,
+     2.3,
+     -5.04
+    ],
+    "size": [
+     0.781,
+     4.6,
+     0.58
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_13",
+    "center": [
+     4.682,
+     2.3,
+     -5.235
+    ],
+    "size": [
+     0.774,
+     4.6,
+     0.594
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_14",
+    "center": [
+     5.056,
+     2.3,
+     -5.443
+    ],
+    "size": [
+     0.766,
+     4.6,
+     0.608
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_15",
+    "center": [
+     5.422,
+     2.3,
+     -5.665
+    ],
+    "size": [
+     0.758,
+     4.6,
+     0.622
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_16",
+    "center": [
+     5.78,
+     2.3,
+     -5.901
+    ],
+    "size": [
+     0.749,
+     4.6,
+     0.636
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_17",
+    "center": [
+     6.13,
+     2.3,
+     -6.15
+    ],
+    "size": [
+     0.74,
+     4.6,
+     0.649
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_18",
+    "center": [
+     6.47,
+     2.3,
+     -6.412
+    ],
+    "size": [
+     0.73,
+     4.6,
+     0.662
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_19",
+    "center": [
+     6.8,
+     2.3,
+     -6.686
+    ],
+    "size": [
+     0.72,
+     4.6,
+     0.674
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_20",
+    "center": [
+     7.12,
+     2.3,
+     -6.973
+    ],
+    "size": [
+     0.709,
+     4.6,
+     0.686
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_21",
+    "center": [
+     7.429,
+     2.3,
+     -7.271
+    ],
+    "size": [
+     0.698,
+     4.6,
+     0.698
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_22",
+    "center": [
+     7.727,
+     2.3,
+     -7.58
+    ],
+    "size": [
+     0.686,
+     4.6,
+     0.709
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_23",
+    "center": [
+     8.014,
+     2.3,
+     -7.9
+    ],
+    "size": [
+     0.674,
+     4.6,
+     0.72
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_24",
+    "center": [
+     8.288,
+     2.3,
+     -8.23
+    ],
+    "size": [
+     0.662,
+     4.6,
+     0.73
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_25",
+    "center": [
+     8.55,
+     2.3,
+     -8.57
+    ],
+    "size": [
+     0.649,
+     4.6,
+     0.74
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_26",
+    "center": [
+     8.799,
+     2.3,
+     -8.92
+    ],
+    "size": [
+     0.636,
+     4.6,
+     0.749
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_27",
+    "center": [
+     9.035,
+     2.3,
+     -9.278
+    ],
+    "size": [
+     0.622,
+     4.6,
+     0.758
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_28",
+    "center": [
+     9.257,
+     2.3,
+     -9.644
+    ],
+    "size": [
+     0.608,
+     4.6,
+     0.766
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_29",
+    "center": [
+     9.465,
+     2.3,
+     -10.018
+    ],
+    "size": [
+     0.594,
+     4.6,
+     0.774
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_30",
+    "center": [
+     9.66,
+     2.3,
+     -10.399
+    ],
+    "size": [
+     0.58,
+     4.6,
+     0.781
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_31",
+    "center": [
+     9.839,
+     2.3,
+     -10.787
+    ],
+    "size": [
+     0.565,
+     4.6,
+     0.788
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_32",
+    "center": [
+     10.004,
+     2.3,
+     -11.181
+    ],
+    "size": [
+     0.55,
+     4.6,
+     0.794
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_33",
+    "center": [
+     10.154,
+     2.3,
+     -11.58
+    ],
+    "size": [
+     0.535,
+     4.6,
+     0.799
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_34",
+    "center": [
+     10.289,
+     2.3,
+     -11.985
+    ],
+    "size": [
+     0.519,
+     4.6,
+     0.804
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_35",
+    "center": [
+     10.409,
+     2.3,
+     -12.393
+    ],
+    "size": [
+     0.504,
+     4.6,
+     0.808
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_36",
+    "center": [
+     10.513,
+     2.3,
+     -12.805
+    ],
+    "size": [
+     0.488,
+     4.6,
+     0.812
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_37",
+    "center": [
+     10.601,
+     2.3,
+     -13.221
+    ],
+    "size": [
+     0.472,
+     4.6,
+     0.815
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_38",
+    "center": [
+     10.673,
+     2.3,
+     -13.638
+    ],
+    "size": [
+     0.456,
+     4.6,
+     0.818
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_39",
+    "center": [
+     10.729,
+     2.3,
+     -14.058
+    ],
+    "size": [
+     0.44,
+     4.6,
+     0.819
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_40",
+    "center": [
+     10.77,
+     2.3,
+     -14.384
+    ],
+    "size": [
+     0.424,
+     4.6,
+     0.632
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_inner_wall_41",
+    "center": [
+     10.794,
+     2.3,
+     -14.595
+    ],
+    "size": [
+     0.408,
+     4.6,
+     0.211
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_01",
+    "center": [
+     0.497,
+     2.3,
+     2.501
+    ],
+    "size": [
+     0.697,
+     4.6,
+     0.403
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_02",
+    "center": [
+     0.793,
+     2.3,
+     2.498
+    ],
+    "size": [
+     0.697,
+     4.6,
+     0.408
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_03",
+    "center": [
+     1.09,
+     2.3,
+     2.49
+    ],
+    "size": [
+     0.696,
+     4.6,
+     0.413
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_04",
+    "center": [
+     1.386,
+     2.3,
+     2.477
+    ],
+    "size": [
+     0.696,
+     4.6,
+     0.418
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_05",
+    "center": [
+     1.682,
+     2.3,
+     2.459
+    ],
+    "size": [
+     0.696,
+     4.6,
+     0.423
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_06",
+    "center": [
+     1.977,
+     2.3,
+     2.436
+    ],
+    "size": [
+     0.695,
+     4.6,
+     0.428
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_07",
+    "center": [
+     2.272,
+     2.3,
+     2.408
+    ],
+    "size": [
+     0.695,
+     4.6,
+     0.434
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_08",
+    "center": [
+     2.566,
+     2.3,
+     2.374
+    ],
+    "size": [
+     0.694,
+     4.6,
+     0.439
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_09",
+    "center": [
+     2.859,
+     2.3,
+     2.335
+    ],
+    "size": [
+     0.693,
+     4.6,
+     0.444
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_10",
+    "center": [
+     3.152,
+     2.3,
+     2.291
+    ],
+    "size": [
+     0.693,
+     4.6,
+     0.449
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_11",
+    "center": [
+     3.444,
+     2.3,
+     2.242
+    ],
+    "size": [
+     0.692,
+     4.6,
+     0.454
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_12",
+    "center": [
+     3.735,
+     2.3,
+     2.188
+    ],
+    "size": [
+     0.691,
+     4.6,
+     0.459
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_13",
+    "center": [
+     4.024,
+     2.3,
+     2.129
+    ],
+    "size": [
+     0.69,
+     4.6,
+     0.464
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_14",
+    "center": [
+     4.313,
+     2.3,
+     2.065
+    ],
+    "size": [
+     0.689,
+     4.6,
+     0.469
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_15",
+    "center": [
+     4.6,
+     2.3,
+     1.996
+    ],
+    "size": [
+     0.687,
+     4.6,
+     0.474
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_16",
+    "center": [
+     4.886,
+     2.3,
+     1.921
+    ],
+    "size": [
+     0.686,
+     4.6,
+     0.479
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_17",
+    "center": [
+     5.171,
+     2.3,
+     1.842
+    ],
+    "size": [
+     0.684,
+     4.6,
+     0.484
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_18",
+    "center": [
+     5.453,
+     2.3,
+     1.758
+    ],
+    "size": [
+     0.683,
+     4.6,
+     0.489
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_19",
+    "center": [
+     5.735,
+     2.3,
+     1.669
+    ],
+    "size": [
+     0.681,
+     4.6,
+     0.494
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_20",
+    "center": [
+     6.015,
+     2.3,
+     1.574
+    ],
+    "size": [
+     0.68,
+     4.6,
+     0.499
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_21",
+    "center": [
+     6.292,
+     2.3,
+     1.475
+    ],
+    "size": [
+     0.678,
+     4.6,
+     0.504
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_22",
+    "center": [
+     6.569,
+     2.3,
+     1.371
+    ],
+    "size": [
+     0.676,
+     4.6,
+     0.509
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_23",
+    "center": [
+     6.843,
+     2.3,
+     1.263
+    ],
+    "size": [
+     0.674,
+     4.6,
+     0.514
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_24",
+    "center": [
+     7.115,
+     2.3,
+     1.149
+    ],
+    "size": [
+     0.672,
+     4.6,
+     0.518
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_25",
+    "center": [
+     7.385,
+     2.3,
+     1.031
+    ],
+    "size": [
+     0.67,
+     4.6,
+     0.523
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_26",
+    "center": [
+     7.653,
+     2.3,
+     0.908
+    ],
+    "size": [
+     0.668,
+     4.6,
+     0.528
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_27",
+    "center": [
+     7.918,
+     2.3,
+     0.78
+    ],
+    "size": [
+     0.666,
+     4.6,
+     0.532
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_28",
+    "center": [
+     8.181,
+     2.3,
+     0.648
+    ],
+    "size": [
+     0.663,
+     4.6,
+     0.537
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_29",
+    "center": [
+     8.442,
+     2.3,
+     0.511
+    ],
+    "size": [
+     0.661,
+     4.6,
+     0.542
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_30",
+    "center": [
+     8.7,
+     2.3,
+     0.369
+    ],
+    "size": [
+     0.658,
+     4.6,
+     0.546
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_31",
+    "center": [
+     8.956,
+     2.3,
+     0.223
+    ],
+    "size": [
+     0.656,
+     4.6,
+     0.551
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_32",
+    "center": [
+     9.209,
+     2.3,
+     0.072
+    ],
+    "size": [
+     0.653,
+     4.6,
+     0.555
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_33",
+    "center": [
+     9.459,
+     2.3,
+     -0.083
+    ],
+    "size": [
+     0.65,
+     4.6,
+     0.559
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_34",
+    "center": [
+     9.707,
+     2.3,
+     -0.242
+    ],
+    "size": [
+     0.647,
+     4.6,
+     0.564
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_35",
+    "center": [
+     9.951,
+     2.3,
+     -0.406
+    ],
+    "size": [
+     0.645,
+     4.6,
+     0.568
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_36",
+    "center": [
+     10.193,
+     2.3,
+     -0.574
+    ],
+    "size": [
+     0.642,
+     4.6,
+     0.572
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_37",
+    "center": [
+     10.431,
+     2.3,
+     -0.746
+    ],
+    "size": [
+     0.639,
+     4.6,
+     0.576
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_38",
+    "center": [
+     10.667,
+     2.3,
+     -0.923
+    ],
+    "size": [
+     0.635,
+     4.6,
+     0.581
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_39",
+    "center": [
+     10.899,
+     2.3,
+     -1.103
+    ],
+    "size": [
+     0.632,
+     4.6,
+     0.585
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_40",
+    "center": [
+     11.128,
+     2.3,
+     -1.288
+    ],
+    "size": [
+     0.629,
+     4.6,
+     0.589
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_41",
+    "center": [
+     11.353,
+     2.3,
+     -1.477
+    ],
+    "size": [
+     0.626,
+     4.6,
+     0.593
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_42",
+    "center": [
+     11.576,
+     2.3,
+     -1.669
+    ],
+    "size": [
+     0.622,
+     4.6,
+     0.597
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_43",
+    "center": [
+     11.794,
+     2.3,
+     -1.866
+    ],
+    "size": [
+     0.619,
+     4.6,
+     0.6
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_44",
+    "center": [
+     12.01,
+     2.3,
+     -2.067
+    ],
+    "size": [
+     0.615,
+     4.6,
+     0.604
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_45",
+    "center": [
+     12.221,
+     2.3,
+     -2.271
+    ],
+    "size": [
+     0.612,
+     4.6,
+     0.608
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_46",
+    "center": [
+     12.429,
+     2.3,
+     -2.479
+    ],
+    "size": [
+     0.608,
+     4.6,
+     0.612
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_47",
+    "center": [
+     12.633,
+     2.3,
+     -2.69
+    ],
+    "size": [
+     0.604,
+     4.6,
+     0.615
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_48",
+    "center": [
+     12.834,
+     2.3,
+     -2.906
+    ],
+    "size": [
+     0.6,
+     4.6,
+     0.619
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_49",
+    "center": [
+     13.031,
+     2.3,
+     -3.124
+    ],
+    "size": [
+     0.597,
+     4.6,
+     0.622
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_50",
+    "center": [
+     13.223,
+     2.3,
+     -3.347
+    ],
+    "size": [
+     0.593,
+     4.6,
+     0.626
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_51",
+    "center": [
+     13.412,
+     2.3,
+     -3.572
+    ],
+    "size": [
+     0.589,
+     4.6,
+     0.629
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_52",
+    "center": [
+     13.597,
+     2.3,
+     -3.801
+    ],
+    "size": [
+     0.585,
+     4.6,
+     0.632
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_53",
+    "center": [
+     13.777,
+     2.3,
+     -4.033
+    ],
+    "size": [
+     0.581,
+     4.6,
+     0.635
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_54",
+    "center": [
+     13.954,
+     2.3,
+     -4.269
+    ],
+    "size": [
+     0.576,
+     4.6,
+     0.639
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_55",
+    "center": [
+     14.126,
+     2.3,
+     -4.507
+    ],
+    "size": [
+     0.572,
+     4.6,
+     0.642
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_56",
+    "center": [
+     14.294,
+     2.3,
+     -4.749
+    ],
+    "size": [
+     0.568,
+     4.6,
+     0.645
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_57",
+    "center": [
+     14.458,
+     2.3,
+     -4.993
+    ],
+    "size": [
+     0.564,
+     4.6,
+     0.647
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_58",
+    "center": [
+     14.617,
+     2.3,
+     -5.241
+    ],
+    "size": [
+     0.559,
+     4.6,
+     0.65
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_59",
+    "center": [
+     14.772,
+     2.3,
+     -5.491
+    ],
+    "size": [
+     0.555,
+     4.6,
+     0.653
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_60",
+    "center": [
+     14.923,
+     2.3,
+     -5.744
+    ],
+    "size": [
+     0.551,
+     4.6,
+     0.656
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_61",
+    "center": [
+     15.069,
+     2.3,
+     -6.0
+    ],
+    "size": [
+     0.546,
+     4.6,
+     0.658
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_62",
+    "center": [
+     15.211,
+     2.3,
+     -6.258
+    ],
+    "size": [
+     0.542,
+     4.6,
+     0.661
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_63",
+    "center": [
+     15.348,
+     2.3,
+     -6.519
+    ],
+    "size": [
+     0.537,
+     4.6,
+     0.663
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_64",
+    "center": [
+     15.48,
+     2.3,
+     -6.782
+    ],
+    "size": [
+     0.532,
+     4.6,
+     0.666
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_65",
+    "center": [
+     15.608,
+     2.3,
+     -7.047
+    ],
+    "size": [
+     0.528,
+     4.6,
+     0.668
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_66",
+    "center": [
+     15.731,
+     2.3,
+     -7.315
+    ],
+    "size": [
+     0.523,
+     4.6,
+     0.67
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_67",
+    "center": [
+     15.849,
+     2.3,
+     -7.585
+    ],
+    "size": [
+     0.518,
+     4.6,
+     0.672
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_68",
+    "center": [
+     15.963,
+     2.3,
+     -7.857
+    ],
+    "size": [
+     0.514,
+     4.6,
+     0.674
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_69",
+    "center": [
+     16.071,
+     2.3,
+     -8.131
+    ],
+    "size": [
+     0.509,
+     4.6,
+     0.676
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_70",
+    "center": [
+     16.175,
+     2.3,
+     -8.408
+    ],
+    "size": [
+     0.504,
+     4.6,
+     0.678
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_71",
+    "center": [
+     16.274,
+     2.3,
+     -8.685
+    ],
+    "size": [
+     0.499,
+     4.6,
+     0.68
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_72",
+    "center": [
+     16.369,
+     2.3,
+     -8.965
+    ],
+    "size": [
+     0.494,
+     4.6,
+     0.681
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_73",
+    "center": [
+     16.458,
+     2.3,
+     -9.247
+    ],
+    "size": [
+     0.489,
+     4.6,
+     0.683
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_74",
+    "center": [
+     16.542,
+     2.3,
+     -9.529
+    ],
+    "size": [
+     0.484,
+     4.6,
+     0.684
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_75",
+    "center": [
+     16.621,
+     2.3,
+     -9.814
+    ],
+    "size": [
+     0.479,
+     4.6,
+     0.686
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_76",
+    "center": [
+     16.696,
+     2.3,
+     -10.1
+    ],
+    "size": [
+     0.474,
+     4.6,
+     0.687
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_77",
+    "center": [
+     16.765,
+     2.3,
+     -10.387
+    ],
+    "size": [
+     0.469,
+     4.6,
+     0.689
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_78",
+    "center": [
+     16.829,
+     2.3,
+     -10.676
+    ],
+    "size": [
+     0.464,
+     4.6,
+     0.69
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_79",
+    "center": [
+     16.888,
+     2.3,
+     -10.965
+    ],
+    "size": [
+     0.459,
+     4.6,
+     0.691
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_80",
+    "center": [
+     16.942,
+     2.3,
+     -11.256
+    ],
+    "size": [
+     0.454,
+     4.6,
+     0.692
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_81",
+    "center": [
+     16.991,
+     2.3,
+     -11.548
+    ],
+    "size": [
+     0.449,
+     4.6,
+     0.693
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_82",
+    "center": [
+     17.035,
+     2.3,
+     -11.841
+    ],
+    "size": [
+     0.444,
+     4.6,
+     0.693
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_83",
+    "center": [
+     17.074,
+     2.3,
+     -12.134
+    ],
+    "size": [
+     0.439,
+     4.6,
+     0.694
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_84",
+    "center": [
+     17.108,
+     2.3,
+     -12.428
+    ],
+    "size": [
+     0.434,
+     4.6,
+     0.695
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_85",
+    "center": [
+     17.136,
+     2.3,
+     -12.723
+    ],
+    "size": [
+     0.428,
+     4.6,
+     0.695
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_86",
+    "center": [
+     17.159,
+     2.3,
+     -13.018
+    ],
+    "size": [
+     0.423,
+     4.6,
+     0.696
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_87",
+    "center": [
+     17.177,
+     2.3,
+     -13.314
+    ],
+    "size": [
+     0.418,
+     4.6,
+     0.696
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_88",
+    "center": [
+     17.19,
+     2.3,
+     -13.61
+    ],
+    "size": [
+     0.413,
+     4.6,
+     0.696
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_89",
+    "center": [
+     17.198,
+     2.3,
+     -13.907
+    ],
+    "size": [
+     0.408,
+     4.6,
+     0.697
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_outer_wall_90",
+    "center": [
+     17.201,
+     2.3,
+     -14.203
+    ],
+    "size": [
+     0.403,
+     4.6,
+     0.697
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_01",
+    "center": [
+     2.265,
+     4.8,
+     -0.879
+    ],
+    "size": [
+     4.529,
+     0.4,
+     7.358
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_02",
+    "center": [
+     5.734,
+     4.8,
+     -1.702
+    ],
+    "size": [
+     6.032,
+     0.4,
+     7.81
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_03",
+    "center": [
+     8.812,
+     4.8,
+     -3.41
+    ],
+    "size": [
+     7.124,
+     0.4,
+     7.731
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_04",
+    "center": [
+     11.29,
+     4.8,
+     -5.888
+    ],
+    "size": [
+     7.731,
+     0.4,
+     7.124
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_05",
+    "center": [
+     12.998,
+     4.8,
+     -8.966
+    ],
+    "size": [
+     7.81,
+     0.4,
+     6.032
+    ]
+   },
+   {
+    "id": "rail_tunnel_curve90_L_roof_06",
+    "center": [
+     13.821,
+     4.8,
+     -12.435
+    ],
+    "size": [
+     7.358,
+     0.4,
+     4.529
+    ]
+   }
+  ]
+ }
+}

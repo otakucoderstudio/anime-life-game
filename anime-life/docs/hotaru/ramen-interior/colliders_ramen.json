@@ -1,0 +1,233 @@
+{
+ "ramen": {
+  "room": [
+   5.4,
+   3.0,
+   3.5
+  ],
+  "note": "Godot coords, centre/size, z=-y, floor y=0. Hand-written.",
+  "boxes": [
+   {
+    "id": "ramen_counter",
+    "center": [
+     -1.0,
+     0.5,
+     0.55
+    ],
+    "size": [
+     3.1,
+     1.0,
+     0.65
+    ]
+   },
+   {
+    "id": "ramen_stool_1",
+    "center": [
+     -2.2,
+     0.25,
+     -0.1
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_stool_2",
+    "center": [
+     -1.58,
+     0.25,
+     -0.1
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_stool_3",
+    "center": [
+     -0.96,
+     0.25,
+     -0.1
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_stool_4",
+    "center": [
+     -0.34,
+     0.25,
+     -0.1
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_stool_5",
+    "center": [
+     0.28,
+     0.25,
+     -0.1
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_table",
+    "center": [
+     2.1,
+     0.38,
+     0.3
+    ],
+    "size": [
+     0.7,
+     0.75,
+     1.1
+    ]
+   },
+   {
+    "id": "ramen_table_stool_a",
+    "center": [
+     2.1,
+     0.25,
+     -0.62
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_table_stool_b",
+    "center": [
+     2.1,
+     0.25,
+     1.22
+    ],
+    "size": [
+     0.4,
+     0.5,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_kitchen_keepout",
+    "center": [
+     -0.95,
+     1.0,
+     1.0
+    ],
+    "size": [
+     3.5,
+     2.0,
+     1.5
+    ]
+   },
+   {
+    "id": "ramen_plant",
+    "center": [
+     2.3,
+     0.6,
+     -1.4
+    ],
+    "size": [
+     0.4,
+     1.2,
+     0.4
+    ]
+   },
+   {
+    "id": "ramen_umbrella",
+    "center": [
+     -0.8,
+     0.28,
+     -1.45
+    ],
+    "size": [
+     0.2,
+     0.55,
+     0.2
+    ]
+   },
+   {
+    "id": "ramen_wall_back",
+    "center": [
+     0,
+     1.5,
+     1.85
+    ],
+    "size": [
+     5.8,
+     3.0,
+     0.2
+    ]
+   },
+   {
+    "id": "ramen_wall_west",
+    "center": [
+     -2.8,
+     1.5,
+     0
+    ],
+    "size": [
+     0.2,
+     3.0,
+     3.5
+    ]
+   },
+   {
+    "id": "ramen_wall_east",
+    "center": [
+     2.8,
+     1.5,
+     0
+    ],
+    "size": [
+     0.2,
+     3.0,
+     3.5
+    ]
+   },
+   {
+    "id": "ramen_wall_front_l",
+    "center": [
+     -1.65,
+     1.5,
+     -1.85
+    ],
+    "size": [
+     2.5,
+     3.0,
+     0.2
+    ]
+   },
+   {
+    "id": "ramen_wall_front_r",
+    "center": [
+     1.65,
+     1.5,
+     -1.85
+    ],
+    "size": [
+     2.5,
+     3.0,
+     0.2
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+asset	x	z	note	reason
+prop_streetlight	64.0	43.5	x-road; MOVED from (64,41.3) z +2.2 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_streetlight	136.0	24.5	x-road; MOVED from (136,26.7) z -2.2 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_streetlight	64.0	109.3	x-road; MOVED from (64,107.3) z +2.0 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_streetlight	136.0	90.3	x-road; MOVED from (136,92.7) z -2.4 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_trash_bin	285.0	91.5	at bus stop; MOVED from (285,93.5) z -2.0 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_utility_pole	-124.0	44.5	av4 south side; MOVED from (-124,42) z +2.5 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_utility_pole	-76.0	44.5	av4 south side; MOVED from (-76,42) z +2.5 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_utility_pole	-4.0	44.5	av4 south side; MOVED from (-4,42) z +2.5 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_utility_pole	68.0	44.5	av4 south side; MOVED from (68,42) z +2.5 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
+prop_utility_pole	140.0	44.5	av4 south side; MOVED from (140,42) z +2.5 m off the edge, was on asphalt (v6 edge, unvalidated vs her n33 roads)	on asphalt
