@@ -461,12 +461,17 @@ func _install_shells(_holder: Node3D) -> void:
 	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
 	inst.plan_lots(shell_lots, tg)
 	var ready := 0
+	var held := 0
 	for e in inst.plan:
-		shell_doors.append(inst.door_for(e))
+		# ENTRY GATE: a lot is enterable only with a real leaf and a room inside the building (see world/shells.gd). The
+		# painted door stays in the tower mesh either way; what the gate removes is the trigger that teleports the player
+		# into a room built 300 m away.
+		if inst.lot_enterable(e): shell_doors.append(inst.door_for(e))
+		else: held += 1
 		var sp: Dictionary = inst.spec_for(e)
 		shell_specs[String(sp.kind)] = sp
 		if bool(e.ready): ready += 1
-	print("SHELLS planned=%d with_asset=%d door_measured=%d" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size()])
+	print("SHELLS planned=%d with_asset=%d door_measured=%d enterable=%d held=%d" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size(), shell_doors.size(), held])
 
 var far_nodes: Array = []
 func apply_quality() -> void:
