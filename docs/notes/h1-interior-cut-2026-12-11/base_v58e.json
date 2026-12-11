@@ -5933,7 +5933,7 @@
   },
   "gate_sites_declared": 75,
   "gate_cases_declared": 129,
-  "gate_sha256_declared": "e016dabec770c729c4ddd5ad7d8a5e31537bb9370f81018e612e5f48d1415f26",
+  "gate_sha256_declared": "36b6fe4a954b4db6631d373a9b785411d20891590272397c637c8f918cacf46f",
   "gate_result": {
    "gate": "gate_h1b_v58i.py",
    "mesh": "et_house_1_int_v50-a0241b65.glb",
@@ -5971,15 +5971,16 @@
     ],
     173248
    ],
-   "checks": 129,
-   "failures": 23,
-   "checks_about_the_file": 117,
+   "checks": 131,
+   "failures": 26,
+   "checks_about_the_file": 119,
    "checks_about_the_tree": 12,
    "check_families": {
     "box centroid outward": 4,
     "deliverable content": 5,
     "edge_probes": 31,
-    "gate identity": 5,
+    "gate accounting": 1,
+    "gate identity": 6,
     "headroom_probes": 23,
     "identity and shas": 3,
     "identity fields": 13,
@@ -5992,9 +5993,9 @@
     "file reads against the tree": 8,
     "sha resolution against the tree": 4
    },
-   "check_families_sum": 129,
+   "check_families_sum": 131,
    "check_families_sum_to_checks": true,
-   "ran": "2026-12-11 07:46:27 EET, against these exact bytes",
+   "ran": "2026-12-11 07:47:48 EET, against these exact bytes",
    "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
   }
  },

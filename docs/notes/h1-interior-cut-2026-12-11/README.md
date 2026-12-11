@@ -16,10 +16,14 @@ imports, shipped together so the numbers in the record can be re-run by anyone w
 | `base_v58e.json` | the baseline record, run through the same gate, that the map compares against |
 | `V58I_SPEC.md` | why each change is here, what was measured, and what is still open |
 
+The record declares the four modules it depends on (`gate_modules`, sha256 and bytes each), and a site
+compares those declarations with the files as they sit on disk. The gate additionally pins the same four
+before it runs, so a swapped module stops the run rather than changing its result.
+
 ## The numbers
 
-137 checks run, 137 declared, 0 failures. 76 sites: 55 REQUIRED, 6 CONDITIONAL, 4 REMOVED, 11 ACCOUNTING.
-137 record cases and 0 accounting cases. Map: 137 rows, 0 moved, 8 new.
+138 checks run, 138 declared, 0 failures. 77 sites: 56 REQUIRED, 6 CONDITIONAL, 4 REMOVED, 11 ACCOUNTING.
+138 record cases and 0 accounting cases. Map: 138 rows, 0 moved, 8 new.
 Mesh: `a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425`, 173248 B, 1513 triangles.
 
 ## Running it

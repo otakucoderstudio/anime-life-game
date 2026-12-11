@@ -180,6 +180,7 @@ SITE_TABLE=[
  ('H1B-052','REQUIRED','identity fields',r'^the record states the geometry digest recipe'),
  ('H1B-053','REQUIRED','supersedes consistency',r'^supersedes names an immediate predecessor'),
  ('H1B-076','REQUIRED','supersedes consistency',r'^the predecessor named in supersedes is a declared read'),
+ ('H1B-077','REQUIRED','gate identity',r'^the four modules this gate imports are declared in this record'),
 ]
 SITES={}; _SITE_UNMAPPED=[]
 def _site_lookup(name):
@@ -219,6 +220,25 @@ gatewrite.fam('gate identity')
 _pin_bad=_pin_failures()
 for _n in sorted(_PINS):
     chk('module %s is the pinned bytes'%_n, not any(_x.startswith(_n+' ') for _x in _pin_bad), '; '.join([_x for _x in _pin_bad if _x.startswith(_n+' ')]))
+# ---- section 14: the four modules, declared in the record as well as pinned in the gate.
+# The pins above hold this gate to four exact files. This site holds the record to the same four files,
+# read as they sit on disk beside the gate, so the record says the thing the gate enforces instead of a
+# reader having to take the gate's constants as the record's statement.
+_gm=d.get('gate_modules') or {}
+_badgm=[]
+for _n in _PINS:
+    _dec=_gm.get(_n) or {}
+    try:
+        import importlib as _il
+        _mf=getattr(_il.import_module(_n),'__file__','')
+        _mb=open(_mf,'rb').read()
+    except Exception as _e:
+        _badgm.append((_n,'unreadable: %s'%_e)); continue
+    _ms=hashlib.sha256(_mb).hexdigest()
+    if str(_dec.get('sha256') or '')!=_ms or int(_dec.get('bytes') or -1)!=len(_mb):
+        _badgm.append((_n,_dec.get('sha256','')[:8],_ms[:8],_dec.get('bytes'),len(_mb)))
+chk('the four modules this gate imports are declared in this record with the sha256 and byte size the files on disk have',
+    len(_gm)==len(_PINS) and not _badgm,'declared against disk (name, declared sha, disk sha, declared bytes, disk bytes): %s'%_badgm[:4])
 # ---- section 3: the digest of the file that ran, against the digest the record declares.
 # One side is read from this file as the interpreter opened it; the other is authored in the record.
 # Neither is derived from the other, so agreement is evidence and not a tautology.
