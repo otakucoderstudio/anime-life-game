@@ -1,0 +1,47 @@
+name: Interior build check
+
+# EVERY INTERIOR KIND MUST BUILD. One assertion per room, nothing else.
+#
+# This exists because #570 carried in a load of res://world/window_unit.gd - a file the repository does not contain - and
+# every entry into et_house_1_int errored on it, so H1 could not be entered at all. It passed every check we had, because
+# nothing in the gate set builds a room: the collider gate reads mesh and record, the door harness reads mechanisms.
+#
+# The check also carries its own positive control: a kind pointed at a glb that does not exist must fail in the same run,
+# so an instrument that has only ever printed ok cannot hide behind itself.
+on:
+  pull_request:
+    paths:
+      - 'anime-life/world/**'
+      - 'anime-life/assets/models/**'
+      - 'anime-life/docs/hotaru/**'
+      - 'anime-life/data/**'
+      - 'anime-life/tests/_interiorbuild.gd'
+      - '.github/workflows/godot-interior-build.yml'
+  workflow_dispatch:
+
+jobs:
+  interior-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot 4.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q -o godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+
+      - name: Import project
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path anime-life --import || true
+
+      - name: Every interior kind must build
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path anime-life -s tests/_interiorbuild.gd | tee out.txt
+          grep -q 'INTERIORBUILD SELFTEST ok' out.txt
+          grep -q 'INTERIORBUILD RESULT' out.txt
+          ! grep -q 'INTERIORBUILD FAIL' out.txt
