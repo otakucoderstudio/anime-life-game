@@ -181,10 +181,11 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	return true
 
 # How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
+var light_gain := 1.0   # 1.0 by default; a room's own switch multiplies it (world/window_unit.gd). One lighting path.
 func set_daylight(d: float) -> void:
 	var k: float = lerpf(NIGHT_LAMP_GAIN, 1.0, clampf(d, 0.0, 1.0))
 	for e in room_lights:
-		(e[0] as OmniLight3D).light_energy = float(e[1]) * k
+		(e[0] as OmniLight3D).light_energy = float(e[1]) * k * light_gain
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
 # walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
@@ -1442,6 +1443,15 @@ func _raw_build(spec: Dictionary) -> bool:
 			_junction_band = [ly, cy]
 			_junctions_later.call_deferred()
 			_contact_quads(inst, ly)
+	# THE WINDOW AND SWITCH PROTOTYPE, H1 ONLY. One house, one node, and nothing about her mesh or her record changes.
+	if kind == "et_house_1_int":
+		var wu = load("res://world/window_unit.gd").new()
+		add_child(wu)
+		# against the west wall, facing into the room (+x), clear of her stair and its rails: the unit's local +z maps to
+		# world -x, so its partition plane lands at x -2.45 and the daylight throws east across the floor
+		wu.position = Vector3(-0.85, 0.0, 1.20)
+		wu.rotation.y = -PI * 0.5
+		wu.bind(self)
 	var sp: Array = spec.get("spawn", [])
 	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
 	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no
@@ -1459,17 +1469,18 @@ func _raw_build(spec: Dictionary) -> bool:
 	# THE MOVING LEAF IS NOT PART OF THAT BAKE. Its occlusion is object space so it travels with the leaf, and the room
 	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
 	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
-	_bind_leaf()
+	_bind_leaf(spec)
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	return true
 
 # THE LEAF IS ITS OWN OBJECT, SO IT GETS ITS OWN BIND AND ITS OWN MOTION. The room's AO bake excludes it and the leaf
 # carries an object-space bake of its own (InteriorAO.attach_leaf), because its occlusion has to travel with it.
-func _bind_leaf() -> void:
+func _bind_leaf(spec: Dictionary = {}) -> void:
 	for n in find_children("*", "MeshInstance3D", true, false):
 		if String((n as MeshInstance3D).name) != LEAF_NODE: continue
 		_leaf = n as Node3D
+		_leaf_check_record(n as MeshInstance3D, spec)
 		_leaf_rest = _leaf.transform
 		print("LEAF %s bound: hinge %s about +Y, swing %.1f deg, rest origin %s, opens within %.2f m of the hinge" % [
 			LEAF_NODE, str(LEAF_HINGE), LEAF_SWING_DEG, str(_leaf_rest.origin), LEAF_NEAR])
@@ -1493,6 +1504,43 @@ func _leaf_set(open_frac: float) -> void:
 	if _leaf == null: return
 	var b := Basis(Vector3.UP, deg_to_rad(LEAF_SWING_DEG) * open_frac)
 	_leaf.transform = Transform3D(b * _leaf_rest.basis, LEAF_HINGE + b * (_leaf_rest.origin - LEAF_HINGE))
+
+# THE LEAF'S NUMBERS LIVE IN HER RECORD AND NOTHING COMPARED THEM. leaf_split declares the node, its triangle count and
+# the leaf's own bounds; the hinge and swing above are constants transcribed by hand and tied to v28 by a comment. That is
+# the same fault class as the walk log's mesh-binding line - a declaration nothing compares - and it is worse here, because
+# a comment is not a declaration. The hinge is derived from the record's own bounds (min x, min y, max z of the leaf) and
+# compared with LEAF_HINGE; the node name and the triangle count are compared too. Any disagreement is an error, not a note.
+func _leaf_check_record(mi: MeshInstance3D, spec: Dictionary) -> void:
+	var ls = spec.get("leaf_split", {})
+	if not (ls is Dictionary) or (ls as Dictionary).is_empty():
+		print("LEAFBIND %s: the record declares no leaf_split, so the hinge, node and swing in use are the constants alone" % kind)
+		return
+	var ok := true
+	var rec_node := String(ls.get("node", "?"))
+	if rec_node != LEAF_NODE:
+		ok = false
+		push_error("LEAFBIND MISMATCH %s: the record's leaf node is '%s' but the code binds '%s'" % [kind, rec_node, LEAF_NODE])
+	var hinge := Vector3(1e9, 1e9, 1e9)
+	var bnd = ls.get("bounds_of_leaf", {})
+	if bnd is Dictionary and (bnd as Dictionary).has("x") and (bnd as Dictionary).has("y") and (bnd as Dictionary).has("z"):
+		hinge = Vector3(float(bnd["x"][0]), float(bnd["y"][0]), float(bnd["z"][1]))
+		if hinge.distance_to(LEAF_HINGE) > 0.0005:
+			ok = false
+			push_error("LEAFBIND MISMATCH %s: the record's leaf bounds put the hinge at (%.4f, %.4f, %.4f) but the code swings about (%.4f, %.4f, %.4f)" % [kind, hinge.x, hinge.y, hinge.z, LEAF_HINGE.x, LEAF_HINGE.y, LEAF_HINGE.z])
+	else:
+		ok = false
+		push_error("LEAFBIND %s: leaf_split carries no bounds_of_leaf, so the hinge cannot be checked against the record" % kind)
+	var ntri := 0
+	if mi.mesh != null:
+		for si in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(si)
+			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null:
+				ntri += int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+	var rec_tri := int(ls.get("triangles", -1))
+	if rec_tri >= 0 and ntri != rec_tri:
+		ok = false
+		push_error("LEAFBIND MISMATCH %s: the record declares %d leaf triangles, the loaded node has %d" % [kind, rec_tri, ntri])
+	print("LEAFBIND %s node record '%s' code '%s' | hinge record (%.4f, %.4f, %.4f) code (%.4f, %.4f, %.4f) | triangles record %d loaded %d -> %s" % [kind, rec_node, LEAF_NODE, hinge.x, hinge.y, hinge.z, LEAF_HINGE.x, LEAF_HINGE.y, LEAF_HINGE.z, rec_tri, ntri, "MATCH" if ok else "MISMATCH"])
 
 # One rectangle minus one hole, as up to four rectangles (the same split the ceiling uses).
 func _slab_rects(rects: Array, hole: Array) -> Array:
