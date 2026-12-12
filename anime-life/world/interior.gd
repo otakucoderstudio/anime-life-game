@@ -37,6 +37,8 @@ var hx := 3.0
 var hz := 3.0
 var door_x := 0.0
 var door_tex: Texture2D = null   # the street from the door (set by main.gd before build): fills the doorway hole
+var indoor_fill := true          # a seamless room's own light contribution, see _build_indoor_fill
+var _fill: Array = []            # the fill lights this room added, so they can be switched and inspected
 var seamless := false            # true when the room stands inside its own shell: the shell IS the front and side walls,
                                  # so the wall seal and the doorway backdrop are skipped. Measured, not assumed: the room's
                                  # front plane is the shell's inner front face to 0.0000 m, and the room carries no front
@@ -184,6 +186,30 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		_door_backdrop()
 		_wall_seal(k, _bb, wh)
 	return true
+
+# THE ROOM'S OWN LIGHT, WITHOUT TOUCHING THE WORLD. A seamless room has no indoor ambient of its own: the world's ambient
+# is a cool sky bounce (0.85, 0.88, 0.95), which is right outdoors and reads grey on cream plaster, and the old entry path
+# fixed that by swapping the Environment - which cannot work when the street and the room are in one world. So the room
+# carries a warm shadowless fill instead: two lights, low energy, positioned to read as bounced daylight rather than as a
+# lamp, and deliberately shadowless so they lift the walls without inventing a second sun.
+const FILL_ENERGY := 0.80
+const FILL_COLOUR := Color(1.0, 0.92, 0.82)
+func _build_indoor_fill() -> void:
+	for c in [[Vector3(0.0, 2.55, 0.50), 1.0], [Vector3(0.0, 4.60, 0.50), 0.70]]:
+		var l := OmniLight3D.new()
+		l.name = "IndoorFill"
+		l.light_color = FILL_COLOUR
+		l.light_energy = float(c[1]) * FILL_ENERGY
+		l.omni_range = 7.5
+		l.omni_attenuation = 1.0
+		l.shadow_enabled = false
+		l.position = c[0]
+		l.visible = indoor_fill
+		add_child(l); _fill.append(l)
+
+func set_indoor_fill(on: bool) -> void:
+	indoor_fill = on
+	for l in _fill: (l as OmniLight3D).visible = on
 
 # How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
 func set_daylight(d: float) -> void:
@@ -1464,6 +1490,7 @@ func _raw_build(spec: Dictionary) -> bool:
 	# THE MOVING LEAF IS NOT PART OF THAT BAKE. Its occlusion is object space so it travels with the leaf, and the room
 	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
 	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
+	if seamless: _build_indoor_fill()
 	_bind_leaf(spec)
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
