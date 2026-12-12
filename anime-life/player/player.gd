@@ -30,6 +30,14 @@ const SPRINT_MUL := 1.7   # Sprint button or Shift
 const FOOT_GAP_MIN := 0.003       # below this the gap is invisible; do not draw a correction for it
 const FOOT_GAP_SMOOTH := 0.15     # seconds to ease the drawn offset to its target
 const FOOT_GAP_MAX := 0.008       # a resting gap can never exceed safe_margin; a bigger one is a mid-transition sample
+# ANALOG PACE. The stick's deflection sets the speed, not a button: the inner part of the throw is a walk, the outer
+# part blends up to the run, and there is no step anywhere in the curve. WALK_SPEED is the residents' pace,
+# 1.4773 m/s (5.3 km/h) at 1.12 world scale as the actors table has it; the run is SPEED, unchanged. If the walk
+# needs to be faster or slower this is the one constant to change - nothing else carries a walk number.
+const WALK_SPEED := 1.4773
+# STICK_WALK_ZONE is the deflection up to which the throw covers the whole walk range. Past it the pace blends from
+# walk to run, so the transition is a ramp rather than an edge, and a full deflection is the run.
+const STICK_WALK_ZONE := 0.60
 const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
 const DECEL := 60.0 * K        # ground braking, m/s2
 const AIR_ACCEL := 14.0 * K    # limited steering in the air
@@ -40,6 +48,16 @@ const COYOTE := 0.12       # still allowed to jump this long after walking off a
 const JUMP_BUFFER := 0.12  # a jump pressed this early before landing still fires
 const EYE := 1.6 * K
 const FALL_LIMIT := -30.0  # below this the player is put back at the last safe spot
+
+# THE PACE CURVE. Deflection 0 is a standstill, the inner STICK_WALK_ZONE fills the walk range smoothly, and the rest
+# of the throw ramps from the walk to the run. smoothstep on both segments means the speed and its rate of change are
+# continuous at the zone boundary, so there is no step to feel at the walk/run transition.
+func _pace_for(mag: float) -> float:
+	var m: float = clampf(mag, 0.0, 1.0)
+	if m <= STICK_WALK_ZONE:
+		return WALK_SPEED * smoothstep(0.0, STICK_WALK_ZONE, m)
+	return lerpf(WALK_SPEED, SPEED, smoothstep(STICK_WALK_ZONE, 1.0, m))
+
 var cam: Camera3D
 var yaw := 0.0
 var indoor := false
@@ -274,7 +292,11 @@ func _physics_process(dt: float) -> void:
 	if riding: on_floor = true      # ground rates and ground braking inside the car; the train sets the height
 	var h := _h
 	var sprinting: bool = (touch != null and touch.sprint) or Input.is_key_pressed(KEY_SHIFT)
-	var want := Vector2(dir.x, dir.z) * SPEED * (SPRINT_MUL if sprinting else 1.0)
+	# Direction from the stick, PACE from its deflection: the vector is normalised so the curve below decides the
+	# speed rather than the raw magnitude, which would otherwise double up with it.
+	var dirv := Vector3(dir.x, 0.0, dir.z)
+	var dnorm := dirv.normalized() if dirv.length() > 0.0001 else Vector3.ZERO
+	var want := Vector2(dnorm.x, dnorm.z) * _pace_for(v.length()) * (SPRINT_MUL if sprinting else 1.0)
 	var rate := (ACCEL if want.length() > 0.01 else DECEL) if on_floor else AIR_ACCEL
 	h = h.move_toward(want, rate * dt)
 	_h = h
