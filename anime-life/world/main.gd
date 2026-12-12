@@ -538,6 +538,12 @@ func _enter_seamless(dr: Dictionary) -> void:
 	# and the room gets the daylight that comes through the shell's openings plus its own lamps. That is the whole point of
 	# seamless - there is one world, and the room is in it.
 	if mission != null: mission.on_enter(kind, it)
+	# THE DISTRICT'S SHELL STEPS ASIDE. Two coincident copies of the same mesh is a z-fighting risk a still frame will not
+	# show, and only one of them carries the interior AO model: the room's own baked copy. Outside, the district's instance
+	# is the right one - world-lit, and the same exterior the street already had. So it is hidden while the body is inside
+	# and restored on the way out, by lot origin rather than by index.
+	if far_field != null and far_field.has_method("shell_at"):
+		print("SEAMLESS %s: district shell at the lot %s" % [kind, "hidden" if far_field.shell_at(org, true) else "NOT FOUND, two coincident shells remain"])
 	print("SEAMLESS %s built at lot %.4f, %.4f yaw %.4f, district visible, no door picture" % [kind, org.x, org.z, yaw])
 
 # Inside a seamless room is a place, not a state a function set: the room's own footprint decides it, with 33 mm of
@@ -617,7 +623,13 @@ func _crossing_in(dr: Dictionary) -> bool:
 # changes with the clock the same way the street does. Quality's indoor ambient knob still scales the daytime level.
 func apply_interior_light() -> void:
 	if interior == null or inside_kind == "": return
-	if SEAMLESS.has(inside_kind): return   # one world: the street's light is the room's light, nothing to swap
+	if SEAMLESS.has(inside_kind):
+		# one world: the street's light is the room's light, nothing to swap. The room's own lamps still follow the hour,
+		# though - skipping that would leave a seamless room at its construction energy every night.
+		var dd: float = 1.0
+		if daynight != null and daynight.get("daylight") != null: dd = clampf(float(daynight.daylight), 0.0, 1.0)
+		if interior.has_method("set_daylight"): interior.set_daylight(dd)
+		return
 	var d: float = 1.0
 	if daynight != null and daynight.get("daylight") != null: d = clampf(float(daynight.daylight), 0.0, 1.0)
 	env.ambient_light_color = IN_AMBIENT.lerp(IN_AMBIENT_NIGHT, 1.0 - d)
@@ -678,6 +690,8 @@ func exit_interior() -> void:
 		# walked out: the body is already on the street, the world was never swapped and the room is the only thing to drop
 		player.indoor = false
 		_seamless_armed = false
+		if far_field != null and interior != null and far_field.has_method("shell_at"):
+			far_field.shell_at(interior.global_position, false)
 		if interior != null: interior.queue_free()
 		interior = null; inside_kind = ""
 		if mission != null: mission.on_exit()

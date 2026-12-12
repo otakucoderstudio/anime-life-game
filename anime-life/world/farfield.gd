@@ -839,6 +839,10 @@ const ET_DOOR_X := {0: 1.540, 1: 1.540, 2: 2.050, 3: 0.000, 4: 1.545, 5: 2.050}
 const ET_WALL_FACE := -2.414
 const ET_LEAF_SLIDE := 0.85
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
+# ONE ENTRY PER EAST TOWN SHELL INSTANCE: [MultiMesh, instance index, base transform]. A seamless room stands inside its own
+# shell, so the district's shell for that lot must step aside while the body is inside - the same mesh cannot be world-lit
+# on the outside and on the interior AO model on the inside, and the baked copy is the one that carries the interior model.
+var et_shells: Array = []
 func _bake_et_doors(meshes: Dictionary) -> void:
 	var dp = load("res://assets/models/easttown/et_door_w100.glb")
 	if dp == null: return
@@ -897,6 +901,7 @@ func _house_multimeshes() -> void:
 						var xf2: Transform3D = arr[i2][0]
 						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, ET_WALL_FACE))
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
+					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
 					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
 					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
 					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1571,3 +1576,15 @@ func _alleys(chunks: Dictionary) -> void:
 	for key in faces:
 		var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(faces[key])
 		var cso := CollisionShape3D.new(); cso.shape = sh; chunks[key].body.add_child(cso)
+
+# HIDE OR RESTORE THE DISTRICT'S SHELL FOR ONE LOT. Matched by the lot's own origin, which the seamless door entry already
+# carries, so nothing is hand-indexed: a shell that does not match its lot is not hidden, and the caller is told so.
+func shell_at(org: Vector3, hidden: bool) -> bool:
+	for r in et_shells:
+		var mm: MultiMesh = r[0]
+		var i: int = r[1]
+		var base: Transform3D = r[2]
+		if absf(base.origin.x - org.x) > 0.001 or absf(base.origin.z - org.z) > 0.001: continue
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(0.0, 0.0, 0.0)), base.origin) if hidden else base)
+		return true
+	return false
