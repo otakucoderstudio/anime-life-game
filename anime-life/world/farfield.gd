@@ -709,7 +709,7 @@ func _et_interior(kit: int) -> void:
 	# classified on purpose.
 	var carried := {"kind": 1, "raw": 1, "glb": 1, "shell_glb": 1, "hx": 1, "hz": 1, "door_x": 1, "front_z": 1,
 		"door_tol": 1, "extent_x": 1, "extent_z": 1, "levels_slab_top_y": 1, "walk_surfaces": 1, "boxes": 1,
-		"level_openings": 1, "spawn": 1, "spawn_proven": 1}
+		"level_openings": 1, "spawn": 1, "spawn_proven": 1, "leaf_split": 1}
 	var evidence := {"room": 1, "note": 1, "history": 1, "history_note": 1, "gate_result": 1, "measured_on": 1,
 		"clear_path": 1, "stairs_runs": 1, "open_items": 1, "not_covered": 1, "file_reads": 1,
 		"probe_reproval": 1, "prose_identity_check": 1, "historical_shas": 1, "mesh": 1, "mesh_sha256": 1,
@@ -754,7 +754,11 @@ func _et_interior(kit: int) -> void:
 		# Without it the builder has only the glb's bounding box, and one stray triangle in a mesh becomes floor.
 		"extent_x": d.get("extent_x", []), "extent_z": d.get("extent_z", []),
 		"levels_slab_top_y": lv, "walk_surfaces": ws, "boxes": boxes, "level_openings": ops,
-		"spawn": spw.p, "spawn_proven": bool(spw.proven)}
+		"spawn": spw.p, "spawn_proven": bool(spw.proven),
+		# THE LEAF'S OWN NUMBERS REACH THE BUILDER. This dict is explicit, so a field missing here is a field the builder
+		# never sees however the whitelist is written - that is how leaf_split stayed an orphan while the hinge lived as a
+		# hand-transcribed constant. The builder compares it with the constants and errors on a disagreement.
+		"leaf_split": d.get("leaf_split", {})}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
 func _first_mesh(path: String) -> Mesh:

@@ -25,6 +25,11 @@ func _initialize() -> void:
 	if leaf == null:
 		print("NO LEAF NODE BOUND"); quit(5); return
 	var free := Vector3(0.5000, 1.2275, -2.2155)
+	# THE TICK DRIVES THE LEAF BACK EVERY FRAME. _leaf_tick runs in _process and sets the pose from the player's distance,
+	# so a probe that sets the leaf and reads it a frame later reads the tick's pose, not its own. Hold the tick off for
+	# the duration of the probe; the numbers below are then the transform's own function of openness.
+	it.set_process(false)
+	it.set_physics_process(false)
 	it._leaf_set(0.0)
 	await process_frame
 	var p0: Vector3 = leaf.transform * free
