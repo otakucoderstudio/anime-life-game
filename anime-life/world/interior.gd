@@ -37,6 +37,10 @@ var hx := 3.0
 var hz := 3.0
 var door_x := 0.0
 var door_tex: Texture2D = null   # the street from the door (set by main.gd before build): fills the doorway hole
+var seamless := false            # true when the room stands inside its own shell: the shell IS the front and side walls,
+                                 # so the wall seal and the doorway backdrop are skipped. Measured, not assumed: the room's
+                                 # front plane is the shell's inner front face to 0.0000 m, and the room carries no front
+                                 # wall and no side wall at all - it is the lining, the shell is the envelope.
 var _holes: Array = []           # [x0, x1, ytop, z] per opening in the model's own -Z wall (door and windows)
 var stands: Array = []   # phone shop display boxes (islands, counter, cabinets): {id, p: world centre, hx, hz}
 var seats: Array = []   # {id, p: world-space seat centre} for every chair, stool, sofa or bench box
@@ -176,8 +180,9 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
-	_door_backdrop()
-	_wall_seal(k, _bb, wh)
+	if not seamless:   # seamless: the shell supplies the front and side walls; sealing them here would be a second wall
+		_door_backdrop()
+		_wall_seal(k, _bb, wh)
 	return true
 
 # How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
@@ -1449,7 +1454,7 @@ func _raw_build(spec: Dictionary) -> bool:
 	# can do, and raw mode must not be the exception.
 	var fz := float(spec.get("front_z", 0.0))
 	_holes = [[door_x - 0.51, door_x + 0.51, 2.12, fz]]
-	_door_backdrop()
+	if not seamless: _door_backdrop()   # seamless: the doorway is the shell's own hole, onto the street that is really there
 	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
 	# of every mesh beside her file, and this swaps those in and puts the composed shader on the ones that take it.
 	# No bake for this room means no change at all: the room renders exactly as it did before, and one line says so.

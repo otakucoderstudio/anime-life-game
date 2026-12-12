@@ -414,7 +414,10 @@ func _house(chunks: Dictionary, l: Array) -> void:
 			var efr: Vector3 = xf.basis * Vector3(0, 0, -1)
 			et_enter_doors.append({"kind": ET_INT[ekk], "label": "east town house",
 				"p": [edw.x, 0.0, edw.z], "side": 1 if efr.x >= 0.0 else -1,
-				"ret": [edw.x + efr.x * 1.9, 0.0, edw.z + efr.z * 1.9]})
+				"ret": [edw.x + efr.x * 1.9, 0.0, edw.z + efr.z * 1.9],
+				# THE LOT ITSELF, so a room can be built where the shell already stands. The room's origin is the
+				# shell's origin and its yaw is the lot's: zero offset, measured, not assumed.
+				"org": [xf.origin.x, 0.0, xf.origin.z], "yaw": yaw})
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
 		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))

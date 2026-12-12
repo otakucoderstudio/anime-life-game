@@ -316,6 +316,13 @@ func _stats():
 const DOOR_SHOW_R := 3.5
 const WALK_IN_R := 0.75
 const WALK_IN_V := 0.2
+# SEAMLESS INTERIORS. A room whose own shell is already standing in the district is built AT that shell, at zero offset and
+# the lot's yaw, with the district left visible: you walk through the shell's own door hole into the room, and the street
+# through the windows is the street. Her east-town rooms are the lining and her shells are the envelope - measured, the
+# room's front plane is the shell's inner front face to 0.0000 m and the room has no front or side wall of its own - so a
+# seamless room needs no wall seal, no doorway picture and no teleport. One house for now: H1, whose shell is ET002's lot.
+const SEAMLESS := {"et_house_1_int": true}
+var _seamless_armed := false   # true once the body has been inside the seamless room's footprint
 const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
 const IN_AMBIENT_SCALE := 0.55                # ... and dimmer than the world's, so the room's own lights dominate the floor
 var _out_ambient := Color(0.85, 0.88, 0.95)   # the world's ambient, put back on the way out
@@ -408,7 +415,8 @@ func _physics_process(_dt: float) -> void:
 			var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
 			if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
 			if not _fading and (_crossing_in(near) or t.take_open()):
-				_enter_fade(String(near.kind), ret)
+				if SEAMLESS.has(String(near.kind)): _enter_seamless(near)
+				else: _enter_fade(String(near.kind), ret)
 		if player.sitting:   # outdoors: sit on any bench, Stand up (or just walk) to leave
 			want = true; t.show_open("Stand up")
 			if t.take_open(): player.stand_up()
@@ -421,6 +429,14 @@ func _physics_process(_dt: float) -> void:
 				want = true; t.show_open("Sit")
 				if t.take_open(): player.sit_on(bsp)
 	else:
+		if SEAMLESS.has(inside_kind):
+			# ARMED ONLY ONCE THE BODY IS ACTUALLY INSIDE. Entry happens at the door point, which is outside the room's
+			# footprint, so a test that fires on the next frame would throw the room away the instant it was built - it
+			# did, once, and the room rebuilt every frame. The room ends when the body has been inside and then is not.
+			if _in_seamless_volume(): _seamless_armed = true
+			elif _seamless_armed:
+				exit_interior()
+				return
 		t.hint.text = inside_kind
 		var sp: Dictionary = interior_specs[inside_kind]
 		var lp: Vector3 = player.global_position - interior.global_position
@@ -497,6 +513,40 @@ func _fade_to(a: float) -> void:
 	var tw := create_tween(); tw.tween_property(fade_rect, "color:a", a, FADE_T)
 	await tw.finished
 
+# Build the room where its shell already stands. No fade, no hide, no photograph, no teleport: the player walks in.
+func _enter_seamless(dr: Dictionary) -> void:
+	if interior != null: return
+	var kind := String(dr.kind)
+	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
+	if not dr.has("org"):
+		push_error("seamless %s: the door carries no lot origin, so the room cannot be placed; not entering" % kind)
+		return
+	var org := Vector3(float(dr.org[0]), 0.0, float(dr.org[2]))
+	var yaw := float(dr.get("yaw", 0.0))
+	var it: Node3D = InteriorScript.new()
+	it.seamless = true
+	it.door_tex = null                       # no picture: the doorway looks onto the real street
+	it.transform = Transform3D(Basis(Vector3.UP, yaw), org)
+	add_child(it)
+	if not it.build(kind, interior_specs[kind], colliders):
+		it.queue_free(); return
+	interior = it; inside_kind = kind
+	_seamless_armed = false
+	return_pos = Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])) if dr.has("ret") else player.global_position
+	player.indoor = true
+	# THE WORLD IS NOT SWAPPED. District stays visible, Environment untouched, fog untouched: outdoors keeps its own light
+	# and the room gets the daylight that comes through the shell's openings plus its own lamps. That is the whole point of
+	# seamless - there is one world, and the room is in it.
+	if mission != null: mission.on_enter(kind, it)
+	print("SEAMLESS %s built at lot %.4f, %.4f yaw %.4f, district visible, no door picture" % [kind, org.x, org.z, yaw])
+
+# Inside a seamless room is a place, not a state a function set: the room's own footprint decides it, with 33 mm of
+# hysteresis past the front plane so crossing the threshold out is what ends it and standing in the doorway does not.
+func _in_seamless_volume() -> bool:
+	if interior == null: return false
+	var lp: Vector3 = interior.to_local(player.global_position)
+	return absf(lp.x) <= 2.90 and lp.z >= -2.30 and lp.z <= 3.40 and lp.y >= -0.60 and lp.y <= 6.20
+
 func _enter_fade(kind: String, ret: Vector3) -> void:
 	if _fading: return
 	_fading = true
@@ -567,6 +617,7 @@ func _crossing_in(dr: Dictionary) -> bool:
 # changes with the clock the same way the street does. Quality's indoor ambient knob still scales the daytime level.
 func apply_interior_light() -> void:
 	if interior == null or inside_kind == "": return
+	if SEAMLESS.has(inside_kind): return   # one world: the street's light is the room's light, nothing to swap
 	var d: float = 1.0
 	if daynight != null and daynight.get("daylight") != null: d = clampf(float(daynight.daylight), 0.0, 1.0)
 	env.ambient_light_color = IN_AMBIENT.lerp(IN_AMBIENT_NIGHT, 1.0 - d)
@@ -623,6 +674,14 @@ func enter_nested(kind: String, back_local: Vector3) -> void:
 	nested_busy = false
 
 func exit_interior() -> void:
+	if SEAMLESS.has(inside_kind):
+		# walked out: the body is already on the street, the world was never swapped and the room is the only thing to drop
+		player.indoor = false
+		_seamless_armed = false
+		if interior != null: interior.queue_free()
+		interior = null; inside_kind = ""
+		if mission != null: mission.on_exit()
+		return
 	if nested_parent != "":
 		var parent := nested_parent; var back := nested_back; var ret := return_pos; var parent_link_kind := inside_kind
 		nested_parent = ""
