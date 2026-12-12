@@ -431,6 +431,15 @@ def main():
                 # plate's top and fails a row that names the underside correctly. H4's 17 headroom rows on
                 # 1e15f3da failed exactly that way, naming triangles 487 and 488 at 2.900.
                 kept = upcast_all(tris, x, z, y0, cos_lim)
+                # A ROW THAT SAYS RAIL BANDS ARE EXCLUDED GETS THEM EXCLUDED. The family default above is right for a
+                # ceiling (skip nothing, a 20 mm plate above a head is the first thing met), but a guard rail's cap is a
+                # barrier, not a ceiling, and a row whose own label excludes rail bands was measured under that rule and
+                # then checked without it. H1's north step-off is that case: the cap's underside is 4.3240 (445) with its
+                # coincident twin at the same height (867) and its top at 4.3800 (443), 0.0560 apart and inside
+                # RAIL_BAND_MAX_DEPTH, so the row's 5.9200 (17) is the first face above once the plate is dropped.
+                # Opt-in per row, so no other headroom row changes behaviour.
+                if 'rail band' in str(r.get('label', '')).lower():
+                    kept, _skipped_rail = skip_thin_bands(kept, slack_y)
                 hit = kept[0] if kept else None
                 ok_id = tid is not None and 0 <= tid < len(tris)
                 checks += 1
