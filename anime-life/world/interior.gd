@@ -186,10 +186,11 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	return true
 
 # How much of its own light the room carries at a given hour: full daytime energy by day, NIGHT_LAMP_GAIN of it at night.
+var light_gain := 1.0   # 1.0 by default; a room's own switch multiplies it (world/window_unit.gd). One lighting path.
 func set_daylight(d: float) -> void:
 	var k: float = lerpf(NIGHT_LAMP_GAIN, 1.0, clampf(d, 0.0, 1.0))
 	for e in room_lights:
-		(e[0] as OmniLight3D).light_energy = float(e[1]) * k
+		(e[0] as OmniLight3D).light_energy = float(e[1]) * k * light_gain
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
 # walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
@@ -1447,6 +1448,13 @@ func _raw_build(spec: Dictionary) -> bool:
 			_junction_band = [ly, cy]
 			_junctions_later.call_deferred()
 			_contact_quads(inst, ly)
+	# THE WINDOW AND SWITCH PROTOTYPE, H1 ONLY. One house, one node, and nothing about her mesh or her record changes.
+	if kind == "et_house_1_int":
+		var wu = load("res://world/window_unit.gd").new()
+		add_child(wu)
+		wu.position = Vector3(-0.85, 0.0, 1.20)
+		wu.rotation.y = -PI * 0.5
+		wu.bind(self)
 	var sp: Array = spec.get("spawn", [])
 	if sp.size() == 3: _spawn = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
 	# the doorway: raw rooms have no front wall of their own, so the street picture (or the frosted panel when there is no
