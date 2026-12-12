@@ -1,5 +1,6 @@
 extends Node
-# WALK vs RUN on a marked ground: real controller, same start, same fixed camera, two passes recorded frame by frame.
+# WALK vs RUN on a marked ground: the real controller, its own third-person camera, same start, two passes.
+# One frame is saved per rendered frame, and the player's own x is recorded beside each frame.
 const PlayerScript := preload("res://player/player.gd")
 const DIR := "/downloads/pace/"
 
@@ -29,20 +30,18 @@ func _ready() -> void:
 	var gm := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(40, 20)
 	gm.mesh = pm; var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.42, 0.44, 0.40); gm.material_override = mat; w.add_child(gm)
+	# metre posts beside the path: white every 2 m (tall), red at the odd metres (short)
 	for i in 13:
 		var x: float = -6.0 + float(i)
 		var post := MeshInstance3D.new(); var bx := BoxMesh.new()
 		var tall: bool = i % 2 == 0
 		bx.size = Vector3(0.10, 1.8 if tall else 0.9, 0.10)
-		post.mesh = bx; post.position = Vector3(x, (1.8 if tall else 0.9) * 0.5, -0.9)
+		post.mesh = bx; post.position = Vector3(x, (1.8 if tall else 0.9) * 0.5, 1.9)
 		var mm := StandardMaterial3D.new(); mm.albedo_color = Color(0.95, 0.95, 0.92) if tall else Color(0.75, 0.30, 0.25)
 		post.material_override = mm; w.add_child(post)
-	var cam := Camera3D.new(); cam.fov = 55.0; cam.near = 0.05; cam.far = 200.0
-	w.add_child(cam); cam.current = true
-	cam.position = Vector3(-0.6, 1.30, -3.40)
-	cam.look_at(Vector3(0.4, 0.85, 0.0), Vector3.UP)
 	pl = PlayerScript.new(); w.add_child(pl)
 	pl.set_third_person(true)
+	pl.cam.current = true
 	stub = Stub.new(); w.add_child(stub); pl.touch = stub
 	for i in 10: await get_tree().process_frame
 	for pass_i in 2:
@@ -53,12 +52,22 @@ func _ready() -> void:
 		stub.move = Vector2.ZERO
 		for i in 20: await get_tree().process_frame
 		stub.move = Vector2(mag, 0)
+		var t0 := Time.get_ticks_msec()
 		var n := 0
-		for i in 120:
-			await get_tree().physics_frame
+		var x_first := 0.0
+		var x_last := 0.0
+		var t_last := 0.0
+		while true:
+			await RenderingServer.frame_post_draw
+			var el: float = float(Time.get_ticks_msec() - t0) / 1000.0
+			if el > 2.0:
+				break
 			get_viewport().get_texture().get_image().save_png("%s%s_%03d.png" % [DIR, tag, n])
+			if n == 0:
+				x_first = pl.global_position.x
+			x_last = pl.global_position.x
+			t_last = el
 			n += 1
-		var p: Vector3 = pl.global_position
-		print("PACECLIP %s mag %.2f frames %d end x %.4f y %.4f travelled %.4f" % [tag, mag, n, p.x, p.y, p.x + 3.0])
+		print("PACECLIP %s mag %.2f frames %d elapsed %.3f s  x %.4f -> %.4f  travelled %.4f  speed %.4f m/s" % [tag, mag, n, t_last, x_first, x_last, x_last - x_first, (x_last - x_first) / maxf(t_last, 0.001)])
 	print("PACECLIP done")
 	get_tree().quit(0)
