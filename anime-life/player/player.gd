@@ -21,6 +21,15 @@ const SPEED := 5.0 * K
 # note in actors/character.gd). There is no skate to leave in on purpose, and the "leave it broken" decision that
 # went with it was taken on a number that does not exist. Do not re-derive sprint timing from it.
 const SPRINT_MUL := 1.7   # Sprint button or Shift
+# FOOT GAP. The capsule bottom is the body origin, but a CharacterBody3D does not always rest exactly on the surface
+# that carries it: after a climb resolves a contact it can sit one safe_margin above it - measured 0.0073 m at margin
+# 0.008 on the district landing, against 0.00000 on flat ground and 0.00014 to 0.00037 in a seamless room. The gap is
+# therefore NOT a constant and NOT a standing height; it is a residual of how the contact was resolved. So the model is
+# drawn down by the gap the body actually has, but only when that gap is worth correcting (FOOT_GAP_MIN) and only
+# eased in over FOOT_GAP_SMOOTH, so the correction never arrives as a step.
+const FOOT_GAP_MIN := 0.003       # below this the gap is invisible; do not draw a correction for it
+const FOOT_GAP_SMOOTH := 0.15     # seconds to ease the drawn offset to its target
+const FOOT_GAP_MAX := 0.008       # a resting gap can never exceed safe_margin; a bigger one is a mid-transition sample
 const ACCEL := 48.0 * K        # ground acceleration, m/s2 (full speed in about 0.1 s)
 const DECEL := 60.0 * K        # ground braking, m/s2
 const AIR_ACCEL := 14.0 * K    # limited steering in the air
@@ -42,6 +51,11 @@ var jump_queued := false
 var ctl := false          # another script (the bus) moves the player and the camera position; look still works
 var _coyote := 0.0
 var _buffer := 0.0
+var _foot_off := 0.0
+var _foot_target := 0.0   # the offset the drawn feet are easing toward
+var _foot_surface := 0.0  # the surface y the current target was measured against
+var _was_on_floor := false
+var _foot_settle := 0.0    # seconds on this surface since the target was last sampled     # drawn offset that puts the feet on the surface (never more than FOOT_GAP_MAX)
 var _h := Vector2.ZERO     # intended horizontal velocity; move_and_slide zeroes `velocity` against walls, this keeps the push so curbs and steps get climbed
 var _cam_y := 0.0
 var _jumping := false
@@ -724,7 +738,41 @@ func _bump_props() -> void:
 		rb.apply_central_impulse(d * j + Vector3(0, j * 0.12, 0))
 		rb.apply_torque_impulse(Vector3(d.z, 0.0, -d.x) * j * 0.06)
 
+# The surface under the feet this frame, by one short ray, and the drawn offset that removes any residual gap.
+# Nothing here touches the capsule, the margin or the movement: it is a drawing offset on the body node only.
+func _update_foot_offset(dt: float) -> void:
+	var target := _foot_target
+	var on := is_on_floor()
+	if body != null and on:
+		var space := get_world_3d().direct_space_state
+		if space != null:
+			var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0.0, 0.02, 0.0), global_position - Vector3(0.0, 0.08, 0.0))
+			q.exclude = [get_rid()]
+			var hit: Dictionary = space.intersect_ray(q)
+			if not hit.is_empty():
+				var sy: float = (hit["position"] as Vector3).y
+				# THE TARGET IS TAKEN AT A CONTACT, NOT EVERY FRAME. Re-reading it per frame let the gap flicker
+				# across the threshold and the drawn feet moved 11 mm in a frame on flat ground, which is the
+				# bobbing this correction must not create. So it is sampled when the body lands on a new surface,
+				# and held until the next one.
+				_foot_settle += dt
+				var stale: bool = absf((global_position.y - sy) - _foot_target) > 0.002
+				if not _was_on_floor or absf(sy - _foot_surface) > 0.001 or (_foot_settle > 0.25 and stale):
+					var gap: float = global_position.y - sy
+					target = minf(gap, minf(FOOT_GAP_MAX, safe_margin)) if gap > FOOT_GAP_MIN else 0.0
+					_foot_surface = sy
+					_foot_settle = 0.0
+	if not on: _foot_settle = 0.0
+	_was_on_floor = on
+	if not on:
+		target = 0.0
+	_foot_target = target
+	_foot_off = lerpf(_foot_off, target, clampf(dt / maxf(FOOT_GAP_SMOOTH, 0.001), 0.0, 1.0))
+	if body != null:
+		body.position = Vector3(0.0, -_foot_off, 0.0)
+
 func _sync_body(dt: float) -> void:
+	_update_foot_offset(dt)
 	if body == null: return
 	var want := Vector2(_h.x, _h.y)
 	if want.length() > 0.05:
