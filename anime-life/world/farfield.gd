@@ -329,22 +329,46 @@ const HOUSE_FRONT_WALL := {
 	"ot:4": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
 	"ot:5": [-3.2600, 3.2600, -3.9500, -3.8500, 0.2000, 0.7000],
 }
+# WHICH COLLISION SHAPE BELONGS TO WHICH LOT. A seamless room is built where the shell already stands, and the far
+# field's solid box for that house is still there when it does: it closes the doorway from the inside, so the body
+# cannot walk in at all. shell_at() hides the drawn instance; this is the same match for the thing that stops the
+# player. Keyed by the lot's own origin in millimetres, the datum the seamless door entry already carries.
+var house_solids := {}
+func _lot_key(org: Vector3) -> Vector2i:
+	return Vector2i(roundi(org.x * 1000.0), roundi(org.z * 1000.0))
+func _lot_shape_add(org: Vector3, cs: CollisionShape3D) -> void:
+	var k := _lot_key(org)
+	if not house_solids.has(k): house_solids[k] = []
+	(house_solids[k] as Array).append(cs)
+# OFF FOR THE LOT THE BODY IS STANDING IN, ON AGAIN ON THE WAY OUT, so the street keeps no hole. Matched by lot origin
+# rather than by index, like shell_at(). Returns false when the lot has no box of its own, which is what the caller
+# prints instead of assuming it worked.
+func shell_solid_at(org: Vector3, solid: bool) -> bool:
+	var k := _lot_key(org)
+	if not house_solids.has(k): return false
+	for cs in house_solids[k]:
+		if cs != null and is_instance_valid(cs): (cs as CollisionShape3D).disabled = not solid
+	return true
+
 func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: float, key: String) -> void:
 	var b: Array = HOUSE_BOX.get(key, [])
 	if b.is_empty():
 		var cs0 := CollisionShape3D.new(); var bs0 := BoxShape3D.new(); bs0.size = Vector3(7, 6, 8); cs0.shape = bs0
-		cs0.position = Vector3(xf.origin.x, 2.5, xf.origin.z) - corigin; body.add_child(cs0); return
+		cs0.position = Vector3(xf.origin.x, 2.5, xf.origin.z) - corigin; body.add_child(cs0)
+		_lot_shape_add(xf.origin, cs0); return
 	var rot := Basis(Vector3.UP, yaw)
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(float(b[1]) - float(b[0]), 6.0, float(b[3]) - float(b[2])); cs.shape = bs
 	var mid := Vector3((float(b[0]) + float(b[1])) * 0.5, 2.5, (float(b[2]) + float(b[3])) * 0.5)
 	cs.transform = Transform3D(rot, xf.origin + rot * mid - corigin); body.add_child(cs)
+	_lot_shape_add(xf.origin, cs)
 	var f: Array = HOUSE_FRONT_WALL.get(key, [])
 	if f.is_empty(): return
 	var cs2 := CollisionShape3D.new(); var bs2 := BoxShape3D.new()
 	bs2.size = Vector3(float(f[1]) - float(f[0]), float(f[5]) - float(f[4]), float(f[3]) - float(f[2])); cs2.shape = bs2
 	var fmid := Vector3((float(f[0]) + float(f[1])) * 0.5, (float(f[4]) + float(f[5])) * 0.5, (float(f[2]) + float(f[3])) * 0.5)
 	cs2.transform = Transform3D(rot, xf.origin + rot * fmid - corigin); body.add_child(cs2)
+	_lot_shape_add(xf.origin, cs2)
 
 var _inf_v3_cache = null
 func _inf_v3() -> Dictionary:
