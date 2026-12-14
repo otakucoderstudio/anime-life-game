@@ -74,15 +74,20 @@ func facade_leaf(path: String) -> bool:
 			if not (n is MeshInstance3D): continue
 			var mi := n as MeshInstance3D
 			if mi.mesh == null: continue
-			var s: Vector3 = mi.get_aabb().size
-			var wide: float = maxf(s.x, s.z); var thin: float = minf(s.x, s.z)
-			if s.y < 1.85 or s.y > 2.10: continue
-			if wide < 0.85 or wide > 1.15: continue
-			if thin > 0.20: continue
+			if not leaf_shaped(mi.get_aabb().size): continue
 			out = true
 		root.free()
 	_leaf_cache[path] = out
 	return out
+
+# THE LEAF'S SHAPE, in one place: a separate mesh roughly 1.00 m wide, 1.95 m high and thin, standing on the floor.
+# facade_leaf() asks whether a file carries one.
+func leaf_shaped(s: Vector3) -> bool:
+	var wide: float = maxf(s.x, s.z); var thin: float = minf(s.x, s.z)
+	if s.y < 1.85 or s.y > 2.10: return false
+	if wide < 0.85 or wide > 1.15: return false
+	if thin > 0.20: return false
+	return true
 
 const PALETTES := [
 	[Color(0.86, 0.82, 0.74), Color(0.62, 0.58, 0.52)],
@@ -136,34 +141,51 @@ func _tower_door(path: String) -> Dictionary:
 		var root: Node = load(path).instantiate()
 		var pts: Array[Vector3] = []
 		_collect(root, pts)
-		var low: Array = []
-		for p in pts:
-			if p.y < 2.2: low.append(p)
-		var hist := {}
-		for p in low:
-			var k := int(round(p.z * 20.0))
-			hist[k] = int(hist.get(k, 0)) + 1
-		for k in hist.keys():
-			var zc: float = float(k) / 20.0
-			var cols: Array[float] = []
-			for p in low:
-				if absf(p.z - zc) < 0.03: cols.append(p.x)
-			cols.sort()
-			var merged: Array[float] = []
-			for x in cols:
-				if merged.is_empty() or absf(x - merged[merged.size() - 1]) > 0.02: merged.append(x)
-			for i in range(merged.size() - 1):
-				var w: float = merged[i + 1] - merged[i]
-				if w < 0.8 or w > 1.6: continue
-				# the doorway is the gap nearest the middle of the face
-				var cx: float = (merged[i] + merged[i + 1]) * 0.5
-				if absf(cx) > 1.6: continue
-				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true, "w": w}
-				break
-			if bool(out.measured): break
+		out = _door_from_points(pts)
 		root.free()
 	_door_cache[path] = out
 	return out
+
+# THE MEASUREMENT ITSELF, on points: the doorway is the widest gap 0.8..1.6 m in the ground-level vertex columns of a face,
+# nearest the middle of that face. Split out of _tower_door() so a test can drive it from vertices it read itself, without
+# the project's import cache and without a renderer.
+func _door_from_points(pts: Array[Vector3]) -> Dictionary:
+	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false, "w": 0.0}
+	if pts.is_empty(): return out
+	var low: Array = []
+	for p in pts:
+		if p.y < 2.2: low.append(p)
+	var hist := {}
+	for p in low:
+		var k := int(round(p.z * 20.0))
+		hist[k] = int(hist.get(k, 0)) + 1
+	# THE GAP NEAREST THE MIDDLE OF THE FACE, WHICH IS WHAT THIS FUNCTION HAS ALWAYS SAID IT FINDS. It used to take the first
+	# gap that satisfied the width rule on whichever face bin held the first vertex in the file, so the answer depended on
+	# vertex order. Every qualifying gap on every bin is now a candidate and the one closest to the face's middle wins, with
+	# the outermost face breaking a tie. On tower_g_20m_v1_4 that is x -0.0000, 0.980 m wide, at z -4.10; the old code
+	# returned x 0.9987 on solid facade, and with the leaf's vertices still in the histogram it returned a gap beside the
+	# leaf. Both failures are pinned in tests/_towerdoor.gd.
+	var best := {}
+	var best_ax := 1e9
+	var best_az := -1.0
+	for k in hist.keys():
+		var zc: float = float(k) / 20.0
+		var cols: Array[float] = []
+		for p in low:
+			if absf(p.z - zc) < 0.03: cols.append(p.x)
+		cols.sort()
+		var merged: Array[float] = []
+		for x in cols:
+			if merged.is_empty() or absf(x - merged[merged.size() - 1]) > 0.02: merged.append(x)
+		for i in range(merged.size() - 1):
+			var w: float = merged[i + 1] - merged[i]
+			if w < 0.8 or w > 1.6: continue
+			var cx: float = (merged[i] + merged[i + 1]) * 0.5
+			if absf(cx) > 1.6: continue
+			if absf(cx) < best_ax - 0.0005 or (absf(absf(cx) - best_ax) <= 0.0005 and absf(zc) > best_az):
+				best = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true, "w": w}
+				best_ax = absf(cx); best_az = absf(zc)
+	return best if not best.is_empty() else out
 
 # The trigger, in world space: the doorway's own point on the tower, pushed 0.3 m out to the street side, with a return point
 # 1.9 m further out - the same shape every other door trigger in the game has.
