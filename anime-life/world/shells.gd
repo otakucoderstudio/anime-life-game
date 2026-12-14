@@ -131,7 +131,7 @@ func plan_lots(lots: Array, towers: Dictionary) -> Array:
 # outward direction along local z (-1 or +1). Falls back to the face centre if a shell has no measurable recess, and says so.
 func _tower_door(path: String) -> Dictionary:
 	if _door_cache.has(path): return _door_cache[path]
-	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false}
+	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false, "w": 0.0}
 	if ResourceLoader.exists(path):
 		var root: Node = load(path).instantiate()
 		var pts: Array[Vector3] = []
@@ -158,7 +158,7 @@ func _tower_door(path: String) -> Dictionary:
 				# the doorway is the gap nearest the middle of the face
 				var cx: float = (merged[i] + merged[i + 1]) * 0.5
 				if absf(cx) > 1.6: continue
-				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true}
+				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true, "w": w}
 				break
 			if bool(out.measured): break
 		root.free()
