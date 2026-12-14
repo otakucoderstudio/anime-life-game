@@ -388,13 +388,22 @@ func _lots() -> void:
 				if not cells.has(ck2):
 					var nst2 := SurfaceTool.new(); nst2.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck2] = nst2
 				var tx := Transform3D(Basis(Vector3.UP, deg_to_rad(float(tg[l.id].rot))), Vector3(l.cx, 0, l.cz))
+				var leaf_mesh: Mesh = null
+				var leaf_xf := Transform3D.IDENTITY
 				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
+					# THE LEAF IS NOT BAKED. It has to travel, so it stays a node of its own per lot and everything else merges.
+					if _is_door_leaf((mi2 as MeshInstance3D).get_aabb().size):
+						leaf_mesh = (mi2 as MeshInstance3D).mesh
+						leaf_xf = (mi2 as MeshInstance3D).transform
+						continue
 					var arr: Array = (mi2 as MeshInstance3D).mesh.surface_get_arrays(0)
 					var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 					var cs2: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 					for i in ix:
 						cells[ck2].set_color(cs2[i] * 0.8); cells[ck2].set_normal(tx.basis * ns[i]); cells[ck2].add_vertex(tx * vs[i])
 				ti.free()
+				if leaf_mesh != null:
+					_leaf_node(leaf_mesh, tx * leaf_xf, String(l.id), holder)
 				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
 				tbs.size = Vector3(l.size_x, hcls, l.size_z)
 				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
@@ -442,6 +451,10 @@ func _lots() -> void:
 		var mi := MeshInstance3D.new(); mi.name = "Blocks_%d_%d" % [ck.x, ck.y]; mi.mesh = cells[ck].commit()
 		mi.material_override = m; holder.add_child(mi)
 		far_nodes.append(mi)
+	for lk in leaf_slots:
+		var li3: MeshInstance3D = leaf_slots[lk]["node"]
+		li3.material_override = m
+		far_nodes.append(li3)
 	Quality.changed.connect(apply_quality)
 	apply_quality()
 
@@ -453,6 +466,59 @@ const SHELLS_ON := true
 var shell_lots: Array = []
 var shell_doors: Array = []
 var shell_specs: Dictionary = {}
+# THE MOVING LEAF. A tower's door leaf is a mesh of its own in the kit and it has to travel, so it cannot be merged into
+# the cell mesh with the rest of the building. It is found by the same shape test world/shells.gd uses for a facade leaf -
+# 1.85 to 2.10 high, 0.85 to 1.15 wide, 0.20 or less thin - which is the contract a delivered kit meets, so this does not
+# depend on what anyone names the node.
+var leaf_slots := {}          # lot id -> {node, home, dir, w, travel, door}
+
+func _is_door_leaf(s: Vector3) -> bool:
+	var wide: float = maxf(s.x, s.z); var thin: float = minf(s.x, s.z)
+	return s.y >= 1.85 and s.y <= 2.10 and wide >= 0.85 and wide <= 1.15 and thin <= 0.20
+
+func _leaf_node(mesh: Mesh, xf: Transform3D, lot_id: String, holder: Node3D) -> void:
+	var li := MeshInstance3D.new()
+	li.name = "Leaf_%s" % lot_id
+	li.mesh = mesh
+	li.transform = xf
+	holder.add_child(li)
+	leaf_slots[lot_id] = {"node": li, "home": li.position, "dir": li.basis.x.normalized(), "w": mesh.get_aabb().size.x, "travel": 0.0, "door": Vector3.ZERO}
+
+# THE TRAVEL. The open leaf has to be clear of the opening AND inside the frame's pocket, so it moves by half the doorway
+# plus half the leaf: 1.020 on the base towers, 0.994 on the s0975 ones, both read off the meshes rather than assumed. The
+# kit's own open variant sits at 0.940, which leaves 0.080 of the leaf still across the opening - a door that does not open -
+# so the travel is driven here and the kit stays a kit.
+func leaf_travel(lot_id: String) -> float:
+	return float(leaf_slots[lot_id]["travel"]) if leaf_slots.has(lot_id) else 0.0
+
+# Slide one lot's leaf. Along the tower's own +X, rotated into the world with the lot, so a rotated lot needs no special
+# case. Returns false when the lot has no leaf, so a caller can tell "no door" from "door already in that state".
+func leaf_slide(lot_id: String, open: bool) -> bool:
+	if not leaf_slots.has(lot_id): return false
+	var s: Dictionary = leaf_slots[lot_id]
+	var li: MeshInstance3D = s["node"]
+	li.position = (s["home"] as Vector3) + (s["dir"] as Vector3) * (float(s["travel"]) if open else 0.0)
+	return true
+
+# Which leaf should be open for the player standing here. One at a time: the nearest doorway inside LEAF_R, and the last
+# one closes when another opens or when the player walks away. Returns the lot id left open, "" for none.
+const LEAF_R := 5.0
+var _leaf_open := ""
+func leaf_update(at: Vector3) -> String:
+	var best := LEAF_R; var want := ""
+	for k in leaf_slots:
+		var dp: Vector3 = leaf_slots[k]["door"]
+		var dd: float = Vector2(at.x - dp.x, at.z - dp.z).length()
+		if dd < best: best = dd; want = String(k)
+	if want != _leaf_open:
+		if _leaf_open != "": leaf_slide(_leaf_open, false)
+		if want != "": leaf_slide(want, true)
+		_leaf_open = want
+	return _leaf_open
+
+func leaf_open_count() -> int:
+	return 1 if _leaf_open != "" else 0
+
 func _install_shells(_holder: Node3D) -> void:
 	if not SHELLS_ON or shell_lots.is_empty(): return
 	var inst: Node = load("res://world/shells.gd").new()
@@ -460,6 +526,15 @@ func _install_shells(_holder: Node3D) -> void:
 	add_child(inst)
 	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
 	inst.plan_lots(shell_lots, tg)
+	# the travel and the doorway point each leaf is driven from: the doorway the tower reports, and the trigger point on
+	# the street side of it, so the leaf opens as the player walks up to the door they are about to cross.
+	for e in inst.plan:
+		var lid := String(e.l.id)
+		if not leaf_slots.has(lid): continue
+		if bool(e.door.measured):
+			leaf_slots[lid]["travel"] = (float(e.door.w) + float(leaf_slots[lid]["w"])) * 0.5
+		var dp: Array = inst.door_for(e)["p"]
+		leaf_slots[lid]["door"] = Vector3(float(dp[0]), 0.0, float(dp[2]))
 	var ready := 0
 	var held := 0
 	var held_leaf := 0
