@@ -544,6 +544,12 @@ func _enter_seamless(dr: Dictionary) -> void:
 	# and restored on the way out, by lot origin rather than by index.
 	if far_field != null and far_field.has_method("shell_at"):
 		print("SEAMLESS %s: district shell at the lot %s" % [kind, "hidden" if far_field.shell_at(org, true) else "NOT FOUND, two coincident shells remain"])
+	# AND THE HOUSE'S OWN BOX STEPS ASIDE TOO. Hiding the drawn shell leaves the far field's solid box for this lot in
+	# the collision world, and it closes the doorway from the inside: measured on 801d820, a body driven at the open
+	# door did not move at all, pressed against a box face at room-local z -2.4380. Off while the body is in the room,
+	# back on the moment it walks out, by lot origin.
+	if far_field != null and far_field.has_method("shell_solid_at"):
+		print("SEAMLESS %s: lot collision %s" % [kind, "off, the room can be walked into" if far_field.shell_solid_at(org, false) else "NOT FOUND, the house box still closes the door"])
 	print("SEAMLESS %s built at lot %.4f, %.4f yaw %.4f, district visible, no door picture" % [kind, org.x, org.z, yaw])
 
 # Inside a seamless room is a place, not a state a function set: the room's own footprint decides it, with 33 mm of
@@ -692,6 +698,8 @@ func exit_interior() -> void:
 		_seamless_armed = false
 		if far_field != null and interior != null and far_field.has_method("shell_at"):
 			far_field.shell_at(interior.global_position, false)
+		if far_field != null and interior != null and far_field.has_method("shell_solid_at"):
+			far_field.shell_solid_at(interior.global_position, true)
 		if interior != null: interior.queue_free()
 		interior = null; inside_kind = ""
 		if mission != null: mission.on_exit()
