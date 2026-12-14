@@ -404,6 +404,10 @@ func _physics_process(_dt: float) -> void:
 			if t.take_open(): train.pull_eb(int(ebh.index))
 			return
 	if inside_kind == "":
+		# THE LEAF FOLLOWS THE PLAYER. One doorway is open at a time: the nearest one inside district.LEAF_R, and it closes
+		# when the player walks away or another one opens. Driven per lot, so a room's own door moves and no other.
+		if district != null and district.has_method("leaf_update"):
+			district.leaf_update(player.global_position)
 		var near: Dictionary = {}
 		var best: float = DOOR_SHOW_R
 		for dr in doors:

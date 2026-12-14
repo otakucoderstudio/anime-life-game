@@ -46,10 +46,12 @@ const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: r
 
 # ENTRY GATE. A shell front may be entered only when its lot has BOTH a real leaf and a room that is actually inside the
 # building. Neither is a file that has to arrive: the leaf is a node the facade itself carries, and the room is the lot's
-# room built where the lot stands. Both are read off the world, and both are false for every lot today - the door is
-# painted into the facade surface, merged into it with no node of its own, and the room is built 300 m out on bare ground
-# (main.gd enter()) - so crossing the line teleports the player off the street through a picture of a door.
-# Measured on 2026-12-11: 40 lots, 0 with a leaf node, 0 with a room inside the building, 40 held.
+# room built where the lot stands. Both are read off the world.
+# STATE ON 2026-12-14, after the door kit landed (PR #585 on the 11 m towers, #586 on the other eight): every tower now
+# carries a leaf of its own, so facade_leaf() is true for all ten and the SHELLS log line reads 0 "no leaf node" where it
+# read 40. That is a consequence of the kit landing, not a change of intent here. The second half is still false for every
+# lot - the room is built 300 m out on bare ground (main.gd enter()) - so all 40 lots stay held and no lot becomes
+# enterable. Measured on 2026-12-11 before the kit: 40 lots, 0 with a leaf node, 0 with a room inside the building, 40 held.
 func lot_enterable(e: Dictionary) -> bool:
 	return facade_leaf(String(e.tower)) and bool(e.get("room_inside", false))
 
@@ -57,7 +59,7 @@ var _leaf_cache := {}   # asset path -> true when that facade carries a leaf nod
 
 # THE FACADE'S OWN LEAF. True when the model carries the door leaf as its own node: a separate mesh roughly 1.00 m wide,
 # 1.95 m high and thin, standing on the floor. A painted door is part of the facade surface, merged into it, so there is no
-# node to find and this is false for every tower today; it becomes true the day a leaf node is delivered in the facade.
+# node to find and this was false for every tower until the door kit landed; all ten tower files now answer true.
 # It reads a shape and a size, not a node name, so it does not depend on what anyone calls the node. The informal and east
 # town kit doors (inf_door_w100, et_door_w100) carry such a leaf and answer true, which is how the test is known to work.
 func facade_leaf(path: String) -> bool:
@@ -129,7 +131,7 @@ func plan_lots(lots: Array, towers: Dictionary) -> Array:
 # outward direction along local z (-1 or +1). Falls back to the face centre if a shell has no measurable recess, and says so.
 func _tower_door(path: String) -> Dictionary:
 	if _door_cache.has(path): return _door_cache[path]
-	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false}
+	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false, "w": 0.0}
 	if ResourceLoader.exists(path):
 		var root: Node = load(path).instantiate()
 		var pts: Array[Vector3] = []
@@ -156,7 +158,7 @@ func _tower_door(path: String) -> Dictionary:
 				# the doorway is the gap nearest the middle of the face
 				var cx: float = (merged[i] + merged[i + 1]) * 0.5
 				if absf(cx) > 1.6: continue
-				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true}
+				out = {"x": cx, "z": zc, "face": (-1 if zc < 0.0 else 1), "measured": true, "w": w}
 				break
 			if bool(out.measured): break
 		root.free()
@@ -180,7 +182,7 @@ func door_for(e: Dictionary) -> Dictionary:
 	var base := Vector3(float(l.cx), 0, float(l.cz))
 	var dp := base + w + nrm * 0.3
 	var rp := dp + nrm * 1.9
-	return {"kind": String(e.layout), "p": [dp.x, 0, dp.z], "side": 1 if nrm.x >= 0 else -1, "ret": [rp.x, 0, rp.z]}
+	return {"kind": String(e.layout), "lot": String(e.l.id), "p": [dp.x, 0, dp.z], "side": 1 if nrm.x >= 0 else -1, "ret": [rp.x, 0, rp.z]}
 
 # What the interior builder is handed. The shell asset travels with the spec, so the builder can use the delivered room the
 # day it exists and fall back to the procedural one until then.
