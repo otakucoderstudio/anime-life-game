@@ -55,6 +55,12 @@ const TOWER_INNER := Vector2(6.30, 9.05)   # narrowest tower interior, metres: r
 func lot_enterable(e: Dictionary) -> bool:
 	return facade_leaf(String(e.tower)) and bool(e.get("room_inside", false))
 
+# ONE LOT IS BUILT IN PLACE, AND ONLY ONE. This is a proof that the gate can be passed - the smallest change that moves a
+# lot from unenterable to enterable - not a rollout: every other lot keeps its massing collider, its 300 m room and its
+# held trigger. A lot named here gets its room built inside its own tower, its own walls in collision instead of the lot
+# box, and room_inside set so the entry gate builds its trigger.
+const SEAMLESS_LOTS := {"G2": true}
+
 var _leaf_cache := {}   # asset path -> true when that facade carries a leaf node of its own
 
 # THE FACADE'S OWN LEAF. True when the model carries the door leaf as its own node: a separate mesh roughly 1.00 m wide,
@@ -128,6 +134,7 @@ func plan_lots(lots: Array, towers: Dictionary) -> Array:
 		}
 		e["ready"] = ResourceLoader.exists(asset)
 		e["door"] = _tower_door(String(e.tower))
+		e["room_inside"] = SEAMLESS_LOTS.has(String(l.id))
 		plan.append(e); placed.append(e)
 	return plan
 

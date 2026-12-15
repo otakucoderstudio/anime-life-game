@@ -367,6 +367,9 @@ func _walk_body_box(x0: float, x1: float, z0: float, z1: float) -> void:
 
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
+	# THE LOTS THAT ARE BUILT IN PLACE. One for now (world/shells.gd SEAMLESS_LOTS): a lot named there gets its own walls
+	# in collision and a solid leaf, instead of the box that stands in for the whole building.
+	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
@@ -391,6 +394,9 @@ func _lots() -> void:
 				var leaf_mesh: Mesh = null
 				var leaf_xf := Transform3D.IDENTITY
 				var leaf_travel_m := 0.0
+				var in_place: bool = sl.has(String(l.id))
+				var tri := PackedVector3Array()      # world-space triangles, walls only, for the lot's own collision
+				var inner_front := -1e9              # the front wall's inner face, for placing the room behind it
 				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
 					# THE LEAF IS NOT BAKED. It has to travel, so it stays a node of its own per lot and everything else merges.
 					if _is_door_leaf((mi2 as MeshInstance3D).get_aabb().size):
@@ -403,12 +409,39 @@ func _lots() -> void:
 					var cs2: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 					for i in ix:
 						cells[ck2].set_color(cs2[i] * 0.8); cells[ck2].set_normal(tx.basis * ns[i]); cells[ck2].add_vertex(tx * vs[i])
+					if in_place:
+						for i in ix: tri.append(tx * vs[i])
+						# the front wall's inner face: the largest z of the wall's own vertices in the door's band, so the
+						# room's front plane can be set to it rather than guessed
+						for v in vs:
+							var w: Vector3 = tx * v
+							# the FRONT wall only: within 0.60 m of the front face, whose inner skin is the largest z there
+							if w.z < float(l.cz) - 3.55 and w.z > float(l.cz) - 4.75:
+								inner_front = maxf(inner_front, w.z)
 				ti.free()
 				if leaf_mesh != null:
 					_leaf_node(leaf_mesh, tx * leaf_xf, String(l.id), holder, leaf_travel_m)
-				var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
-				tbs.size = Vector3(l.size_x, hcls, l.size_z)
-				tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+					# A SOLID LEAF THAT TRAVELS WITH ITS NODE. The leaf is a node of its own since the door kit, so a trimesh
+					# of the tower would leave the doorway permanently open: closed would mean nothing. The body is a child
+					# of the leaf, so it moves with the slide.
+					if in_place:
+						var lnode: MeshInstance3D = leaf_slots[String(l.id)]["node"]
+						var ab: AABB = leaf_mesh.get_aabb()
+						var lb := StaticBody3D.new(); var lcs := CollisionShape3D.new(); var lbs := BoxShape3D.new()
+						lbs.size = ab.size; lcs.shape = lbs; lcs.position = ab.get_center()
+						lb.add_child(lcs); lnode.add_child(lb)
+						lb.name = "LeafBody_%s" % String(l.id)
+						print("SEAMLESS LOT %s: leaf %s now solid, box %.4f x %.4f x %.4f at %s" % [String(l.id), lnode.name, ab.size.x, ab.size.y, ab.size.z, str(ab.get_center())])
+				if in_place:
+					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tsh := ConcavePolygonShape3D.new()
+					tsh.set_faces(tri); tcs.shape = tsh; tb.add_child(tcs); holder.add_child(tb)
+					tb.name = "LotWalls_%s" % String(l.id)
+					l["_inner_front"] = inner_front
+					print("SEAMLESS LOT %s: own walls in collision, %d triangles, inner front face z %.4f (lot centre z %.4f)" % [String(l.id), tri.size() / 3, inner_front, float(l.cz)])
+				else:
+					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
+					tbs.size = Vector3(l.size_x, hcls, l.size_z)
+					tcs.shape = tbs; tb.add_child(tcs); holder.add_child(tb); tb.position = Vector3(l.cx, hcls / 2.0, l.cz)
 				# THE TOWER STAYS. The lot is set aside for a shell: the room behind its ground-floor door, and the entry
 				# trigger at the doorway it already has. Nothing about this mesh or this collider changes.
 				shell_lots.append(l)
@@ -538,6 +571,7 @@ func leaf_open_count() -> int:
 
 func _install_shells(_holder: Node3D) -> void:
 	if not SHELLS_ON or shell_lots.is_empty(): return
+	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
 	var inst: Node = load("res://world/shells.gd").new()
 	inst.name = "ShellInstaller"
 	add_child(inst)
@@ -568,7 +602,17 @@ func _install_shells(_holder: Node3D) -> void:
 		# ENTRY GATE: a lot is enterable only with a real leaf and a room inside the building (see world/shells.gd). The
 		# painted door stays in the tower mesh either way; what the gate removes is the trigger that teleports the player
 		# into a room built 300 m away.
-		if inst.lot_enterable(e): shell_doors.append(inst.door_for(e))
+		if inst.lot_enterable(e):
+			var dr: Dictionary = inst.door_for(e)
+			# A ROOM BUILT IN PLACE NEEDS ITS OWN ORIGIN AND YAW, and its front plane on the shell's inner face: the room is a
+			# lining, so it starts where the tower's front wall ends, not at the lot's centre.
+			if sl.has(String(e.l.id)):
+				var hz_room: float = float(inst.spec_for(e).hz)
+				var inner: float = float(e.l.get("_inner_front", float(e.l.cz) - 3.85))
+				dr["seamless"] = true
+				dr["org"] = [float(e.l.cx), 0.0, inner + hz_room]
+				dr["yaw"] = deg_to_rad(float(e.rot))
+			shell_doors.append(dr)
 		else:
 			held += 1
 			if not inst.facade_leaf(String(e.tower)): held_leaf += 1
