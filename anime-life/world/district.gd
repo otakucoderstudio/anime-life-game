@@ -365,11 +365,22 @@ func _walk_body_box(x0: float, x1: float, z0: float, z1: float) -> void:
 	bs.size = Vector3(x1 - x0, 0.35, z1 - z0); cs.shape = bs; body.add_child(cs)
 	add_child(body); body.position = Vector3((x0 + x1) / 2.0, 0.175, (z0 + z1) / 2.0)
 
+# How many of the lot's wall triangles a horizontal ray along +z crosses. One crossing means the wall is open at that
+# height (the ray passes through the doorway and hits only the back wall); two or more means the wall is solid there.
+func _ray_crossings(tri: PackedVector3Array, o: Vector3) -> int:
+	var n := 0
+	var k := 0
+	while k + 2 < tri.size():
+		if Geometry3D.ray_intersects_triangle(o, Vector3(0, 0, 1), tri[k], tri[k + 1], tri[k + 2]) != null: n += 1
+		k += 3
+	return n
+
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
 	# THE LOTS THAT ARE BUILT IN PLACE. One for now (world/shells.gd SEAMLESS_LOTS): a lot named there gets its own walls
 	# in collision and a solid leaf, instead of the box that stands in for the whole building.
 	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
+	var sh: Node = load("res://world/shells.gd").new()   # for the tower's own doorway measurement; freed at the end of this pass
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
@@ -387,6 +398,9 @@ func _lots() -> void:
 			if ResourceLoader.exists(tp):
 				# bake the tower mesh (vertex colour, one material) into the 40 m cell mesh: same draw as the blocks, 0 extra draws
 				var ti: Node3D = load(tp).instantiate()
+				if ti == null:
+					print("DISTRICT lot %s: %s did not instantiate, no leaf and no walls for it" % [String(l.id), tp])
+					continue
 				var ck2 := Vector2i(int(floor(l.cx / 40.0)), int(floor(l.cz / 40.0)))
 				if not cells.has(ck2):
 					var nst2 := SurfaceTool.new(); nst2.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck2] = nst2
@@ -395,6 +409,9 @@ func _lots() -> void:
 				var leaf_xf := Transform3D.IDENTITY
 				var leaf_travel_m := 0.0
 				var in_place: bool = sl.has(String(l.id))
+				var e_door_x: float = 0.0
+				if in_place:
+					e_door_x = float(sh._tower_door(tp).get("x", 0.0))
 				var tri := PackedVector3Array()      # world-space triangles, walls only, for the lot's own collision
 				var inner_front := -1e9              # the front wall's inner face, for placing the room behind it
 				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
@@ -432,6 +449,77 @@ func _lots() -> void:
 						lb.add_child(lcs); lnode.add_child(lb)
 						lb.name = "LeafBody_%s" % String(l.id)
 						print("SEAMLESS LOT %s: leaf %s now solid, box %.4f x %.4f x %.4f at %s" % [String(l.id), lnode.name, ab.size.x, ab.size.y, ab.size.z, str(ab.get_center())])
+				# THE THRESHOLD. The doorway's clear opening starts where the sill's top face is, and the sill is the wall
+				# below it: the highest wall vertex inside the door's own span, low down, is that top. Measured, not assumed -
+				# tower_g_20m_v1_4 answers 0.50 against a 0.22 m player step, which is why a stoop is needed at all.
+				var threshold := 0.0
+				if in_place:
+					# MEASURED THE WAY THE BODY MEETS IT: a ray along the door axis at the door centre, stepping up in 0.05 m,
+					# and the sill is the first height where the wall is open (exactly one crossing - the back wall). The
+					# vertex method used here first answered 0.5999 on this tower where the opening actually starts at 0.50,
+					# because it took the highest vertex below 1.20 in the door span and caught a rail the ray passes beside.
+					# That 0.10 m is the difference between a player who fits under the lintel and one who does not.
+					var dwx: float = float(l.cx) + e_door_x
+					var dwz: float = float(l.cz) + float(sh._tower_door(tp).get("z", -4.15))
+					for y10 in range(2, 56):
+						var y: float = float(y10) * 0.05
+						if _ray_crossings(tri, Vector3(dwx, y, dwz - 1.20)) == 1:
+							threshold = y
+							break
+					# THE HEAD, same ray continued upward: the first height where the wall closes again is the lintel. Read
+					# the same way the sill is, so the clear height is a measurement of the opening rather than of a vertex.
+					var head := 0.0
+					if threshold > 0.0:
+						var yh: float = threshold + 0.05
+						while yh < 3.0:
+							if _ray_crossings(tri, Vector3(dwx, yh, dwz - 1.20)) != 1:
+								head = yh
+								break
+							yh += 0.05
+					l["_threshold"] = threshold
+					l["_head"] = head
+					print("SEAMLESS LOT %s: doorway threshold y %.4f, head y %.4f, clear %.4f" % [String(l.id), threshold, head, head - threshold])
+				# THE STOOP. A shop floor standing above its pavement is ordinary, and this tower's doorway opens at y 0.50 -
+				# more than twice the player's 0.22 step. The steps go in the street, in front of the wall, because the wall
+				# below the opening is solid: risers are capped at 0.20 so each is inside the step limit, and the count comes
+				# from the measured threshold rather than a fixed number. The top tread meets the wall at the threshold height.
+				if in_place and threshold > 0.02:
+					var n: int = int(ceil(threshold / 0.20))
+					var rise: float = threshold / float(n)
+					var tread: float = 0.25
+					var door_z: float = float(l.cz) + float(sh._tower_door(tp).get("z", -4.15))
+					var door_w: float = float(sh._tower_door(tp).get("w", 1.0))
+					for i in range(n):
+						var top: float = rise * float(n - i)
+						var zc: float = door_z - (float(i) + 0.5) * tread
+						var mi3 := MeshInstance3D.new()
+						var bm := BoxMesh.new(); bm.size = Vector3(door_w, top, tread); mi3.mesh = bm
+						mi3.position = Vector3(float(l.cx) + float(sh._tower_door(tp).get("x", 0.0)), top * 0.5, zc)
+						holder.add_child(mi3)
+						var sb := StaticBody3D.new(); var scs := CollisionShape3D.new(); var sbs := BoxShape3D.new()
+						sbs.size = Vector3(door_w, top, tread); scs.shape = sbs; sb.add_child(scs)
+						holder.add_child(sb); sb.position = mi3.position
+					print("SEAMLESS LOT %s: stoop %d risers of %.4f, tread %.2f, run %.2f, door z %.4f" % [String(l.id), n, rise, tread, float(n) * tread, door_z])
+					# THE LOT'S FLOOR, BUILT WITH THE WORLD. The doorway has to be geometry before the player arrives: entry
+					# is a crossing of the aperture, not a distance test, so the surface he steps onto cannot be built at
+					# the moment he crosses it. Collision only - the room's own visible floor still arrives with the room,
+					# and the street view is unchanged because nothing here is drawn. Its front edge is the stoop's top
+					# tread inner edge, so the walking surface is continuous from the street to the room at one height.
+					# AND IT OVERLAPS THE STOOP BY 0.15, rather than meeting it edge to edge. Measured: when the floor's front
+					# edge sits exactly on the wall plane it coincides with the band's top front edge and with the top
+					# tread's inner edge, and a capsule arriving there balances on three edges at once and jams with its
+					# feet 0.036 below the surface (blocked at z -0.4403 three times out of three). The overlap is at the
+					# same height, so there is no step; what it removes is the edge.
+					var f_front: float = door_z - 0.15
+					var f_back: float = float(l.cz) + float(l.size_z) * 0.5
+					var f_depth: float = f_back - f_front
+					if f_depth > 0.5:
+						var fb := StaticBody3D.new(); var fcs := CollisionShape3D.new(); var fbs := BoxShape3D.new()
+						fbs.size = Vector3(float(l.size_x) + 0.10, 1.0, f_depth)
+						fcs.shape = fbs; fb.add_child(fcs)
+						fb.position = Vector3(float(l.cx), threshold - 0.5, f_front + f_depth * 0.5)
+						holder.add_child(fb); fb.name = "EagerFloor_%s" % String(l.id)
+						print("SEAMLESS LOT %s: eager floor %.2f wide x %.2f deep, top y %.4f, front z %.4f, back z %.4f" % [String(l.id), fbs.size.x, f_depth, threshold, f_front, f_back])
 				if in_place:
 					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tsh := ConcavePolygonShape3D.new()
 					tsh.set_faces(tri); tcs.shape = tsh; tb.add_child(tcs); holder.add_child(tb)
@@ -479,6 +567,7 @@ func _lots() -> void:
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	sh.free()
 	_install_shells(holder)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
@@ -573,6 +662,7 @@ func _install_shells(_holder: Node3D) -> void:
 	if not SHELLS_ON or shell_lots.is_empty(): return
 	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
 	var inst: Node = load("res://world/shells.gd").new()
+	var sh: Node = inst   # the same instance measures the towers here; the plan is on it too
 	inst.name = "ShellInstaller"
 	add_child(inst)
 	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
@@ -611,7 +701,16 @@ func _install_shells(_holder: Node3D) -> void:
 				var inner: float = float(e.l.get("_inner_front", float(e.l.cz) - 3.85))
 				dr["seamless"] = true
 				dr["org"] = [float(e.l.cx), 0.0, inner + hz_room]
+				dr["threshold"] = float(e.l.get("_threshold", 0.0))
+				# THE JOIN. The room's floor has to reach the building's outer face, or the top of the stoop is the edge of
+				# a pit the width of the wall. The wall's own thickness is the distance between the inner face and the door's
+				# outer plane, both already measured here.
+				dr["floor_out"] = inner - (float(e.l.cz) + float(sh._tower_door(String(e.tower)).get("z", -4.15)))
 				dr["yaw"] = deg_to_rad(float(e.rot))
+				# THE APERTURE, for the crossing test: the opening's width and its head, both measured off the lot's own
+				# wall above. Entry is a crossing of this opening, so the door has to carry its numbers.
+				dr["dw"] = float(sh._tower_door(String(e.tower)).get("w", 0.98))
+				dr["head"] = float(e.l.get("_head", 0.0))
 			shell_doors.append(dr)
 		else:
 			held += 1

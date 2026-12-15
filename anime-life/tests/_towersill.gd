@@ -26,7 +26,7 @@ func _initialize() -> void:
 			else:
 				for k in range(0, ix.size(), 3): tris.append([m.transform*v[ix[k]], m.transform*v[ix[k+1]], m.transform*v[ix[k+2]]])
 	var hits := []
-	for y10 in range(1, 21):
+	for y10 in range(24, 49):
 		var y: float = float(y10) * 0.05
 		var o := Vector3(0.0, y, -5.5); var d := Vector3(0, 0, 1)
 		var n := 0
