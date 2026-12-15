@@ -5,6 +5,7 @@ extends Node
 # Energies are scaled to the current daytime look (sun 0.6, ambient 0.45 at noon-ish).
 const SUN_SCALE := 0.4
 const AMB_SCALE := 0.45
+var _sun_rebalance := OS.get_environment("AL_SUN") == "1"   # TEMPORARY: comparison switch for the ambient-vs-sun evidence
 # Night palette. Hotaru's keyframes are a cool blue moonlit night; the street lamps are sodium amber, so the ambient
 # and the fog are pulled toward warm at night while the moon light itself stays cool. Day and dusk are untouched.
 # The street runs along Z, so a sun near 0 or 180 degrees of azimuth lights it down its length. The keys were built
@@ -146,9 +147,15 @@ func apply() -> void:
 	rot.y += AZIMUTH_OFFSET
 	sun.rotation_degrees = rot
 	sun.light_color = _col(a[2], b[2], t)
-	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
+	var amb_day: float = AMB_SCALE * (0.5 if _sun_rebalance else 1.0)
+	var sun_k: float = 1.25 if _sun_rebalance else 1.0
+	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE * sun_k
 	env.ambient_light_color = _col(a[4], b[4], t)
-	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
+	# AMBIENT AGAINST SUN. The day end of this lerp is what decides whether a stepped light ramp can be seen at all: at
+	# 0.45 the ambient carries most of what a wall receives and the sun is a minority of the final colour. AL_SUN=1 is a
+	# TEMPORARY comparison switch for the rebalance evidence - it halves the DAY ambient only (the night end of the lerp
+	# is untouched, so the lifted night ambient that keeps streets readable is unchanged) and lifts the sun by a quarter.
+	env.ambient_light_energy = araw * lerpf(3.2, amb_day, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
 	var fc := _col(a[6], b[6], t)
 	var night_w := clampf((0.75 - araw) / 0.45, 0.0, 1.0)   # 0 by day, 1 at night: the ambient key is 0.5 at night
 	if night_w > 0.001:
