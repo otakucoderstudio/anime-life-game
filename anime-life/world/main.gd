@@ -57,8 +57,12 @@ var colliders := {}
 var street_lights_on := true
 # Fog reach in metres. Begin is where the fade starts (just past the buildings across the street) and End is where
 # the far field is fully sky. Tuned by eye on the long view down the street, which is the shot that shows it.
-const FOG_BEGIN := 28.0
-const FOG_END := 150.0
+# FOG, RETUNED TO A STREET. 28 m to 150 m put the whole fade inside the block the player is standing in, so a facade
+# 40 m away was already a fifth of the way to the sky and the far end of the street stopped rather than receded. A
+# street reads deepest when the near third is untouched and the fade happens across the buildings the player is
+# walking toward: 45 m to 340 m keeps the pavement he is on clear and lets the far block sit back in the air.
+const FOG_BEGIN := 45.0
+const FOG_END := 340.0
 var _shadow_core := 40.0     # the quality tier's shadow distance, used outside the east zone
 var _shadow_now := -1.0
 var traffic: Node3D

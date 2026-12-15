@@ -66,7 +66,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_never, fog_disabled, shadows_disabled;
 uniform vec3 horizon_color : source_color = vec3(0.72, 0.84, 0.95);
 uniform vec3 zenith_color : source_color = vec3(0.37, 0.55, 0.87);
-uniform float band = 1.45;
+uniform float band = 1.00;
 void fragment() {
 	float h = clamp(normalize(VERTEX).y, 0.0, 1.0);
 	ALBEDO = mix(horizon_color, zenith_color, pow(h, band));
@@ -164,5 +164,7 @@ func apply() -> void:
 	if grad_mat != null:
 		var horizon: Color = env.background_color
 		grad_mat.set_shader_parameter("horizon_color", Vector3(lerp(horizon.r, 0.93, 0.55), lerp(horizon.g, 0.95, 0.55), lerp(horizon.b, 0.97, 0.45)))
-		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.34, horizon.g * 0.36, horizon.b * 0.80))
+		# 0.34/0.36/0.80 left the zenith almost as pale as the horizon, so at eye level the sky was one wash. Pulling
+		# the red and green down further and keeping the blue gives the dome a range the camera can actually see.
+		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.26, horizon.g * 0.30, horizon.b * 0.72))
 	env.fog_density = lerpf(float(a[7]), float(b[7]), t)
