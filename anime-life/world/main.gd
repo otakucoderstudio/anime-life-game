@@ -6,6 +6,7 @@ var mapfly: CanvasLayer
 var driving: CanvasLayer
 var train_cab: CanvasLayer
 var player: CharacterBody3D
+const CelScript = preload("res://world/cel.gd")
 var district: Node3D
 var far_field: Node3D
 var mall: Node3D
@@ -141,6 +142,11 @@ func _ready():
 	var d := Builder.new()
 	d.name = "District"
 	district = d
+	# CEL SHADING, TIER-GATED. Applied once the world and its residents exist, because a body spawned after the walk
+	# would otherwise keep the smooth shading. AL_CEL=0 is the comparison switch: it renders the frame the game had
+	# before this pass, which is what a before/after pair needs.
+	if OS.get_environment("AL_CEL") != "0" and CelScript.enabled_for_tier(Quality.tier):
+		_apply_cel.call_deferred()
 	add_child(d)
 	d.build()
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
@@ -889,3 +895,12 @@ func _map_markers() -> void:
 			for off in [-2.5, 2.5]: mapfly.markers.append({"icon": "school", "p": Vector2(float(dr.p[0]) + off, float(dr.p[2]))})
 	for fx in [["office", 141.0, -124.0], ["hotel", 99.0, -172.0], ["airport", 320.0, 135.0], ["station", -8.3, 18.5]]:
 		mapfly.markers.append({"icon": fx[0], "p": Vector2(fx[1], fx[2])})
+
+
+# CEL SHADING, applied a few frames in so the residents and the district's own meshes are all in the tree by then.
+func _apply_cel() -> void:
+	for i: int in 3: await get_tree().process_frame
+	var cel: Node = CelScript.new()
+	cel.name = "Cel"
+	add_child(cel)
+	cel.apply_to(self, env)
