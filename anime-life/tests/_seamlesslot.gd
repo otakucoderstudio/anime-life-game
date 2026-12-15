@@ -38,7 +38,10 @@ func _initialize() -> void:
 	var walls: Node = d.get_node_or_null("Lots/LotWalls_%s" % LOT)
 	var leafbody: Node = d.get_node_or_null("Lots/Leaf_%s/LeafBody_%s" % [LOT, LOT])
 	print("SEAMLESSLOT bodies: lot walls %s, leaf body %s" % [("yes" if walls != null else "NO"), ("yes" if leafbody != null else "NO")])
-	var start: Vector3 = p + outward * 1.6; start.y = 0.35
+	# THE CAPSULE STANDS ON THE FLOOR. h 1.5179 is the whole capsule, so a body standing on y 0 has its centre at 0.7589;
+	# centred at 0.35 its feet are 0.41 m under the floor and the doorway's sill stops it whatever the leaf does.
+	var stand: float = CAP_H * 0.5
+	var start: Vector3 = p + outward * 1.6; start.y = stand
 	# 1. the doorway, leaf CLOSED: the capsule must be stopped at the leaf
 	d.leaf_slide(LOT, false)
 	for i: int in 20: await process_frame
@@ -46,6 +49,10 @@ func _initialize() -> void:
 	# 2. the wall 1.00 m beside the door: stopped by the building's own wall
 	var wall_from: Vector3 = start + tang * 1.0
 	var wall_d := _cast(space, wall_from, -outward, 3.0)
+	# the floor at the doorway, so a stop at the sill can be told from a stop at a wall
+	var dq := PhysicsRayQueryParameters3D.create(Vector3(p.x, 3.0, p.z), Vector3(p.x, -1.0, p.z))
+	var dh := space.intersect_ray(dq)
+	print("SEAMLESSLOT floor at the doorway: %s" % ("none" if dh.is_empty() else "y %.4f on %s" % [(dh["position"] as Vector3).y, str((dh["collider"] as Node).name)]))
 	# 3. the doorway, leaf OPEN: the capsule must get through, past the door plane and into the room
 	d.leaf_slide(LOT, true)
 	for i: int in 20: await process_frame
