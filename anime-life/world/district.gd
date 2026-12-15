@@ -515,6 +515,11 @@ func _lots() -> void:
 					var f_depth: float = f_back - f_front
 					if f_depth > 0.5:
 						var fb := StaticBody3D.new(); var fcs := CollisionShape3D.new(); var fbs := BoxShape3D.new()
+						# 0.05 of margin per side. That is enough for a tower lot and NOT enough for a lined house lot:
+						# design's perimeter lining grows a house footprint by 0.0723 on x and 0.0539 on z, so a lined
+						# lot taking this path would leave the lining's outer skin 0.022 beyond the floor. Harmless today,
+						# because this path only ever runs for tower lots; the day a lined house lot comes through here,
+						# raise this margin past the lining thickness rather than discovering it as a gap at the wall.
 						fbs.size = Vector3(float(l.size_x) + 0.10, 1.0, f_depth)
 						fcs.shape = fbs; fb.add_child(fcs)
 						fb.position = Vector3(float(l.cx), threshold - 0.5, f_front + f_depth * 0.5)
