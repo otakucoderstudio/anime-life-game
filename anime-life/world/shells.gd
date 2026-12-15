@@ -59,7 +59,7 @@ func lot_enterable(e: Dictionary) -> bool:
 # lot from unenterable to enterable - not a rollout: every other lot keeps its massing collider, its 300 m room and its
 # held trigger. A lot named here gets its room built inside its own tower, its own walls in collision instead of the lot
 # box, and room_inside set so the entry gate builds its trigger.
-const SEAMLESS_LOTS := {"G2": true}
+const SEAMLESS_LOTS := {"G2": true, "G3": true, "G7": true}
 
 var _leaf_cache := {}   # asset path -> true when that facade carries a leaf node of its own
 

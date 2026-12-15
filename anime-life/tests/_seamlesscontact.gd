@@ -2,7 +2,8 @@
 #   xvfb-run -a godot --path . --fixed-fps 60 --disable-render-loop -s tests/_seamlesscontact.gd
 # Shipping scene, shipping player, input only. Nothing is teleported into the room.
 extends SceneTree
-const LOT := "G2"
+# LOT can be overridden for the rollout: LOT=G3 godot ... -s this.gd
+var LOT := "G2"
 
 func _dump(p, m, tag: String) -> void:
 	var lp: Vector3 = (m.interior.to_local(p.global_position) if m.interior != null else Vector3.ZERO)
@@ -27,6 +28,8 @@ func _dump(p, m, tag: String) -> void:
 			c.get_position().x, c.get_position().y, c.get_position().z, c.get_travel().length()])
 
 func _initialize() -> void:
+	var e := OS.get_environment("LOT")
+	if e != "": LOT = e
 	var ptps := OS.get_environment("PTPS")
 	if ptps != "": Engine.physics_ticks_per_second = int(ptps); print("CONTACT physics ticks set to %s" % ptps)
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)

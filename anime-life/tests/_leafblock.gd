@@ -1,7 +1,8 @@
 # IS THE LEAF WHAT BLOCKS? Alternating open and shut, same approach, same lateral, four times, trigger off.
 #   xvfb-run -a godot --path . --fixed-fps 60 --disable-render-loop -s tests/_leafblock.gd
 extends SceneTree
-const LOT := "G2"
+# LOT can be overridden for the rollout: LOT=G3 godot ... -s this.gd
+var LOT := "G2"
 const FRAMES := 170
 var m
 var p
@@ -39,6 +40,8 @@ func _push(tag: String) -> void:
 		print("LEAFBLOCK %s   [%d] %s normal (%.3f, %.3f, %.3f) at (%.3f, %.3f, %.3f)" % [tag, i, path, c.get_normal().x, c.get_normal().y, c.get_normal().z, c.get_position().x, c.get_position().y, c.get_position().z])
 
 func _initialize() -> void:
+	var e := OS.get_environment("LOT")
+	if e != "": LOT = e
 	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i: int in 45: await process_frame
 	for d in m.doors:
