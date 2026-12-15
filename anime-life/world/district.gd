@@ -600,6 +600,7 @@ func _lots() -> void:
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
 	sh.free()
+	_base_darkening(placed + shell_lots)
 	_install_shells(holder)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
@@ -828,6 +829,46 @@ var door_leaves: Array = []  # {node, closed, open, center(world), }
 func _glb(path: String) -> Node3D:
 	var ps = load(path)
 	return null if ps == null else ps.instantiate()
+
+# CONTACT DARKENING AT THE BUILDING BASES. A building that meets the pavement with nothing dark under it reads as
+# pasted onto the ground, which is half of what "floating" means in this scene. One MultiMesh and one draw call for the
+# whole district: the same multiply-blend radial texture the player's own blob uses, one quad per placed lot, sized to
+# the footprint plus 0.7 m so the darkening sits under the wall and dies out on the pavement instead of ending in a
+# hard line. No texture file, no new asset, and no SSAO - the phone tier cannot pay for screen-space occlusion.
+func _base_darkening(placed: Array) -> void:
+	if placed.is_empty(): return
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64; gt.height = 64
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 1.0), Color(0, 0, 0, 0.55), Color(1, 1, 1, 0)])
+	gt.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.disable_receive_shadows = true
+	var q := PlaneMesh.new(); q.size = Vector2(1.0, 1.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q
+	mm.instance_count = placed.size()
+	for i: int in placed.size():
+		var l: Dictionary = placed[i]
+		var basis := Basis(Vector3.UP, deg_to_rad(float(l.get("yaw", 0.0))))
+		basis = basis.scaled(Vector3(float(l.size_x) + 0.7, 1.0, float(l.size_z) + 0.7))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(float(l.cx), 0.44, float(l.cz))))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "BaseDarkening"
+	mmi.multimesh = mm
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 func _place_model(holder: Node3D, l: Dictionary) -> void:
 	var ex = EXT.get(l.name)
