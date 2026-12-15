@@ -243,7 +243,13 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	Quality.changed.connect(apply)
 	tree_exiting.connect(func(): if Quality.changed.is_connected(apply): Quality.changed.disconnect(apply))
 	apply.call()
-	if not seamless:   # seamless: the shell supplies the front and side walls; sealing them here would be a second wall
+	# seamless: the shell supplies the front and side walls; sealing them here would be a second wall.
+	# AND A DELIVERED ROOM PAINTS ITS OWN DOORWAY. The backdrop fills an opening with the street photograph or, with no
+	# picture, with a dark shade - and on a delivered room that is a panel hung inside a doorway the artist already
+	# modelled, which reads as a sealed door. Measured on house_a on the detached path: the loader put a dark panel in the
+	# room's own 0.900 x 1.950 opening. The room's opening is the room's; nothing is painted into it. The wall seal goes
+	# with it, for the same reason the four walls are skipped: it is a patch on a wall the room already has.
+	if not seamless and not delivered_room:
 		_door_backdrop()
 		_wall_seal(k, _bb, wh)
 	return true
