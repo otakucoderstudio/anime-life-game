@@ -272,7 +272,20 @@ func _process(dt: float) -> void:
 	if _t >= 0.25:
 		_t = 0.0; _tick()
 
-func _now() -> Dictionary: return Time.get_datetime_dict_from_system(false)
+# THE PHONE TELLS THE TIME OF THE TOWN, NOT OF THE DEVICE. It used to read the system clock, so the phone said 16:05 while
+# the street outside was wherever world/daynight.gd's own hour had got to - two clocks in one game, and the phone was the
+# one a player would believe. The date still comes from the device; the hour, minute and second come from the world clock,
+# which runs at hour_seconds (60 real seconds) per game hour.
+var daynight: Node = null
+
+func _now() -> Dictionary:
+	var d := Time.get_datetime_dict_from_system(false)
+	if daynight != null:
+		var h := fposmod(float(daynight.hour), 24.0)
+		d["hour"] = int(floor(h))
+		d["minute"] = int(floor(fposmod(h, 1.0) * 60.0))
+		d["second"] = int(floor(fposmod(h * 3600.0, 60.0)))
+	return d
 
 func _hm() -> String:
 	var n := _now(); return "%02d:%02d" % [n.hour, n.minute]
