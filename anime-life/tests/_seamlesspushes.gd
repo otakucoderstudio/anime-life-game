@@ -1,50 +1,79 @@
-# THE FOUR PUSHES, on the shipping scene and the shipping player: through the open doorway and in; into the wall 1.00 m
-# beside the door and blocked; into the closed leaf and blocked; back out of the room and onto the street.
+# THE FOUR PUSHES WITH THE SEAMLESS TRIGGER OFF, so the doorway is geometry and nothing else.
 #   xvfb-run -a godot --path . --fixed-fps 60 --disable-render-loop -s tests/_seamlesspushes.gd
+# Shipping scene (res://world/main.tscn), shipping player, input only. main's own physics is switched off after the world
+# is up, which is what "the trigger disabled" means: no distance test, no facing test, no room built. What moves the body
+# through or stops it is the district's own collision - the wall, the leaf body, the doorway aperture.
 extends SceneTree
 const LOT := "G2"
-const FRAMES := 150
+const FRAMES := 200
+const OUT_FACE := -0.05      # the tower's outer face in world z at this lot, measured on the stoop run
+const IN_FACE := 0.60        # past the wall's inner face: through the aperture and clear of the wall
 
 var m
 var p
 var dr := {}
 
-func _walk(aim: Vector3, frames: int) -> bool:
-	p.teleport(Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])))
+func _push(tag: String, lateral: float, want: String) -> Dictionary:
+	# THE APPROACH IS THE DOOR'S OWN BEARING, offset sideways. Aiming at a point 1 m to the side made the body walk
+	# diagonally past the building corner (6.9 m away, measured) and proved nothing about the wall.
+	var door := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	var ret := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+	var outward: Vector3 = (ret - door).normalized()
+	var tangent := Vector3(-outward.z, 0.0, outward.x)
+	var base := ret + tangent * lateral + Vector3(0, 0.1, 0)
+	p.teleport(base)
 	for i: int in 8: await process_frame
-	var d: Vector3 = aim - Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+	var aim := door + tangent * lateral
+	var d: Vector3 = aim - Vector3(base.x, 0.0, base.z)
 	p.yaw = atan2(-d.x, -d.z)
+	var li: MeshInstance3D = m.district.leaf_slots[LOT]["node"]
+	var body: Node = li.get_child(0)
+	print("PUSH %s   leaf node at %s, leaf body at %s" % [tag, str(li.global_position), str((body as Node3D).global_position)])
 	Input.action_press("ui_up")
-	var got := false
-	for i: int in frames:
+	var zmax := -1e9; var ymax := -1e9
+	for i: int in FRAMES:
 		await physics_frame
-		if m.interior != null: got = true; break
+		zmax = maxf(zmax, p.global_position.z); ymax = maxf(ymax, p.global_position.y)
+		if i % 25 == 0 and p.get_slide_collision_count() > 0:
+			var c0: KinematicCollision3D = p.get_slide_collision(0)
+			var col0: Object = c0.get_collider()
+			print("PUSH %s   f%03d z %.4f y %.4f hit %s n (%.2f, %.2f, %.2f)" % [tag, i, p.global_position.z, p.global_position.y, String((col0 as Node).get_path()) if col0 is Node else "null", c0.get_normal().x, c0.get_normal().y, c0.get_normal().z])
 	Input.action_release("ui_up")
-	return got
+	# the verdict is penetration THROUGH THE WALL PLANE, near the aim: zmax alone is not a test, a body that walks
+	# diagonally past the building also raises zmax.
+	var near_wall := absf((Vector3(p.global_position.x,0,p.global_position.z) - (door + tangent * lateral)).dot(tangent)) < 0.60
+	var got := "through" if (zmax > IN_FACE and near_wall) else ("blocked" if zmax < OUT_FACE else "stalled")
+	var ok := got == want
+	print("PUSH %s %s: zmax %.4f ymax %.4f final (%.4f, %.4f, %.4f) -> %s (wanted %s) %s" % [tag, ("lateral %+.2f" % lateral), zmax, ymax, p.global_position.x, p.global_position.y, p.global_position.z, got, want, ("OK" if ok else "WRONG")])
+	var lp: Vector3 = p.global_position - Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	for i in p.get_slide_collision_count():
+		var c: KinematicCollision3D = p.get_slide_collision(i)
+		var col: Object = c.get_collider()
+		var path := "null"
+		if col is Node: path = String((col as Node).get_path())
+		print("PUSH %s   contact [%d] %s normal (%.3f, %.3f, %.3f) at (%.3f, %.3f, %.3f)" % [tag, i, path, c.get_normal().x, c.get_normal().y, c.get_normal().z, c.get_position().x, c.get_position().y, c.get_position().z])
+	return {"ok": ok, "got": got, "zmax": zmax}
 
 func _initialize() -> void:
 	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i: int in 45: await process_frame
 	for d in m.doors:
 		if String(d.get("lot", "")) == LOT: dr = d; break
-	if dr.is_empty(): print("PUSH lot %s has no trigger" % LOT); quit(1); return
+	if dr.is_empty(): print("PUSH lot %s has no door" % LOT); quit(1); return
 	p = m.player
-	var door := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
-	var tang := Vector3(1, 0, 0)   # rot 0 lot: the wall runs along x
-	var open_in := await _walk(door, FRAMES)
-	print("PUSH 1 open leaf, aim at the doorway: %s" % ("entered" if open_in else "blocked"))
-	if m.interior != null:
-		m.exit_interior()
-		for i: int in 20: await process_frame
-	var wall_in := await _walk(door + tang * 1.0, FRAMES)
-	print("PUSH 2 aim at the wall 1.00 m beside the door: %s" % ("entered" if wall_in else "blocked"))
-	if m.interior != null:
-		m.exit_interior()
-		for i: int in 20: await process_frame
+	# TRIGGER OFF. The room is never built; every verdict below is collision, not entry.
+	m.set_physics_process(false)
+	print("PUSH trigger disabled: main physics off, interior %s, threshold %.4f" % [("built" if m.interior != null else "none"), float(dr.get("threshold", 0.0))])
+	m.district.leaf_slide(LOT, true)
+	for i: int in 40: await process_frame
+	var r1 := await _push("1 open doorway, centre", 0.0, "through")
+	var r2 := await _push("2 wall 1.00 m beside the door", 1.0, "blocked")
 	m.district.leaf_slide(LOT, false)
-	for i: int in 30: await process_frame
-	var closed_in := await _walk(door, FRAMES)
-	print("PUSH 3 closed leaf, aim at the doorway: %s" % ("entered" if closed_in else "blocked"))
-	var ok := open_in and not wall_in and not closed_in
-	print("PUSH %s" % ("PASS" if ok else "FAIL"))
-	quit(0 if ok else 2)
+	for i: int in 40: await process_frame
+	var r3 := await _push("3 shut leaf, centre", 0.0, "blocked")
+	m.district.leaf_slide(LOT, true)
+	for i: int in 40: await process_frame
+	var r4 := await _push("4 open doorway, 0.40 m off centre", 0.40, "through")
+	var all: bool = r1.ok and r2.ok and r3.ok and r4.ok
+	print("PUSH %s" % ("PASS all four" if all else "FAIL"))
+	quit(0 if all else 2)

@@ -105,7 +105,11 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# floor stops at the room's front plane, the top of the stoop is the edge of a pit as deep as the wall is thick
 	# (measured 0.47 m on tower_g_20m_v1_4), and the player correctly refuses to step off it.
 	var floor_out: float = float(spec.get("floor_out", 0.0)) if seamless else 0.0
-	_solid(Vector3(0, sill - 0.5, -floor_out * 0.5), Vector3(slab_w, 1, slab_d + floor_out))
+	# UNLESS THE DISTRICT ALREADY LAID IT. A seamless lot's floor is built with the world (district.gd, EagerFloor_<lot>)
+	# so the doorway is geometry before the player arrives; laying a second slab on top of it would be the same surface
+	# twice. The visible floor is unchanged either way - this line is collision.
+	if not bool(spec.get("floor_prebuilt", false)):
+		_solid(Vector3(0, sill - 0.5, -floor_out * 0.5), Vector3(slab_w, 1, slab_d + floor_out))
 	# four walls, 3 m high, placed just outside the inner half size
 	var wh: float = float(spec.get("wall_h", 3.0))
 	if seamless:

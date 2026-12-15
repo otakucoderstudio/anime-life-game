@@ -416,12 +416,17 @@ func _physics_process(_dt: float) -> void:
 			if dd < best: best = dd; near = dr
 		t.hint.text = ""
 		if not near.is_empty():
-			want = true; t.show_open("Enter " + String(near.get("label", near.kind)))
-			var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
-			if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
-			if not _fading and (_crossing_in(near) or t.take_open()):
-				if bool(near.get("seamless", false)) or SEAMLESS.has(String(near.kind)): _enter_seamless(near)
-				else: _enter_fade(String(near.kind), ret)
+			if bool(near.get("seamless", false)) or SEAMLESS.has(String(near.kind)):
+				# A SEAMLESS LOT IS ENTERED BY WALKING THROUGH ITS DOORWAY. No distance test, no facing test, no Enter
+				# button: the wall beside the door blocks because the district's collision blocks, the shut leaf blocks
+				# because the leaf body blocks, and the room is built when the body has crossed the opening's plane inside
+				# its width and under its head. What remains of this door is its streaming radius and the room it names.
+				if not _fading and _aperture_crossing(near): _enter_seamless(near)
+			else:
+				want = true; t.show_open("Enter " + String(near.get("label", near.kind)))
+				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
+				if near.has("ret"): ret = Vector3(near.ret[0], 0.1, near.ret[2])
+				if not _fading and (_crossing_in(near) or t.take_open()): _enter_fade(String(near.kind), ret)
 		if player.sitting:   # outdoors: sit on any bench, Stand up (or just walk) to leave
 			want = true; t.show_open("Stand up")
 			if t.take_open(): player.stand_up()
@@ -538,10 +543,12 @@ func _enter_seamless(dr: Dictionary) -> void:
 	var sp: Dictionary = (interior_specs[kind] as Dictionary).duplicate()
 	if dr.has("threshold"): sp["threshold"] = float(dr.threshold)
 	if dr.has("floor_out"): sp["floor_out"] = float(dr.floor_out)
+	sp["floor_prebuilt"] = true     # the district laid the lot's floor with the world; the room does not lay a second
 	if not it.build(kind, sp, colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind
 	_seamless_armed = false
+	_ap_has = false
 	_seamless_room = true
 	return_pos = Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])) if dr.has("ret") else player.global_position
 	player.indoor = true
@@ -635,6 +642,36 @@ func _crossing_in(dr: Dictionary) -> bool:
 		var r := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
 		if r.distance_to(p) > 0.01: outward = (r - p).normalized()
 	return player.input_dir().dot(-outward) > WALK_IN_V
+
+# THE APERTURE. Did the body cross this doorway's plane, inside the opening, between the last physics frame and this
+# one? The plane is the door's own: its outward normal is the vector from the door point to the spot the player is put
+# back on when they leave, which every door in the map already carries. Width and head come from the lot's own wall,
+# measured when the district built it (dr.dw, dr.head, dr.threshold). Nothing here looks at distance or facing.
+var _ap_prev := Vector3.ZERO
+var _ap_has := false
+func _aperture_crossing(dr: Dictionary) -> bool:
+	var p := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	var outward := Vector3(float(dr.get("side", 1)), 0.0, 0.0)
+	if dr.has("ret"):
+		var r := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+		if r.distance_to(p) > 0.01: outward = (r - p).normalized()
+	var now := Vector3(player.global_position.x, 0.0, player.global_position.z)
+	if not _ap_has:
+		_ap_prev = now; _ap_has = true
+		return false
+	var s0: float = (_ap_prev - p).dot(outward)      # > 0 is outside, on the street side
+	var s1: float = (now - p).dot(outward)
+	var crossed: bool = s0 > 0.0 and s1 <= 0.0
+	_ap_prev = now
+	if not crossed: return false
+	var lateral: float = absf((now - p).dot(Vector3(-outward.z, 0.0, outward.x)))
+	var half: float = float(dr.get("dw", 0.98)) * 0.5 - 0.02
+	var feet: float = player.global_position.y
+	var thr: float = float(dr.get("threshold", 0.0))
+	var head: float = float(dr.get("head", 0.0))
+	var inside: bool = lateral <= half and feet >= thr - 0.25 and (head <= 0.0 or feet <= head - 0.10)
+	print("APERTURE %s: crossed at lateral %.3f of %.3f, feet %.4f, opening %.4f..%.4f -> %s" % [String(dr.get("label", dr.get("kind", "?"))), lateral, half, feet, thr, head, ("enter" if inside else "no entry, that is wall")])
+	return inside
 
 # The interior's light for the current hour. Called on entry and from daynight.apply() while the player is inside, so a room
 # changes with the clock the same way the street does. Quality's indoor ambient knob still scales the daytime level.
