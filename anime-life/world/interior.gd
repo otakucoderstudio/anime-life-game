@@ -95,7 +95,21 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	_solid(Vector3(0, -0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
 	# four walls, 3 m high, placed just outside the inner half size
 	var wh: float = float(spec.get("wall_h", 3.0))
-	_solid(Vector3(0, wh / 2.0, -hz - 0.5), Vector3(hx * 2 + 2, wh, 1))
+	if seamless:
+		# A ROOM BUILT INSIDE ITS OWN SHELL STILL NEEDS ITS DOORWAY. Every other wall of this room is the shell's, but the
+		# room's own front wall stands where the player walks in, so it is built as two piers and a header around the
+		# opening the shell's door leads to. Without this the room closes the door it was built behind: a 1.10 m clear
+		# opening at door_x, 2.10 m head, which is the kit's own door.
+		var hw: float = 0.55
+		var head: float = 2.10
+		var fx0: float = -hx - 1.0; var fx1: float = hx + 1.0
+		var dx0: float = door_x - hw; var dx1: float = door_x + hw
+		_solid(Vector3((fx0 + dx0) * 0.5, wh / 2.0, -hz - 0.5), Vector3(dx0 - fx0, wh, 1))
+		_solid(Vector3((dx1 + fx1) * 0.5, wh / 2.0, -hz - 0.5), Vector3(fx1 - dx1, wh, 1))
+		_solid(Vector3(door_x, (head + wh) * 0.5, -hz - 0.5), Vector3(hw * 2.0, wh - head, 1))
+		print("INTERIOR %s: seamless front wall built around a %.2f m doorway at x %.4f, head %.2f" % [k, hw * 2.0, door_x, head])
+	else:
+		_solid(Vector3(0, wh / 2.0, -hz - 0.5), Vector3(hx * 2 + 2, wh, 1))
 	_solid(Vector3(0, wh / 2.0, hz + 0.5), Vector3(hx * 2 + 2, wh, 1))
 	_solid(Vector3(-hx - 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
 	_solid(Vector3(hx + 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
