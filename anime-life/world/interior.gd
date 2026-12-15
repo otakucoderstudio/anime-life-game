@@ -52,6 +52,8 @@ var _wall_inner_z := 0.0   # the front wall's inner face: the front-most plane i
 var _front_close: Array = []   # gaps on the front wall that are not the door: closed with wall colour, not with the street
 var solids: Array = []  # {p, s} room-space centre and size of every collision box this room built: world/props.gd places loose objects on them
 
+var delivered_room := false   # this room came from a delivered GLB, so no procedural walls are added around it
+
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
@@ -60,7 +62,25 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# every run in her walk_surfaces. Nothing procedural is added: no four walls, no ceiling, no placeholder. This is the
 	# first multi-storey interior, and any future one needs this path rather than the box.
 	if bool(spec.get("raw", false)): return _raw_build(spec)
-	if FILES.has(k) or spec.has("glb"):
+	# A DELIVERED ROOM FOR A SHELL LAYOUT. shells.gd already computes a room file name per lot and hands it in as
+	# spec.shell_asset, but until now nothing read it, so every tower lot fell through to the placeholder box. The lookup
+	# is ONE FILE PER LAYOUT - the facade is outside the room and does not change the interior - with the plan's
+	# per-facade name tried first in case design ever delivers one. A missing file is not an error: the parametric room
+	# is the fallback and the placeholder is the fallback after that, and the print below always says which one ran.
+	var room_path := _shell_room_path(k, spec)
+	if room_path != "":
+		var rin: Node3D = (load(room_path) as PackedScene).instantiate()
+		add_child(rin); shell = rin
+		# THE FLOOR IS DESIGN'S, THE HEIGHT IS THE LOT'S. Design authors the room's finished floor at local Y = 0. On a
+		# seamless lot the collision floor is the district's EagerFloor at that lot's measured threshold, so the node is
+		# placed at the threshold and the two coincide. Off a seamless lot there is no eager floor and the room sits at 0.
+		var lift: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
+		rin.position = Vector3(0, lift, 0)
+		_holes = _find_wall_holes(rin)
+		var rbb := _bounds(rin, rin); _bb = rbb
+		delivered_room = true
+		print("INTERIOR %s: DELIVERED room %s, node at local y %.4f, floor %.4f" % [k, room_path, lift, lift])
+	elif FILES.has(k) or spec.has("glb"):
 		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
 		_cull_back_shell(inst)
 		if spec.has("glb"): inst.position = Vector3(0, -float(spec.get("glb_y", 0.0)), -float(spec.get("glb_cz", 0.0)))   # informal v3.1: model sits in shell-local coords, shift the floor to y 0 and the room centre to the origin
@@ -112,7 +132,12 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		_solid(Vector3(0, sill - 0.5, -floor_out * 0.5), Vector3(slab_w, 1, slab_d + floor_out))
 	# four walls, 3 m high, placed just outside the inner half size
 	var wh: float = float(spec.get("wall_h", 3.0))
-	if seamless:
+	if delivered_room:
+		# THE ROOM CARRIES ITS OWN WALLS. Building the four procedural ones around a delivered room would put a second
+		# set of surfaces inside the first - and on a seamless lot the front piers would close the doorway the room's own
+		# -Z wall already opens. Nothing is added here; the room's geometry is the room.
+		pass
+	elif seamless:
 		# A ROOM BUILT INSIDE ITS OWN SHELL STILL NEEDS ITS DOORWAY. Every other wall of this room is the shell's, but the
 		# room's own front wall stands where the player walks in, so it is built as two piers and a header around the
 		# opening the shell's door leads to. Without this the room closes the door it was built behind: a 1.10 m clear
@@ -644,6 +669,14 @@ func spawn_point() -> Vector3:
 	return global_position + Vector3(door_x, 0.1, -hz + 0.7)
 
 # Plain labelled box room for buildings whose Hotaru interior has not arrived yet. No furniture, no design.
+# One file per layout. The per-facade name from shells.gd is tried first if it exists, then the layout name.
+func _shell_room_path(k: String, spec: Dictionary) -> String:
+	var sa := String(spec.get("shell_asset", ""))
+	if sa != "" and ResourceLoader.exists(sa): return sa
+	var by_layout := "res://assets/models/shells/%s.glb" % k
+	if ResourceLoader.exists(by_layout): return by_layout
+	return ""
+
 func _placeholder(k: String) -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Color(0.78, 0.78, 0.82)
