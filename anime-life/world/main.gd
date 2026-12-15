@@ -537,6 +537,7 @@ func _enter_seamless(dr: Dictionary) -> void:
 	# not share one number.
 	var sp: Dictionary = (interior_specs[kind] as Dictionary).duplicate()
 	if dr.has("threshold"): sp["threshold"] = float(dr.threshold)
+	if dr.has("floor_out"): sp["floor_out"] = float(dr.floor_out)
 	if not it.build(kind, sp, colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind

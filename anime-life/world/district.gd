@@ -611,6 +611,7 @@ func _install_shells(_holder: Node3D) -> void:
 	if not SHELLS_ON or shell_lots.is_empty(): return
 	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
 	var inst: Node = load("res://world/shells.gd").new()
+	var sh: Node = inst   # the same instance measures the towers here; the plan is on it too
 	inst.name = "ShellInstaller"
 	add_child(inst)
 	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
@@ -650,6 +651,10 @@ func _install_shells(_holder: Node3D) -> void:
 				dr["seamless"] = true
 				dr["org"] = [float(e.l.cx), 0.0, inner + hz_room]
 				dr["threshold"] = float(e.l.get("_threshold", 0.0))
+				# THE JOIN. The room's floor has to reach the building's outer face, or the top of the stoop is the edge of
+				# a pit the width of the wall. The wall's own thickness is the distance between the inner face and the door's
+				# outer plane, both already measured here.
+				dr["floor_out"] = inner - (float(e.l.cz) + float(sh._tower_door(String(e.tower)).get("z", -4.15)))
 				dr["yaw"] = deg_to_rad(float(e.rot))
 			shell_doors.append(dr)
 		else:

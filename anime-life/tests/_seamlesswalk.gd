@@ -27,6 +27,9 @@ func _initialize() -> void:
 	while frames < BUDGET:
 		await physics_frame
 		frames += 1
+		if frames >= 10 and frames <= 30:
+			var lp0: Vector3 = (m.interior.to_local(p.global_position) if m.interior != null else Vector3.ZERO)
+			print("SEAMWALK f%02d world (%.4f, %.4f, %.4f) room %s local (%.4f, %.4f, %.4f)" % [frames, p.global_position.x, p.global_position.y, p.global_position.z, ("yes" if m.interior != null else "no "), lp0.x, lp0.y, lp0.z])
 		if m.interior != null and entered_y < 0.0:
 			entered_y = p.global_position.y
 			var lp: Vector3 = m.interior.to_local(p.global_position)
