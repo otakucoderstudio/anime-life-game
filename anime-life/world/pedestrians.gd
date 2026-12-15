@@ -70,9 +70,19 @@ const PATHS := [
 	[[-9.6, -12.0], [-9.6, -60.0]],
 	[[-9.6, -66.0], [-9.6, -104.0]],
 	[[9.6, -20.0], [9.6, -34.0]],
+	# FIVE MORE, so a block can hold ten bodies instead of five. Same two pavements, spread along the length of the
+	# street rather than doubled on top of the existing five: two of these extend the far end past z -96, two fill the
+	# near end, and one sits between the existing runs. Nothing here changes how a body walks - the path is still a
+	# hand-authored pair of waypoints out and back.
+	[[9.6, -100.0], [9.6, -140.0]],
+	[[-9.6, -108.0], [-9.6, -146.0]],
+	[[9.6, -58.0], [9.6, -80.0]],
+	[[-9.6, -2.0], [-9.6, -9.0]],
+	[[-9.6, -140.0], [-9.6, -160.0]],
 ]
-# How many paths are walked at each quality tier when the player has not picked a number himself.
-const TIER_COUNT := [1, 2, 4, 5]
+# How many paths are walked at each quality tier when the player has not picked a number himself. The top tier is the
+# density target for phase 1: ten bodies on one block, which is what the ten paths above can now hold.
+const TIER_COUNT := [1, 3, 6, 10]
 # SCHEDULE: when each resident is out on the street, in game hours (world/daynight.gd `hour`, 60 real seconds to the
 # hour). A resident is only spawned inside one of its own windows, so the street changes through the day and empties at
 # night instead of the same five people walking at 03:00. Windows are [from, to) and a resident can have several, which
@@ -132,7 +142,7 @@ const LINES := {
 }
 # The player's pick is a label index (none, few, normal, many), not a count. Before this the index was used as the
 # count, so "many" put three bodies on the street and "normal" two.
-const PICK_COUNT := [0, 2, 4, 5]
+const PICK_COUNT := [0, 3, 6, 10]
 
 var peds: Array = []          # one dictionary per walking body, in path order
 
