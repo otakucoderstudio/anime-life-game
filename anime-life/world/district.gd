@@ -370,6 +370,7 @@ func _lots() -> void:
 	# THE LOTS THAT ARE BUILT IN PLACE. One for now (world/shells.gd SEAMLESS_LOTS): a lot named there gets its own walls
 	# in collision and a solid leaf, instead of the box that stands in for the whole building.
 	var sl: Dictionary = load("res://world/shells.gd").SEAMLESS_LOTS
+	var sh: Node = load("res://world/shells.gd").new()   # for the tower's own doorway measurement; freed at the end of this pass
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
 	var nblocks := 0
@@ -395,6 +396,9 @@ func _lots() -> void:
 				var leaf_xf := Transform3D.IDENTITY
 				var leaf_travel_m := 0.0
 				var in_place: bool = sl.has(String(l.id))
+				var e_door_x: float = 0.0
+				if in_place:
+					e_door_x = float(sh._tower_door(tp).get("x", 0.0))
 				var tri := PackedVector3Array()      # world-space triangles, walls only, for the lot's own collision
 				var inner_front := -1e9              # the front wall's inner face, for placing the room behind it
 				for mi2 in ti.find_children("*", "MeshInstance3D", true, false):
@@ -432,6 +436,39 @@ func _lots() -> void:
 						lb.add_child(lcs); lnode.add_child(lb)
 						lb.name = "LeafBody_%s" % String(l.id)
 						print("SEAMLESS LOT %s: leaf %s now solid, box %.4f x %.4f x %.4f at %s" % [String(l.id), lnode.name, ab.size.x, ab.size.y, ab.size.z, str(ab.get_center())])
+				# THE THRESHOLD. The doorway's clear opening starts where the sill's top face is, and the sill is the wall
+				# below it: the highest wall vertex inside the door's own span, low down, is that top. Measured, not assumed -
+				# tower_g_20m_v1_4 answers 0.50 against a 0.22 m player step, which is why a stoop is needed at all.
+				var threshold := 0.0
+				if in_place:
+					for v in tri:
+						var w2: Vector3 = v
+						if w2.y > 0.02 and w2.y < 1.20 and absf(w2.x - (float(l.cx) + float(e_door_x))) < 0.55 \
+								and w2.z > float(l.cz) - 4.60 and w2.z < float(l.cz) - 3.40:
+							threshold = maxf(threshold, w2.y)
+					l["_threshold"] = threshold
+					print("SEAMLESS LOT %s: doorway threshold y %.4f" % [String(l.id), threshold])
+				# THE STOOP. A shop floor standing above its pavement is ordinary, and this tower's doorway opens at y 0.50 -
+				# more than twice the player's 0.22 step. The steps go in the street, in front of the wall, because the wall
+				# below the opening is solid: risers are capped at 0.20 so each is inside the step limit, and the count comes
+				# from the measured threshold rather than a fixed number. The top tread meets the wall at the threshold height.
+				if in_place and threshold > 0.02:
+					var n: int = int(ceil(threshold / 0.20))
+					var rise: float = threshold / float(n)
+					var tread: float = 0.25
+					var door_z: float = float(l.cz) + float(sh._tower_door(tp).get("z", -4.15))
+					var door_w: float = float(sh._tower_door(tp).get("w", 1.0))
+					for i in range(n):
+						var top: float = rise * float(n - i)
+						var zc: float = door_z - (float(i) + 0.5) * tread
+						var mi3 := MeshInstance3D.new()
+						var bm := BoxMesh.new(); bm.size = Vector3(door_w, top, tread); mi3.mesh = bm
+						mi3.position = Vector3(float(l.cx) + float(sh._tower_door(tp).get("x", 0.0)), top * 0.5, zc)
+						holder.add_child(mi3)
+						var sb := StaticBody3D.new(); var scs := CollisionShape3D.new(); var sbs := BoxShape3D.new()
+						sbs.size = Vector3(door_w, top, tread); scs.shape = sbs; sb.add_child(scs)
+						holder.add_child(sb); sb.position = mi3.position
+					print("SEAMLESS LOT %s: stoop %d risers of %.4f, tread %.2f, run %.2f, door z %.4f" % [String(l.id), n, rise, tread, float(n) * tread, door_z])
 				if in_place:
 					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tsh := ConcavePolygonShape3D.new()
 					tsh.set_faces(tri); tcs.shape = tsh; tb.add_child(tcs); holder.add_child(tb)
@@ -479,6 +516,7 @@ func _lots() -> void:
 			var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 			bs.size = Vector3(l.size_x, l.height, l.size_z); cs.shape = bs; body.add_child(cs)
 			holder.add_child(body); body.position = Vector3(l.cx, l.height / 2.0, l.cz)
+	sh.free()
 	_install_shells(holder)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
@@ -611,6 +649,7 @@ func _install_shells(_holder: Node3D) -> void:
 				var inner: float = float(e.l.get("_inner_front", float(e.l.cz) - 3.85))
 				dr["seamless"] = true
 				dr["org"] = [float(e.l.cx), 0.0, inner + hz_room]
+				dr["threshold"] = float(e.l.get("_threshold", 0.0))
 				dr["yaw"] = deg_to_rad(float(e.rot))
 			shell_doors.append(dr)
 		else:

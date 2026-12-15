@@ -92,7 +92,10 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	else:
 		_placeholder(k)
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
-	_solid(Vector3(0, -0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
+	# A SEAMLESS ROOM'S FLOOR IS AS HIGH AS ITS SHELL'S THRESHOLD. A shop floor standing above its pavement is ordinary, and
+	# the doorway's own sill is where that height comes from; the room is not lowered to the street to avoid a step.
+	var sill: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
+	_solid(Vector3(0, sill - 0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
 	# four walls, 3 m high, placed just outside the inner half size
 	var wh: float = float(spec.get("wall_h", 3.0))
 	if seamless:

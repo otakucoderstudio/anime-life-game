@@ -533,7 +533,11 @@ func _enter_seamless(dr: Dictionary) -> void:
 	it.door_tex = null                       # no picture: the doorway looks onto the real street
 	it.transform = Transform3D(Basis(Vector3.UP, yaw), org)
 	add_child(it)
-	if not it.build(kind, interior_specs[kind], colliders):
+	# THE ROOM'S OWN COPY OF THE SPEC: the threshold is the lot's, not the layout's, so two offices in different towers do
+	# not share one number.
+	var sp: Dictionary = (interior_specs[kind] as Dictionary).duplicate()
+	if dr.has("threshold"): sp["threshold"] = float(dr.threshold)
+	if not it.build(kind, sp, colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind
 	_seamless_armed = false
@@ -657,7 +661,11 @@ func enter(kind: String, ret: Vector3) -> void:
 	it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
 	it.door_tex = _door_tex
 	add_child(it)
-	if not it.build(kind, interior_specs[kind], colliders):
+	# THE ROOM'S OWN COPY OF THE SPEC: the threshold is the lot's, not the layout's, so two offices in different towers do
+	# not share one number.
+	var sp: Dictionary = (interior_specs[kind] as Dictionary).duplicate()
+	if dr.has("threshold"): sp["threshold"] = float(dr.threshold)
+	if not it.build(kind, sp, colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
 	if mission != null: mission.on_enter(kind, it)
