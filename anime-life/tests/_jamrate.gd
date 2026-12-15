@@ -42,7 +42,7 @@ func _initialize() -> void:
 	m.set_physics_process(false)
 	m.district.leaf_slide(LOT, true)
 	for i: int in 30: await process_frame
-	for lateral in [0.20, 0.30, 0.40, 0.45]:
+	for lateral in [0.20, 0.25, 0.30, 0.40, 0.45]:
 		var ok := 0
 		var first_fail := {}
 		for r in 10:
