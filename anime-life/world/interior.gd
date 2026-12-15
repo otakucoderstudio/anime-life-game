@@ -172,7 +172,11 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	if kind == "phone": _phone_stands()
 	# Loose objects on this room's counters (world/props.gd). They spawn asleep, so an untouched room costs nothing;
 	# AL_PROPS=0 removes them, which is the fallback if a phone cannot afford them.
-	var pr = preload("res://world/props.gd").new(); pr.name = "Props"; add_child(pr); pr.spawn(kind, solids, hx, hz)
+	# A DELIVERED ROOM BRINGS ITS OWN FURNITURE. The props are placed on the collision boxes this builder made, and a
+	# delivered room builds none of them, so anything spawned here would be loose objects floating in someone else's
+	# room - the brown crates and the green basket standing on design's desks in the first G2 frame.
+	if not delivered_room:
+		var pr = preload("res://world/props.gd").new(); pr.name = "Props"; add_child(pr); pr.spawn(kind, solids, hx, hz)
 	# Light pool decals on the cafe counter and tables (Hotaru POOL_DECALS): seven quads, one draw call. AL_POOLS=0 removes
 	# them, which is the fallback if a phone cannot afford the transparency.
 	if kind == "cafe":
@@ -218,7 +222,10 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# middle. Three things, all cheap and all identical on every tier because none of them is a light: a warm emissive
 	# fixture at the light, a soft radial pool on the ceiling that fades to nothing before the walls, and a warmer room
 	# light so the pool is what lights the middle of the room.
-	_ceiling_pool(hx, hz, minf(light_y - 0.42, ceil_y - 0.12) if ceil_y > 0.5 else light_y - 0.42, o.position)
+	# AND ITS OWN LIGHT. The ceiling pool and the lamp fixture are this builder's own decals; on a delivered room they
+	# hang a second light under a ceiling that already has one.
+	if not delivered_room:
+		_ceiling_pool(hx, hz, minf(light_y - 0.42, ceil_y - 0.12) if ceil_y > 0.5 else light_y - 0.42, o.position)
 	o.light_color = Color(1.0, 0.90, 0.76)
 	o.light_energy = maxf(o.light_energy, 0.75) * 1.15
 	o.omni_attenuation = 1.25
