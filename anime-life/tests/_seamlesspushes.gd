@@ -4,10 +4,13 @@
 # is up, which is what "the trigger disabled" means: no distance test, no facing test, no room built. What moves the body
 # through or stops it is the district's own collision - the wall, the leaf body, the doorway aperture.
 extends SceneTree
-const LOT := "G2"
+# LOT can be overridden for the rollout: LOT=G3 godot ... -s this.gd
+var LOT := "G2"
 const FRAMES := 200
-const OUT_FACE := -0.05      # the tower's outer face in world z at this lot, measured on the stoop run
-const IN_FACE := 0.60        # past the wall's inner face: through the aperture and clear of the wall
+# Both faces are the LOT'S OWN. The first version used world z taken from G2, which declared G3 and G7 blocked
+# after they had walked clean through. "Through" is past the wall by more than its thickness; "blocked" is short of it.
+var OUT_FACE := -0.05
+var IN_FACE := 0.60
 
 var m
 var p
@@ -18,6 +21,8 @@ func _push(tag: String, lateral: float, want: String) -> Dictionary:
 	# diagonally past the building corner (6.9 m away, measured) and proved nothing about the wall.
 	var door := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
 	var ret := Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2]))
+	OUT_FACE = door.z - 0.05
+	IN_FACE = door.z + 0.60
 	var outward: Vector3 = (ret - door).normalized()
 	var tangent := Vector3(-outward.z, 0.0, outward.x)
 	var base := ret + tangent * lateral + Vector3(0, 0.1, 0)
@@ -46,6 +51,7 @@ func _push(tag: String, lateral: float, want: String) -> Dictionary:
 	var ok := got == want
 	print("PUSH %s %s: zmax %.4f ymax %.4f final (%.4f, %.4f, %.4f) -> %s (wanted %s) %s" % [tag, ("lateral %+.2f" % lateral), zmax, ymax, p.global_position.x, p.global_position.y, p.global_position.z, got, want, ("OK" if ok else "WRONG")])
 	var lp: Vector3 = p.global_position - Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+	print("PUSH %s   slide_collision_count %d" % [tag, p.get_slide_collision_count()])
 	for i in p.get_slide_collision_count():
 		var c: KinematicCollision3D = p.get_slide_collision(i)
 		var col: Object = c.get_collider()
@@ -55,6 +61,8 @@ func _push(tag: String, lateral: float, want: String) -> Dictionary:
 	return {"ok": ok, "got": got, "zmax": zmax}
 
 func _initialize() -> void:
+	var e := OS.get_environment("LOT")
+	if e != "": LOT = e
 	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i: int in 45: await process_frame
 	for d in m.doors:
