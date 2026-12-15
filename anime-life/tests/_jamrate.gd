@@ -1,5 +1,16 @@
 # HOW OFTEN DOES THE DOORWAY JAM, at which lateral offsets? Ten identical pushes per offset, one scene load.
 #   LOT=G2 xvfb-run -a godot --path . --fixed-fps 60 --disable-render-loop -s tests/_jamrate.gd
+#
+# THIS IS THE REGRESSION TEST FOR THE THRESHOLD. It asserts, and it exits non-zero when an assertion fails:
+#   ASSERTED THROUGH: 0.20, 0.25, 0.30 - all ten pushes must pass. If any of these ever blocks, this harness goes red.
+#   ASSERTED BLOCKED: 0.45 - no push may pass.
+#   RECORDED ONLY, NEVER ASSERTED: 0.40.
+# WHY 0.40 IS NOT A PASS CRITERION, in numbers: the opening is 0.980 m and the capsule is 0.536 m wide, so the clean
+# lateral band is (0.980 - 0.536) / 2 = 0.222 m. At 0.40 m off centre there is 0.40 - 0.222 = 0.178 m of the capsule
+# inside the jamb, which is correct door-frame behaviour, not a defect. The outcome there also moves with physics rate
+# (blocked at 60 Hz, through at 30 and 20 Hz) and with world content (through in a one-lot world, blocked in a
+# three-lot world), so asserting it in either direction would assert something that is not a property of the door.
+# THE FULL MATRIX is this harness run six times: the one-lot world and the three-lot world, each at PTPS=60, 30 and 20.
 extends SceneTree
 var LOT := "G2"
 const FRAMES := 95
@@ -44,6 +55,7 @@ func _initialize() -> void:
 	m.set_physics_process(false)
 	m.district.leaf_slide(LOT, true)
 	for i: int in 30: await process_frame
+	var bad := 0
 	for lateral in [0.20, 0.25, 0.30, 0.40, 0.45]:
 		var ok := 0
 		var first_fail := {}
@@ -54,5 +66,14 @@ func _initialize() -> void:
 		var line := "JAM %s lateral %.2f: %d/10 through" % [LOT, lateral, ok]
 		if not first_fail.is_empty():
 			line += " | first failure zmax %.4f feet %.4f | %s" % [first_fail.zmax, first_fail.feet, str(first_fail.contacts)]
-		print(line)
-	quit(0)
+		# the criteria, and only the criteria: 0.20/0.25/0.30 must all pass, 0.45 must not pass, 0.40 is recorded.
+		var verdict := "RECORDED"
+		if lateral in [0.20, 0.25, 0.30]:
+			verdict = "OK" if ok == 10 else "REGRESSION"
+			if ok != 10: bad += 1
+		elif lateral == 0.45:
+			verdict = "OK" if ok == 0 else "REGRESSION"
+			if ok != 0: bad += 1
+		print("%s -> %s" % [line, verdict])
+	print("JAM %s %s" % [LOT, "PASS" if bad == 0 else "FAIL (%d offsets off criterion)" % bad])
+	quit(0 if bad == 0 else 2)
