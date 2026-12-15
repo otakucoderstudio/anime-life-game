@@ -158,6 +158,33 @@ func _mesh_from(st: SurfaceTool, c: Color, nm: String) -> void:
 	mi.name = nm
 	mi.mesh = st.commit()
 	mi.material_override = _mat(c)
+	if nm == "Ground":
+		# THE GROUND READS AS A COLOUR, NOT A SURFACE. A flat, fully saturated mint fill covering most of the frame is
+		# what makes an otherwise fine street look like a children's game. No texture file and no new asset: two
+		# octaves of value noise in the fragment shader break the fill up, and the base is pulled off green toward a
+		# worn earth tone. Cost is two sin-hash lookups per pixel on one large mesh, measured with the rest of the pass.
+		var gs := ShaderMaterial.new()
+		gs.shader = Shader.new()
+		gs.shader.code = """
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+uniform vec3 base_col : source_color = vec3(0.33, 0.32, 0.29);
+varying vec3 wpos;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+	float a = h21(i); float b = h21(i + vec2(1.0, 0.0));
+	float c = h21(i + vec2(0.0, 1.0)); float d = h21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float n = vn(wpos.xz * 0.35) * 0.62 + vn(wpos.xz * 1.90) * 0.38;
+	ALBEDO = base_col * (0.80 + 0.40 * n);
+	ROUGHNESS = 1.0;
+}
+"""
+		mi.material_override = gs
 	if nm == "Sidewalks":
 		var vm := StandardMaterial3D.new(); vm.vertex_color_use_as_albedo = true; vm.roughness = 1.0
 		vm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
