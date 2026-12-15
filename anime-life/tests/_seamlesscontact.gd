@@ -46,13 +46,21 @@ func _initialize() -> void:
 	Input.action_press("ui_up")
 	var last_z := 1e9; var still := 0; var f := 0
 	var last_y: float = p.global_position.y; var max_dy := 0.0; var max_dy_f := 0; var cross_f := -1
+	var max_rise := 0.0; var max_rise_f := 0; var climb := 0.0; var y_start: float = p.global_position.y; var y_top := 0.0
 	while f < 1500:
 		await physics_frame
 		f += 1
 		var z: float = p.global_position.z
-		var dy: float = absf(p.global_position.y - last_y); last_y = p.global_position.y
+		var prev_y: float = last_y
+		var dy: float = absf(p.global_position.y - prev_y); last_y = p.global_position.y
 		if dy > max_dy: max_dy = dy; max_dy_f = f
-		if cross_f < 0 and m.interior != null and m.interior.to_local(p.global_position).z > -2.50: cross_f = f
+		var rise: float = p.global_position.y - prev_y
+		if rise > 0.0:
+			climb += rise
+			if rise > max_rise: max_rise = rise; max_rise_f = f
+		if cross_f < 0 and m.interior != null and m.interior.to_local(p.global_position).z > -2.50:
+			cross_f = f
+			y_top = p.global_position.y
 		if f <= 12 or (m.interior != null and f % 6 == 0):
 			var lp0: Vector3 = (m.interior.to_local(p.global_position) if m.interior != null else Vector3.ZERO)
 			print("CONTACT f%03d world (%.4f, %.4f, %.4f) room %s local (%.4f, %.4f, %.4f)" % [f, p.global_position.x, p.global_position.y, p.global_position.z, ("yes" if m.interior != null else "no "), lp0.x, lp0.y, lp0.z])
@@ -66,4 +74,5 @@ func _initialize() -> void:
 		last_z = z
 	Input.action_release("ui_up")
 	print("CONTACT VERTICAL max per-frame |dy| %.4f at f%d; first room-local z > -2.50 at f%d" % [max_dy, max_dy_f, cross_f])
+	print("CONTACT STOOP risers 3 of 0.1667 (sum 0.5000) | largest single-frame RISE %.4f at f%d | total climb %.4f | feet at the threshold %.4f from %.4f" % [max_rise, max_rise_f, climb, y_top, y_start])
 	quit(0)
