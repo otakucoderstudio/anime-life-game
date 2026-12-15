@@ -32,6 +32,8 @@ func _push(lateral: float) -> Dictionary:
 	return {"through": zmax > door.z + 0.60, "zmax": zmax, "feet": p.global_position.y, "contacts": contacts}
 
 func _initialize() -> void:
+	var ptps := OS.get_environment("PTPS")
+	if ptps != "": Engine.physics_ticks_per_second = int(ptps); print("JAM physics ticks %s" % ptps)
 	var e := OS.get_environment("LOT")
 	if e != "": LOT = e
 	m = load("res://world/main.tscn").instantiate(); root.add_child(m)
