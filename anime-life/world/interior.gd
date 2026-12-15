@@ -95,7 +95,13 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	# A SEAMLESS ROOM'S FLOOR IS AS HIGH AS ITS SHELL'S THRESHOLD. A shop floor standing above its pavement is ordinary, and
 	# the doorway's own sill is where that height comes from; the room is not lowered to the street to avoid a step.
 	var sill: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
-	_solid(Vector3(0, sill - 0.5, 0), Vector3(hx * 2 + 6, 1, hz * 2 + 6))
+	# THE BASE SLAB'S SIX-METRE MARGIN IS FOR A ROOM ALONE IN A FIELD. A detached room stands on nothing, so its floor is
+	# laid wide and no one sees the edge. A room inside a street is the opposite case: that margin becomes a 12 x 11 m slab
+	# across the pavement, and when the room is built while the player is standing outside it, the slab arrives under him
+	# and he is pushed up out of it - measured, 0.458 m in one frame. A seamless room's slab is its own footprint.
+	var slab_w: float = (hx * 2.0 + 0.40) if seamless else (hx * 2.0 + 6.0)
+	var slab_d: float = (hz * 2.0 + 0.40) if seamless else (hz * 2.0 + 6.0)
+	_solid(Vector3(0, sill - 0.5, 0), Vector3(slab_w, 1, slab_d))
 	# four walls, 3 m high, placed just outside the inner half size
 	var wh: float = float(spec.get("wall_h", 3.0))
 	if seamless:
