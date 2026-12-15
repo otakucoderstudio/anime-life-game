@@ -219,7 +219,7 @@ func _ready():
 	add_child(tc)
 	player.touch = tc
 	mapfly = load("res://ui/mapfly.gd").new(); mapfly.name = "MapFly"; mapfly.player = player; add_child(mapfly); tc.extra = mapfly
-	var phost = load("res://ui/phone_host.gd").new(); phost.name = "PhoneHost"; phost.touch = tc; phost.mapfly = mapfly; mapfly.phone = phost; add_child(phost); tc.phone_host = phost
+	var phost = load("res://ui/phone_host.gd").new(); phost.name = "PhoneHost"; phost.touch = tc; phost.mapfly = mapfly; phost.daynight = daynight; mapfly.phone = phost; add_child(phost); tc.phone_host = phost
 	driving = load("res://ui/driving.gd").new(); driving.name = "Driving"; driving.player = player; add_child(driving); tc.drv = driving; driving.touch = tc
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
 	var ped := preload("res://world/pedestrians.gd").new(); ped.name = "Pedestrians"; add_child(ped)
