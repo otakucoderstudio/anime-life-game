@@ -695,6 +695,33 @@ func apply_interior_light() -> void:
 	sun.light_energy = IN_SUN_DAY * lerpf(IN_SUN_NIGHT, 1.0, d)
 	if interior.has_method("set_daylight"): interior.set_daylight(d)
 
+# ONE RESIDENT GOING INSIDE. Builds the room that building already has, if it is not up, and puts the body in it at the
+# room's own spawn point. It does not touch the player, the district, the fade or the return position: the street keeps
+# its light and the resident is simply in the room. This exists for the single door in world/pedestrians.gd, not as a
+# general path for residents into buildings.
+var resident_rooms := {}   # kind -> the room a resident went into, kept so the door probe can look at it
+func resident_enter(kind: String, model: String) -> Node3D:
+	var it = null
+	if interior != null and String(inside_kind) == kind: it = interior
+	if it == null:
+		if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
+		var idx: int = kind_idx[kind]
+		it = InteriorScript.new()
+		it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
+		add_child(it)
+		if not it.build(kind, interior_specs[kind], colliders):
+			it.queue_free(); return null
+		resident_rooms[kind] = it
+	if it == null: return null
+	resident_rooms[kind] = it
+	var ch = load("res://actors/character.gd").new()
+	it.add_child(ch)
+	if not ch.setup(1.0, model):
+		ch.queue_free(); return it
+	ch.global_position = it.spawn_point()
+	print("RESIDENT %s is inside %s at (%.3f, %.3f, %.3f)" % [model, kind, ch.global_position.x, ch.global_position.y, ch.global_position.z])
+	return it
+
 func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()

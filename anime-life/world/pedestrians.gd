@@ -103,6 +103,10 @@ const SCHEDULE := {
 # is freed there, so he leaves down the pavement instead of vanishing in front of the player. LEAVE_T is the cap for a
 # body that never gets there (blocked by the player, or culled while leaving).
 const LEAVE_T := 60.0
+# ONE DOOR. Not a system: one resident, one building, one hand-authored path with a landing waypoint at the door. Slot 5
+# walks the +X pavement past the cafe; its path is given a landing point at the cafe's own door, and when the body arrives
+# there it goes inside the room that building already has. No other slot has a door and nothing here generalises.
+const DOOR := {"slot": 5, "kind": "cafe", "landing": [9.60, -15.02], "from": [9.60, -2.0], "to": [9.60, -30.0]}
 # TALK. A resident stops, turns to the player and says one short line when the player walks up AND is looking at them,
 # then walks on. Proximity alone is not enough: that would make every body the player brushes past talk at him.
 const TALK_R := 2.6           # metres: close enough to be talking to them
@@ -244,6 +248,7 @@ func _spawn(i: int) -> void:
 		ch.queue_free()
 		return
 	var path: Array = PATHS[i]
+	if i == int(DOOR.slot): path = [DOOR.from, DOOR.landing, DOOR.to]   # the landing waypoint is the middle one
 	var start: Vector3 = _pt(path[0])
 	ch.global_position = start
 	ch.rotation.y = _face(start, _pt(path[1]))
@@ -284,6 +289,7 @@ func _physics_process(dt: float) -> void:
 	for p in peds:
 		var ch: Node3D = p.node
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
+		if bool(p.get("inside", false)): continue     # in the building: not on the street any more
 		if ch.visible != near: ch.visible = near
 		# a leaving body that is culled or has run out of time goes now: nothing of it is on screen
 		if bool(p.leaving):
@@ -304,6 +310,15 @@ func _physics_process(dt: float) -> void:
 		var step: float = float(p.speed) * dt
 		if to.length() <= maxf(step, REACH):
 			ch.global_position = target
+			if int(p.slot) == int(DOOR.slot) and int(p.i) == 1 and not bool(p.get("inside", false)):
+				# THE MOMENT HE IS INSIDE. No fade and no cutscene: the body stops being on the street and is put in the
+				# room the building already has, in the same frame.
+				p.inside = true
+				ch.visible = false
+				var m = get_parent()
+				print("DOOR slot %d reached the landing at (%.2f, %.2f); going inside the %s" % [int(p.slot), ch.global_position.x, ch.global_position.z, String(DOOR.kind)])
+				if m != null and m.has_method("resident_enter"): m.resident_enter(String(DOOR.kind), String(p.model))
+				continue
 			if bool(p.leaving): retire.append(p); continue     # he reached the end of his path: gone
 			p.i = int(p.i) + int(p.dir)
 			if int(p.i) >= path.size():
