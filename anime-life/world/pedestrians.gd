@@ -74,11 +74,14 @@ const PATHS := [
 	# street rather than doubled on top of the existing five: two of these extend the far end past z -96, two fill the
 	# near end, and one sits between the existing runs. Nothing here changes how a body walks - the path is still a
 	# hand-authored pair of waypoints out and back.
-	[[9.6, -100.0], [9.6, -140.0]],
-	[[-9.6, -108.0], [-9.6, -146.0]],
-	[[9.6, -58.0], [9.6, -80.0]],
-	[[-9.6, -2.0], [-9.6, -9.0]],
-	[[-9.6, -140.0], [-9.6, -160.0]],
+	# A body is only moved and posed within CULL (55 m of the camera), so the extra paths are kept inside the near
+	# block rather than spread down the street: a path at z -140 is a body that stands still until the player walks
+	# there, which is correct behaviour and no use at all for a busy street.
+	[[9.6, -2.0], [9.6, -30.0]],
+	[[-9.6, -16.0], [-9.6, -44.0]],
+	[[9.6, -38.0], [9.6, -56.0]],
+	[[-9.6, -46.0], [-9.6, -58.0]],
+	[[9.6, -8.0], [9.6, -18.0]],
 ]
 # How many paths are walked at each quality tier when the player has not picked a number himself. The top tier is the
 # density target for phase 1: ten bodies on one block, which is what the ten paths above can now hold.
