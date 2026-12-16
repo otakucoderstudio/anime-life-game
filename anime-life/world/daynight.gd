@@ -17,7 +17,7 @@ const AMB_SCALE := 0.45
 # entire evening (near road unchanged at 51.8). If the dusk keyframe's elevation ever changes, re-derive this, do not
 # keep it.
 const AZIMUTH_OFFSET := -97.5
-const NIGHT_AMBIENT := Color(0.19, 0.13, 0.10)
+const NIGHT_AMBIENT := Color(0.27, 0.19, 0.14)   # lifted 2026-12-16: 0.19/0.13/0.10 left the pavement and the shopfronts near-black at 23:00
 const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
 var hour := 9.0
@@ -155,6 +155,10 @@ func apply() -> void:
 		env.ambient_light_color = env.ambient_light_color.lerp(NIGHT_AMBIENT, night_w * 0.85)
 		env.background_color = fc.lerp(NIGHT_FOG, night_w * 0.35)   # the sky keeps most of its blue; only its horizon warms
 		fc = fc.lerp(NIGHT_FOG, night_w * 0.85)
+		# The 3.2 -> 4.0 night lift rides on night_w so it is EXACTLY 1.0 at any hour the old curve called day. Putting 4.0
+		# straight into the lerp above leaked into the 13:00 frame (+1.9 mean, 48% of pixels +3..8): the lerp weight only
+		# reaches 1.0 when araw hits 1.0, so a midday araw just under 1.0 kept a slice of the night multiplier.
+		env.ambient_light_energy *= lerpf(1.0, 4.0 / 3.2, night_w)
 	# The fog colour is the sky's own horizon colour, not a separate keyframe: distance then desaturates into what is
 	# actually behind it instead of into a second, slightly different blue. In daylight that is the background colour
 	# itself; at night the warm horizon blend is already in it, so fog and sky stay one colour through the whole cycle.

@@ -106,10 +106,10 @@ func set_hour(h: float) -> void:
 	elif h >= 5.0 and h < 6.0: e = 6.0 - h
 	if absf(e - _on) < 0.01: return
 	_on = e
-	for m in emis_mats: (m as StandardMaterial3D).emission_energy_multiplier = 4.0 * e
+	for m in emis_mats: (m as StandardMaterial3D).emission_energy_multiplier = 5.4 * e
 	glow_mat.albedo_color = Color(1, 1, 1, e)
 	for n in pool_nodes: (n as Node3D).visible = e > 0.01
-	for m in lantern_mats: (m as StandardMaterial3D).emission_energy_multiplier = 0.7 * e
+	for m in lantern_mats: (m as StandardMaterial3D).emission_energy_multiplier = 1.0 * e
 	for n in lantern_nodes: (n as Node3D).visible = e > 0.01
 
 # Wall lanterns (Hotaru wall_lantern_house.glb: body + EM_glow) beside the door of the small old-town/east-town houses. One body MultiMesh and one glow MultiMesh
