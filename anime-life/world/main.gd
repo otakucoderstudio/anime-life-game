@@ -700,6 +700,7 @@ func apply_interior_light() -> void:
 # its light and the resident is simply in the room. This exists for the single door in world/pedestrians.gd, not as a
 # general path for residents into buildings.
 var resident_rooms := {}   # kind -> the room a resident went into, kept so the door probe can look at it
+var _resident_building := {}   # kinds whose room is being built right now: two residents can arrive together
 # The door whose own point is nearest `at`: the resident arrives at a landing waypoint on the pavement, and the picture
 # in the room's doorway has to be taken from that building's door, not from wherever the resident happened to stop.
 func _nearest_door(at: Vector3) -> Dictionary:
@@ -714,7 +715,16 @@ func _nearest_door(at: Vector3) -> Dictionary:
 func resident_enter(kind: String, model: String, at: Vector3 = Vector3.ZERO) -> Node3D:
 	var it = null
 	if interior != null and String(inside_kind) == kind: it = interior
+	if it == null and resident_rooms.has(kind) and is_instance_valid(resident_rooms[kind]):
+		it = resident_rooms[kind]
+	if it == null and _resident_building.has(kind):
+		# TWO RESIDENTS CAN REACH THE SAME DOOR TOGETHER. Building this room takes an await (the doorway photograph), so
+		# without this the second caller finds no room yet and builds its own: measured, two cafe rooms for two residents.
+		# Wait for the one already being built instead.
+		while _resident_building.has(kind): await get_tree().process_frame
+		if resident_rooms.has(kind) and is_instance_valid(resident_rooms[kind]): it = resident_rooms[kind]
 	if it == null:
+		_resident_building[kind] = true
 		if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
 		var idx: int = kind_idx[kind]
 		# THE ROOM NEEDS THE STREET IN ITS DOORWAY. Built without a photograph, the loader fills the opening with its dark
@@ -732,8 +742,9 @@ func resident_enter(kind: String, model: String, at: Vector3 = Vector3.ZERO) -> 
 		it.door_tex = _door_tex
 		add_child(it)
 		if not it.build(kind, interior_specs[kind], colliders):
-			it.queue_free(); return null
+			it.queue_free(); _resident_building.erase(kind); return null
 		resident_rooms[kind] = it
+		_resident_building.erase(kind)
 	if it == null: return null
 	resident_rooms[kind] = it
 	var ch = load("res://actors/character.gd").new()
