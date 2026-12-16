@@ -700,14 +700,36 @@ func apply_interior_light() -> void:
 # its light and the resident is simply in the room. This exists for the single door in world/pedestrians.gd, not as a
 # general path for residents into buildings.
 var resident_rooms := {}   # kind -> the room a resident went into, kept so the door probe can look at it
-func resident_enter(kind: String, model: String) -> Node3D:
+# The door whose own point is nearest `at`: the resident arrives at a landing waypoint on the pavement, and the picture
+# in the room's doorway has to be taken from that building's door, not from wherever the resident happened to stop.
+func _nearest_door(at: Vector3) -> Dictionary:
+	var best := {}
+	var best_d := 1e9
+	for d in doors:
+		var p := Vector3(float(d.p[0]), 0.0, float(d.p[2]))
+		var dd: float = Vector2(p.x - at.x, p.z - at.z).length()
+		if dd < best_d: best_d = dd; best = d
+	return best
+
+func resident_enter(kind: String, model: String, at: Vector3 = Vector3.ZERO) -> Node3D:
 	var it = null
 	if interior != null and String(inside_kind) == kind: it = interior
 	if it == null:
 		if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
 		var idx: int = kind_idx[kind]
+		# THE ROOM NEEDS THE STREET IN ITS DOORWAY. Built without a photograph, the loader fills the opening with its dark
+		# no-picture shade, which reads as a black hole where the door should be - seen on the first resident's room. So the
+		# same photograph the player's entry takes is taken here first, from this building's own door, looking out.
+		if at != Vector3.ZERO:
+			var dr := _nearest_door(at)
+			if not dr.is_empty() and dr.has("ret"):
+				var rp := Vector3(float(dr.ret[0]), float(dr.ret[1]), float(dr.ret[2]))
+				var door := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+				await _snap_door_view(rp, atan2(-(door - rp).x, -(door - rp).z) + PI)
+				print("RESIDENT doorway photograph taken for %s from the door at (%.2f, %.2f)" % [kind, door.x, door.z])
 		it = InteriorScript.new()
 		it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
+		it.door_tex = _door_tex
 		add_child(it)
 		if not it.build(kind, interior_specs[kind], colliders):
 			it.queue_free(); return null
@@ -726,12 +748,19 @@ func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
 	var idx: int = kind_idx[kind]
-	var it: Node3D = InteriorScript.new()
-	it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
-	it.door_tex = _door_tex
-	add_child(it)
-	if not it.build(kind, interior_specs[kind], colliders):
-		it.queue_free(); return
+	var it: Node3D = null
+	# ONE ROOM PER KIND. A resident may already have gone into this building, and that room is standing at this very
+	# position with the resident inside it. Building a second one here would put two rooms in the same place and leave the
+	# resident in the one the player cannot see.
+	if resident_rooms.has(kind) and is_instance_valid(resident_rooms[kind]):
+		it = resident_rooms[kind]
+	else:
+		it = InteriorScript.new()
+		it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
+		it.door_tex = _door_tex
+		add_child(it)
+		if not it.build(kind, interior_specs[kind], colliders):
+			it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
@@ -770,6 +799,12 @@ func enter_nested(kind: String, back_local: Vector3) -> void:
 	nested_parent = parent; nested_back = back_local
 	nested_busy = false
 
+# A room a resident is standing in outlives the player's visit: the player leaving must not delete the resident.
+func _is_resident_room(it: Node) -> bool:
+	for k in resident_rooms:
+		if resident_rooms[k] == it: return true
+	return false
+
 func exit_interior() -> void:
 	if _seamless_room:
 		# walked out: the body is already on the street, the world was never swapped and the room is the only thing to drop
@@ -780,7 +815,7 @@ func exit_interior() -> void:
 			far_field.shell_at(interior.global_position, false)
 		if far_field != null and interior != null and far_field.has_method("shell_solid_at"):
 			far_field.shell_solid_at(interior.global_position, true)
-		if interior != null: interior.queue_free()
+		if interior != null and not _is_resident_room(interior): interior.queue_free()
 		interior = null; inside_kind = ""
 		if mission != null: mission.on_exit()
 		return
@@ -801,7 +836,7 @@ func exit_interior() -> void:
 	env.ambient_light_energy = 0.45
 	env.ambient_light_color = _out_ambient; _amb_saved = false
 	env.fog_enabled = true
-	if interior != null: interior.queue_free()
+	if interior != null and not _is_resident_room(interior): interior.queue_free()
 	interior = null; inside_kind = ""
 	if mission != null: mission.on_exit()
 

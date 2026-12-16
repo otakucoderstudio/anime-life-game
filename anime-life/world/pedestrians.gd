@@ -317,7 +317,7 @@ func _physics_process(dt: float) -> void:
 				ch.visible = false
 				var m = get_parent()
 				print("DOOR slot %d reached the landing at (%.2f, %.2f); going inside the %s" % [int(p.slot), ch.global_position.x, ch.global_position.z, String(DOOR.kind)])
-				if m != null and m.has_method("resident_enter"): m.resident_enter(String(DOOR.kind), String(p.model))
+				if m != null and m.has_method("resident_enter"): m.resident_enter(String(DOOR.kind), String(p.model), ch.global_position)
 				continue
 			if bool(p.leaving): retire.append(p); continue     # he reached the end of his path: gone
 			p.i = int(p.i) + int(p.dir)
