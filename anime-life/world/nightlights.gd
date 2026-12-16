@@ -11,6 +11,17 @@ const CELL := 200.0
 # then an empty pavement, so a straight avenue read as unlit in daylight and as two dots at night. The range now follows the
 # quality tier's draw distance (70/110/160/240 m) like every other far node, so a lamp never outlives the building it stands
 # in front of, and the cost scales with the tier instead of being a constant nobody can trade.
+# REAL STREET LIGHT. The town has no GI, so an emissive lamp head brightens only itself: measured, hiding every arc lamp
+# changes the 23:00 frame mean by 0.00 and only 11 pixels above 60. Six tight OmniLight3D nodes along the core street put
+# light where the player actually walks, and the glow cards stay so the lamp still reads as a lamp. Six, not 37: the far
+# ones contribute nothing to the frame and forward+ pays for every omni it has to shade.
+const REAL_LIGHTS := 6
+const REAL_LIGHT_ANCHOR := Vector2(8.6, -4.0)   # the camera's usual run on the core street
+const REAL_LIGHT_MAX_D := 50.0
+const REAL_LIGHT_RANGE := 16.0
+const REAL_LIGHT_ENERGY := 1.8
+const REAL_LIGHT_HEIGHT := 5.2
+var street_lights: Array = []
 var lamp_nodes: Array = []
 func _lamp_range() -> float:
 	return maxf(60.0, float(Quality.cfg().draw_dist))
@@ -26,6 +37,7 @@ var emis_mats: Array = []
 var glow_mat: StandardMaterial3D
 var pool_nodes: Array = []
 var lamps := 0
+var lamp_pts: Array = []
 var lanterns := 0
 var lantern_mats: Array = []
 var lantern_nodes: Array = []
@@ -79,8 +91,25 @@ func build() -> void:
 				var key := Vector2i(int(floor(pos.x / CELL)), int(floor(pos.y / CELL)))
 				if not cells.has(key): cells[key] = []
 				cells[key].append([pos.x, pos.y, yaw])
+				lamp_pts.append(Vector2(pos.x, pos.y))
 				lamps += 1
 			p += SPACING; k += 1
+	# SIX REAL LIGHTS, nearest to the camera's run, and nothing past 50 m.
+	var cand: Array = lamp_pts.duplicate()
+	cand.sort_custom(func(a, b): return (a as Vector2).distance_to(REAL_LIGHT_ANCHOR) < (b as Vector2).distance_to(REAL_LIGHT_ANCHOR))
+	for i in mini(REAL_LIGHTS, cand.size()):
+		var p2: Vector2 = cand[i]
+		if p2.distance_to(REAL_LIGHT_ANCHOR) > REAL_LIGHT_MAX_D: break
+		var o := OmniLight3D.new()
+		o.position = Vector3(p2.x, REAL_LIGHT_HEIGHT, p2.y)
+		o.light_color = Color(1.0, 0.78, 0.5)
+		o.omni_range = REAL_LIGHT_RANGE
+		o.omni_attenuation = 1.4
+		o.light_energy = 0.0
+		o.shadow_enabled = false
+		o.visible = false
+		add_child(o); street_lights.append(o)
+	print("NIGHTLIGHTS lamps=%d real_lights=%d" % [lamps, street_lights.size()])
 	for key in cells:
 		var l: Array = cells[key]
 		for pt in parts:
@@ -111,6 +140,9 @@ func set_hour(h: float) -> void:
 	for n in pool_nodes: (n as Node3D).visible = e > 0.01
 	for m in lantern_mats: (m as StandardMaterial3D).emission_energy_multiplier = 1.0 * e
 	for n in lantern_nodes: (n as Node3D).visible = e > 0.01
+	for o in street_lights:
+		(o as OmniLight3D).light_energy = REAL_LIGHT_ENERGY * e
+		(o as OmniLight3D).visible = e > 0.01
 
 # Wall lanterns (Hotaru wall_lantern_house.glb: body + EM_glow) beside the door of the small old-town/east-town houses. One body MultiMesh and one glow MultiMesh
 # per 120 m cell, visible only within 38 m, and hidden by day so they cost 0 draws until the lamps come on.
