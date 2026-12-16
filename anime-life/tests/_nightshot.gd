@@ -19,6 +19,11 @@ func _initialize() -> void:
 	cam.look_at(Vector3(2.5, 1.4, -44.0), Vector3.UP)
 	cam.current = true
 	for n in root.find_children("*", "CanvasLayer", true, false): (n as CanvasLayer).visible = false
+	# The harness hides every CanvasLayer so HUD text never lands in a lighting frame. AL_PERF puts the perf readout back.
+	var perf: Node = null
+	if OS.get_environment("AL_PERF") != "":
+		for n in root.find_children("*", "CanvasLayer", true, false):
+			if String(n.name) == "PerfOverlay": perf = n; (n as CanvasLayer).visible = true
 	# ONE HOUR PER PROCESS: shooting 13:00 in the same run as 23:00 left the sky still carrying the night fog, which made
 	# the day frame look changed when it was not. AL_HOUR picks the hour.
 	var h := 23.0
