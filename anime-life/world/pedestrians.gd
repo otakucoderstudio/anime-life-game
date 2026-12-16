@@ -111,6 +111,8 @@ const DOORS := [
 	{"slot": 9, "kind": "cafe", "landing": [9.60, -15.02], "from": [9.60, -8.0], "to": [9.60, -18.0]},
 ]
 
+const DOOR_R := 2.0        # metres: a resident passing this close to a door landing goes in, whatever waypoint it is at
+
 func _door_for(slot: int) -> Dictionary:
 	for d in DOORS:
 		if int(d.slot) == slot: return d
@@ -308,6 +310,13 @@ func _physics_process(dt: float) -> void:
 		if not near: continue
 		# The knock is checked BEFORE the talk: a player sprinting into somebody was being greeted instead of knocked
 		# over, because _talk_tick returns true and the loop skipped the hit test entirely. Caught by the shot test.
+		if OS.get_environment("AL_DOORTRACE") != "" and int(p.slot) == 5:
+			var dt_door: Dictionary = _door_for(5)
+			if not dt_door.is_empty():
+				var dl := Vector3(float(dt_door.landing[0]), PAVEMENT_Y, float(dt_door.landing[1]))
+				var dd2: float = ch.global_position.distance_to(dl)
+				if dd2 < 3.0 and Engine.get_physics_frames() % 30 == 0:
+					print("TRACE f=%d d=%.3f i=%d dir=%d speed=%.2f inside=%s leaving=%s knock=%s talk=%s blocked=%s ragdoll=%s" % [Engine.get_physics_frames(), dd2, int(p.i), int(p.dir), float(p.speed), str(bool(p.get("inside", false))), str(bool(p.leaving)), str(_knock_tick(p, ch, 0.0)), str(_talk_tick(p, ch, 0.0)), str(_blocked_by_player(ch)), str(p.get("rd") != null)])
 		if _knock_tick(p, ch, dt): continue       # knocked down (or already down): no walking, no animation
 		if _talk_tick(p, ch, dt): continue        # stopped and talking: no walking this frame
 		if _blocked_by_player(ch): ch.animate(0.0, dt); continue   # he is standing in the way: wait, do not walk into him
@@ -317,6 +326,23 @@ func _physics_process(dt: float) -> void:
 		to.y = 0.0
 		ch.rotation.y = lerp_angle(ch.rotation.y, _face(Vector3.ZERO, to), clampf(TURN * dt, 0.0, 1.0))
 		var step: float = float(p.speed) * dt
+		# PROXIMITY, NOT A WAYPOINT INDEX. The old rule fired only when the body arrived at path index 1, which made
+		# entry depend on a hand-authored waypoint landing exactly there: measured over an in-game hour, slot 5 came
+		# within 9.31 m of the cafe landing and never entered. A resident passing within DOOR_R of a door landing goes
+		# in, whatever index it is at.
+		var dprox: Dictionary = _door_for(int(p.slot))
+		if not dprox.is_empty() and not bool(p.get("inside", false)):
+			var land := Vector3(float(dprox.landing[0]), PAVEMENT_Y, float(dprox.landing[1]))
+			# FLAT distance: the body's y is the pavement and the landing's y is PAVEMENT_Y, so a 3D measure adds a
+			# constant vertical offset that quietly ate the threshold. The walk code itself zeroes y for the same reason.
+			var flat: Vector3 = ch.global_position; flat.y = land.y
+			if flat.distance_to(land) <= DOOR_R:
+				p.inside = true
+				ch.visible = false
+				var m2 = get_parent()
+				print("DOOR slot %d passed within %.2f m of the %s landing; going inside" % [int(p.slot), flat.distance_to(land), String(dprox.kind)])
+				if m2 != null and m2.has_method("resident_enter"): m2.resident_enter(String(dprox.kind), String(p.model), ch.global_position)
+				continue
 		if to.length() <= maxf(step, REACH):
 			ch.global_position = target
 			var door := _door_for(int(p.slot))
