@@ -54,7 +54,10 @@ func _initialize() -> void:
 			if key == 0: continue
 			var inside := bool(b.get("inside", false))
 			if inside and not bool(seen.get(key, false)):
-				entries.append({"slot": int(b.get("slot", -1)), "model": String(b.get("model", "")), "frame": f})
+				var kk := ""
+				for l in ped._landings():
+					if Vector2(float(b.node.global_position.x) - float(l.x), float(b.node.global_position.z) - float(l.z)).length() <= 2.0: kk = String(l.kind); break
+				entries.append({"slot": int(b.get("slot", -1)), "kind": kk, "frame": f})
 			seen[key] = inside
 	var kinds := {}
 	var slots := {}
@@ -63,6 +66,9 @@ func _initialize() -> void:
 		slots[s] = int(slots.get(s, 0)) + 1
 	print("DOORHOUR people=%d start=%.1f bodies_max=%d entries=%d distinct_slots=%d" % [q.people if q != null else -1, start, walked, entries.size(), slots.size()])
 	print("DOORHOUR per_slot=%s" % str(slots))
+	var kb := {}
+	for e in entries: kb[String(e.kind)] = int(kb.get(String(e.kind), 0)) + 1
+	print("DOORHOUR per_building=%s distinct_buildings=%d" % [str(kb), kb.size()])
 	print("DOORHOUR slots=%s" % str(slotinfo))
 	var doors: Array = ped.DOORS
 	print("DOORHOUR door_records=%d kinds=%s" % [doors.size(), str(doors.map(func(d): return String(d.kind)))])
