@@ -68,7 +68,10 @@ func people_label() -> String:
 	return "auto (%s)" % PEOPLE_LABELS[_people_for_tier()] if people < 0 else PEOPLE_LABELS[people]
 
 func _people_for_tier() -> int:
-	return clampi(tier, 0, PEOPLE_LABELS.size() - 1)
+	# A FRESH INSTALL MUST NOT OPEN ON AN EMPTY STREET. Tier 0 (Economy) used to map to PEOPLE_LABELS[0] = "none", so a
+	# default install asked for PICK_COUNT[0] = 0 pedestrians and the town shipped looking dead. The lowest tier now asks
+	# for "few" (3 bodies): fewer people on a weak phone, not none. "none" is still available as the player's own pick.
+	return clampi(maxi(tier, 1), 0, PEOPLE_LABELS.size() - 1)
 
 func _ready():
 	_load_manual()

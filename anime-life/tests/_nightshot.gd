@@ -32,5 +32,16 @@ func _initialize() -> void:
 	for i: int in 60:
 		m.daynight.hour = h
 		await process_frame
+	# SAME PROCESS, SAME MOMENT: the frame and the pedestrian count are taken together, so an empty-looking street can
+	# never again be blamed on the world when it was the capture.
+	var ped = m.get_node_or_null("Pedestrians")
+	var bodies := 0; var walk := 0; var near := 0; var inside := 0
+	if ped != null:
+		bodies = ped.peds.size()
+		for b in ped.peds:
+			if bool(b.get("inside", false)): inside += 1; continue
+			walk += 1
+			if b.node.global_position.distance_to(cam.global_position) < 60.0: near += 1
+	print("NIGHT peds bodies=%d walking=%d inside=%d within60=%d" % [bodies, walk, inside, near])
 	await _shoot(cam, "/tmp/night_%02d00.png" % int(h))
 	quit(0)
