@@ -111,6 +111,29 @@ const DOORS := [
 	{"slot": 9, "kind": "cafe", "landing": [9.60, -15.02], "from": [9.60, -8.0], "to": [9.60, -18.0]},
 ]
 
+# EVERY MEASURED DOOR IS A LANDING, not just the two the paths were authored around. The authored DOORS entries stay so
+# the cafe keeps the walk-up it was written for; the world's own door records (main.doors, built from the lots, the
+# far-field shops and the shells) are added to the same list, so a resident passing any of them goes in. This is what
+# turns "more residents entering more buildings" into a property of the town instead of a list someone maintains.
+var _landings_cache: Array = []
+func _landings() -> Array:
+	if not _landings_cache.is_empty(): return _landings_cache
+	for d in DOORS:
+		_landings_cache.append({"kind": String(d.kind), "x": float(d.landing[0]), "z": float(d.landing[1])})
+	var host: Node = get_parent()
+	if host != null and "doors" in host:
+		for dr in host.doors:
+			if dr is Dictionary and dr.has("p"):
+				_landings_cache.append({"kind": String(dr.get("kind", "")), "x": float(dr.p[0]), "z": float(dr.p[2])})
+	return _landings_cache
+
+func _landing_within(pos: Vector3, r: float) -> Dictionary:
+	for l in _landings():
+		var dx: float = pos.x - float(l.x)
+		var dz: float = pos.z - float(l.z)
+		if dx * dx + dz * dz <= r * r: return l
+	return {}
+
 const DOOR_R := 2.0        # metres: a resident passing this close to a door landing goes in, whatever waypoint it is at
 
 func _door_for(slot: int) -> Dictionary:
@@ -330,19 +353,14 @@ func _physics_process(dt: float) -> void:
 		# entry depend on a hand-authored waypoint landing exactly there: measured over an in-game hour, slot 5 came
 		# within 9.31 m of the cafe landing and never entered. A resident passing within DOOR_R of a door landing goes
 		# in, whatever index it is at.
-		var dprox: Dictionary = _door_for(int(p.slot))
-		if not dprox.is_empty() and not bool(p.get("inside", false)):
-			var land := Vector3(float(dprox.landing[0]), PAVEMENT_Y, float(dprox.landing[1]))
-			# FLAT distance: the body's y is the pavement and the landing's y is PAVEMENT_Y, so a 3D measure adds a
-			# constant vertical offset that quietly ate the threshold. The walk code itself zeroes y for the same reason.
-			var flat: Vector3 = ch.global_position; flat.y = land.y
-			if flat.distance_to(land) <= DOOR_R:
-				p.inside = true
-				ch.visible = false
-				var m2 = get_parent()
-				print("DOOR slot %d passed within %.2f m of the %s landing; going inside" % [int(p.slot), flat.distance_to(land), String(dprox.kind)])
-				if m2 != null and m2.has_method("resident_enter"): m2.resident_enter(String(dprox.kind), String(p.model), ch.global_position)
-				continue
+		var hit: Dictionary = {} if bool(p.get("inside", false)) else _landing_within(ch.global_position, DOOR_R)
+		if not hit.is_empty():
+			p.inside = true
+			ch.visible = false
+			var m2 = get_parent()
+			print("DOOR slot %d passed within %.2f m of a %s landing; going inside" % [int(p.slot), Vector2(ch.global_position.x - float(hit.x), ch.global_position.z - float(hit.z)).length(), String(hit.kind)])
+			if m2 != null and m2.has_method("resident_enter"): m2.resident_enter(String(hit.kind), String(p.model), ch.global_position)
+			continue
 		if to.length() <= maxf(step, REACH):
 			ch.global_position = target
 			var door := _door_for(int(p.slot))
