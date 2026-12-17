@@ -35,9 +35,12 @@ func _initialize() -> void:
 		await physics_frame
 		if f == 0 or f == FRAMES_PER_HOUR / 2 or f == FRAMES_PER_HOUR - 1:
 			var live := 0
+			var near := 0
 			for b in ped.peds:
-				if not bool(b.get("inside", false)): live += 1
-			walk_at[f] = live
+				if not bool(b.get("inside", false)):
+					live += 1
+					if b.node.global_position.distance_to(Vector3(8.6, 1.9, -4.0)) < 60.0: near += 1
+			walk_at[f] = "%d walking / %d within 60 m" % [live, near]
 		walked = maxi(walked, ped.peds.size())
 		for b in ped.peds:
 			var sl := int(b.get("slot", -1))
