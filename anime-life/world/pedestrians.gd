@@ -383,10 +383,16 @@ func _physics_process(dt: float) -> void:
 		# NOT EVERYBODY AT ONCE. With doors working, every resident near a door went in, and with the default tier's
 		# handful of bodies that meant the pavement could empty completely - the town's own success at putting people
 		# inside made the street look dead. Entry is refused when it would leave no one walking.
+		# AT LEAST HALF KEEP WALKING. Refusing only when nobody would be left let four of six go indoors in the morning,
+		# and the pavement read as empty while the town was fully populated. Entry is now refused unless at least half of
+		# the live residents would still be outside. The 45 s cooldown is what stops the other failure mode - a resident
+		# bouncing at a door that keeps refusing him - so entries and exits are counted alongside the frame.
 		var walkers := 0
+		var live_n := 0
 		for q in peds:
+			live_n += 1
 			if not bool(q.get("inside", false)): walkers += 1
-		var may_enter: bool = walkers > 1
+		var may_enter: bool = walkers > int(live_n / 2)
 		var hit: Dictionary = {} if (not may_enter or bool(p.get("inside", false)) or float(p.get("door_cd", 0.0)) > 0.0) else _landing_within(ch.global_position, DOOR_R)
 		if not hit.is_empty():
 			p.inside = true
