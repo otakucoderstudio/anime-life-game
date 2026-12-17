@@ -95,12 +95,17 @@ const TIER_COUNT := [6, 8, 10, 10]
 # is how a commute reads: out in the morning, home in the middle of the day, out again in the evening.
 # THIS IS CONTENT, NOT A MEASUREMENT. It is a first pass and it is one table to change; he redirects it the way he
 # redirected the lines. Nothing else in this file depends on the particular hours.
+# SIX ALIVE FROM MORNING TO EVENING. Measured with tests/_inframe.gd: at 10:00, 12:00 and 16:00 only three residents
+# were alive at all, because the windows left most of them off shift - so wanting six could not put six on the street.
+# Every resident now covers 08:00-20:30, and the spread that keeps it from being a parade is in the STARTS and ENDS
+# (06:00, 07:00, 07:30, 08:00, 08:00; 20:30, 20:30, 20:30, 21:00, 21:30) and in the 30 different paths the slots walk,
+# not in gaps through the middle of the day. Late night stays thin: the student is the only one out after 21:30.
 const SCHEDULE := {
-	"res_salaryman": [[6.0, 10.0], [17.0, 21.0]],
+	"res_salaryman": [[6.0, 21.0]],
 	"res_shopworker": [[7.0, 21.5]],
-	"res_olderwoman": [[7.5, 12.5], [16.0, 19.0]],
-	"res_shopper": [[9.0, 14.5], [17.0, 20.0]],
-	"res_student": [[7.5, 9.0], [13.0, 18.0], [20.0, 22.0]],
+	"res_olderwoman": [[8.0, 20.5]],
+	"res_shopper": [[8.0, 20.5]],
+	"res_student": [[7.5, 20.5], [21.0, 22.0]],
 }
 # A resident whose window closes does not blink out where he is standing: he walks to the nearer end of his own path and
 # is freed there, so he leaves down the pavement instead of vanishing in front of the player. LEAVE_T is the cap for a
