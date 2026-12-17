@@ -29,9 +29,15 @@ func _initialize() -> void:
 	var entries: Array = []
 	var walked := 0
 	var slotinfo := {}
+	var walk_at := {}
 	for f in FRAMES_PER_HOUR:
 		m.daynight.hour = start + float(f) / float(FRAMES_PER_HOUR)
 		await physics_frame
+		if f == 0 or f == FRAMES_PER_HOUR / 2 or f == FRAMES_PER_HOUR - 1:
+			var live := 0
+			for b in ped.peds:
+				if not bool(b.get("inside", false)): live += 1
+			walk_at[f] = live
 		walked = maxi(walked, ped.peds.size())
 		for b in ped.peds:
 			var sl := int(b.get("slot", -1))
@@ -69,6 +75,7 @@ func _initialize() -> void:
 	var kb := {}
 	for e in entries: kb[String(e.kind)] = int(kb.get(String(e.kind), 0)) + 1
 	print("DOORHOUR per_building=%s distinct_buildings=%d" % [str(kb), kb.size()])
+	print("DOORHOUR walking_at=%s" % str(walk_at))
 	print("DOORHOUR slots=%s" % str(slotinfo))
 	var doors: Array = ped.DOORS
 	print("DOORHOUR door_records=%d kinds=%s" % [doors.size(), str(doors.map(func(d): return String(d.kind)))])
