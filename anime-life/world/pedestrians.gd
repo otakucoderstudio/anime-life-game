@@ -88,7 +88,7 @@ const PATHS := [
 # A FRESH INSTALL MUST NOT OPEN ON AN EMPTY STREET. This was [1, 3, 6, 10], so the default Economy tier put exactly one
 # resident in the whole town - and with doors now working, that one resident could be indoors, which is an empty street
 # on first launch. Economy is still the lightest tier at 3, not a single body.
-const TIER_COUNT := [3, 3, 6, 10]
+const TIER_COUNT := [6, 8, 10, 10]
 # SCHEDULE: when each resident is out on the street, in game hours (world/daynight.gd `hour`, 60 real seconds to the
 # hour). A resident is only spawned inside one of its own windows, so the street changes through the day and empties at
 # night instead of the same five people walking at 03:00. Windows are [from, to) and a resident can have several, which

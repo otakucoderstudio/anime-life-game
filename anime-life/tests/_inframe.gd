@@ -40,6 +40,30 @@ func _initialize() -> void:
 		best = maxi(best, n2)
 	print("INFRAME hour=%.1f cam=%s bodies=%d walking=%d IN_FRUSTUM=%d BEST_OVER_8_YAWS=%d per_yaw=%s" % [h, str(cam.global_position.round()), bodies, walk, in_frustum, best, per])
 	print("INFRAME slots %s" % listed)
+	# THE HOURS, not just one: if mid-morning is thin and noon is fine, that is a schedule answer, not a routing one.
+	if OS.get_environment("AL_HOURS") != "":
+		for hs in String(OS.get_environment("AL_HOURS")).split(","):
+			var hh: float = float(hs)
+			m.daynight.hour = hh
+			for i: int in 20:
+				m.daynight.hour = hh
+				await process_frame
+			var c3: Camera3D = root.get_viewport().get_camera_3d()
+			var w3 := 0; var in3 := 0; var best3 := 0
+			for b in ped.peds:
+				if bool(b.get("inside", false)): continue
+				w3 += 1
+				if c3.is_position_in_frustum(b.node.global_position): in3 += 1
+			for k in range(8):
+				m.player.yaw = float(k) * PI / 4.0
+				for i: int in 4: await process_frame
+				var c4: Camera3D = root.get_viewport().get_camera_3d()
+				var n4 := 0
+				for b in ped.peds:
+					if bool(b.get("inside", false)): continue
+					if c4.is_position_in_frustum(b.node.global_position): n4 += 1
+				best3 = maxi(best3, n4)
+			print("INFRAME hour=%.0f bodies=%d walking=%d spawn_facing=%d best8=%d" % [hh, ped.peds.size(), w3, in3, best3])
 	await RenderingServer.frame_post_draw
 	var shot: String = OS.get_environment("AL_SHOT") if OS.get_environment("AL_SHOT") != "" else "/downloads/inframe.png"
 	var img: Image = root.get_viewport().get_texture().get_image()
