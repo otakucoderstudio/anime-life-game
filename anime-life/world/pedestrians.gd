@@ -134,7 +134,12 @@ func _landing_within(pos: Vector3, r: float) -> Dictionary:
 		if dx * dx + dz * dz <= r * r: return l
 	return {}
 
-const DOOR_R := 2.0        # metres: a resident passing this close to a door landing goes in, whatever waypoint it is at
+const DOOR_R := 2.0
+# THEY COME BACK OUT. A resident that enters used to be skipped forever, so the street drained to empty over an hour and
+# every entry made it worse. A body now stays inside DWELL_T seconds of real time (two in-game minutes), steps back out
+# at the landing it used, and walks away along the path it came in on. DOOR_CD keeps it from bouncing straight back in.
+const DWELL_T := 25.0      # 25 real seconds = 25 in-game minutes at hour_seconds 60: a shop visit, not an afternoon
+const DOOR_CD := 12.0        # metres: a resident passing this close to a door landing goes in, whatever waypoint it is at
 
 func _door_for(slot: int) -> Dictionary:
 	for d in DOORS:
@@ -323,7 +328,21 @@ func _physics_process(dt: float) -> void:
 	for p in peds:
 		var ch: Node3D = p.node
 		var near: bool = cam == null or ch.global_position.distance_to(eye) < CULL
-		if bool(p.get("inside", false)): continue     # in the building: not on the street any more
+		if bool(p.get("inside", false)):
+			p.dwell = float(p.get("dwell", 0.0)) - dt
+			if float(p.dwell) > 0.0: continue
+			# OUT HE COMES: back on the pavement at the landing he used, facing the way he came, door on cooldown.
+			p.inside = false
+			ch.visible = true
+			var used: Dictionary = p.get("used_landing", {})
+			if not used.is_empty():
+				ch.global_position = Vector3(float(used.x), PAVEMENT_Y, float(used.z))
+			p.dir = -1
+			p.i = clampi(int(p.i) - 1, 0, (p.path as Array).size() - 1)
+			p.door_cd = DOOR_CD
+			print("DOOR slot %d came back out of the %s after %.0f s" % [int(p.slot), String(used.get("kind", "?")), DWELL_T])
+			continue
+		if float(p.get("door_cd", 0.0)) > 0.0: p.door_cd = float(p.door_cd) - dt
 		if ch.visible != near: ch.visible = near
 		# a leaving body that is culled or has run out of time goes now: nothing of it is on screen
 		if bool(p.leaving):
@@ -353,9 +372,11 @@ func _physics_process(dt: float) -> void:
 		# entry depend on a hand-authored waypoint landing exactly there: measured over an in-game hour, slot 5 came
 		# within 9.31 m of the cafe landing and never entered. A resident passing within DOOR_R of a door landing goes
 		# in, whatever index it is at.
-		var hit: Dictionary = {} if bool(p.get("inside", false)) else _landing_within(ch.global_position, DOOR_R)
+		var hit: Dictionary = {} if (bool(p.get("inside", false)) or float(p.get("door_cd", 0.0)) > 0.0) else _landing_within(ch.global_position, DOOR_R)
 		if not hit.is_empty():
 			p.inside = true
+			p.dwell = DWELL_T
+			p.used_landing = hit
 			ch.visible = false
 			var m2 = get_parent()
 			print("DOOR slot %d passed within %.2f m of a %s landing; going inside" % [int(p.slot), Vector2(ch.global_position.x - float(hit.x), ch.global_position.z - float(hit.z)).length(), String(hit.kind)])
