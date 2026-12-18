@@ -804,14 +804,23 @@ func _far_ring() -> void:
 	var slots: Array = [[], [], []]
 	# TWO DEPTHS: a nearer band at 210 m that reads as the next streets over, and a sparser one at 265 m behind it, so the
 	# horizon has layers instead of one wall of identical roofs.
-	for ring in [[RING_R, RING_STEP], [265.0, 34.0]]:
-		var rr: float = float(ring[0]); var st: float = float(ring[1])
+	# DENSE ENOUGH TO READ AS A SKYLINE, AND NOT ALL THE SAME HEIGHT. Nine metres between houses at 210 m, three rings so
+	# the horizon has depth, and a deterministic height and yaw per instance (no RNG: the same town every run, so a frame
+	# can be compared with the last one). Heights run 0.70 to 1.30 of the model's own.
+	var rings := [[210.0, 9.0, 0.0], [265.0, 17.0, 0.11], [320.0, 26.0, 0.23]]
+	var idx := 0
+	for ring in rings:
+		var rr: float = float(ring[0]); var st: float = float(ring[1]); var off: float = float(ring[2])
 		var n: int = int(TAU * rr / st)
 		for i in n:
-			var a: float = TAU * float(i) / float(n) + (0.11 if rr > 240.0 else 0.0)
+			var a: float = TAU * float(i) / float(n) + off
 			var pos := RING_C + Vector2(cos(a), sin(a)) * rr
 			if pos.y < RING_SEA_Z: continue
-			(slots[(i + (1 if rr > 240.0 else 0)) % 3] as Array).append(Transform3D(Basis(Vector3.UP, a + PI * 0.5 + float(i % 5) * 0.07), Vector3(pos.x, 0.0, pos.y)))
+			var hsh: float = fmod(sin(float(idx) * 12.9898) * 43758.5453, 1.0)
+			var hscale: float = 0.70 + 0.60 * absf(hsh)
+			var yaw: float = a + PI * 0.5 + (absf(fmod(sin(float(idx) * 78.233) * 12543.123, 1.0)) - 0.5) * 0.9
+			(slots[idx % 3] as Array).append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(1.0, hscale, 1.0)), Vector3(pos.x, 0.0, pos.y)))
+			idx += 1
 	for k in 3:
 		var arr: Array = slots[k]
 		if arr.is_empty(): continue

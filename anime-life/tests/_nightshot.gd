@@ -42,6 +42,6 @@ func _initialize() -> void:
 			if bool(b.get("inside", false)): inside += 1; continue
 			walk += 1
 			if b.node.global_position.distance_to(cam.global_position) < 60.0: near += 1
-	print("NIGHT peds bodies=%d walking=%d inside=%d within60=%d" % [bodies, walk, inside, near])
+	print("NIGHT peds bodies=%d walking=%d inside=%d within60=%d draws=%d" % [bodies, walk, inside, near, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 	await _shoot(cam, "/tmp/night_%02d00.png" % int(h))
 	quit(0)
