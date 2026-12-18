@@ -48,6 +48,7 @@ func build() -> void:
 	core = d.core_rect
 	var ext: Dictionary = d.extent
 	_ground(d)
+	_far_ring()
 	var chunks := {}
 	all_roads = d.roads
 	for r in d.roads: _road(chunks, r, float(d.road_w), float(d.sidewalk))
@@ -788,6 +789,41 @@ func _et_interior(kit: int) -> void:
 		"leaf_split": d.get("leaf_split", {})}
 const OT_HOUSES := ["ot_house_1_cream", "ot_house_2_garage", "ot_house_3_flat", "ot_house_4_bungalow", "ot_house_5_garage_balcony", "ot_house_6_tall"]
 const INF_HOUSES := ["inf_1_low", "inf_2_two", "inf_3_three", "inf_4_wide", "inf_5_balcony", "inf_6_unfinished", "inf_7_shop", "inf_8_stair"]
+# THE FAR RING. From street level the town's last buildings ended and the sea/far ground carried on as a flat pale slab -
+# the first thing anyone notices in a screenshot, because the horizon read as a plate rather than as a city. This puts a
+# ring of ordinary houses at 280 m, inside the fog's 340 m end, so the horizon is hazy silhouette. Existing GLBs, one
+# MultiMesh per house type, no shadows, no collision: three draws for the whole horizon.
+const RING_R := 210.0
+const RING_STEP := 18.0
+const RING_C := Vector2(64.0, -86.0)     # centre of the play area: x -112..240, z -186..14
+const RING_SEA_Z := -185.0               # nothing is placed out over the water
+func _far_ring() -> void:
+	var kinds := ["res://assets/models/easttown/et_house_5_tall_rust.glb",
+		"res://assets/models/easttown/et_house_2_brick_dormer.glb",
+		"res://assets/models/easttown/et_house_3_shop_flat.glb"]
+	var slots: Array = [[], [], []]
+	# TWO DEPTHS: a nearer band at 210 m that reads as the next streets over, and a sparser one at 265 m behind it, so the
+	# horizon has layers instead of one wall of identical roofs.
+	for ring in [[RING_R, RING_STEP], [265.0, 34.0]]:
+		var rr: float = float(ring[0]); var st: float = float(ring[1])
+		var n: int = int(TAU * rr / st)
+		for i in n:
+			var a: float = TAU * float(i) / float(n) + (0.11 if rr > 240.0 else 0.0)
+			var pos := RING_C + Vector2(cos(a), sin(a)) * rr
+			if pos.y < RING_SEA_Z: continue
+			(slots[(i + (1 if rr > 240.0 else 0)) % 3] as Array).append(Transform3D(Basis(Vector3.UP, a + PI * 0.5 + float(i % 5) * 0.07), Vector3(pos.x, 0.0, pos.y)))
+	for k in 3:
+		var arr: Array = slots[k]
+		if arr.is_empty(): continue
+		var mesh: Mesh = _first_mesh(String(kinds[k]))
+		if mesh == null: continue
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = arr.size()
+		for j in arr.size(): mm.set_instance_transform(j, arr[j])
+		var mmi := MultiMeshInstance3D.new(); mmi.name = "FarRing_%d" % k
+		mmi.multimesh = mm; mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+	print("FARRING houses=%d radius=%.0f" % [slots[0].size() + slots[1].size() + slots[2].size(), RING_R])
+
 func _first_mesh(path: String) -> Mesh:
 	var ps = load(path)
 	if ps == null: return null
