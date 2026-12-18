@@ -67,9 +67,17 @@ render_mode unshaded, cull_front, depth_draw_never, fog_disabled, shadows_disabl
 uniform vec3 horizon_color : source_color = vec3(0.72, 0.84, 0.95);
 uniform vec3 zenith_color : source_color = vec3(0.37, 0.55, 0.87);
 uniform float band = 1.00;
+uniform vec3 haze_color : source_color = vec3(0.80, 0.83, 0.86);
+uniform float haze = 0.45;
 void fragment() {
 	float h = clamp(normalize(VERTEX).y, 0.0, 1.0);
-	ALBEDO = mix(horizon_color, zenith_color, pow(h, band));
+	vec3 c = mix(horizon_color, zenith_color, pow(h, band));
+	// A HAZE STRIPE JUST ABOVE THE HORIZON. The dome met the fog in one flat colour, so the skyline sat on a pale plate
+	// with nothing between the buildings and the blue. This adds a band a few degrees thick that fades in above the seam
+	// and out again, leaving h = 0 exactly the fog colour so the seam itself is unchanged.
+	float stripe = smoothstep(0.0, 0.035, h) * (1.0 - smoothstep(0.035, 0.115, h));
+	c = mix(c, haze_color, stripe * haze);
+	ALBEDO = c;
 }
 """
 	grad_mat = gmat
