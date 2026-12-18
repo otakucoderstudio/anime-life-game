@@ -209,7 +209,38 @@ func setup(scale_factor: float = 1.0, pick_model: String = "") -> bool:
 			_apply_outline(sm)
 			m.set_surface_override_material(i, sm)
 	_play("idle")
+	_make_contact_blob()
 	return true
+
+# CONTACT DARKENING UNDER A BODY. The player has had one since #5xx; the residents and street bodies never did, so every
+# one of them stood on the pavement with nothing under their feet - the same "pasted on" read the building bases were
+# given. Same trick as the player's blob and the district's base pass: one unshaded multiply quad, no SSAO (the phone
+# tier cannot pay for it), 0.7 m across, a child of the body so it walks with them and needs no per-frame code.
+func _make_contact_blob() -> void:
+	if not bool(Quality.cfg().get("contact_shadow", false)): return
+	if get_node_or_null("ContactShadow") != null: return
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64; gt.height = 64
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 1.0), Color(0, 0, 0, 0.62), Color(1, 1, 1, 0)])
+	gt.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.disable_receive_shadows = true
+	var pm := PlaneMesh.new(); pm.size = Vector2(0.7, 0.7)
+	var b := MeshInstance3D.new(); b.name = "ContactShadow"
+	b.mesh = pm; b.material_override = m
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.position = Vector3(0.0, 0.03, 0.0)
+	add_child(b)
 
 func _play(n: String) -> void:
 	if n == current: return
