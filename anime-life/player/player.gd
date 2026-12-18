@@ -210,6 +210,11 @@ func _make_body() -> bool:
 		ch.queue_free()
 		return false
 	body = ch
+	# THE PLAYER KEEPS ITS OWN BLOB. character.gd now builds a contact blob for every body (#624), and the player's body
+	# is one of them - so without this the player stood on two stacked quads and went twice as dark as a resident.
+	# The player's own blob is the one that tracks his feet every frame, so the body's copy is the one to drop.
+	var body_blob: Node = ch.get_node_or_null("ContactShadow")
+	if body_blob != null: body_blob.queue_free()
 	body.rotation.y = _tp_yaw
 	return true
 
