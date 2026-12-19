@@ -1309,7 +1309,11 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float, is_door := false
 	# next to a sliver of empty ground.
 	# behind the wall face the picture is only seen through the hole, so spare width costs nothing and covers the finder's
 	# own offset on the wide shells; in front of the face it would read as a border, so it stays tight there
-	var over := 0.02 if z > _front_z + 0.005 else 0.60
+	# A WINDOW PANEL STAYS TIGHT. The door's picture is allowed a 0.60 m overhang because the wall hides it and it covers
+	# the finder's own offset; a window that kept that overhang darkened a strip of the DOORWAY when the window was shut,
+	# because the panel reached past its own hole. Windows are always tight, so shutting one cannot touch anything but
+	# the window it belongs to.
+	var over := 0.02 if (not is_door) else (0.02 if z > _front_z + 0.005 else 0.60)
 	x0 -= over; x1 += over
 	var w := x1 - x0
 	# A doorway picture stops at door height. The unfinished shells leave the strip above the door open to the storey above
