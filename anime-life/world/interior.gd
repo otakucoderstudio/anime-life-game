@@ -112,6 +112,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	else:
 		_placeholder(k)
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
+	_door_leaf_inside()
 	# A SEAMLESS ROOM'S FLOOR IS AS HIGH AS ITS SHELL'S THRESHOLD. A shop floor standing above its pavement is ordinary, and
 	# the doorway's own sill is where that height comes from; the room is not lowered to the street to avoid a step.
 	var sill: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
@@ -836,6 +837,56 @@ func _phone_stands() -> void:
 # Measure the openings in the model's -Z wall: the wall is the plane at the model's min z, and every gap in x is a hole
 # in it (the door, and the shop windows either side of it). Each one gets the street picture, so nothing in that wall
 # shows the bare ground the rooms are built on. Returns [[x0, x1, ytop, z], ...], the door first.
+# THE DOOR HAS A LEAF ON THE INSIDE. interior.gd finds the door as an OPENING and paints or leaves it as a hole; from
+# inside, a shop had a doorway with nothing in it. One thin panel per door hole, in a wall colour, that slides aside.
+# WHAT DRIVES IT IS THE ROOM'S OWN STATE, not a distance: the leaf is open whenever main.inside_kind is this room, and
+# shut otherwise. Being in the room is the same condition that holds it open, so it cannot close on the player and it
+# cannot trap him - there is no frame where he is inside and the leaf is shut.
+# Known and accepted: inside_kind is a KIND string, so two rooms of the same kind both open (today the two offices).
+# A per-room id does not exist yet and this is not the change that invents one.
+var ileaf: MeshInstance3D
+var _ileaf_closed := Vector3.ZERO
+var _ileaf_open := Vector3.ZERO
+var _ileaf_t := 0.0
+
+func _door_leaf_inside() -> void:
+	if _holes.is_empty(): return
+	var door_hole: Array = []
+	for h in _holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0:
+			door_hole = h
+			break
+	if door_hole.is_empty(): return
+	var w: float = float(door_hole[1]) - float(door_hole[0])
+	var top: float = float(door_hole[2])
+	if w <= 0.05 or top <= 0.05: return
+	var bm := BoxMesh.new(); bm.size = Vector3(w, top, 0.06)
+	var mat := StandardMaterial3D.new()
+	# A WALL TONE, NOT AN ASSET. The room already has a wall-colour reader (_shell_wall_colour, used by the wall seal), so
+	# the leaf uses the same one: a fixed colour put a cream panel in a room with darker walls, and a hand-rolled sampler
+	# found the first material on the shell, which was not the wall.
+	# The reader returns the room's dominant shell colour, which on the cafe is the wood of its wainscot - a saturated
+	# amber door in a beige room. Pulled most of the way back to a neutral wall tone, so the leaf belongs to the room
+	# without turning into a painted slab.
+	var wall_c := _shell_wall_colour(shell) if shell != null else Color(0.78, 0.76, 0.72)
+	mat.albedo_color = wall_c.lerp(Color(0.80, 0.78, 0.74), 0.55)
+	mat.roughness = 1.0
+	ileaf = MeshInstance3D.new(); ileaf.name = "DoorLeaf"
+	ileaf.mesh = bm; ileaf.material_override = mat
+	ileaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ileaf_closed = Vector3((float(door_hole[0]) + float(door_hole[1])) * 0.5, top * 0.5, float(door_hole[3]))
+	_ileaf_open = _ileaf_closed + Vector3(w * 0.96, 0.0, 0.0)   # slides into the wall, the way the exterior leaves slide
+	ileaf.position = _ileaf_closed
+	add_child(ileaf)
+
+func _process(delta: float) -> void:
+	if ileaf == null: return
+	var m := get_parent()
+	var want := 1.0 if (m != null and String(m.get("inside_kind")) == kind) else 0.0
+	if is_equal_approx(_ileaf_t, want): return
+	_ileaf_t = move_toward(_ileaf_t, want, delta * 2.5)
+	ileaf.position = _ileaf_closed.lerp(_ileaf_open, _ileaf_t)
+
 func _find_wall_holes(inst: Node3D) -> Array:
 	var pts: Array[Vector3] = []
 	_collect_verts(inst, pts)
