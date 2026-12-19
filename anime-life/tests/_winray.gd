@@ -39,6 +39,8 @@ func _probe(m, k: String) -> void:
 func _initialize() -> void:
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
 	for i: int in 100: await process_frame
-	for k in ["apartment_a", "office", "bakery", "cafe"]:
+	var _l := OS.get_environment("AL_ROOMS")
+	var _rooms: Array = _l.split(",") if _l != "" else ["apartment_a", "office", "bakery", "cafe"]
+	for k in _rooms:
 		await _probe(m, k)
 	quit(0)
