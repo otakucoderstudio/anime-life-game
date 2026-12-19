@@ -58,7 +58,13 @@ const CAR_HALF_DEFAULT := Vector2(2.45, 0.93)
 const SPEEDS := [1.12, 1.25, 1.44, 1.18, 1.32]
 const TURN := 3.2             # rad/s
 const REACH := 0.35           # how close counts as arrived
-const CULL := 55.0            # metres from the camera: past this a body is a few pixels, so it stops being drawn and posed
+const CULL := 55.0
+# SIM_CULL: how far from the camera a body KEEPS WALKING. CULL above is about the picture - past 55 m a body is a few
+# pixels, so it stops being drawn and posed. Gating the whole loop on that also stopped it walking, and the far half of
+# the street (z -55 to -104) has shops with residents assigned to walk past them: the bakery at z -75.23 sits on route
+# 4 and had never had a single entry, and a player walking down there would find residents frozen mid-stride. Walking
+# and door entry now run out to 140 m; drawing, posing, talking and the knock test stay at CULL.
+const SIM_CULL := 140.0            # metres from the camera: past this a body is a few pixels, so it stops being drawn and posed
 # The crowd is the five resident bodies from batch D: Salaryman, ShopWorker, OlderWoman, Shopper, Student. They are one
 # mesh each on a 52-bone rig with their own 1024 CLOTH atlas, so they read as five people rather than five clones; the
 # four older street bodies stay in character.gd for the player's fallbacks.
@@ -357,7 +363,8 @@ func _physics_process(dt: float) -> void:
 			p.leave_t = float(p.leave_t) - dt
 			if not near or float(p.leave_t) <= 0.0:
 				retire.append(p); continue
-		if not near: continue
+		var sim: bool = cam == null or ch.global_position.distance_to(eye) < SIM_CULL
+		if not sim: continue
 		# The knock is checked BEFORE the talk: a player sprinting into somebody was being greeted instead of knocked
 		# over, because _talk_tick returns true and the loop skipped the hit test entirely. Caught by the shot test.
 		if OS.get_environment("AL_DOORTRACE") != "" and int(p.slot) == 5:
@@ -367,9 +374,10 @@ func _physics_process(dt: float) -> void:
 				var dd2: float = ch.global_position.distance_to(dl)
 				if dd2 < 3.0 and Engine.get_physics_frames() % 30 == 0:
 					print("TRACE f=%d d=%.3f i=%d dir=%d speed=%.2f inside=%s leaving=%s knock=%s talk=%s blocked=%s ragdoll=%s" % [Engine.get_physics_frames(), dd2, int(p.i), int(p.dir), float(p.speed), str(bool(p.get("inside", false))), str(bool(p.leaving)), str(_knock_tick(p, ch, 0.0)), str(_talk_tick(p, ch, 0.0)), str(_blocked_by_player(ch)), str(p.get("rd") != null)])
-		if _knock_tick(p, ch, dt): continue       # knocked down (or already down): no walking, no animation
-		if _talk_tick(p, ch, dt): continue        # stopped and talking: no walking this frame
-		if _blocked_by_player(ch): ch.animate(0.0, dt); continue   # he is standing in the way: wait, do not walk into him
+		# The three player-facing behaviours need the player to be able to see him, so they stay inside CULL.
+		if near and _knock_tick(p, ch, dt): continue       # knocked down (or already down): no walking, no animation
+		if near and _talk_tick(p, ch, dt): continue        # stopped and talking: no walking this frame
+		if near and _blocked_by_player(ch): ch.animate(0.0, dt); continue   # he is standing in the way: wait, do not walk into him
 		var path: Array = p.path
 		var target: Vector3 = _pt(path[int(p.i)])
 		var to: Vector3 = target - ch.global_position
@@ -425,7 +433,7 @@ func _physics_process(dt: float) -> void:
 				p.i = 1
 		else:
 			ch.global_position += to.normalized() * step
-		ch.animate(float(p.speed), dt)
+		if near: ch.animate(float(p.speed), dt)   # out of sight he walks without being posed
 	if not retire.is_empty():
 		for p in retire:
 			for k in peds.size():
