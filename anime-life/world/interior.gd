@@ -1417,7 +1417,15 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float, is_door := false
 		mat.uv1_scale = Vector3(sx, -sy, 1.0)
 		mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
 	q.material_override = mat
-	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.01)
+	# A WINDOW'S PICTURE GOES ON THE WALL'S INNER FACE, NOT AT THE HOLE. In the kits where the opening is real the two are
+	# the same place; in the kits where the window is only painted, the hole the finder reports is on the OUTER plane and a
+	# picture placed there sits buried inside the wall, where nobody can see it - measured, four reachable rooms had a pane
+	# that painted magenta showed zero pixels on screen. The doorway keeps the hole's own plane, because there the picture
+	# has to fill an opening you walk through.
+	var pz: float = z - 0.01
+	if not is_door and _wall_inner_z != 0.0:
+		pz = _wall_inner_z - 0.012 if z < 0.0 else _wall_inner_z + 0.012
+	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, pz)
 	if not is_door: _street_panels.append(q)
 	add_child(q)
 
