@@ -864,6 +864,68 @@ func set_windows_shut(v: bool) -> void:
 		var l = pair[0]
 		if l != null and is_instance_valid(l):
 			l.light_energy = float(pair[1]) * (0.45 if v else 1.0)
+	if ROOM_SHADE_KINDS.has(kind): _shade_room_surfaces(v)
+
+# THE ROOM DIMS WITH THE WINDOWS. Design's answer (19 Dec): in the closed-window state only, ONE shared 0.85 multiplier on
+# the interior walls, floor and ceiling. The furniture, the fittings, the lamp fixture's emissive face, the door's view of
+# the street and everything outside stay as they are, and the lamps are not multiplied a second time - they keep the 45%
+# they already had. It is an override laid over the meshes, never an edit to the kit's own materials, so one call with
+# false takes it straight off again if the engine ever gets real GI. Cafe only, because that is the answer design gave.
+const ROOM_SHADE := 0.85
+const ROOM_SHADE_KINDS := {"cafe": true}
+var room_shaded := false
+var _shade_saved: Array = []   # [[mesh, previous material_override, previous surface overrides]]
+
+func _shade_room_surfaces(on: bool) -> void:
+	if on == room_shaded: return
+	room_shaded = on
+	if not on:
+		for e in _shade_saved:
+			var mi := e[0] as MeshInstance3D
+			if is_instance_valid(mi):
+				mi.material_override = e[1]
+				var sp: Array = e[2]
+				for i: int in sp.size(): mi.set_surface_override_material(i, sp[i])
+		_shade_saved.clear()
+		return
+	# THE ROOM'S OWN SURFACES ARE THE ONES THAT SPAN IT. A wall, a floor and a ceiling each cover most of the room's
+	# footprint; a door leaf, a lamp, a sign, a crate and a person do not. That is what picks them out in any kit, instead
+	# of a list of names that only matches this one.
+	var span := Vector2(maxf(_bb.size.x, 0.1), maxf(_bb.size.z, 0.1))
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var g := n as MeshInstance3D
+		if g == null or g.mesh == null or g.mesh.get_surface_count() == 0: continue
+		var nm := String(g.name).to_lower()
+		var skip := false
+		for w in ["resident", "person", "player", "contact", "prop", "door", "leaf", "lamp", "board", "crate", "shadow"]:
+			if nm.contains(w): skip = true; break
+		if skip: continue
+		var wbb: AABB = g.global_transform * g.mesh.get_aabb()
+		if wbb.size.x < span.x * 0.6 or wbb.size.z < span.y * 0.6: continue
+		var prev_ovr: Material = g.material_override
+		var prev_surf: Array = []
+		var changed := false
+		if prev_ovr != null:
+			var d := _dimmed(prev_ovr)
+			if d != null: g.material_override = d; changed = true
+		else:
+			for i: int in g.mesh.get_surface_count():
+				prev_surf.append(g.get_surface_override_material(i))
+				var src: Material = g.get_surface_override_material(i)
+				if src == null: src = g.mesh.surface_get_material(i)
+				var d := _dimmed(src)
+				if d != null: g.set_surface_override_material(i, d); changed = true
+		if changed: _shade_saved.append([g, prev_ovr, prev_surf])
+	print("INTERIOR %s: room shade %s on %d surfaces at %.2f" % [kind, str(on), _shade_saved.size(), ROOM_SHADE])
+
+func _dimmed(m: Material) -> Material:
+	if m == null or not (m is StandardMaterial3D): return null
+	var s := m as StandardMaterial3D
+	if s.emission_enabled and s.emission_energy_multiplier > 0.001: return null   # a lamp face, a screen: not a wall
+	var d := s.duplicate() as StandardMaterial3D
+	var c := d.albedo_color
+	d.albedo_color = Color(c.r * ROOM_SHADE, c.g * ROOM_SHADE, c.b * ROOM_SHADE, c.a)
+	return d
 
 var ileaf: MeshInstance3D
 var _ileaf_closed := Vector3.ZERO
