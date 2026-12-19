@@ -112,6 +112,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	else:
 		_placeholder(k)
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
+	_door_leaf_inside()
 	# A SEAMLESS ROOM'S FLOOR IS AS HIGH AS ITS SHELL'S THRESHOLD. A shop floor standing above its pavement is ordinary, and
 	# the doorway's own sill is where that height comes from; the room is not lowered to the street to avoid a step.
 	var sill: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
@@ -836,6 +837,152 @@ func _phone_stands() -> void:
 # Measure the openings in the model's -Z wall: the wall is the plane at the model's min z, and every gap in x is a hole
 # in it (the door, and the shop windows either side of it). Each one gets the street picture, so nothing in that wall
 # shows the bare ground the rooms are built on. Returns [[x0, x1, ytop, z], ...], the door first.
+# THE DOOR HAS A LEAF ON THE INSIDE. interior.gd finds the door as an OPENING and paints or leaves it as a hole; from
+# inside, a shop had a doorway with nothing in it. One thin panel per door hole, in a wall colour, that slides aside.
+# WHAT DRIVES IT IS THE ROOM'S OWN STATE, not a distance: the leaf is open whenever main.inside_kind is this room, and
+# shut otherwise. Being in the room is the same condition that holds it open, so it cannot close on the player and it
+# cannot trap him - there is no frame where he is inside and the leaf is shut.
+# Known and accepted: inside_kind is a KIND string, so two rooms of the same kind both open (today the two offices).
+# A per-room id does not exist yet and this is not the change that invents one.
+var ileaf: MeshInstance3D
+var _ileaf_closed := Vector3.ZERO
+var _ileaf_open := Vector3.ZERO
+var _ileaf_t := 0.0
+
+func _door_leaf_inside() -> void:
+	if _holes.is_empty(): return
+	var door_hole: Array = []
+	for h in _holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0:
+			door_hole = h
+			break
+	if door_hole.is_empty(): return
+	var w: float = float(door_hole[1]) - float(door_hole[0])
+	var top: float = float(door_hole[2])
+	if w <= 0.05 or top <= 0.05: return
+	var bm := BoxMesh.new(); bm.size = Vector3(w, top, 0.06)
+	var mat := StandardMaterial3D.new()
+	# A WALL TONE, NOT AN ASSET. The room already has a wall-colour reader (_shell_wall_colour, used by the wall seal), so
+	# the leaf uses the same one: a fixed colour put a cream panel in a room with darker walls, and a hand-rolled sampler
+	# found the first material on the shell, which was not the wall.
+	# THE LEAF IS THE SAME DOOR FROM BOTH SIDES. Its colour and material come from the exterior leaf the district already
+	# built for this building - the asset that reads as a door from the street - so the inside and the outside are the
+	# same object instead of two invented tones. The room wall is only the fallback when no exterior leaf can be found.
+	var ext := _exterior_leaf_material()
+	if ext != null:
+		mat = ext
+	else:
+		var wall_c := _shell_wall_colour(shell) if shell != null else Color(0.78, 0.76, 0.72)
+		mat.albedo_color = wall_c.lerp(Color(0.80, 0.78, 0.74), 0.55)
+	mat.roughness = 1.0
+	ileaf = MeshInstance3D.new(); ileaf.name = "DoorLeaf"
+	ileaf.mesh = bm; ileaf.material_override = mat
+	ileaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ileaf_closed = Vector3((float(door_hole[0]) + float(door_hole[1])) * 0.5, top * 0.5, float(door_hole[3]))
+	_ileaf_open = _ileaf_closed + Vector3(w * 0.96, 0.0, 0.0)   # slides into the wall, the way the exterior leaves slide
+	ileaf.position = _ileaf_closed
+	add_child(ileaf)
+
+# The exterior leaf that belongs to this building: the district keeps one per shell door, and the nearest to this kind's
+# door record is the one the player sees from the street.
+func _exterior_leaf_material() -> Material:
+	var m := get_parent()
+	if m == null or not ("doors" in m): return null
+	var dist = m.get_node_or_null("District")
+	if dist == null or not ("door_leaves" in dist): return null
+	var dp := Vector3.ZERO
+	var found := false
+	for dr in m.doors:
+		if String(dr.get("kind", "")) == kind and dr.has("p"):
+			dp = Vector3(float(dr.p[0]), 0.0, float(dr.p[2])); found = true; break
+	if not found: return null
+	var best: Node3D = null
+	var bd := 1e9
+	for dl in dist.door_leaves:
+		var c: Vector3 = dl.center
+		var d: float = Vector2(c.x - dp.x, c.z - dp.z).length()
+		if d < bd: bd = d; best = dl.node
+	if best != null and bd <= 8.0:
+		for g in best.find_children("*", "GeometryInstance3D", true, false):
+			var gi0 := g as GeometryInstance3D
+			if gi0.material_override != null: return gi0.material_override
+			if gi0 is MeshInstance3D:
+				var mm0: Mesh = (gi0 as MeshInstance3D).mesh
+				if mm0 != null and mm0.get_surface_count() > 0:
+					var sm0: Material = mm0.surface_get_material(0)
+					if sm0 != null: return sm0
+	# THE CORE SHOPS HAVE NO SEPARATE LEAF ASSET: their door is part of the facade GLB and is swung by an AnimationPlayer,
+	# so there is nothing in door_leaves to borrow. The panel itself is still a mesh standing in the doorway, so the
+	# nearest mesh to the door point is the door: same building, same material, and it is what the street shows.
+	var dm := _nearest_door_material(dp, 3.0)
+	if dm != null: return dm
+	return null
+	for g in best.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if gi.material_override != null: return gi.material_override
+		if gi is MeshInstance3D:
+			var mm: Mesh = (gi as MeshInstance3D).mesh
+			if mm != null and mm.get_surface_count() > 0:
+				var sm: Material = mm.surface_get_material(0)
+				if sm != null: return sm
+	return null
+
+# The core shops' doors are named meshes inside the facade GLB (shop_cafe_door_l / _r and so on), not separate leaf
+# assets. The nearest DOOR-NAMED mesh to this kind's door point is that shop's door panel, and its material is what the
+# street shows - the same door, from the inside.
+func _nearest_door_material(at: Vector3, within: float) -> Material:
+	var m := get_parent()
+	if m == null: return null
+	var dist = m.get_node_or_null("District")
+	if dist == null: return null
+	var best: MeshInstance3D = null
+	var bd := within
+	for g in dist.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = g
+		if not String(mi.name).to_lower().contains("door"): continue
+		# a mesh under an instanced shell carries the shell's origin, not the door's, so the distance comes from the
+		# mesh's own bounding box brought into world space
+		var c: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		var d: float = Vector2(c.x - at.x, c.z - at.z).length()
+		if d < bd: bd = d; best = mi
+	if best == null: return null
+	var src: Material = best.material_override
+	var mesh: Mesh = best.mesh
+	if src == null and mesh != null and mesh.get_surface_count() > 0: src = mesh.surface_get_material(0)
+	# THE DOOR'S COLOUR IS IN ITS VERTEX COLOURS, not in the material: the facade doors carry albedo (1,1,1) with vertex
+	# colour as albedo. That material on a plain box renders white, so the average vertex colour is read out of the door
+	# mesh itself and used as a flat albedo - the same colour the street shows, on the panel inside.
+	if src is StandardMaterial3D and (src as StandardMaterial3D).vertex_color_use_as_albedo and mesh != null and mesh.get_surface_count() > 0:
+		var avg := _average_vertex_colour(mesh)
+		if avg.a > 0.0:
+			var flat := StandardMaterial3D.new()
+			flat.albedo_color = avg; flat.roughness = 1.0
+			return flat
+	if src != null: return src
+	return null
+
+func _average_vertex_colour(mesh: Mesh) -> Color:
+	var arr = mesh.surface_get_arrays(0)
+	if arr.size() <= Mesh.ARRAY_COLOR: return Color(0, 0, 0, 0)
+	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	if cols.size() == 0: return Color(0, 0, 0, 0)
+	var acc := Vector3.ZERO
+	var n := 0
+	for i in range(0, cols.size(), maxi(1, cols.size() / 64)):
+		acc += Vector3(cols[i].r, cols[i].g, cols[i].b)
+		n += 1
+	if n == 0: return Color(0, 0, 0, 0)
+	acc /= float(n)
+	return Color(acc.x, acc.y, acc.z)
+
+func _process(delta: float) -> void:
+	if ileaf == null: return
+	var m := get_parent()
+	var want := 1.0 if (m != null and String(m.get("inside_kind")) == kind) else 0.0
+	if is_equal_approx(_ileaf_t, want): return
+	_ileaf_t = move_toward(_ileaf_t, want, delta * 2.5)
+	ileaf.position = _ileaf_closed.lerp(_ileaf_open, _ileaf_t)
+
 func _find_wall_holes(inst: Node3D) -> Array:
 	var pts: Array[Vector3] = []
 	_collect_verts(inst, pts)
