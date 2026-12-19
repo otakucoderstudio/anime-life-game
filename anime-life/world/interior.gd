@@ -865,11 +865,15 @@ func _door_leaf_inside() -> void:
 	# A WALL TONE, NOT AN ASSET. The room already has a wall-colour reader (_shell_wall_colour, used by the wall seal), so
 	# the leaf uses the same one: a fixed colour put a cream panel in a room with darker walls, and a hand-rolled sampler
 	# found the first material on the shell, which was not the wall.
-	# The reader returns the room's dominant shell colour, which on the cafe is the wood of its wainscot - a saturated
-	# amber door in a beige room. Pulled most of the way back to a neutral wall tone, so the leaf belongs to the room
-	# without turning into a painted slab.
-	var wall_c := _shell_wall_colour(shell) if shell != null else Color(0.78, 0.76, 0.72)
-	mat.albedo_color = wall_c.lerp(Color(0.80, 0.78, 0.74), 0.55)
+	# THE LEAF IS THE SAME DOOR FROM BOTH SIDES. Its colour and material come from the exterior leaf the district already
+	# built for this building - the asset that reads as a door from the street - so the inside and the outside are the
+	# same object instead of two invented tones. The room wall is only the fallback when no exterior leaf can be found.
+	var ext := _exterior_leaf_material()
+	if ext != null:
+		mat = ext
+	else:
+		var wall_c := _shell_wall_colour(shell) if shell != null else Color(0.78, 0.76, 0.72)
+		mat.albedo_color = wall_c.lerp(Color(0.80, 0.78, 0.74), 0.55)
 	mat.roughness = 1.0
 	ileaf = MeshInstance3D.new(); ileaf.name = "DoorLeaf"
 	ileaf.mesh = bm; ileaf.material_override = mat
@@ -878,6 +882,98 @@ func _door_leaf_inside() -> void:
 	_ileaf_open = _ileaf_closed + Vector3(w * 0.96, 0.0, 0.0)   # slides into the wall, the way the exterior leaves slide
 	ileaf.position = _ileaf_closed
 	add_child(ileaf)
+
+# The exterior leaf that belongs to this building: the district keeps one per shell door, and the nearest to this kind's
+# door record is the one the player sees from the street.
+func _exterior_leaf_material() -> Material:
+	var m := get_parent()
+	if m == null or not ("doors" in m): return null
+	var dist = m.get_node_or_null("District")
+	if dist == null or not ("door_leaves" in dist): return null
+	var dp := Vector3.ZERO
+	var found := false
+	for dr in m.doors:
+		if String(dr.get("kind", "")) == kind and dr.has("p"):
+			dp = Vector3(float(dr.p[0]), 0.0, float(dr.p[2])); found = true; break
+	if not found: return null
+	var best: Node3D = null
+	var bd := 1e9
+	for dl in dist.door_leaves:
+		var c: Vector3 = dl.center
+		var d: float = Vector2(c.x - dp.x, c.z - dp.z).length()
+		if d < bd: bd = d; best = dl.node
+	if best != null and bd <= 8.0:
+		for g in best.find_children("*", "GeometryInstance3D", true, false):
+			var gi0 := g as GeometryInstance3D
+			if gi0.material_override != null: return gi0.material_override
+			if gi0 is MeshInstance3D:
+				var mm0: Mesh = (gi0 as MeshInstance3D).mesh
+				if mm0 != null and mm0.get_surface_count() > 0:
+					var sm0: Material = mm0.surface_get_material(0)
+					if sm0 != null: return sm0
+	# THE CORE SHOPS HAVE NO SEPARATE LEAF ASSET: their door is part of the facade GLB and is swung by an AnimationPlayer,
+	# so there is nothing in door_leaves to borrow. The panel itself is still a mesh standing in the doorway, so the
+	# nearest mesh to the door point is the door: same building, same material, and it is what the street shows.
+	var dm := _nearest_door_material(dp, 3.0)
+	if dm != null: return dm
+	return null
+	for g in best.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if gi.material_override != null: return gi.material_override
+		if gi is MeshInstance3D:
+			var mm: Mesh = (gi as MeshInstance3D).mesh
+			if mm != null and mm.get_surface_count() > 0:
+				var sm: Material = mm.surface_get_material(0)
+				if sm != null: return sm
+	return null
+
+# The core shops' doors are named meshes inside the facade GLB (shop_cafe_door_l / _r and so on), not separate leaf
+# assets. The nearest DOOR-NAMED mesh to this kind's door point is that shop's door panel, and its material is what the
+# street shows - the same door, from the inside.
+func _nearest_door_material(at: Vector3, within: float) -> Material:
+	var m := get_parent()
+	if m == null: return null
+	var dist = m.get_node_or_null("District")
+	if dist == null: return null
+	var best: MeshInstance3D = null
+	var bd := within
+	for g in dist.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = g
+		if not String(mi.name).to_lower().contains("door"): continue
+		# a mesh under an instanced shell carries the shell's origin, not the door's, so the distance comes from the
+		# mesh's own bounding box brought into world space
+		var c: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		var d: float = Vector2(c.x - at.x, c.z - at.z).length()
+		if d < bd: bd = d; best = mi
+	if best == null: return null
+	var src: Material = best.material_override
+	var mesh: Mesh = best.mesh
+	if src == null and mesh != null and mesh.get_surface_count() > 0: src = mesh.surface_get_material(0)
+	# THE DOOR'S COLOUR IS IN ITS VERTEX COLOURS, not in the material: the facade doors carry albedo (1,1,1) with vertex
+	# colour as albedo. That material on a plain box renders white, so the average vertex colour is read out of the door
+	# mesh itself and used as a flat albedo - the same colour the street shows, on the panel inside.
+	if src is StandardMaterial3D and (src as StandardMaterial3D).vertex_color_use_as_albedo and mesh != null and mesh.get_surface_count() > 0:
+		var avg := _average_vertex_colour(mesh)
+		if avg.a > 0.0:
+			var flat := StandardMaterial3D.new()
+			flat.albedo_color = avg; flat.roughness = 1.0
+			return flat
+	if src != null: return src
+	return null
+
+func _average_vertex_colour(mesh: Mesh) -> Color:
+	var arr = mesh.surface_get_arrays(0)
+	if arr.size() <= Mesh.ARRAY_COLOR: return Color(0, 0, 0, 0)
+	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	if cols.size() == 0: return Color(0, 0, 0, 0)
+	var acc := Vector3.ZERO
+	var n := 0
+	for i in range(0, cols.size(), maxi(1, cols.size() / 64)):
+		acc += Vector3(cols[i].r, cols[i].g, cols[i].b)
+		n += 1
+	if n == 0: return Color(0, 0, 0, 0)
+	acc /= float(n)
+	return Color(acc.x, acc.y, acc.z)
 
 func _process(delta: float) -> void:
 	if ileaf == null: return
