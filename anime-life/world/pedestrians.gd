@@ -70,25 +70,23 @@ const SIM_CULL := 140.0            # metres from the camera: past this a body is
 # four older street bodies stay in character.gd for the player's fallbacks.
 const MODELS := ["res_salaryman", "res_shopworker", "res_olderwoman", "res_shopper", "res_student"]
 # [x, z] waypoints along the pavements. Every path runs out and back, so each one turns at both ends.
-const PATHS := [
-	[[9.6, -6.0], [9.6, -36.0]],
-	[[9.6, -44.0], [9.6, -96.0]],
-	[[-9.6, -12.0], [-9.6, -60.0]],
-	[[-9.6, -66.0], [-9.6, -104.0]],
-	[[9.6, -20.0], [9.6, -34.0]],
-	# FIVE MORE, so a block can hold ten bodies instead of five. Same two pavements, spread along the length of the
-	# street rather than doubled on top of the existing five: two of these extend the far end past z -96, two fill the
-	# near end, and one sits between the existing runs. Nothing here changes how a body walks - the path is still a
-	# hand-authored pair of waypoints out and back.
-	# A body is only moved and posed within CULL (55 m of the camera), so the extra paths are kept inside the near
-	# block rather than spread down the street: a path at z -140 is a body that stands still until the player walks
-	# there, which is correct behaviour and no use at all for a busy street.
-	[[9.6, -2.0], [9.6, -30.0]],
-	[[-9.6, -16.0], [-9.6, -44.0]],
-	[[9.6, -38.0], [9.6, -56.0]],
-	[[-9.6, -46.0], [-9.6, -58.0]],
-	[[9.6, -8.0], [9.6, -18.0]],
+const ROUTES := [
+	{"name": "east_near", "pts": [[9.6, -6.0], [9.6, -36.0]]},   # slot 0
+	{"name": "east_far", "pts": [[9.6, -44.0], [9.6, -96.0]]},   # slot 1
+	{"name": "west_near", "pts": [[-9.6, -12.0], [-9.6, -60.0]]},   # slot 2
+	{"name": "west_far", "pts": [[-9.6, -66.0], [-9.6, -104.0]]},   # slot 3
+	{"name": "east_mid_short", "pts": [[9.6, -20.0], [9.6, -34.0]]},   # slot 4
+	{"name": "east_short", "pts": [[9.6, -2.0], [9.6, -30.0]]},   # slot 5
+	{"name": "west_mid", "pts": [[-9.6, -16.0], [-9.6, -44.0]]},   # slot 6
+	{"name": "east_south", "pts": [[9.6, -38.0], [9.6, -56.0]]},   # slot 7
+	{"name": "west_long", "pts": [[-9.6, -46.0], [-9.6, -58.0]]},   # slot 8
+	{"name": "east_end", "pts": [[9.6, -8.0], [9.6, -18.0]]},   # slot 9
 ]
+# PATHS AND SLOTS WERE COUPLED BY ARRAY INDEX with nothing between them, and that is how a route edit was made to the
+# wrong slot and two measurements were wasted. A route now carries its name and its slot number next to its waypoints.
+func route(i: int) -> Array:
+	if i < 0 or i >= ROUTES.size(): return []
+	return (ROUTES[i] as Dictionary).pts
 # How many paths are walked at each quality tier when the player has not picked a number himself. The top tier is the
 # density target for phase 1: ten bodies on one block, which is what the ten paths above can now hold.
 # A FRESH INSTALL MUST NOT OPEN ON AN EMPTY STREET. This was [1, 3, 6, 10], so the default Economy tier put exactly one
@@ -216,7 +214,7 @@ func want() -> int:
 		n = PICK_COUNT[clampi(Quality.people, 0, PICK_COUNT.size() - 1)]
 	else:
 		n = TIER_COUNT[clampi(Quality.tier, 0, TIER_COUNT.size() - 1)]
-	return clampi(n, 0, PATHS.size())
+	return clampi(n, 0, ROUTES.size())
 
 # The world clock, in game hours. -1 means there is no world clock (a bare test scene), and then every resident is
 # treated as on shift, which is exactly what this file did before the schedule existed.
@@ -299,7 +297,7 @@ func _spawn(i: int) -> void:
 	if not ch.setup(1.0, MODELS[i % MODELS.size()]):
 		ch.queue_free()
 		return
-	var path: Array = PATHS[i]
+	var path: Array = route(i)
 	var dd := _door_for(i)
 	if not dd.is_empty(): path = [dd.from, dd.landing, dd.to]   # the landing waypoint is the middle one
 	var start: Vector3 = _pt(path[0])
