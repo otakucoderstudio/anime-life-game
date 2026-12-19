@@ -844,6 +844,27 @@ func _phone_stands() -> void:
 # cannot trap him - there is no frame where he is inside and the leaf is shut.
 # Known and accepted: inside_kind is a KIND string, so two rooms of the same kind both open (today the two offices).
 # A per-room id does not exist yet and this is not the change that invents one.
+# WINDOWS, AND THE ROOM WHEN THEY ARE SHUT. Every opening in the front wall already shows the street photograph; what the
+# room never had was a shut state, so a closed window could not exist and the room could not get darker for it. The panels
+# and the room's own lights are kept here so one call can do both. The player-facing trigger (a prompt at the window) is the
+# next piece; this is the mechanism it will drive.
+var _street_panels: Array = []
+var windows_shut := false
+
+func set_windows_shut(v: bool) -> void:
+	if windows_shut == v: return
+	windows_shut = v
+	for q in _street_panels:
+		var mi := q as MeshInstance3D
+		if mi == null: continue
+		var m := mi.material_override as StandardMaterial3D
+		if m == null: continue
+		m.albedo_color = Color(0.075, 0.07, 0.065) if v else Color(1, 1, 1)
+	for pair in room_lights:
+		var l = pair[0]
+		if l != null and is_instance_valid(l):
+			l.light_energy = float(pair[1]) * (0.45 if v else 1.0)
+
 var ileaf: MeshInstance3D
 var _ileaf_closed := Vector3.ZERO
 var _ileaf_open := Vector3.ZERO
@@ -1257,7 +1278,10 @@ func _door_backdrop() -> void:
 		if not _holes.is_empty():
 			push_warning("interior %s: no street picture; %d opening(s) filled with a dark door shade" % [kind, _holes.size()])
 		return
-	for h in _holes: _door_picture(h[0], h[1], h[2], h[3])
+	for h in _holes:
+		# the door is not a window: a shut window must not black out the doorway
+		var is_door := absf((float(h[0]) + float(h[1])) * 0.5 - door_x) < 1.0
+		_door_picture(h[0], h[1], h[2], h[3], is_door)
 
 # A dark shade in an opening, for when there is no street picture. It used to be a frosted glass panel - pale and faintly
 # luminous - and in a frame it read as a lit white board hanging where the door is, the most obvious placeholder in the
@@ -1277,7 +1301,7 @@ func _door_shade(x0: float, x1: float, ytop: float, z: float) -> void:
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.02)
 	add_child(q)
 
-func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
+func _door_picture(x0: float, x1: float, ytop: float, z: float, is_door := false) -> void:
 	# THE PICTURE IS A LITTLE WIDER THAN THE HOLE IT SITS IN. A gap is measured between vertex columns and the model's skin can
 	# leave the opening a few centimetres wider than that, which showed as a sliver of bare world down the edge of the doorway
 	# (measured with the magenta-box sweep: 352 pixels at the brick row's door). Where the picture sits inside the wall the wall
@@ -1324,6 +1348,7 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float) -> void:
 		mat.uv1_offset = Vector3(ox, sy + oy, 0.0)
 	q.material_override = mat
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, z - 0.01)
+	if not is_door: _street_panels.append(q)
 	add_child(q)
 
 # The wall above a doorway picture, in the room's own wall colour.
