@@ -897,7 +897,7 @@ func _shade_room_surfaces(on: bool) -> void:
 		if g == null or g.mesh == null or g.mesh.get_surface_count() == 0: continue
 		var nm := String(g.name).to_lower()
 		var skip := false
-		for w in ["resident", "person", "player", "contact", "prop", "door", "leaf", "lamp", "board", "crate", "shadow"]:
+		for w in ["resident", "person", "player", "contact", "prop", "door", "leaf", "lamp", "board", "crate", "shadow", "texglow"]:
 			if nm.contains(w): skip = true; break
 		if skip: continue
 		var wbb: AABB = g.global_transform * g.mesh.get_aabb()
@@ -922,12 +922,10 @@ func _dimmed(m: Material) -> Material:
 	if m == null or not (m is StandardMaterial3D): return null
 	var s := m as StandardMaterial3D
 	if s.emission_enabled and s.emission_energy_multiplier > 0.001: return null   # a lamp face, a screen: not a wall
-	# THE ARTIST'S VERTEX PAINT IS NOT OURS TO MULTIPLY. The cafe's visible walls, floor AND its lamps' glowing faces are
-	# one vertex-coloured pass (TexPalette, albedo 1,1,1 with vertex colour as albedo): the lamps are painted into the same
-	# material as the walls, so multiplying it dims the glowing faces with everything else - measured, 255,246,139 became
-	# 255,209,118, which reads as the power dipping. The emissive fixture above is skipped by its own flag; this pass has no
-	# flag to skip, only its vertex colours, so the pass is left alone and the texture passes carry the shade instead.
-	if s.vertex_color_use_as_albedo: return null
+	# THE VERTEX-PAINTED PASS CAN BE MULTIPLIED NOW. It could not before: the lamps' glowing faces and the walls were the
+	# same vertex-coloured material, so dimming one dimmed the other - measured, 255,246,139 became 255,209,118, which
+	# reads as the power dipping. The glowing faces are their own mesh since the glow split (interior_tex.gd), and the shade
+	# skips that mesh by name, so the palette pass carries walls and floor at the same 0.85 as everything else.
 	var d := s.duplicate() as StandardMaterial3D
 	var c := d.albedo_color
 	d.albedo_color = Color(c.r * ROOM_SHADE, c.g * ROOM_SHADE, c.b * ROOM_SHADE, c.a)

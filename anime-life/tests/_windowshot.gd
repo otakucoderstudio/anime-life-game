@@ -16,6 +16,15 @@ func _initialize() -> void:
 	cam.global_position = room.global_position + Vector3(0.0, 1.6, 2.2)
 	cam.look_at(room.global_position + Vector3(0.0, 1.3, -3.2), Vector3.UP)
 	cam.current = true
+	# NO PEOPLE IN THE FRAME. The room has two residents in it, so two runs of this harness are two different moments and a
+	# whole-frame diff between them measures the people, not the change under test. They are hidden here, in both the old
+	# and the new shot, so a pixel diff means what it says.
+	var hid := 0
+	for n in room.find_children("*", "MeshInstance3D", true, false):
+		var nm := String((n as Node).name).to_lower()
+		if nm.contains("resident") or nm.contains("contactshadow"):
+			(n as MeshInstance3D).visible = false; hid += 1
+	print("WSHOT people_hidden=%d" % hid)
 	for n in root.find_children("*", "CanvasLayer", true, false): (n as CanvasLayer).visible = false
 	for i: int in 20: await process_frame
 	print("WSHOT panels=%d shut=%s" % [room._street_panels.size(), str(room.windows_shut)])

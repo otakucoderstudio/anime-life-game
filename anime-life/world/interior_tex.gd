@@ -99,6 +99,14 @@ func apply(room: Node3D) -> bool:
 	var st_floor := SurfaceTool.new(); st_floor.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_wall := SurfaceTool.new(); st_wall.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_pal := SurfaceTool.new(); st_pal.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# THE GLOWING FACES GET THEIR OWN PASS. The pendant and wall-light faces were landing in the palette pass by accident -
+	# they are not classified as anything, so they fell through to "own" and kept the shell's bright vertex colour. That
+	# made them impossible to separate from the walls when the room needs to dim: one material drew both. They are their own
+	# mesh here, with the SAME material and the SAME original colour, so the open room draws exactly as before, and the
+	# palette pass is free to take a multiplier without touching a lamp. The test is colour AND height: a bright face at
+	# y >= 2.15 is a fixture; the bright faces lower down in this kit are not lamps and stay where they were.
+	var st_glow := SurfaceTool.new(); st_glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var glow_tris := 0
 	classes.clear()
 	var kept_own := 0
 	var t := 0
@@ -114,9 +122,18 @@ func apply(room: Node3D) -> bool:
 				cls = "own"
 				kept_own += 1
 		classes[cls] = int(classes.get(cls, 0)) + 1
+		var glow := false
+		if src_col.size() > 0 and ctr.y >= 2.15:
+			var gc: Color = src_col[idx[i0]]
+			glow = gc.r > 0.85 and gc.g > 0.70 and gc.b < 0.78 and (gc.r - gc.b) > 0.20
 		var st: SurfaceTool = st_pal
 		if cls == "floor": st = st_floor
 		elif cls == "wall_upper": st = st_wall
+		# ONLY A FACE THE PALETTE PASS WOULD HAVE DRAWN MAY MOVE. A fixture face that the classifier gave to the textured
+		# wall pass was being flattened to white and textured there, and moving it here would change how the open room looks -
+		# which is the one thing this change must not do. So the split happens after the class decides, and only out of the
+		# palette pass.
+		if glow and st == st_pal: st = st_glow; glow_tris += 1
 		# THE HEX GOES IN UNCONVERTED. Measured, unshaded, on the counter: raw #6B4A38 in the vertex colour reads back as
 		# #6B4A37 on screen, while the same hex converted to linear first reads back as #230D04. So the vertex colour path
 		# is sRGB in and sRGB out on this renderer, and converting is a double conversion that darkens every palette colour
@@ -135,7 +152,8 @@ func apply(room: Node3D) -> bool:
 			# textured surfaces are flattened to white; a palette surface carries its colour, and a surface that keeps its
 			# own colour carries the shell's original vertex colour, because albedo is texture times vertex colour and the
 			# props' colour lives there and nowhere else
-			if st != st_pal: st.set_color(Color(1, 1, 1))
+			if st == st_glow: st.set_color(src_col[idx[i0 + k]] if src_col.size() > 0 else Color(1, 1, 1))
+			elif st != st_pal: st.set_color(Color(1, 1, 1))
 			elif (cls == "own" or cls == "other") and src_col.size() > 0: st.set_color(src_col[idx[i0 + k]])
 			else: st.set_color(col)
 			st.add_vertex(v)
@@ -176,6 +194,8 @@ func apply(room: Node3D) -> bool:
 	if fi != null: fi.position = Vector3(0, 0.14, 0)
 	_add(room, "TexWall", st_wall.commit(), wm)
 	_add(room, "TexPalette", st_pal.commit(), pm)
+	_add(room, "TexGlow", st_glow.commit(), pm)
+	print("glow tris=", glow_tris)
 	shell.visible = false
 	built = true
 	return true
