@@ -1,0 +1,52 @@
+# THE WINDOW SHUT STATE IN A ROOM THAT IS NOT THE CAFE. Stands the player at a window of the given room (AL_ROOM), reads
+# the touch button, taps it, and measures the same camera before and after INSIDE one run - the only kind of pixel
+# comparison that is evidence in this scene.
+extends SceneTree
+func _shot(path: String) -> void:
+	for i: int in 2: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_viewport().get_texture().get_image().save_png(path)
+func _initialize() -> void:
+	var k := OS.get_environment("AL_ROOM")
+	if k == "": k = "apartment_a"
+	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	for i: int in 100: await process_frame
+	m.enter(k, Vector3(9.6, 0.0, -4.0))
+	for i: int in 25: await process_frame
+	var room = m.interior
+	if room == null: print("WINROOM %s NO ROOM" % k); quit(1); return
+	var win: Array = []
+	for h in room._holes:
+		if absf((float(h[0]) + float(h[1])) * 0.5 - float(room.door_x)) > 1.0: win = h; break
+	print("WINROOM %s holes=%d windows=%d panels=%d palette=%s glow=%s" % [k, room._holes.size(), room._holes.size() - 1, room._street_panels.size(), str(room.get_node_or_null("TexPalette") != null), str(room.get_node_or_null("TexGlow") != null)])
+	if win.is_empty(): print("WINROOM %s no window" % k); quit(0); return
+	var wx: float = (float(win[0]) + float(win[1])) * 0.5
+	var cam := Camera3D.new(); root.add_child(cam); cam.fov = 60.0
+	cam.global_position = room.global_transform * Vector3(wx, 1.6, float(win[3]) + 1.4)
+	cam.look_at(room.global_transform * Vector3(wx, 1.4, float(win[3])), Vector3.UP)
+	cam.current = true
+	for n in root.find_children("*", "CanvasLayer", true, false): (n as CanvasLayer).visible = false
+	# THE BODY, NOT ONLY THE CAMERA: the prompt is a distance test on the player, so the player has to stand at the window.
+	for i: int in 15:
+		m.player.global_position = room.global_transform * Vector3(wx, 0.1, float(win[3]) + 0.9)
+		m.player.velocity = Vector3.ZERO
+		await process_frame
+	m.player.global_position = room.global_transform * Vector3(wx, 0.1, float(win[3]) + 0.9)
+	for i: int in 4: await process_frame
+	print("WINROOM %s at window, shut=%s label=%s" % [k, str(room.windows_shut), String(m.player.touch.obtn.text)])
+	for q in room._street_panels:
+		var mi := q as MeshInstance3D
+		var mat: Material = mi.material_override if mi != null else null
+		print("WINROOM panel %s mat=%s alb=%s vis=%s" % [String(mi.name) if mi != null else "?", mat.get_class() if mat != null else "null", str((mat as StandardMaterial3D).albedo_color) if mat is StandardMaterial3D else "n/a", str(mi.visible) if mi != null else "?"])
+	await _shot("/tmp/wr_open.png")
+	m.player.touch._open = true
+	for i: int in 8:
+		m.player.global_position = room.global_transform * Vector3(wx, 0.1, float(win[3]) + 0.9)
+		await process_frame
+	print("WINROOM %s after tap, shut=%s label=%s" % [k, str(room.windows_shut), String(m.player.touch.obtn.text)])
+	for q in room._street_panels:
+		var mi2 := q as MeshInstance3D
+		var mat2: Material = mi2.material_override if mi2 != null else null
+		print("WINROOM panel_after alb=%s" % [str((mat2 as StandardMaterial3D).albedo_color) if mat2 is StandardMaterial3D else "n/a"])
+	await _shot("/tmp/wr_shut.png")
+	quit(0)
