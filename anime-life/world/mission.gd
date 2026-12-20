@@ -29,6 +29,12 @@ const L_START_DONE := "وصلت الخبر، تمام. شكرًا"
 const L_START_LATE := "خلص الوقت. الراجل قفل خلاص، بلاش تروحله دلوقتي"
 const L_END_WRONG := "إيه ده؟ مفيش حاجة ليّا"
 const L_END_TAKE := "تمام، قوله إننا استلمنا الخبر. شكرًا"
+# Said on the job line, not by a keeper: the player who runs out of time is usually standing in the konbini, and the only
+# keeper who could tell them is behind the counter in the cafe.
+const L_LATE_HUD := "خلص الوقت · ارجع للكافيه"
+# The loop is repeatable: the cafe keeps handing out work, so a second delivery is possible without a new save.
+const L_START_AGAIN := "في طلب تاني، خده وروح للكونبيني"
+const NOTE_S := 4.0               # how long a line stays on the job line
 
 var m: Node3D                    # main
 var state := "idle"              # idle, carrying, delivered, failed
@@ -42,6 +48,8 @@ var balance := 0
 var owned: Array = []            # item ids the player owns; ids, not catalogue indices, so the catalogue can grow
 var wallet: Label
 var hud: Label
+var note := 0.0                   # seconds a line stays on the job line
+var note_text := ""
 
 func setup(main: Node3D) -> void:
 	m = main
@@ -149,18 +157,38 @@ func _hour() -> float:
 	var dn = m.get_node_or_null("DayNight")
 	return float(dn.hour) if dn != null else 0.0
 
+# HOW LONG IS LEFT. The clock is a 24-hour loop, so a job taken at 22:00 has its deadline at 25:00 and half an hour later the
+# clock reads 23.5 - fine - but at 00:30 it reads 0.5, and deadline minus hour is 24.5: a countdown that says twenty-four
+# hours and never runs out. The window is never longer than DEADLINE_H, so a remainder longer than the window means the clock
+# has come round past the deadline rather than sitting before it.
+func _left() -> float:
+	var l: float = fposmod(deadline - _hour(), 24.0)
+	return 0.0 if l > DEADLINE_H else l
+
+# A LINE ON THE JOB LINE. Used where the player needs to hear something and no keeper is in the room they are standing in.
+func _note(t: String) -> void:
+	note = NOTE_S
+	note_text = t
+
 func _player() -> Node3D:
 	var p = m.get("player")
 	return p if p is Node3D else null
 
 func _process(dt: float) -> void:
-	# the countdown, and the clock as the fail condition
+	# THE CLOCK FIRST, WHATEVER IS ON SCREEN. The deadline is checked before the job line is drawn, because a line showing on
+	# the HUD - a purchase, a refusal, the last failure - must not pause the countdown or hold off the fail for as long as it
+	# stays up.
+	if state == "carrying" and _left() <= 0.0: _fail("late")
 	if hud != null:
-		if state == "carrying":
-			var left: float = maxf(0.0, deadline - _hour())
+		if note > 0.0:
+			note = maxf(0.0, note - dt)
+			hud.visible = true
+			hud.text = note_text
+			if note <= 0.0: hud.visible = state == "carrying"
+		elif state == "carrying":
+			var left := _left()
 			hud.visible = true
 			hud.text = "الطلب للكونبيني · %d:%02d" % [int(left), int(fmod(left, 1.0) * 60.0)]
-			if left <= 0.0: _fail("late")
 		else:
 			hud.visible = false
 	for k in keepers.keys():
@@ -191,16 +219,21 @@ func _talk_tick(kind: String, kp: Dictionary) -> void:
 	if kind == START_KIND: _at_start()
 	elif kind == END_KIND: _at_end()
 
+func _take(line: String) -> void:
+	_say(START_KIND, line); state = "carrying"; deadline = _hour() + DEADLINE_H
+	_refresh_marker()
+	if m != null and m.has_method("save_now"): m.save_now("job taken")
+
 func _at_start() -> void:
 	match state:
-		"idle":
-			_say(START_KIND, L_START_GIVE); state = "carrying"; deadline = _hour() + DEADLINE_H
-			_refresh_marker()
-			if m != null and m.has_method("save_now"): m.save_now("job taken")
+		# A finished job is not the end of the work: the cafe hands out the next one, or a player delivers once and the loop
+		# stops there for the rest of the save.
+		"idle": _take(L_START_GIVE)
+		"delivered": _take(L_START_DONE + "\n" + L_START_AGAIN)
 		"carrying": _say(START_KIND, L_START_WAIT)
-		"delivered": _say(START_KIND, L_START_DONE)
-		"failed":
-			_say(START_KIND, L_START_LATE); state = "idle"     # retryable: the next word starts it again
+		# Retryable, and in one visit: the player has walked back to the cafe to hear this, so the next job is handed over in
+		# the same breath instead of sending them away to come back for it.
+		"failed": _take(L_START_LATE + "\n" + L_START_AGAIN)
 
 func _at_end() -> void:
 	if state != "carrying":
@@ -222,15 +255,18 @@ func buy(p: Dictionary) -> bool:
 	var id := String(p.get("id", ""))
 	var price := int(p.get("price", 0))
 	if id == "": return false
+	# The refusal goes on the job line, not on the cafe keeper: a purchase happens at the phone shop, where that keeper is
+	# not standing, so a refusal spoken by him is a refusal the player never sees.
 	if owned.has(id):
-		_say(START_KIND, "عندك التليفون ده بالفعل")
+		_note("عندك التليفون ده بالفعل")
 		return false
 	if balance < price:
-		_say(START_KIND, "مش معاك كفاية · محتاج ¥%d" % price)
+		_note("مش معاك كفاية · محتاج ¥%d" % price)
 		return false
 	balance -= price
 	owned.append(id)
 	_show_balance()
+	_note("اشتريت التليفون · فاضل ¥%d" % balance)
 	if m != null and m.has_method("save_now"): m.save_now("purchase %s" % id)
 	return true
 
@@ -239,7 +275,7 @@ func _show_balance() -> void:
 
 func _fail(_why: String) -> void:
 	state = "failed"
-	if hud != null: hud.visible = false
+	_note(L_LATE_HUD)
 	_refresh_marker()
 	if m != null and m.has_method("save_now"): m.save_now("job failed")
 

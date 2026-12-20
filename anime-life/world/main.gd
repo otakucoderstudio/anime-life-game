@@ -340,6 +340,9 @@ func _apply_save(d: Dictionary) -> void:
 			mission.state = String(ms.get("state", "idle"))
 			mission.deadline = float(ms.get("deadline", 0.0))
 		if mission.has_method("_show_balance"): mission._show_balance()
+		# THE MAP HAS TO KNOW WHERE THE JOB IS. setup() draws the marker before the save is read, so a player who comes back
+		# mid-delivery would be pointed at the cafe they already left. Refresh it once the saved state is in place.
+		if mission.has_method("_refresh_marker"): mission._refresh_marker()
 	if daynight != null and d.has("hour"): daynight.hour = float(d["hour"])
 	var pos = d.get("pos", [])
 	if player != null and pos is Array and pos.size() == 3:
