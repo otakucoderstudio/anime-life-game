@@ -35,6 +35,11 @@ var state := "idle"              # idle, carrying, delivered, failed
 var deadline := 0.0              # DayNight.hour value the job runs out at
 const SPEECH := preload("res://world/speech.gd")
 var keepers := {}                # kind -> {node, bubble, cd}
+# THE WALLET. There was no money anywhere in this game: shops offer a trial phone and nothing to buy it with, and the job
+# paid nothing. One balance, one payout on delivery, one line on screen - the spine the shops and the catalogue can hang on.
+const PAY_DELIVERY := 850        # PLACEHOLDER, design's number to set, not mine
+var balance := 0
+var wallet: Label
 var hud: Label
 
 func setup(main: Node3D) -> void:
@@ -66,10 +71,27 @@ func setup(main: Node3D) -> void:
 		hud.offset_right = 0.0
 		hud.visible = false
 		t.add_child(hud)
+		# THE BALANCE, on the same layer as the job line. One Label, one text draw when it is on screen - not a mesh, and the
+		# parent should hear the cost as a draw call. Amounts are placeholders; design sets them.
+		wallet = Label.new()
+		wallet.name = "WalletLine"
+		wallet.add_theme_font_override("font", load(FONT))
+		wallet.add_theme_font_size_override("font_size", 20)
+		wallet.add_theme_color_override("font_color", Color(1, 1, 1))
+		wallet.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		wallet.add_theme_constant_override("outline_size", 6)
+		wallet.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		wallet.position = Vector2(-150, 96)
+		t.add_child(wallet)
+		_show_balance()
 
 # A keeper appears in the room when the room is built, and goes away with it. Each one stands behind his own shop's
 # counter and faces the customer side: the cafe's counter is at the door end of the room, the konbini's runs along the
 # back of the shop, so the spot is per shop (KEEPER_AT).
+	_make_marks()
+	_refresh_marker()
+
 func on_enter(kind: String, it: Node3D) -> void:
 	if not OWNERS.has(kind) or it == null: return
 	var ch = load("res://actors/character.gd").new()
@@ -172,6 +194,7 @@ func _at_start() -> void:
 	match state:
 		"idle":
 			_say(START_KIND, L_START_GIVE); state = "carrying"; deadline = _hour() + DEADLINE_H
+			_refresh_marker()
 		"carrying": _say(START_KIND, L_START_WAIT)
 		"delivered": _say(START_KIND, L_START_DONE)
 		"failed":
@@ -182,7 +205,49 @@ func _at_end() -> void:
 		_say(END_KIND, L_END_WRONG)
 		return
 	_say(END_KIND, L_END_TAKE); state = "delivered"
+	_refresh_marker()
+	# THE JOB PAYS. Until now a delivery ended in a line of dialogue and nothing else - the countdown, the deadline and the
+	# fail state were all there, and the reward was a sentence. The balance is the first money in the game; what a delivery
+	# is worth and what things cost are design's numbers, so the amount here is a named placeholder and not a decision.
+	balance += PAY_DELIVERY
+	_show_balance()
+
+func _show_balance() -> void:
+	if wallet != null: wallet.text = "¥%d" % balance
 
 func _fail(_why: String) -> void:
 	state = "failed"
 	if hud != null: hud.visible = false
+	_refresh_marker()
+
+# WHICH WAY TO WALK. The job already had a countdown, a deadline and a fail state, and nothing telling the player where the
+# shop is. The map already carries findable targets - the bus and the train put a marker on the thumbnail and a distance
+# and direction under it - so the job uses the same mechanism rather than inventing a second one: the shop you collect from
+# while the job is on offer, the konbini once you are carrying. Nothing new is drawn and nothing is added to the frame; the
+# marker is one more entry in a list the map already walks.
+var _marks := {}   # state -> {node, label}
+func _make_marks() -> void:
+	var mf = m.get("mapfly")
+	if mf == null: return
+	for pair in [[START_KIND, "اطلب الطلب"], [END_KIND, "الكونبيني"]]:
+		var kd := String(pair[0])
+		var dr: Dictionary = {}
+		for d in m.doors:
+			if String(d.get("kind", "")) == kd: dr = d; break
+		if dr.is_empty(): continue
+		var n := Node3D.new(); n.name = "MissionMark_%s" % kd
+		m.add_child(n)
+		n.global_position = Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+		_marks[kd] = {"node": n, "label": String(pair[1])}
+
+func _refresh_marker() -> void:
+	var mf = m.get("mapfly")
+	if mf == null or _marks.is_empty(): return
+	var want := START_KIND if state == "idle" or state == "failed" else END_KIND
+	if state == "delivered": want = ""
+	var out: Array = []
+	for t in mf.targets:
+		if _marks.values().any(func(e): return e["node"] == t.get("node")): continue
+		out.append(t)
+	if want != "" and _marks.has(want): out.append(_marks[want])
+	mf.targets = out
