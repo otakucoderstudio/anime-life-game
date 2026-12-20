@@ -17,20 +17,7 @@
    "ui_screen": "res://assets/phones/ui/phone_01_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_01_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "squircle",
-    "background": [
-     "#1B2A6B",
-     "#7B3FA8"
-    ],
-    "accent": "#7DF9FF",
-    "text": "#FFFFFF",
-    "tile": "#2B3C8F",
-    "border": "#E6C36A",
-    "decoration": "stars",
-    "carrier": "KIRIN 5G",
-    "dock": true,
-    "softkeys": false
+    "accent": "#7DF9FF"
    },
    "size_mm": [
     72,
@@ -70,20 +57,7 @@
    "ui_screen": "res://assets/phones/ui/phone_02_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_02_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "circle",
-    "background": [
-     "#FFD6E8",
-     "#C6E6FF"
-    ],
-    "accent": "#FF6FA5",
-    "text": "#3A2A4A",
-    "tile": "#FF8FBB",
-    "border": "#FFFFFF",
-    "decoration": "bokeh",
-    "carrier": "POP NET",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FF6FA5"
    },
    "size_mm": [
     64,
@@ -123,20 +97,7 @@
    "ui_screen": "res://assets/phones/ui/phone_03_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_03_lock.png",
    "ui": {
-    "layout": "cards",
-    "icon_style": "squircle",
-    "background": [
-     "#FFE3EE",
-     "#FFF8FB"
-    ],
-    "accent": "#E8618C",
-    "text": "#4A2236",
-    "tile": "#E8618C",
-    "border": "#E6C36A",
-    "decoration": "petals",
-    "carrier": "SAKURA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#E8618C"
    },
    "size_mm": [
     71,
@@ -176,20 +137,7 @@
    "ui_screen": "res://assets/phones/ui/phone_04_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_04_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "square",
-    "background": [
-     "#F4F6F8",
-     "#E4E9EE"
-    ],
-    "accent": "#3D7BD8",
-    "text": "#1F2933",
-    "tile": "#3D7BD8",
-    "border": "#B8C4D0",
-    "decoration": "none",
-    "carrier": "SAKURA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#3D7BD8"
    },
    "size_mm": [
     70,
@@ -229,20 +177,7 @@
    "ui_screen": "res://assets/phones/ui/phone_05_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_05_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "leaf",
-    "background": [
-     "#E9F5E1",
-     "#C9E6B5"
-    ],
-    "accent": "#4F9A3F",
-    "text": "#25421C",
-    "tile": "#4F9A3F",
-    "border": "#8C6B2E",
-    "decoration": "waves",
-    "carrier": "TANUKI",
-    "dock": true,
-    "softkeys": false
+    "accent": "#4F9A3F"
    },
    "size_mm": [
     69,
@@ -282,20 +217,7 @@
    "ui_screen": "res://assets/phones/ui/phone_06_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_06_lock.png",
    "ui": {
-    "layout": "split",
-    "icon_style": "squircle",
-    "background": [
-     "#10131C",
-     "#232A3C"
-    ],
-    "accent": "#6EA8FF",
-    "text": "#EAF0FF",
-    "tile": "#2B3A5C",
-    "border": "#E6C36A",
-    "decoration": "grid",
-    "carrier": "YAMA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#6EA8FF"
    },
    "size_mm": [
     134,
@@ -341,20 +263,7 @@
    "ui_screen": "res://assets/phones/ui/phone_07_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_07_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "pixel",
-    "background": [
-     "#2B1B4D",
-     "#4B2E83"
-    ],
-    "accent": "#FFD84A",
-    "text": "#FFFFFF",
-    "tile": "#6A3FB5",
-    "border": "#FFD84A",
-    "decoration": "pixels",
-    "carrier": "YAMA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FFD84A"
    },
    "size_mm": [
     72,
@@ -414,20 +323,7 @@
    "ui_screen": "res://assets/phones/ui/phone_08_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_08_lock.png",
    "ui": {
-    "layout": "bigbuttons",
-    "icon_style": "square",
-    "background": [
-     "#222222",
-     "#3A3A3A"
-    ],
-    "accent": "#FFC400",
-    "text": "#FFFFFF",
-    "tile": "#FFC400",
-    "border": "#FFC400",
-    "decoration": "stripes",
-    "carrier": "KUMO",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FFC400"
    },
    "size_mm": [
     80,
@@ -467,20 +363,7 @@
    "ui_screen": "res://assets/phones/ui/phone_09_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_09_lock.png",
    "ui": {
-    "layout": "bigbuttons",
-    "icon_style": "hex",
-    "background": [
-     "#0B0420",
-     "#2A0A4A"
-    ],
-    "accent": "#FF2D6F",
-    "text": "#E8FFFB",
-    "tile": "#1C0B3A",
-    "border": "#FF2D6F",
-    "decoration": "grid",
-    "carrier": "RAIDEN",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FF2D6F"
    },
    "size_mm": [
     86,
@@ -520,20 +403,7 @@
    "ui_screen": "res://assets/phones/ui/phone_10_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_10_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "outline",
-    "background": [
-     "#000000",
-     "#0A0A0A"
-    ],
-    "accent": "#FFFFFF",
-    "text": "#EDEDED",
-    "tile": "#0A0A0A",
-    "border": "#6A6A6A",
-    "decoration": "none",
-    "carrier": "NOIR",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FFFFFF"
    },
    "size_mm": [
     70,
@@ -573,20 +443,7 @@
    "ui_screen": "res://assets/phones/ui/phone_11_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_11_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "pixel",
-    "background": [
-     "#9BBC0F",
-     "#8BAC0F"
-    ],
-    "accent": "#0F380F",
-    "text": "#0F380F",
-    "tile": "#8BAC0F",
-    "border": "#0F380F",
-    "decoration": "pixels",
-    "carrier": "MOSHI",
-    "dock": false,
-    "softkeys": true
+    "accent": "#0F380F"
    },
    "size_mm": [
     50,
@@ -626,20 +483,7 @@
    "ui_screen": "res://assets/phones/ui/phone_12_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_12_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "square",
-    "background": [
-     "#1E4F8F",
-     "#2E6FC0"
-    ],
-    "accent": "#FFD54F",
-    "text": "#FFFFFF",
-    "tile": "#FFD54F",
-    "border": "#FFD54F",
-    "decoration": "none",
-    "carrier": "MOSHI",
-    "dock": false,
-    "softkeys": true
+    "accent": "#FFD54F"
    },
    "size_mm": [
     54,
@@ -679,20 +523,7 @@
    "ui_screen": "res://assets/phones/ui/phone_13_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_13_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "circle",
-    "background": [
-     "#141416",
-     "#26262B"
-    ],
-    "accent": "#FF5A36",
-    "text": "#F2F2F2",
-    "tile": "#2C2C32",
-    "border": "#8A8A92",
-    "decoration": "none",
-    "carrier": "LUMEN",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FF5A36"
    },
    "size_mm": [
     76,
@@ -732,20 +563,7 @@
    "ui_screen": "res://assets/phones/ui/phone_14_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_14_lock.png",
    "ui": {
-    "layout": "widgets",
-    "icon_style": "squircle",
-    "background": [
-     "#0F2B5B",
-     "#2D5BA8"
-    ],
-    "accent": "#8FD3FF",
-    "text": "#FFFFFF",
-    "tile": "#2D5BA8",
-    "border": "#E6C36A",
-    "decoration": "stars",
-    "carrier": "KIRIN 5G",
-    "dock": true,
-    "softkeys": false
+    "accent": "#8FD3FF"
    },
    "size_mm": [
     80,
@@ -785,20 +603,7 @@
    "ui_screen": "res://assets/phones/ui/phone_15_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_15_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "bubble",
-    "background": [
-     "#FFF0A8",
-     "#A8E6FF"
-    ],
-    "accent": "#FF7043",
-    "text": "#4A2C00",
-    "tile": "#FF7043",
-    "border": "#FFFFFF",
-    "decoration": "bokeh",
-    "carrier": "POCHI",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FF7043"
    },
    "size_mm": [
     66,
@@ -838,20 +643,7 @@
    "ui_screen": "res://assets/phones/ui/phone_16_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_16_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "square",
-    "background": [
-     "#F2F6FA",
-     "#DCE6F0"
-    ],
-    "accent": "#0A66C2",
-    "text": "#10253A",
-    "tile": "#0A66C2",
-    "border": "#A9BBD0",
-    "decoration": "none",
-    "carrier": "TSUKUE",
-    "dock": true,
-    "softkeys": false
+    "accent": "#0A66C2"
    },
    "size_mm": [
     64,
@@ -891,20 +683,7 @@
    "ui_screen": "res://assets/phones/ui/phone_17_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_17_lock.png",
    "ui": {
-    "layout": "tiles",
-    "icon_style": "fold",
-    "background": [
-     "#2B3548",
-     "#4A5A78"
-    ],
-    "accent": "#FF5252",
-    "text": "#FFFFFF",
-    "tile": "#FF5252",
-    "border": "#FFFFFF",
-    "decoration": "stripes",
-    "carrier": "YAMA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#FF5252"
    },
    "size_mm": [
     60,
@@ -946,20 +725,7 @@
    "ui_screen": "res://assets/phones/ui/phone_18_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_18_lock.png",
    "ui": {
-    "layout": "list",
-    "icon_style": "outline",
-    "background": [
-     "#EFEBDD",
-     "#E4DFCE"
-    ],
-    "accent": "#222222",
-    "text": "#222222",
-    "tile": "#EFEBDD",
-    "border": "#222222",
-    "decoration": "none",
-    "carrier": "INK&CO",
-    "dock": true,
-    "softkeys": false
+    "accent": "#222222"
    },
    "size_mm": [
     75,
@@ -999,20 +765,7 @@
    "ui_screen": "res://assets/phones/ui/phone_19_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_19_lock.png",
    "ui": {
-    "layout": "grid",
-    "icon_style": "circle",
-    "background": [
-     "#FF9ECF",
-     "#FFE0F0"
-    ],
-    "accent": "#7A2E8E",
-    "text": "#4A1A44",
-    "tile": "#C04FD0",
-    "border": "#E6C36A",
-    "decoration": "stars",
-    "carrier": "SAKURA",
-    "dock": true,
-    "softkeys": false
+    "accent": "#7A2E8E"
    },
    "size_mm": [
     70,
@@ -1087,20 +840,7 @@
    "ui_screen": "res://assets/phones/ui/phone_20_ui.png",
    "ui_lock_screen": "res://assets/phones/ui/phone_20_lock.png",
    "ui": {
-    "layout": "bigbuttons",
-    "icon_style": "hex",
-    "background": [
-     "#04161F",
-     "#08323F"
-    ],
-    "accent": "#00E5FF",
-    "text": "#D8FBFF",
-    "tile": "#08323F",
-    "border": "#00E5FF",
-    "decoration": "waves",
-    "carrier": "RAIDEN",
-    "dock": true,
-    "softkeys": false
+    "accent": "#00E5FF"
    },
    "size_mm": [
     82,
