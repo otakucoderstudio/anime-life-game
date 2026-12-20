@@ -868,6 +868,29 @@ func resident_enter(kind: String, model: String, at: Vector3 = Vector3.ZERO) -> 
 	print("RESIDENT %s is inside %s at (%.3f, %.3f, %.3f)" % [model, kind, ch.global_position.x, ch.global_position.y, ch.global_position.z])
 	return it
 
+# THE PLAYER LANDS ON CLEAR FLOOR. A resident who walks into a shop stands on the room's own spawn point, which is the same
+# point the player lands on, so walking in behind them put the camera inside their body: measured at the konbini, where the
+# shop worker's box (x 0.41..1.93, z -2.48..-2.15) contained the camera at (1.17, -2.29). Anyone that close is stepped
+# sideways along the room's width, inside its walls, and left facing the way they were.
+const CLEAR_R := 1.2
+func _clear_landing(it: Node3D, at: Vector3) -> void:
+	if it == null: return
+	var sp: Dictionary = interior_specs.get(inside_kind, {})
+	var hx := float(sp.get("hx", 3.0))
+	var moved := 0
+	for p in get_tree().get_nodes_in_group("people"):
+		var n := p as Node3D
+		if n == null or not is_instance_valid(n) or not it.is_ancestor_of(n): continue
+		var d: Vector3 = n.global_position - at
+		d.y = 0.0
+		if d.length() >= CLEAR_R: continue
+		var side := 1.0 if d.x >= 0.0 else -1.0
+		var lx: float = n.global_position.x - it.global_position.x + side * 1.6
+		lx = clampf(lx, -hx + 0.6, hx - 0.6)
+		n.global_position = Vector3(it.global_position.x + lx, n.global_position.y, n.global_position.z)
+		moved += 1
+	if moved > 0: print("LANDING moved %d off the spawn point in %s" % [moved, inside_kind])
+
 func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
@@ -904,6 +927,7 @@ func enter(kind: String, ret: Vector3) -> void:
 	player.indoor = true
 	player.teleport(it.spawn_point())
 	player.yaw = PI
+	_clear_landing(it, player.global_position)
 
 var nested_parent := ""
 var nested_back := Vector3.ZERO
