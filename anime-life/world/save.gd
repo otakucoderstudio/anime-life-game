@@ -10,6 +10,12 @@ extends Node
 # A VERSION NUMBER IS IN THE FILE FROM THE FIRST VERSION. The format will change; a save that cannot say what shape it is
 # becomes the thing that breaks a player's game a few weeks later, when nobody remembers what the old one looked like.
 #
+# WHAT HAPPENS WHEN VERSION 2 ARRIVES: a version 1 save is read by a version 2 build and kept working as long as version 2 only
+# ADDS keys - anything missing is simply absent and the game fills in its own default. A version 2 save is NOT read by a
+# version 1 build; it is moved aside like any other unreadable file, and the player starts fresh. If a future version has to
+# change or remove a key rather than add one, it must migrate the old file rather than raise VERSION and drop the player's
+# progress: raising VERSION is for when the shape changed in a way the old reader cannot survive.
+#
 # NOTHING HERE MAY STOP THE GAME FROM STARTING. An unreadable file, a truncated one, or one written by a newer build is moved
 # aside to save.bad.json and the player starts fresh - losing progress, never the ability to open the game.
 const VERSION := 1
