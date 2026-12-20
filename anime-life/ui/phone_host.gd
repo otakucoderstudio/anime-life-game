@@ -105,9 +105,12 @@ func try_catalog(p: Dictionary) -> void:
 	_trial = "%s %s  (trial, free)" % [p.get("brand", ""), p.get("name", "")]
 	open(); open_app("home")
 
-# "Take it": the tried phone becomes the player's own phone (free for now; buying and selling come last). Its name and accent colour are kept between sessions.
+# "Take it": the tried phone becomes the player's own phone, and it is PAID FOR out of the balance the job fills. The price
+# is the catalogue's own (design's number); the wallet refuses when it cannot cover it, and says so.
+var mission: Node = null   # world/mission.gd, set by main after the mission exists
 func take_trial() -> void:
 	if _trial_p.is_empty(): return
+	if mission != null and mission.has_method("buy") and not mission.buy(_trial_p): return
 	own_id = String(_trial_p.get("id", "")); own_name = String(_trial_p.get("name", ""))
 	var u: Dictionary = _trial_p.get("ui", {})
 	if u.has("accent"): _accent = Color(String(u.accent))
