@@ -10,12 +10,7 @@
    "name": "Aurora X1",
    "type": "flagship",
    "price": 189800,
-   "screen_color": "#0B1E3A",
-   "body_color": "#C9CED8",
    "model": "res://assets/phones/models/phone_01.glb",
-   "ui_theme": "glass_aurora",
-   "ui_screen": "res://assets/phones/ui/phone_01_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_01_lock.png",
    "ui": {
     "accent": "#7DF9FF"
    },
@@ -38,9 +33,7 @@
      "ui_px": [
       540,
       1238
-     ],
-     "ui_home": "res://assets/phones/ui/phone_01_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_01_lock.png"
+     ]
     }
    ]
   },
@@ -50,12 +43,7 @@
    "name": "Aurora Mini",
    "type": "compact",
    "price": 98800,
-   "screen_color": "#141B2D",
-   "body_color": "#E8B4C8",
    "model": "res://assets/phones/models/phone_02.glb",
-   "ui_theme": "pastel_pop",
-   "ui_screen": "res://assets/phones/ui/phone_02_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_02_lock.png",
    "ui": {
     "accent": "#FF6FA5"
    },
@@ -78,9 +66,7 @@
      "ui_px": [
       540,
       1193
-     ],
-     "ui_home": "res://assets/phones/ui/phone_02_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_02_lock.png"
+     ]
     }
    ]
   },
@@ -90,12 +76,7 @@
    "name": "Hanami S5",
    "type": "midrange",
    "price": 64800,
-   "screen_color": "#1A1030",
-   "body_color": "#F4A6C0",
    "model": "res://assets/phones/models/phone_03.glb",
-   "ui_theme": "sakura_cards",
-   "ui_screen": "res://assets/phones/ui/phone_03_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_03_lock.png",
    "ui": {
     "accent": "#E8618C"
    },
@@ -118,9 +99,7 @@
      "ui_px": [
       540,
       1241
-     ],
-     "ui_home": "res://assets/phones/ui/phone_03_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_03_lock.png"
+     ]
     }
    ]
   },
@@ -130,12 +109,7 @@
    "name": "Hanami Lite",
    "type": "budget",
    "price": 24800,
-   "screen_color": "#101820",
-   "body_color": "#6C8EAD",
    "model": "res://assets/phones/models/phone_04.glb",
-   "ui_theme": "simple_list",
-   "ui_screen": "res://assets/phones/ui/phone_04_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_04_lock.png",
    "ui": {
     "accent": "#3D7BD8"
    },
@@ -158,9 +132,7 @@
      "ui_px": [
       540,
       1235
-     ],
-     "ui_home": "res://assets/phones/ui/phone_04_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_04_lock.png"
+     ]
     }
    ]
   },
@@ -170,12 +142,7 @@
    "name": "Pon C2",
    "type": "budget",
    "price": 14800,
-   "screen_color": "#0E2418",
-   "body_color": "#3F7D5A",
    "model": "res://assets/phones/models/phone_05.glb",
-   "ui_theme": "tanuki_leaf",
-   "ui_screen": "res://assets/phones/ui/phone_05_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_05_lock.png",
    "ui": {
     "accent": "#4F9A3F"
    },
@@ -198,9 +165,7 @@
      "ui_px": [
       540,
       1237
-     ],
-     "ui_home": "res://assets/phones/ui/phone_05_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_05_lock.png"
+     ]
     }
    ]
   },
@@ -210,12 +175,7 @@
    "name": "Fold Z7",
    "type": "foldable",
    "price": 298000,
-   "screen_color": "#0E1626",
-   "body_color": "#2B2F3A",
    "model": "res://assets/phones/models/phone_06.glb",
-   "ui_theme": "split_pane",
-   "ui_screen": "res://assets/phones/ui/phone_06_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_06_lock.png",
    "ui": {
     "accent": "#6EA8FF"
    },
@@ -244,8 +204,6 @@
       830,
       1000
      ],
-     "ui_home": "res://assets/phones/ui/phone_06_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_06_lock.png",
      "note": "UI spans both panes of the unfolded screen (fold crease in the middle); split it at the centre for the two panes"
     }
    ]
@@ -256,12 +214,7 @@
    "name": "Flip Petal",
    "type": "flip",
    "price": 128000,
-   "screen_color": "#1B1230",
-   "body_color": "#B9A3E3",
    "model": "res://assets/phones/models/phone_07.glb",
-   "ui_theme": "retro_pixel",
-   "ui_screen": "res://assets/phones/ui/phone_07_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_07_lock.png",
    "ui": {
     "accent": "#FFD84A"
    },
@@ -289,9 +242,7 @@
      "ui_px": [
       560,
       252
-     ],
-     "ui_home": "res://assets/phones/ui/phone_07_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_07_lock.png"
+     ]
     },
     {
      "id": "cover",
@@ -305,7 +256,6 @@
       290,
       270
      ],
-     "ui_home": "res://assets/phones/ui/phone_07_cover.png",
      "note": "small back screen, shown when the phone is closed"
     }
    ]
@@ -316,12 +266,7 @@
    "name": "Bedrock R9",
    "type": "rugged",
    "price": 79800,
-   "screen_color": "#10190F",
-   "body_color": "#E0A21A",
    "model": "res://assets/phones/models/phone_08.glb",
-   "ui_theme": "hazard_big",
-   "ui_screen": "res://assets/phones/ui/phone_08_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_08_lock.png",
    "ui": {
     "accent": "#FFC400"
    },
@@ -344,9 +289,7 @@
      "ui_px": [
       540,
       1114
-     ],
-     "ui_home": "res://assets/phones/ui/phone_08_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_08_lock.png"
+     ]
     }
    ]
   },
@@ -356,12 +299,7 @@
    "name": "Storm GX",
    "type": "gaming",
    "price": 138000,
-   "screen_color": "#12061E",
-   "body_color": "#1A1A22",
    "model": "res://assets/phones/models/phone_09.glb",
-   "ui_theme": "neon_grid",
-   "ui_screen": "res://assets/phones/ui/phone_09_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_09_lock.png",
    "ui": {
     "accent": "#FF2D6F"
    },
@@ -384,9 +322,7 @@
      "ui_px": [
       889,
       600
-     ],
-     "ui_home": "res://assets/phones/ui/phone_09_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_09_lock.png"
+     ]
     }
    ]
   },
@@ -396,12 +332,7 @@
    "name": "Hairline 6",
    "type": "slim",
    "price": 119800,
-   "screen_color": "#05070D",
-   "body_color": "#222831",
    "model": "res://assets/phones/models/phone_10.glb",
-   "ui_theme": "mono_minimal",
-   "ui_screen": "res://assets/phones/ui/phone_10_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_10_lock.png",
    "ui": {
     "accent": "#FFFFFF"
    },
@@ -424,9 +355,7 @@
      "ui_px": [
       540,
       1304
-     ],
-     "ui_home": "res://assets/phones/ui/phone_10_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_10_lock.png"
+     ]
     }
    ]
   },
@@ -436,12 +365,7 @@
    "name": "Gara-Kei Classic",
    "type": "keypad",
    "price": 5800,
-   "screen_color": "#122B1E",
-   "body_color": "#8A8F98",
    "model": "res://assets/phones/models/phone_11.glb",
-   "ui_theme": "lcd_green",
-   "ui_screen": "res://assets/phones/ui/phone_11_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_11_lock.png",
    "ui": {
     "accent": "#0F380F"
    },
@@ -464,9 +388,7 @@
      "ui_px": [
       440,
       394
-     ],
-     "ui_home": "res://assets/phones/ui/phone_11_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_11_lock.png"
+     ]
     }
    ]
   },
@@ -476,12 +398,7 @@
    "name": "Gara-Kei Pro",
    "type": "keypad",
    "price": 9800,
-   "screen_color": "#0E2A44",
-   "body_color": "#C23B3B",
    "model": "res://assets/phones/models/phone_12.glb",
-   "ui_theme": "retro_blue",
-   "ui_screen": "res://assets/phones/ui/phone_12_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_12_lock.png",
    "ui": {
     "accent": "#FFD54F"
    },
@@ -504,9 +421,7 @@
      "ui_px": [
       480,
       389
-     ],
-     "ui_home": "res://assets/phones/ui/phone_12_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_12_lock.png"
+     ]
     }
    ]
   },
@@ -516,12 +431,7 @@
    "name": "Shutter P1",
    "type": "camera",
    "price": 168000,
-   "screen_color": "#1B1B1F",
-   "body_color": "#2E2E34",
    "model": "res://assets/phones/models/phone_13.glb",
-   "ui_theme": "camera_dark",
-   "ui_screen": "res://assets/phones/ui/phone_13_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_13_lock.png",
    "ui": {
     "accent": "#FF5A36"
    },
@@ -544,9 +454,7 @@
      "ui_px": [
       540,
       1221
-     ],
-     "ui_home": "res://assets/phones/ui/phone_13_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_13_lock.png"
+     ]
     }
    ]
   },
@@ -556,12 +464,7 @@
    "name": "Aurora Max",
    "type": "phablet",
    "price": 159800,
-   "screen_color": "#0D2748",
-   "body_color": "#D8DCE6",
    "model": "res://assets/phones/models/phone_14.glb",
-   "ui_theme": "widgets_big",
-   "ui_screen": "res://assets/phones/ui/phone_14_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_14_lock.png",
    "ui": {
     "accent": "#8FD3FF"
    },
@@ -584,9 +487,7 @@
      "ui_px": [
       540,
       1213
-     ],
-     "ui_home": "res://assets/phones/ui/phone_14_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_14_lock.png"
+     ]
     }
    ]
   },
@@ -596,12 +497,7 @@
    "name": "Pochi Jr",
    "type": "kids",
    "price": 19800,
-   "screen_color": "#FFF3C4",
-   "body_color": "#FFB84D",
    "model": "res://assets/phones/models/phone_15.glb",
-   "ui_theme": "kids_bubbles",
-   "ui_screen": "res://assets/phones/ui/phone_15_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_15_lock.png",
    "ui": {
     "accent": "#FF7043"
    },
@@ -624,9 +520,7 @@
      "ui_px": [
       540,
       1075
-     ],
-     "ui_home": "res://assets/phones/ui/phone_15_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_15_lock.png"
+     ]
     }
    ]
   },
@@ -636,12 +530,7 @@
    "name": "Memo QW",
    "type": "business",
    "price": 58800,
-   "screen_color": "#0F2233",
-   "body_color": "#2C3440",
    "model": "res://assets/phones/models/phone_16.glb",
-   "ui_theme": "corporate_blue",
-   "ui_screen": "res://assets/phones/ui/phone_16_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_16_lock.png",
    "ui": {
     "accent": "#0A66C2"
    },
@@ -664,9 +553,7 @@
      "ui_px": [
       600,
       400
-     ],
-     "ui_home": "res://assets/phones/ui/phone_16_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_16_lock.png"
+     ]
     }
    ]
   },
@@ -676,12 +563,7 @@
    "name": "Slide Origami",
    "type": "slider",
    "price": 44800,
-   "screen_color": "#1A2230",
-   "body_color": "#B22222",
    "model": "res://assets/phones/models/phone_17.glb",
-   "ui_theme": "origami_tiles",
-   "ui_screen": "res://assets/phones/ui/phone_17_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_17_lock.png",
    "ui": {
     "accent": "#FF5252"
    },
@@ -706,9 +588,7 @@
      "ui_px": [
       540,
       776
-     ],
-     "ui_home": "res://assets/phones/ui/phone_17_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_17_lock.png"
+     ]
     }
    ]
   },
@@ -718,12 +598,7 @@
    "name": "Washi E1",
    "type": "eink",
    "price": 36800,
-   "screen_color": "#E7E2D3",
-   "body_color": "#F2EFE6",
    "model": "res://assets/phones/models/phone_18.glb",
-   "ui_theme": "eink_paper",
-   "ui_screen": "res://assets/phones/ui/phone_18_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_18_lock.png",
    "ui": {
     "accent": "#222222"
    },
@@ -746,9 +621,7 @@
      "ui_px": [
       540,
       1489
-     ],
-     "ui_home": "res://assets/phones/ui/phone_18_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_18_lock.png"
+     ]
     }
    ]
   },
@@ -758,12 +631,7 @@
    "name": "Hanami Flip Duo",
    "type": "flip",
    "price": 108000,
-   "screen_color": "#2A0F2A",
-   "body_color": "#F28DB2",
    "model": "res://assets/phones/models/phone_19.glb",
-   "ui_theme": "candy_pink",
-   "ui_screen": "res://assets/phones/ui/phone_19_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_19_lock.png",
    "ui": {
     "accent": "#7A2E8E"
    },
@@ -791,9 +659,7 @@
      "ui_px": [
       560,
       242
-     ],
-     "ui_home": "res://assets/phones/ui/phone_19_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_19_lock.png"
+     ]
     },
     {
      "id": "upper",
@@ -807,7 +673,6 @@
       560,
       242
      ],
-     "ui_home": "res://assets/phones/ui/phone_19_upper.png",
      "note": "upper (info) screen, only on models with two live screens"
     },
     {
@@ -822,7 +687,6 @@
       290,
       270
      ],
-     "ui_home": "res://assets/phones/ui/phone_19_cover.png",
      "note": "small back screen, shown when the phone is closed"
     }
    ]
@@ -833,12 +697,7 @@
    "name": "Storm Lite",
    "type": "gaming",
    "price": 68000,
-   "screen_color": "#101A2A",
-   "body_color": "#1E2A3A",
    "model": "res://assets/phones/models/phone_20.glb",
-   "ui_theme": "cyber_teal",
-   "ui_screen": "res://assets/phones/ui/phone_20_ui.png",
-   "ui_lock_screen": "res://assets/phones/ui/phone_20_lock.png",
    "ui": {
     "accent": "#00E5FF"
    },
@@ -861,9 +720,7 @@
      "ui_px": [
       889,
       600
-     ],
-     "ui_home": "res://assets/phones/ui/phone_20_ui.png",
-     "ui_lock": "res://assets/phones/ui/phone_20_lock.png"
+     ]
     }
    ]
   }
