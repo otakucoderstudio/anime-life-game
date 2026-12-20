@@ -43,7 +43,7 @@ const SPEECH := preload("res://world/speech.gd")
 var keepers := {}                # kind -> {node, bubble, cd}
 # THE WALLET. There was no money anywhere in this game: shops offer a trial phone and nothing to buy it with, and the job
 # paid nothing. One balance, one payout on delivery, one line on screen - the spine the shops and the catalogue can hang on.
-const PAY_DELIVERY := 850        # PLACEHOLDER, design's number to set, not mine
+const PAY_DELIVERY := 725        # design's number, 20 Dec: the starter phone (5,800) divided by eight deliveries
 var balance := 0
 var owned: Array = []            # item ids the player owns; ids, not catalogue indices, so the catalogue can grow
 var wallet: Label
