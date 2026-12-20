@@ -9,7 +9,7 @@ extends Node3D
 # is built. Keepers are the residents' own bodies (character.gd) and their own speech bubble, so nothing new is drawn.
 
 const FONT := "res://assets/fonts/Cairo.ttf"
-const BUBBLE_Y := 2.02
+const BUBBLE_Y := 1.88   # a keeper's line hangs above his head, clear of the job line at the top of the screen
 # Where each shop's keeper stands. The cafe's counter runs at the door end of the room, so the default spot puts him
 # behind it; the konbini's till runs along the back of the shop and its keeper has to stand behind that one instead.
 const KEEPER_AT := {"konbini": Vector3(1.2, 0.0, 2.62)}
@@ -19,8 +19,9 @@ const TALK_CD := 4.0
 
 const START_KIND := "cafe"          # who gives the job
 const END_KIND := "konbini"         # who takes it
+const SHOP_KIND := "phone"          # the phone shop, where the money goes
 const DEADLINE_H := 3.0             # game hours, 60 real seconds each
-const OWNERS := {"cafe": "res_shopworker", "konbini": "res_olderwoman"}
+const OWNERS := {"cafe": "res_shopworker", "konbini": "res_olderwoman", "phone": "res_salaryman"}
 
 const L_START_IDLE := "لو حد سأل عن الطلب، أنا مش موجود"
 const L_START_GIVE := "خد، قول للراجل بتاع الكونبيني إن الطلب اتأخر، ومتكلّمنيش في التليفون"
@@ -32,6 +33,21 @@ const L_END_TAKE := "تمام، قوله إننا استلمنا الخبر. ش�
 # Said on the job line, not by a keeper: the player who runs out of time is usually standing in the konbini, and the only
 # keeper who could tell them is behind the counter in the cafe.
 const L_LATE_HUD := "خلص الوقت · ارجع للكافيه"
+# The phone shop's clerk. He says the same thing every time; what changes is the line the notice adds, once, when the phone in
+# the player's pocket is new to him.
+const L_SHOP := "جرّب اللي على الستاند، ولو عجبك خده"
+# PEOPLE NOTICE THE PHONE. It is the only thing money buys in this game and until now nothing in the world had ever looked at
+# it. These are said once by each keeper the first time they speak to the player after an upgrade, appended to whatever they
+# were already saying: dialogue, not a system, and no new interface.
+const NOTICE := {
+	1: "جبت تليفون، تمام",
+	2: "التليفون ده غالي",
+	3: "ده مش تليفون عادي",
+}
+# WHAT COUNTS AS EXPENSIVE, in the only currency this game has: deliveries. 25 and 80 are design's own upgrade rungs, and at
+# 725 a delivery they are 18,125 and 58,000 - the same three numbers the catalogue's ladder was already sitting on.
+const PHONE_TIER_1 := 18125
+const PHONE_TIER_2 := 58000
 # The loop is repeatable: the cafe keeps handing out work, so a second delivery is possible without a new save.
 const L_START_AGAIN := "في طلب تاني، خده وروح للكونبيني"
 const NOTE_S := 4.0               # how long a line stays on the job line
@@ -50,6 +66,7 @@ var wallet: Label
 var hud: Label
 var note := 0.0                   # seconds a line stays on the job line
 var note_text := ""
+var noticed := {}                 # keeper kind -> the phone tier they have already remarked on
 
 func setup(main: Node3D) -> void:
 	m = main
@@ -145,11 +162,42 @@ func _wrap(t: String) -> String:
 		r += ("\n" if i > 0 else "") + "\u200F" + out[i]
 	return r
 
+# WHICH PHONE THE PLAYER IS CARRYING. The shop's host keeps it in user://own_phone.cfg and the catalogue holds its price, so the
+# tier is the catalogue's own number and not one invented here. No phone bought yet is tier 0.
+func _own_phone() -> Dictionary:
+	var mf = m.get("mapfly")
+	var ph = mf.get("phone") if mf != null else null
+	if ph == null: return {}
+	var oid := String(ph.get("own_id"))
+	if oid == "": return {}
+	for p in m._catalog():
+		if String(p.get("id", "")) == oid: return p
+	return {}
+
+func _phone_tier() -> int:
+	var p := _own_phone()
+	if p.is_empty(): return 0
+	var price := int(p.get("price", 0))
+	if price >= PHONE_TIER_2: return 3
+	if price >= PHONE_TIER_1: return 2
+	return 1
+
+# One remark per keeper per upgrade, never twice for the same phone. Returned on its own rather than glued to the keeper's
+# line, because _wrap re-flows whatever it is given: an appended "\n" used to come out mid-line.
+func _notice_line(kind: String) -> String:
+	var t := _phone_tier()
+	if t <= int(noticed.get(kind, 0)): return ""
+	noticed[kind] = t
+	return String(NOTICE.get(t, ""))
+
 func _say(kind: String, text: String) -> void:
 	if not keepers.has(kind): return
 	var lb: Label3D = keepers[kind]["bubble"]
 	if m != null and m.player != null: SPEECH.face(lb, m.player.global_position)
-	lb.text = _wrap(text)
+	var body := _wrap(text)
+	var extra := _notice_line(kind)
+	if extra != "": body += "\n" + _wrap(extra)
+	lb.text = body
 	lb.visible = true
 	keepers[kind]["cd"] = TALK_CD
 
@@ -218,6 +266,10 @@ func _talk_tick(kind: String, kp: Dictionary) -> void:
 	kp["armed"] = false
 	if kind == START_KIND: _at_start()
 	elif kind == END_KIND: _at_end()
+	elif kind == SHOP_KIND: _at_shop()
+
+func _at_shop() -> void:
+	_say(SHOP_KIND, L_SHOP)
 
 func _take(line: String) -> void:
 	_say(START_KIND, line); state = "carrying"; deadline = _hour() + DEADLINE_H
