@@ -215,6 +215,25 @@ func _at_end() -> void:
 	_show_balance()
 	if m != null and m.has_method("save_now"): m.save_now("delivery paid")
 
+# BUYING. The catalogue already carries a price for every phone - design's numbers, not mine - so the loop is: the balance
+# pays it, the item id is recorded, the balance line updates, and the purchase is saved on the spot. An item already owned is
+# not bought twice, and a phone the player cannot afford is refused with a line rather than silently doing nothing.
+func buy(p: Dictionary) -> bool:
+	var id := String(p.get("id", ""))
+	var price := int(p.get("price", 0))
+	if id == "": return false
+	if owned.has(id):
+		_say(START_KIND, "عندك التليفون ده بالفعل")
+		return false
+	if balance < price:
+		_say(START_KIND, "مش معاك كفاية · محتاج ¥%d" % price)
+		return false
+	balance -= price
+	owned.append(id)
+	_show_balance()
+	if m != null and m.has_method("save_now"): m.save_now("purchase %s" % id)
+	return true
+
 func _show_balance() -> void:
 	if wallet != null: wallet.text = "¥%d" % balance
 

@@ -225,6 +225,7 @@ func _ready():
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
 	var ped := preload("res://world/pedestrians.gd").new(); ped.name = "Pedestrians"; add_child(ped)
 	mission = load("res://world/mission.gd").new(); add_child(mission); mission.setup(self)
+	if phost != null: phost.mission = mission   # the shop pays out of the same wallet the job fills
 	# THE SAVE. Read once here, applied to whatever has just been built; written at moments, never per frame. A save that
 	# cannot be read is not a reason to fail to start - save.gd moves it aside and hands back an empty state.
 	save_file = load("res://world/save.gd").new(); save_file.name = "Save"; add_child(save_file)
