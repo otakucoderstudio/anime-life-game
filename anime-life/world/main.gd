@@ -225,6 +225,10 @@ func _ready():
 	train_cab = load("res://ui/train_cab.gd").new(); train_cab.name = "TrainCab"; train_cab.player = player; train_cab.touch = tc; add_child(train_cab); train_cab.train = train
 	var ped := preload("res://world/pedestrians.gd").new(); ped.name = "Pedestrians"; add_child(ped)
 	mission = load("res://world/mission.gd").new(); add_child(mission); mission.setup(self)
+	# THE SAVE. Read once here, applied to whatever has just been built; written at moments, never per frame. A save that
+	# cannot be read is not a reason to fail to start - save.gd moves it aside and hands back an empty state.
+	save_file = load("res://world/save.gd").new(); save_file.name = "Save"; add_child(save_file)
+	_apply_save(save_file.read())
 	var grb := preload("res://world/grab.gd").new(); grb.name = "Grab"; grb.player = player; grb.net = np; grb.touch = tc
 	add_child(grb)
 	# V2.0 section 5: districts are registered with their world rectangle and stop being drawn when the player is far
@@ -304,6 +308,56 @@ func shadow_casters() -> void:
 		n += 1
 	if OS.get_environment("AL_SHADOW_LOG") != "":
 		print("SHADOW casters=", n, " skipped=", skipped)
+
+var save_file: Node = null
+var _save_beat := 0.0
+
+# WHAT GOES IN THE FILE. A thing is saved if losing it costs the player something they did; scenery the game rebuilds in the
+# state it would have been in anyway is left out, which is why no pedestrian, vehicle, timetable, room or door appears here.
+func _collect_save() -> Dictionary:
+	var d: Dictionary = {}
+	if mission != null:
+		d["balance"] = int(mission.balance)
+		d["owned"] = mission.owned
+		d["mission"] = {"state": String(mission.state), "deadline": float(mission.deadline)}
+	if player != null:
+		var p: Vector3 = player.global_position
+		d["pos"] = [p.x, p.y, p.z]
+		d["yaw"] = float(player.yaw)
+	d["room"] = inside_kind
+	if daynight != null: d["hour"] = float(daynight.hour)
+	return d
+
+func _apply_save(d: Dictionary) -> void:
+	if d.is_empty(): return
+	if mission != null:
+		mission.balance = int(d.get("balance", 0))
+		var ow = d.get("owned", [])
+		mission.owned = ow if ow is Array else []
+		var ms = d.get("mission", {})
+		if ms is Dictionary and not ms.is_empty():
+			mission.state = String(ms.get("state", "idle"))
+			mission.deadline = float(ms.get("deadline", 0.0))
+		if mission.has_method("_show_balance"): mission._show_balance()
+	if daynight != null and d.has("hour"): daynight.hour = float(d["hour"])
+	var pos = d.get("pos", [])
+	if player != null and pos is Array and pos.size() == 3:
+		player.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+		player.yaw = float(d.get("yaw", 0.0))
+	print("SAVE resumed: balance %d, hour %.2f, room '%s', mission '%s'" % [int(d.get("balance", 0)), float(d.get("hour", 0.0)), String(d.get("room", "")), String(d.get("mission", {}).get("state", "")) if d.get("mission", {}) is Dictionary else ""])
+
+# WRITTEN AT MOMENTS, NOT FRAMES. Called from the places where something the player did becomes true, and from the two
+# lifecycle events a phone gives us. The heartbeat in _process is the fallback for a process that is killed outright.
+func save_now(why: String) -> void:
+	if save_file == null: return
+	var t0: int = Time.get_ticks_msec()
+	var ok: bool = save_file.write(_collect_save())
+	print("SAVE %s ok=%s %d ms" % [why, str(ok), Time.get_ticks_msec() - t0])
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			save_now("lifecycle %d" % what)
 
 func _stats():
 	var rs := RenderingServer
@@ -389,6 +443,15 @@ func _dist_to_consist(t: Node3D) -> float:
 func _physics_process(_dt: float) -> void:
 	if player == null: return
 	_tick_view_distance()
+	# THE HEARTBEAT. Two minutes of real time while the player is actually moving, so a process killed outright costs a
+	# couple of minutes rather than everything since the last shop. Nothing is written when the player is standing still.
+	if save_file != null and player != null:
+		var moving: bool = player.velocity.length() > 0.4 if player.get("velocity") != null else false
+		if moving:
+			_save_beat += _dt
+			if _save_beat >= 120.0:
+				_save_beat = 0.0
+				save_now("heartbeat")
 	var t = player.touch
 	var in_veh: bool = (car != null and car.state != "out") or (bus != null and bus.state != "out")
 	t.sitbtn.visible = not in_veh and not player.fly; t.slpbtn.visible = t.sitbtn.visible and not _sleeping   # Sit / Sleep anywhere
@@ -798,6 +861,7 @@ func enter(kind: String, ret: Vector3) -> void:
 		if not it.build(kind, interior_specs[kind], colliders):
 			it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
+	if save_file != null: save_now("entered %s" % kind)
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
 	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
@@ -875,10 +939,12 @@ func exit_interior() -> void:
 	if interior != null and not _is_resident_room(interior): interior.queue_free()
 	interior = null; inside_kind = ""
 	if mission != null: mission.on_exit()
+	if save_file != null: save_now("left the room")
 
 
 # invisible walls just outside the last ground on every side, so walking off the map stops you instead of dropping you under the world
 const EDGE_X0 := -340.0; const EDGE_X1 := 451.0; const EDGE_Z0 := -190.0; const EDGE_Z1 := 261.0   # core edge, only used for the zone-less build
+
 func _build_perimeter() -> void:
 	var body := StaticBody3D.new(); body.name = "Perimeter"; add_child(body)
 	var t := 4.0; var h := 60.0; var w := EDGE_X1 - EDGE_X0 + 2.0 * t; var d := EDGE_Z1 - EDGE_Z0 + 2.0 * t
