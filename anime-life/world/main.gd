@@ -311,6 +311,7 @@ func shadow_casters() -> void:
 
 var save_file: Node = null
 var _save_beat := 0.0
+var _loading := false   # true while a save is being applied: nothing may write while the state is being restored
 
 # WHAT GOES IN THE FILE. A thing is saved if losing it costs the player something they did; scenery the game rebuilds in the
 # state it would have been in anyway is left out, which is why no pedestrian, vehicle, timetable, room or door appears here.
@@ -330,6 +331,7 @@ func _collect_save() -> Dictionary:
 
 func _apply_save(d: Dictionary) -> void:
 	if d.is_empty(): return
+	_loading = true
 	if mission != null:
 		mission.balance = int(d.get("balance", 0))
 		var ow = d.get("owned", [])
@@ -344,12 +346,25 @@ func _apply_save(d: Dictionary) -> void:
 	if player != null and pos is Array and pos.size() == 3:
 		player.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 		player.yaw = float(d.get("yaw", 0.0))
+	# BACK INTO THE ROOM. A player who saved inside the cafe comes back inside the cafe; putting them on the pavement at the
+	# room's world coordinates would drop them 300 m out in empty ground, and a save that loses where you were is the thing a
+	# player notices even when every number is right. The door's own return point is what the game already uses to walk out,
+	# so it is what this uses to walk back in.
+	var room_kind := String(d.get("room", ""))
+	if room_kind != "" and interior == null:
+		var back := Vector3.ZERO
+		for dr in doors:
+			if String(dr.get("kind", "")) == room_kind and dr.has("ret"):
+				back = Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])); break
+		enter(room_kind, back)
+		print("SAVE resumed inside '%s'" % room_kind)
+	_loading = false
 	print("SAVE resumed: balance %d, hour %.2f, room '%s', mission '%s'" % [int(d.get("balance", 0)), float(d.get("hour", 0.0)), String(d.get("room", "")), String(d.get("mission", {}).get("state", "")) if d.get("mission", {}) is Dictionary else ""])
 
 # WRITTEN AT MOMENTS, NOT FRAMES. Called from the places where something the player did becomes true, and from the two
 # lifecycle events a phone gives us. The heartbeat in _process is the fallback for a process that is killed outright.
 func save_now(why: String) -> void:
-	if save_file == null: return
+	if save_file == null or _loading: return
 	var t0: int = Time.get_ticks_msec()
 	var ok: bool = save_file.write(_collect_save())
 	print("SAVE %s ok=%s %d ms" % [why, str(ok), Time.get_ticks_msec() - t0])
