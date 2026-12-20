@@ -39,6 +39,7 @@ var keepers := {}                # kind -> {node, bubble, cd}
 # paid nothing. One balance, one payout on delivery, one line on screen - the spine the shops and the catalogue can hang on.
 const PAY_DELIVERY := 850        # PLACEHOLDER, design's number to set, not mine
 var balance := 0
+var owned: Array = []            # item ids the player owns; ids, not catalogue indices, so the catalogue can grow
 var wallet: Label
 var hud: Label
 
@@ -195,6 +196,7 @@ func _at_start() -> void:
 		"idle":
 			_say(START_KIND, L_START_GIVE); state = "carrying"; deadline = _hour() + DEADLINE_H
 			_refresh_marker()
+			if m != null and m.has_method("save_now"): m.save_now("job taken")
 		"carrying": _say(START_KIND, L_START_WAIT)
 		"delivered": _say(START_KIND, L_START_DONE)
 		"failed":
@@ -211,6 +213,7 @@ func _at_end() -> void:
 	# is worth and what things cost are design's numbers, so the amount here is a named placeholder and not a decision.
 	balance += PAY_DELIVERY
 	_show_balance()
+	if m != null and m.has_method("save_now"): m.save_now("delivery paid")
 
 func _show_balance() -> void:
 	if wallet != null: wallet.text = "¥%d" % balance
@@ -219,6 +222,7 @@ func _fail(_why: String) -> void:
 	state = "failed"
 	if hud != null: hud.visible = false
 	_refresh_marker()
+	if m != null and m.has_method("save_now"): m.save_now("job failed")
 
 # WHICH WAY TO WALK. The job already had a countdown, a deadline and a fail state, and nothing telling the player where the
 # shop is. The map already carries findable targets - the bus and the train put a marker on the thumbnail and a distance
