@@ -113,6 +113,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		_placeholder(k)
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
 	_door_leaf_inside()
+	_build_switch()
 	# A SEAMLESS ROOM'S FLOOR IS AS HIGH AS ITS SHELL'S THRESHOLD. A shop floor standing above its pavement is ordinary, and
 	# the doorway's own sill is where that height comes from; the room is not lowered to the street to avoid a step.
 	var sill: float = float(spec.get("threshold", 0.0)) if seamless else 0.0
@@ -259,7 +260,41 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 func set_daylight(d: float) -> void:
 	var k: float = lerpf(NIGHT_LAMP_GAIN, 1.0, clampf(d, 0.0, 1.0))
 	for e in room_lights:
-		(e[0] as OmniLight3D).light_energy = float(e[1]) * k
+		(e[0] as OmniLight3D).light_energy = 0.0 if not switch_on else float(e[1]) * k
+
+# THE LIGHT SWITCH. Marwan asked for one in every house on the 10th, in the same breath as the doors and the windows, and it
+# is the only one of the three that did not exist. One plate on the wall beside the front door and one prompt: the room's own
+# lamps go out or come back. It does not touch the ambient, the sun or the window shade - a switch turns the lamps off, it
+# does not turn the day off. Houses only: a shop's lights belong to the shop.
+# EVERY ROOM GETS ONE. Marwan said "everywhere in the houses"; the parent's reading, and the one the doors and windows
+# already follow, is every house AND every shop - a room is a room, and a switch that exists in one and not the next is the
+# kind of difference nobody can explain later.
+var switch_on := true
+var switch_pos := Vector3.ZERO
+var switch_node: MeshInstance3D = null
+
+func _build_switch() -> void:
+	var fz: float = _wall_inner_z if absf(_wall_inner_z) > 0.001 else -hz
+	var sx: float = clampf(door_x + 0.85, -hx + 0.3, hx - 0.3)
+	switch_pos = Vector3(sx, 1.35, fz + 0.045)
+	var bm := BoxMesh.new(); bm.size = Vector3(0.09, 0.13, 0.02)
+	switch_node = MeshInstance3D.new(); switch_node.mesh = bm
+	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.92, 0.91, 0.88); m.roughness = 0.55
+	switch_node.material_override = m
+	switch_node.position = switch_pos
+	switch_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(switch_node)
+	print("INTERIOR %s: light switch at (%.2f, %.2f, %.2f)" % [kind, switch_pos.x, switch_pos.y, switch_pos.z])
+
+func set_lights_on(v: bool) -> void:
+	switch_on = v
+	for e in room_lights:
+		var l := e[0] as OmniLight3D
+		if l != null and is_instance_valid(l): l.light_energy = float(e[1]) if v else 0.0
+	if switch_node != null:
+		var m := switch_node.material_override as StandardMaterial3D
+		if m != null: m.albedo_color = Color(0.92, 0.91, 0.88) if v else Color(0.55, 0.54, 0.52)
+	print("INTERIOR %s: lights %s, %d lamp(s)" % [kind, "on" if v else "off", room_lights.size()])
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
 # walkable ramp (box) from the floor of one level to the floor of the next, along the tread line of the model. spec.levels = floor tops (ground = 0), spec.stair = column.
@@ -1792,6 +1827,7 @@ func _raw_build(spec: Dictionary) -> bool:
 	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
 	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
 	_bind_leaf(spec)
+	_build_switch()   # raw rooms are rooms: the east town houses get the same plate beside the same door
 	var vp := get_viewport()
 	if vp != null: vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
 	return true
