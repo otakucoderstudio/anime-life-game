@@ -649,88 +649,6 @@ func _snap_door_view(ret: Vector3, yaw: float) -> void:
 	if img != null and img.get_width() > 0: _door_tex = ImageTexture.create_from_image(img)
 	sv.queue_free()
 
-# ONE PICTURE PER OPENING, TAKEN FROM THE OPENING. The room is built 300 m from the district, so the photograph has to be
-# taken where the window actually is in the world: on the building's facade, at that window's lateral offset along the wall
-# and its own height, looking straight out. Same cheap trick as the door photograph - an unshaded quad, one texture - and
-# the same people-hiding, so nobody is caught standing in a window.
-var _win_view_ms := 0
-func _snap_window_views(kind: String, room) -> void:
-	var t0: int = Time.get_ticks_msec()
-	var dr: Dictionary = {}
-	for d in doors:
-		if String(d.get("kind", "")) == kind: dr = d; break
-	if dr.is_empty(): print("WINVIEW %s: no door, no facade, nothing captured" % kind); return
-	var dp := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
-	var rp: Vector3 = Vector3(float(dr.ret[0]), 0.0, float(dr.ret[2])) if dr.has("ret") else dp + Vector3(float(dr.get("side", 1)), 0, 0)
-	var n: Vector3 = (rp - dp); n.y = 0.0
-	if n.length() < 0.05: n = Vector3(float(dr.get("side", 1)), 0, 0)
-	n = n.normalized()
-	var t := Vector3(n.z, 0.0, -n.x)
-	var holes: Array = []
-	for h in room._holes:
-		if absf((float(h[0]) + float(h[1])) * 0.5 - float(room.door_x)) > 1.0: holes.append(h)
-	if holes.is_empty(): print("WINVIEW %s: no windows" % kind); return
-	var hidden: Array = []
-	var ped := get_node_or_null("Pedestrians")
-	if ped is Node3D: hidden.append(ped)
-	if player is Node3D: hidden.append(player)
-	for g in ["characters", "actors"]:
-		for x in get_tree().get_nodes_in_group(g):
-			if x is Node3D and not hidden.has(x): hidden.append(x)
-	for x in hidden: (x as Node3D).visible = false
-	var texs: Array = []
-	var i := 0
-	for h in holes:
-		var wx: float = (float(h[0]) + float(h[1])) * 0.5
-		var wy: float = float(h[2]) * 0.5
-		var eye: Vector3 = dp + t * (wx - float(room.door_x)) + n * 0.55 + Vector3(0, wy, 0)
-		var sv := SubViewport.new()
-		sv.size = Vector2i(960, 540)
-		sv.own_world_3d = false
-		sv.world_3d = get_world_3d()
-		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
-		add_child(sv)
-		var cam := Camera3D.new(); cam.fov = 70.0; cam.near = 0.05; cam.far = 600.0
-		sv.add_child(cam)
-		cam.global_position = eye
-		cam.look_at(eye + n * 10.0 + Vector3(0, -0.6, 0), Vector3.UP)
-		for f: int in 3: await get_tree().process_frame
-		var img: Image = sv.get_texture().get_image()
-		if img != null and img.get_width() > 0:
-			texs.append(ImageTexture.create_from_image(img))
-			if OS.get_environment("AL_WINVIEW_SAVE") != "": img.save_png("/tmp/wv_cap_%s_%d.png" % [kind, i])
-			print("WINVIEW %s opening %d at (%.2f, %.2f, %.2f) looking %s : %s" % [kind, i, eye.x, eye.y, eye.z, str(n), _view_mix(img)])
-		sv.queue_free()
-		i += 1
-	for x in hidden: (x as Node3D).visible = true
-	# PUT THEM IN THE WINDOWS. Each pane takes its own picture; the door keeps the doorway photograph.
-	var k := 0
-	for q in room._street_panels:
-		var mi := q as MeshInstance3D
-		if mi == null: continue
-		var mat := mi.material_override as StandardMaterial3D
-		if mat == null: continue
-		if k < texs.size():
-			mat.albedo_texture = texs[k]
-			k += 1
-	_win_view_ms = Time.get_ticks_msec() - t0
-	print("WINVIEW %s: %d captures, %d panes filled, %d ms total" % [kind, texs.size(), k, _win_view_ms])
-
-# WHAT THE CAPTURE ACTUALLY SAW. Sky, ground, wall, other - as shares, so a window that photographs the edge of the
-# district or the back of its own building says so in a number instead of looking merely disappointing in a frame.
-func _view_mix(img: Image) -> String:
-	var sky := 0; var ground := 0; var flat := 0; var n := 0
-	var step: int = 8
-	for y in range(0, img.get_height(), step):
-		for x in range(0, img.get_width(), step):
-			var c := img.get_pixel(x, y)
-			n += 1
-			if c.b > c.r + 0.06 and c.b > 0.35: sky += 1
-			elif c.g > c.r + 0.04 and c.g > c.b + 0.02: ground += 1
-			else: flat += 1
-	if n == 0: return "empty"
-	return "sky %d%% ground %d%% wall/other %d%%" % [sky * 100 / n, ground * 100 / n, flat * 100 / n]
-
 func _leave_fade() -> void:
 	if _fading: return
 	_fading = true
@@ -880,11 +798,6 @@ func enter(kind: String, ret: Vector3) -> void:
 		if not it.build(kind, interior_specs[kind], colliders):
 			it.queue_free(); return
 	interior = it; inside_kind = kind; return_pos = ret
-	# PROTOTYPE, OFF BY DEFAULT: a photograph per OPENING, taken from that opening looking out, instead of the one door
-	# photograph every window shares. The room stands 300 m out in empty ground, so a capture from inside its window sees
-	# nothing; the pictures are taken from the building's own facade, at each window's lateral offset and height, looking
-	# away from the wall. AL_WINVIEW=1 turns it on for one room at a time while it is being judged.
-	if OS.get_environment("AL_WINVIEW") == "1": _snap_window_views(kind, it)
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
 	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
