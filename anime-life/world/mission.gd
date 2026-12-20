@@ -12,7 +12,7 @@ const FONT := "res://assets/fonts/Cairo.ttf"
 const BUBBLE_Y := 1.88   # a keeper's line hangs above his head, clear of the job line at the top of the screen
 # Where each shop's keeper stands. The cafe's counter runs at the door end of the room, so the default spot puts him
 # behind it; the konbini's till runs along the back of the shop and its keeper has to stand behind that one instead.
-const KEEPER_AT := {"konbini": Vector3(1.2, 0.0, 2.62)}
+const KEEPER_AT := {"konbini": Vector3(1.2, 0.0, 2.62), "phone": Vector3(-0.2, 0.0, -1.4)}
 const TALK_R := 2.6
 const FACE_DOT := 0.55
 const TALK_CD := 4.0
