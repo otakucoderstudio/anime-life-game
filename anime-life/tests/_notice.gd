@@ -54,4 +54,12 @@ func _initialize() -> void:
 	print("NOTICE shop tier=%d noticed=%s" % [ms._phone_tier(), str(ms.noticed)])
 	if shop_has: ms._at_shop()
 	print("NOTICE shop keeper=%s line=%s" % [str(shop_has), _bubble(ms, "phone")])
+
+	# THE NOTICE IS IN THE SAVE. Written on the next save, and read back through the same function the loader uses.
+	m.save_now("notice test")
+	var saved: Dictionary = m.save_file.read()
+	print("NOTICE saved noticed=%s" % str(saved.get("noticed", {})))
+	ms.noticed = {}
+	m._apply_save(saved)
+	print("NOTICE restored noticed=%s" % str(ms.noticed))
 	quit(0)

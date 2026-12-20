@@ -8,6 +8,7 @@ var train_cab: CanvasLayer
 var player: CharacterBody3D
 var district: Node3D
 var far_field: Node3D
+var zones: Node3D = null   # the outer zones' ground, beach and sea: built at world scale, so a room standing at 300+x does not get out of its way on its own
 var mall: Node3D
 var streaming: Node = null   # district streaming manager (world/streaming.gd)
 var daynight: Node
@@ -145,7 +146,7 @@ func _ready():
 	d.build()
 	var ff := preload("res://world/farfield.gd").new(); ff.name = "FarField"; add_child(ff); ff.build(); far_field = ff
 	var ml := preload("res://world/mall.gd").new(); add_child(ml); ml.build(); mall = ml   # east mall, Hotaru v13
-	var zn := preload("res://world/zones.gd").new(); zn.name = "Zones"; add_child(zn); zn.build()
+	var zn := preload("res://world/zones.gd").new(); zn.name = "Zones"; add_child(zn); zn.build(); zones = zn
 	var dn := preload("res://world/daynight.gd").new(); dn.name = "DayNight"; dn.main = self; add_child(dn); daynight = dn
 	var rl := preload("res://world/rail.gd").new(); rl.name = "Rail"; add_child(rl); rl.build()
 	var nl := preload("res://world/nightlights.gd").new(); nl.name = "NightLights"; add_child(nl); nl.build(); nl.build_lanterns(ff.lantern_xf); night_lights = nl
@@ -321,6 +322,9 @@ func _collect_save() -> Dictionary:
 	if mission != null:
 		d["balance"] = int(mission.balance)
 		d["owned"] = mission.owned
+		# What each keeper has already remarked on. One flag, saved so a keeper does not greet a player he has already noticed
+		# as if he had never seen the phone - a town that forgets reads as broken, not as generous.
+		d["noticed"] = mission.noticed
 		d["mission"] = {"state": String(mission.state), "deadline": float(mission.deadline)}
 	if player != null:
 		var p: Vector3 = player.global_position
@@ -337,6 +341,8 @@ func _apply_save(d: Dictionary) -> void:
 		mission.balance = int(d.get("balance", 0))
 		var ow = d.get("owned", [])
 		mission.owned = ow if ow is Array else []
+		var nt = d.get("noticed", {})
+		mission.noticed = nt if nt is Dictionary else {}
 		var ms = d.get("mission", {})
 		if ms is Dictionary and not ms.is_empty():
 			mission.state = String(ms.get("state", "idle"))
@@ -883,6 +889,10 @@ func enter(kind: String, ret: Vector3) -> void:
 	if save_file != null: save_now("entered %s" % kind)
 	if mission != null: mission.on_enter(kind, it)
 	district.visible = false; far_field.visible = false
+	# AND THE OUTER ZONES. Rooms are built in a row at x = 300 + 40 per kind, which puts them out over the west zone's
+	# ground and sea. The district and the far field were hidden on entry and this was not, so a room could have a slab of
+	# olive terrain standing in the middle of it: in the phone shop it filled half the frame from floor to ceiling.
+	if zones != null: zones.visible = false
 	# THE AMBIENT INSIDE. The world's ambient is a cool sky bounce - Color(0.85, 0.88, 0.95) - which is right outdoors and
 	# is why daylight whites are not yellow. Indoors there is no sky, and at 0.45 it was the strongest light on the floor:
 	# it pulled every floor texture cool, so three tan variants rendered blue and 2 counts apart. Warm it toward neutral
@@ -951,6 +961,7 @@ func exit_interior() -> void:
 	player.yaw = 0.0
 	player.indoor = false
 	district.visible = true; far_field.visible = true
+	if zones != null: zones.visible = true
 	sun.light_energy = 0.6
 	env.ambient_light_energy = 0.45
 	env.ambient_light_color = _out_ambient; _amb_saved = false
