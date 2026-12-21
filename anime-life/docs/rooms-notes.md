@@ -120,3 +120,24 @@ kills the process before it prints the lines you wanted.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
 * Report a failure as a failure with the numbers that ruled things out.
+* **A contact carries a normal and a shape index, never a triangle: cast back along the normal to name the face.**
+  A slide collision hands back a position, a normal and a collider; it does not say which triangle you are standing on, and
+  three descriptions of H5's stall were wrong for exactly that reason. Cast a second ray from `hit.position - normal * 0.30`
+  to `hit.position - normal * 0.001`, excluding the body's own rid, and the result carries `face_index`. On H5's nosing
+  contact that returned triangle 663, collider instance 431979772692, which is the tread's front edge and not the riser
+  behind it. The blind spot is the start point: a 0.30 m cast back from a face the body is pressed into can begin inside
+  the collider and come back empty (`face_index` -1), so the face is then named by its normal, its distance and its
+  collider id, and the row must say which of the two it is.
+* **The climb's forward rate is not what fails the step, and the trims say so before anything is built.** Measured with
+  `tests/_armwhere.gd` (branch `armwhere`), every arm logs the face it armed on, the run and rise it derived, and what a
+  forward cap at the face would trim: H2's working step run 0.5300 / rise 0.1884 (ratio 2.813) would be trimmed 0.2680;
+  H5's failing step run 0.3073 / rise 0.1884 (ratio 1.631) would be trimmed 0.0442; H1's working stair run 0.2641 /
+  rise 0.1909 (ratio 1.384) would be trimmed 0.004. The failing case's ratio sits between two working cases and the cap
+  binds hardest on the step that already works. On H5 the capsule is already at the face when the climb arms - face_d
+  0.2631 against a capsule radius of 0.2679 - so the body travels 0.191 forward into the riser while rising 0.186 and
+  stops 0.002 below the tread top, its centre 0.0721 short of the face plane and the capsule 0.196 past it. What fails
+  last is the last 2 mm of rise with the capsule's bottom wedged under the nosing, which no cap on forward travel reaches.
+* **A control's name is not what it walks.** The control labelled "H1's ramp" walks H1's staircase: the route samples on
+  that stretch rise 0.195 every 0.25 m in x, and all eleven arms are on vertical faces (normal (1,0,0), 90.0 deg off up,
+  one collider). A premise that says "the ramp arms eleven times" is then a premise about stairs, and any answer built on
+  it is an answer about stairs. Read the route the control walks before reasoning from its label.
