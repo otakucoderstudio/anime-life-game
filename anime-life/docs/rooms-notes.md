@@ -76,6 +76,19 @@ kills the process before it prints the lines you wanted.
   1,513). `AL_GLB_RAW=1` on `_h1climb.gd` and `_h1mesh.gd` builds the scene straight out of the GLB with GLTFDocument, so
   a walk can be tied to the bytes in the tree without waiting for a project reimport. This sits next to "a patch proves
   what covers that patch, not what covers the frame": both are a check that answers the question next to the one asked.
+* **An offset is not a proof, and the family you did not move is the proof.** H1's collider rows were cut on a mesh 22
+  triangles larger than the one that ships, so the stair families moved by exactly -22 and the gate re-proved every row on
+  the mesh (the named triangle covers the probe's x and z, its plane is the row's height, its normal faces the way the row
+  needs): 60 tread checks and 112 edge checks, 0 failures. The headroom rows were already passing and live in an earlier
+  primitive. Shifting them too broke 19 of them - so they were put back, and their passing is the control that the shift
+  was measured rather than blanket. A file-wide -22 would have shipped 19 new failures and read like a fix.
+* **The identity rule applies to the worktree the evidence was made in.** A branch cut from a stale remote-tracking ref
+  gated the PREVIOUS mesh and reported a plausible failure list for it; what caught it was the gate's own header - 11
+  primitives and 1,513 triangles against the 6 and 1,491 that were meant to be under test. Before trusting a number, name
+  the file it is about and prove the file: digest, byte count, triangle count, every time. Three separate failures in one
+  day had this shape - an import cache serving the old mesh, a patch instrument proving a patch and not a frame, and a
+  collider whose ids belonged to a file that never shipped - and in all three the evidence was measuring something
+  adjacent to the claim.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
