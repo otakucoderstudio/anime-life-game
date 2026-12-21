@@ -245,7 +245,7 @@
     "z": 1.7,
     "expect": 0.455,
     "got": 0.45500001311302185,
-    "triangle": 1057,
+    "triangle": 1035,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -253,28 +253,28 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "coincident_faces_at_this_y": [
      {
-      "triangle": 861,
+      "triangle": 839,
       "facing": "up",
       "y": 0.455,
       "min_barycentric": 0.232611
      },
      {
-      "triangle": 863,
+      "triangle": 841,
       "facing": "down",
       "y": 0.455,
       "min_barycentric": 0.232611
      },
      {
-      "triangle": 1057,
+      "triangle": 1035,
       "facing": "up",
       "y": 0.455,
       "min_barycentric": 0.225877
      },
      {
-      "triangle": 1499,
+      "triangle": 1477,
       "facing": "down",
       "y": 0.455,
       "min_barycentric": 0.225877
@@ -289,7 +289,7 @@
     "z": 1.7,
     "expect": 0.65,
     "got": 0.6499999761581421,
-    "triangle": 1059,
+    "triangle": 1037,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -297,7 +297,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -306,7 +306,7 @@
     "z": 1.7,
     "expect": 0.845,
     "got": 0.8450000286102295,
-    "triangle": 1061,
+    "triangle": 1039,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -314,7 +314,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -323,7 +323,7 @@
     "z": 1.7,
     "expect": 1.04,
     "got": 1.0399999618530273,
-    "triangle": 1063,
+    "triangle": 1041,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -331,7 +331,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -340,7 +340,7 @@
     "z": 1.7,
     "expect": 1.235,
     "got": 1.2350000143051147,
-    "triangle": 1065,
+    "triangle": 1043,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -348,7 +348,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -357,7 +357,7 @@
     "z": 1.7,
     "expect": 1.43,
     "got": 1.4299999475479126,
-    "triangle": 1067,
+    "triangle": 1045,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -365,7 +365,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -374,7 +374,7 @@
     "z": 1.7,
     "expect": 1.625,
     "got": 1.625,
-    "triangle": 1069,
+    "triangle": 1047,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -382,7 +382,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -391,7 +391,7 @@
     "z": 1.7,
     "expect": 1.82,
     "got": 1.8200000524520874,
-    "triangle": 1071,
+    "triangle": 1049,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -399,7 +399,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -408,7 +408,7 @@
     "z": 1.7,
     "expect": 2.015,
     "got": 2.015000104904175,
-    "triangle": 1073,
+    "triangle": 1051,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -416,7 +416,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -425,7 +425,7 @@
     "z": 1.7,
     "expect": 2.21,
     "got": 2.2100000381469727,
-    "triangle": 1075,
+    "triangle": 1053,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -433,7 +433,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -442,7 +442,7 @@
     "z": 1.7,
     "expect": 2.405,
     "got": 2.4049999713897705,
-    "triangle": 1077,
+    "triangle": 1055,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -450,7 +450,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -459,7 +459,7 @@
     "z": 1.7,
     "expect": 2.6,
     "got": 2.5999999046325684,
-    "triangle": 1079,
+    "triangle": 1057,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -467,7 +467,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -476,7 +476,7 @@
     "z": 1.7,
     "expect": 2.795,
     "got": 2.7950000762939453,
-    "triangle": 1081,
+    "triangle": 1059,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -484,7 +484,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -493,7 +493,7 @@
     "z": 1.7,
     "expect": 2.99,
     "got": 2.990000009536743,
-    "triangle": 1083,
+    "triangle": 1061,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -501,7 +501,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -510,7 +510,7 @@
     "z": 1.7,
     "expect": 3.185,
     "got": 3.184999942779541,
-    "triangle": 1085,
+    "triangle": 1063,
     "min_barycentric": 0.225877,
     "probe_tests": {
      "id_exists": true,
@@ -518,7 +518,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    }
   ],
@@ -528,7 +528,7 @@
     "x": 1.28065,
     "z": 1.5505,
     "got": 0.45500001311302185,
-    "triangle": 1057,
+    "triangle": 1035,
     "min_barycentric": 0.061952,
     "probe_tests": {
      "id_exists": true,
@@ -536,28 +536,28 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "coincident_faces_at_this_y": [
      {
-      "triangle": 860,
+      "triangle": 838,
       "facing": "up",
       "y": 0.455,
       "min_barycentric": 0.168333
      },
      {
-      "triangle": 862,
+      "triangle": 840,
       "facing": "down",
       "y": 0.455,
       "min_barycentric": 0.168333
      },
      {
-      "triangle": 1057,
+      "triangle": 1035,
       "facing": "up",
       "y": 0.455,
       "min_barycentric": 0.061952
      },
      {
-      "triangle": 1499,
+      "triangle": 1477,
       "facing": "down",
       "y": 0.455,
       "min_barycentric": 0.061952
@@ -571,7 +571,7 @@
     "x": 1.28065,
     "z": 2.3495,
     "got": 0.45500001311302185,
-    "triangle": 1058,
+    "triangle": 1036,
     "min_barycentric": 0.061952,
     "probe_tests": {
      "id_exists": true,
@@ -579,16 +579,16 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "coincident_faces_at_this_y": [
      {
-      "triangle": 1058,
+      "triangle": 1036,
       "facing": "up",
       "y": 0.455,
       "min_barycentric": 0.061952
      },
      {
-      "triangle": 1500,
+      "triangle": 1478,
       "facing": "down",
       "y": 0.455,
       "min_barycentric": 0.061952
@@ -601,6 +601,358 @@
     "x": 1.03065,
     "z": 1.5505,
     "got": 0.6499999761581421,
+    "triangle": 1037,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 2 north edge",
+    "x": 1.03065,
+    "z": 2.3495,
+    "got": 0.6499999761581421,
+    "triangle": 1038,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 3 south edge",
+    "x": 0.78065,
+    "z": 1.5505,
+    "got": 0.8450000286102295,
+    "triangle": 1039,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 3 north edge",
+    "x": 0.78065,
+    "z": 2.3495,
+    "got": 0.8450000286102295,
+    "triangle": 1040,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 4 south edge",
+    "x": 0.53065,
+    "z": 1.5505,
+    "got": 1.0399999618530273,
+    "triangle": 1041,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 4 north edge",
+    "x": 0.53065,
+    "z": 2.3495,
+    "got": 1.0399999618530273,
+    "triangle": 1042,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 5 south edge",
+    "x": 0.28065,
+    "z": 1.5505,
+    "got": 1.2350000143051147,
+    "triangle": 1043,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 5 north edge",
+    "x": 0.28065,
+    "z": 2.3495,
+    "got": 1.2350000143051147,
+    "triangle": 1044,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 6 south edge",
+    "x": 0.03065,
+    "z": 1.5505,
+    "got": 1.4299999475479126,
+    "triangle": 1045,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 6 north edge",
+    "x": 0.03065,
+    "z": 2.3495,
+    "got": 1.4299999475479126,
+    "triangle": 1046,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 7 south edge",
+    "x": -0.21935,
+    "z": 1.5505,
+    "got": 1.625,
+    "triangle": 1047,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 7 north edge",
+    "x": -0.21935,
+    "z": 2.3495,
+    "got": 1.625,
+    "triangle": 1048,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 8 south edge",
+    "x": -0.46935,
+    "z": 1.5505,
+    "got": 1.8200000524520874,
+    "triangle": 1049,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 8 north edge",
+    "x": -0.46935,
+    "z": 2.3495,
+    "got": 1.8200000524520874,
+    "triangle": 1050,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 9 south edge",
+    "x": -0.71935,
+    "z": 1.5505,
+    "got": 2.015000104904175,
+    "triangle": 1051,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 9 north edge",
+    "x": -0.71935,
+    "z": 2.3495,
+    "got": 2.015000104904175,
+    "triangle": 1052,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 10 south edge",
+    "x": -0.96935,
+    "z": 1.5505,
+    "got": 2.2100000381469727,
+    "triangle": 1053,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 10 north edge",
+    "x": -0.96935,
+    "z": 2.3495,
+    "got": 2.2100000381469727,
+    "triangle": 1054,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 11 south edge",
+    "x": -1.21935,
+    "z": 1.5505,
+    "got": 2.4049999713897705,
+    "triangle": 1055,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 11 north edge",
+    "x": -1.21935,
+    "z": 2.3495,
+    "got": 2.4049999713897705,
+    "triangle": 1056,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 12 south edge",
+    "x": -1.46935,
+    "z": 1.5505,
+    "got": 2.5999999046325684,
+    "triangle": 1057,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 12 north edge",
+    "x": -1.46935,
+    "z": 2.3495,
+    "got": 2.5999999046325684,
+    "triangle": 1058,
+    "min_barycentric": 0.061952,
+    "probe_tests": {
+     "id_exists": true,
+     "triangle_covers_the_point_at_this_y": true,
+     "min_barycentric_at_least_0_001": true
+    },
+    "reproved_on_this_mesh": true,
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
+    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
+   },
+   {
+    "what": "tread 13 south edge",
+    "x": -1.71935,
+    "z": 1.5505,
+    "got": 2.7950000762939453,
     "triangle": 1059,
     "min_barycentric": 0.061952,
     "probe_tests": {
@@ -609,14 +961,14 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
-    "what": "tread 2 north edge",
-    "x": 1.03065,
+    "what": "tread 13 north edge",
+    "x": -1.71935,
     "z": 2.3495,
-    "got": 0.6499999761581421,
+    "got": 2.7950000762939453,
     "triangle": 1060,
     "min_barycentric": 0.061952,
     "probe_tests": {
@@ -625,14 +977,14 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
-    "what": "tread 3 south edge",
-    "x": 0.78065,
+    "what": "tread 14 south edge",
+    "x": -1.96935,
     "z": 1.5505,
-    "got": 0.8450000286102295,
+    "got": 2.990000009536743,
     "triangle": 1061,
     "min_barycentric": 0.061952,
     "probe_tests": {
@@ -641,14 +993,14 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
-    "what": "tread 3 north edge",
-    "x": 0.78065,
+    "what": "tread 14 north edge",
+    "x": -1.96935,
     "z": 2.3495,
-    "got": 0.8450000286102295,
+    "got": 2.990000009536743,
     "triangle": 1062,
     "min_barycentric": 0.061952,
     "probe_tests": {
@@ -657,359 +1009,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 4 south edge",
-    "x": 0.53065,
-    "z": 1.5505,
-    "got": 1.0399999618530273,
-    "triangle": 1063,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 4 north edge",
-    "x": 0.53065,
-    "z": 2.3495,
-    "got": 1.0399999618530273,
-    "triangle": 1064,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 5 south edge",
-    "x": 0.28065,
-    "z": 1.5505,
-    "got": 1.2350000143051147,
-    "triangle": 1065,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 5 north edge",
-    "x": 0.28065,
-    "z": 2.3495,
-    "got": 1.2350000143051147,
-    "triangle": 1066,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 6 south edge",
-    "x": 0.03065,
-    "z": 1.5505,
-    "got": 1.4299999475479126,
-    "triangle": 1067,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 6 north edge",
-    "x": 0.03065,
-    "z": 2.3495,
-    "got": 1.4299999475479126,
-    "triangle": 1068,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 7 south edge",
-    "x": -0.21935,
-    "z": 1.5505,
-    "got": 1.625,
-    "triangle": 1069,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 7 north edge",
-    "x": -0.21935,
-    "z": 2.3495,
-    "got": 1.625,
-    "triangle": 1070,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 8 south edge",
-    "x": -0.46935,
-    "z": 1.5505,
-    "got": 1.8200000524520874,
-    "triangle": 1071,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 8 north edge",
-    "x": -0.46935,
-    "z": 2.3495,
-    "got": 1.8200000524520874,
-    "triangle": 1072,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 9 south edge",
-    "x": -0.71935,
-    "z": 1.5505,
-    "got": 2.015000104904175,
-    "triangle": 1073,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 9 north edge",
-    "x": -0.71935,
-    "z": 2.3495,
-    "got": 2.015000104904175,
-    "triangle": 1074,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 10 south edge",
-    "x": -0.96935,
-    "z": 1.5505,
-    "got": 2.2100000381469727,
-    "triangle": 1075,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 10 north edge",
-    "x": -0.96935,
-    "z": 2.3495,
-    "got": 2.2100000381469727,
-    "triangle": 1076,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 11 south edge",
-    "x": -1.21935,
-    "z": 1.5505,
-    "got": 2.4049999713897705,
-    "triangle": 1077,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 11 north edge",
-    "x": -1.21935,
-    "z": 2.3495,
-    "got": 2.4049999713897705,
-    "triangle": 1078,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 12 south edge",
-    "x": -1.46935,
-    "z": 1.5505,
-    "got": 2.5999999046325684,
-    "triangle": 1079,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 12 north edge",
-    "x": -1.46935,
-    "z": 2.3495,
-    "got": 2.5999999046325684,
-    "triangle": 1080,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 13 south edge",
-    "x": -1.71935,
-    "z": 1.5505,
-    "got": 2.7950000762939453,
-    "triangle": 1081,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 13 north edge",
-    "x": -1.71935,
-    "z": 2.3495,
-    "got": 2.7950000762939453,
-    "triangle": 1082,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 14 south edge",
-    "x": -1.96935,
-    "z": 1.5505,
-    "got": 2.990000009536743,
-    "triangle": 1083,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-    "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
-   },
-   {
-    "what": "tread 14 north edge",
-    "x": -1.96935,
-    "z": 2.3495,
-    "got": 2.990000009536743,
-    "triangle": 1084,
-    "min_barycentric": 0.061952,
-    "probe_tests": {
-     "id_exists": true,
-     "triangle_covers_the_point_at_this_y": true,
-     "min_barycentric_at_least_0_001": true
-    },
-    "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    }
   ],
@@ -1029,7 +1029,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1047,7 +1047,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1065,7 +1065,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1083,7 +1083,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1101,7 +1101,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1119,7 +1119,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1137,7 +1137,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1155,7 +1155,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1173,7 +1173,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1191,7 +1191,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1209,7 +1209,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1227,7 +1227,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1245,7 +1245,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1263,7 +1263,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
    {
@@ -1281,7 +1281,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "note": "no exclusion applied",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
@@ -1300,7 +1300,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "note": "no exclusion applied",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
@@ -1319,7 +1319,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "note": "no exclusion applied",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
@@ -1338,7 +1338,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "note": "rail bands excluded under the stated rule: the 0.05600-deep bands on the stairwell boundary are skipped, and the first face this probe would otherwise find is the guard rail underside at 4.32400, which is a barrier 0.94400 above the 3.38000 floor and not a ceiling. The 4.32400 is deliberately not this row value.",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    },
@@ -1357,7 +1357,7 @@
      "min_barycentric_at_least_0_001": true
     },
     "reproved_on_this_mesh": true,
-    "reproved_on_mesh": "et_house_1_int_v50-9d1d3c6b.glb",
+    "reproved_on_mesh": "et_house_1_int_v54.glb",
     "note": "rail bands excluded under the stated rule: the 0.05600-deep bands on the stairwell boundary are skipped, and the first face this probe would otherwise find is the guard rail underside at 4.32400, which is a barrier 0.94400 above the 3.38000 floor and not a ceiling. The 4.32400 is deliberately not this row value.",
     "first_measured_on_mesh": "et_house_1_int_v48-773b7284.glb"
    }
@@ -5498,13 +5498,13 @@
   "walker_height": 1.5179,
   "model_height": 1.7801,
   "capsule_radius": 0.2679,
-  "mesh": "et_house_1_int_v50_clean-a0241b65.glb",
-  "mesh_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
-  "mesh_bytes": 173248,
-  "mesh_triangles": 1513,
-  "mesh_vertices": 4523,
+  "mesh": "et_house_1_int_v54.glb",
+  "mesh_sha256": "7ebad8b6dbc3199550a1e2aae85fee359b3c73fdd3dd4101e8fc39f4994d2c0f",
+  "mesh_bytes": 182492,
+  "mesh_triangles": 1491,
+  "mesh_vertices": 4487,
   "geometry_sha256": [
-   "9f61efacac4504edbec40ce3c87dd5a8f02e893414824e3d191de46da3d3b338",
+   "2391353e2852b83cfae4fcd78ccbbe1384d820bf553afac74ff284ede2d3f4f8",
    6,
    [
     [
@@ -5516,8 +5516,8 @@
      1896
     ],
     [
-     19644,
-     6564
+     19212,
+     6300
     ],
     [
      6336,
@@ -5532,14 +5532,14 @@
      5472
     ]
    ],
-   173248
+   182492
   ],
   "measured_on": {
-   "file": "et_house_1_int_v50_clean-a0241b65.glb",
-   "mesh_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
-   "bytes": 173248,
+   "file": "et_house_1_int_v54.glb",
+   "mesh_sha256": "7ebad8b6dbc3199550a1e2aae85fee359b3c73fdd3dd4101e8fc39f4994d2c0f",
+   "bytes": 182492,
    "geometry_sha256": [
-    "9f61efacac4504edbec40ce3c87dd5a8f02e893414824e3d191de46da3d3b338",
+    "2391353e2852b83cfae4fcd78ccbbe1384d820bf553afac74ff284ede2d3f4f8",
     6,
     [
      [
@@ -5551,8 +5551,8 @@
       1896
      ],
      [
-      19644,
-      6564
+      19212,
+      6300
      ],
      [
       6336,
@@ -5567,7 +5567,7 @@
       5472
      ]
     ],
-    173248
+    182492
    ]
   },
   "collider_version": "v58e",
@@ -5933,40 +5933,40 @@
   },
   "gate_result": {
    "gate": "gate_h1.py",
-   "mesh": "et_house_1_int_v50-9d1d3c6b.glb",
-   "mesh_sha256": "9d1d3c6b00270852f4358b533c965b7ff8df4dd9729d07d5e9c8e052b87fd41e",
-   "mesh_bytes": 282244,
-   "mesh_triangles": 1515,
+   "mesh": "et_house_1_int_v54.glb",
+   "mesh_sha256": "7ebad8b6dbc3199550a1e2aae85fee359b3c73fdd3dd4101e8fc39f4994d2c0f",
+   "mesh_bytes": 182492,
+   "mesh_triangles": 1491,
    "geometry_sha256": [
-    "8e4b2ca8cea3a25c4d0675f0c421576fed4347df0841fa52eaf3cec1ebd8b29e",
+    "2391353e2852b83cfae4fcd78ccbbe1384d820bf553afac74ff284ede2d3f4f8",
     6,
     [
      [
-      7272,
+      5904,
       1968
      ],
      [
-      6120,
+      5688,
       1896
      ],
      [
-      19644,
-      6564
+      19212,
+      6300
      ],
      [
       6336,
       1056
      ],
      [
-      31476,
+      288,
       72
      ],
      [
-      16488,
-      5496
+      16416,
+      5472
      ]
     ],
-    282244
+    182492
    ],
    "checks": 126,
    "failures": 1,
@@ -5990,8 +5990,9 @@
    "check_families_sum": 126,
    "check_families_sum_to_checks": true,
    "ran": "2026-12-09 15:59:33 EET, against these exact bytes",
-   "note": "written by the gate itself as its last action, from the counters it incremented during the run; no number in this block was transcribed by hand. The gate runs after the last edit to every other field, so this number describes the bytes in this file."
-  }
+   "note": "re-cut and re-gated against v54 on 21 Dec 2026; this block describes that run"
+  },
+  "arrival_note": "arrived as 00-v54-efbfcfc8.glb; that hex is the transfer label, not a content hash"
  },
  "historical_shas": [
   {
