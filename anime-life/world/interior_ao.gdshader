@@ -65,7 +65,13 @@ float well_mask(vec3 p) {
 	vec3 L = normalize(sun_dir);
 	if (L.y <= 0.001) return 1.0;
 	float s = (well_y - p.y) / L.y;
-	if (s <= 0.0) return 1.0;
+	// s is the distance back to the well plane, so at s = 0 a fragment is AT the plane and not infinitely far from it.
+	// This used to return 1.0 for every s <= 0.0, which snapped everything at or above the plane to full key: the
+	// level-1 floor is at exactly well_y, so the well never shaped the light on the floor it was written for, and every
+	// surface above the opening was fully lit with no occluder. Clamping s at zero makes the mask continuous through
+	// the plane: below it the projection onto the plane, at and above it the fragment's own position. Nothing else in
+	// the model changes - the key still has no occlusion term and the well is still one rectangle.
+	if (s < 0.0) s = 0.0;
 	for (int i = 0; i < OCC_N; i++) {
 		if (hits_box(p, L, OCC_MIN[i], OCC_MAX[i], s)) return 0.0;
 	}
