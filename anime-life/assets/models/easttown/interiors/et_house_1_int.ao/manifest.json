@@ -2,20 +2,6 @@
   "meshes": [
     {
       "baked": true,
-      "bytes": 3277,
-      "data_hash": "d22bd3fe720a589c4af71c9aa0e1cbd791c018273c8d3b37973e861828b320cc",
-      "file": "DoorShade.ao.res",
-      "flagged": 0,
-      "key": "DoorShade",
-      "name": "DoorShade",
-      "pos_hash": "b2ab578fb02d1e41bb292a4d4e2975e3ff631fa319f688fde12d8878f078919e",
-      "reason": "no texture: composed shader",
-      "shader": true,
-      "surfaces": 1,
-      "verts": 4
-    },
-    {
-      "baked": true,
       "bytes": 265733,
       "data_hash": "dcabf4d7e00b0ebe2c5aee50cd5e98e014218d5a17c67f261e8d733db3a9b8c4",
       "file": "FloorGrain.ao.res",
@@ -30,22 +16,36 @@
     },
     {
       "baked": true,
-      "bytes": 127436,
-      "data_hash": "368aeea521a72e39b4aee5c91ef1366dbd16a9e0dbc4a543dc1df8d61a44383e",
+      "bytes": 3977,
+      "data_hash": "1d1e90881571148526d0ecfea45e8fcc463d740bb3dcc2b038c6fbbbcfa4b34e",
+      "file": "auto_1_24_-0.0450_0.0650_0.0100.ao.res",
+      "flagged": 0,
+      "key": "auto:1/24/-0.0450,0.0650,0.0100",
+      "name": "@MeshInstance3D@5588",
+      "pos_hash": "9ec495d4ee1295d90d84acfcabf8f9a256fe1fdbd6d0132551eae69dd54f91c9",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 24
+    },
+    {
+      "baked": true,
+      "bytes": 121072,
+      "data_hash": "6788e276eeef3712a026215625279f8c051a8e51fa0c430fc5e22b6be8c505e0",
       "file": "et_house_1_int.ao.res",
       "flagged": 0,
       "key": "et_house_1_int",
       "name": "et_house_1_int",
-      "pos_hash": "60b47148fb1df959faeb35b112e4a91de156ce00253f71d87234bb6012348941",
+      "pos_hash": "ee89b62b10629284d8f608a45fc91943afdaa911033fdcb33c2246bd038ba2b9",
       "reason": "no texture: composed shader",
       "shader": true,
       "surfaces": 6,
-      "verts": 4523
+      "verts": 4265
     },
     {
       "baked": true,
       "bytes": 97277,
-      "data_hash": "6ccc8606920069f46731492122729f9ff6c416a60385f235f06638a521f7ccfe",
+      "data_hash": "e01b24914a1025da573558cbb0e3d050503712713ef382f74b9f0944033753ea",
       "file": "et_house_1_sand_shed_v2.ao.res",
       "flagged": 684,
       "key": "et_house_1_sand_shed_v2",
@@ -57,7 +57,7 @@
       "verts": 3618
     }
   ],
-  "output_hash": "ef6a6056b0f3e5b89bdd5eebc3a14f9a730d7ad0560d834a2e6f0a57710886b7",
+  "output_hash": "af2171f14790ad650b7352253067eed7aeaaa6209e0a98f43cae259b583e9455",
   "params": {
     "ao_floor": 0.4,
     "grad_low": 0.62,
@@ -88,15 +88,21 @@
     },
     {
       "kind": "lighting",
-      "name": "@MeshInstance3D@5293",
+      "name": "@MeshInstance3D@5586",
       "reason": "material blends in mode 1, so it adds light rather than being a surface",
       "verts": 4
     },
     {
       "kind": "lighting",
-      "name": "@MeshInstance3D@5294",
+      "name": "@MeshInstance3D@5587",
       "reason": "material emits (emission on), so it is a light and not a surface",
       "verts": 138
+    },
+    {
+      "kind": "lighting",
+      "name": "DoorView",
+      "reason": "unshaded with a texture: a painted glow, not a surface",
+      "verts": 4
     },
     {
       "kind": "unknown",
@@ -106,7 +112,7 @@
     }
   ],
   "source_file": "res://assets/models/easttown/interiors/et_house_1_int.glb",
-  "source_sha256": "a0241b65f40937711a15912b98ebe638cf5ee587470e0971b68a02b0d94d6425",
+  "source_sha256": "7ebad8b6dbc3199550a1e2aae85fee359b3c73fdd3dd4101e8fc39f4994d2c0f",
   "tool": "res://tools/bake_interior_ao.gd",
   "tool_sha256": "5f16063ae85891bf2e921d8f5256d237b9b441b6b481b073159f99554edc675d"
 }
