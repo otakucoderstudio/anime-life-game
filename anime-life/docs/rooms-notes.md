@@ -94,6 +94,13 @@ kills the process before it prints the lines you wanted.
   the thing painting the screen. Locate with the ray, then name with the pixel: hide the node and read the patch, paint a
   material magenta and read the colour, and if neither moves, the answer is not a node at all. On H1 the column turned out
   to be in the baked frame and absent unbaked, which is a question no hide test can ask.
+* **A MultiMesh's mesh AABB sits at its own origin, not where the instances are.** Two scene scans for "what draws the East
+  Town houses" came back with the player's contact blob and nothing else, because both read each MultiMeshInstance3D's
+  `global_transform * mesh.get_aabb()` - which is the mesh's box at the node origin, while the street full of houses lives
+  in the instance transforms. The houses are `Main/FarField/Houses_<x>_<y>_et_<n>`, MultiMeshInstance3D, 7.00 x 4.81 /
+  7.81 / 11.01 x 8.00, with one instance per lot. Any scan that has to see instanced geometry must walk
+  `multimesh.get_instance_transform(i)` and test each instance's origin; testing the mesh AABB will report an empty street
+  and a clean result.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
