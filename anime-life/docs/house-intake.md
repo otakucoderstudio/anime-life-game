@@ -64,3 +64,29 @@ Two limits on this note, and both are easy to over-read later:
    the path before it goes anywhere near a config file.
 2. **It is not confirmed that this setting produced the H2 sheet.** The decision is a standing rule for future exports.
    It is not a finding about the cause of the sheet that shipped, and it must not be written up as one.
+
+## Standing rule from design: house stairs are a ramp collider under visible treads
+
+Recorded 21 Dec 2026, from design, for **future houses only**. It is not a retrofit: no shipped house is to be changed
+because of it, and H5 keeps the hybrid stair it has.
+
+The rule:
+
+- A house stair gets a **continuous ramp collider under the visible treads, risers and nosings**. The collision follows
+  the tread-nose line through the inclined run.
+- **Slabs, landings and intermediate platforms stay flat.**
+- **Both joins are flush**: no lip, no step, nothing for a body to catch.
+- If a particular stair cannot meet the rule, it comes back to design. It is not switched locally to discrete risers.
+
+The check she set for the first house built this way: **whether the feet look right against the visible noses**,
+especially near the joins. That is a visual check on the player's feet, not a collision check, and it belongs in the same
+pass as the room pictures.
+
+Two things this does not mean, both worth writing down because both are easy to over-read:
+
+1. It is not a finding about the houses that exist. H1 already walks as a ramp; H5 is a hybrid of treads and ramps; H2 is
+   discrete treads with a nosing and it is the one that takes a step. H5's climb defect stays ours to fix, because design
+   has decided not to rebuild that stair.
+2. Design has recorded the H1 correction on her side: the climb passed, the sampled flight contact was consistent with a
+   slope, and **zero lifts did not prove discrete step-ups**. The separate landing-to-floor step stands as its own
+   result, and she explicitly did not accept any claim that the capsule diameter rules out discrete treads.
