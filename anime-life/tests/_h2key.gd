@@ -48,4 +48,9 @@ func _initialize() -> void:
 	await _shot("/tmp/key_2.png")
 	print("KEY 2 ao_force 1.0 (bake neutralised)")
 	print("KEY ao_force back to -1 on %d" % _apply(m, "ao_force", -1.0))
+	# 3. the well mask made uniform. If the strip goes here it is the mask's own edge, i.e. the boundary of the patch the
+	# key throws through the opening; if it stays, the key is landing on those fragments whatever the mask says.
+	print("KEY well_soft 100.0 on %d" % _apply(m, "well_soft", 100.0))
+	await _shot("/tmp/key_3.png")
+	print("KEY 3 well_soft 100.0 (mask uniform)")
 	quit(0)
