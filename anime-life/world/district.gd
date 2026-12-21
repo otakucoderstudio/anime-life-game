@@ -372,7 +372,10 @@ func _roads() -> void:
 	# would be a 35 cm step the body walks through. The carriageway sits at 0.05, the pavement at 0.07 and the kerb is a 12 cm
 	# lip the body steps over, which reads as a street from eye height and cannot trip anyone. A raised pavement needs its own
 	# collider and is the next pass, not this one.
-	var ex0 := 244.0; var ex1 := 282.0
+	# IT STARTS WHERE THE TOWN'S OWN ASPHALT ENDS. The district's asphalt runs x -112..240 and the lane started at 244, so four metres
+	# of plain ground sat between them with the player standing on it - which is what the hard edge in the frame was. 240 is the
+	# join, and both are at y 0.05.
+	var ex0 := 240.0; var ex1 := 282.0
 	# THE CARRIAGEWAY IS ITS OWN MESH SO IT CAN BE ITS OWN COLOUR. The town's asphalt is a blue-grey (0.30, 0.31, 0.36) which
 	# reads as lavender on a small street under a blue sky; a residential lane is a dark neutral. One extra draw call for the
 	# whole lane, which is the price of the colour being right.
@@ -381,7 +384,7 @@ func _roads() -> void:
 	# THE GUTTER AT THE SEAM. The district's ground ends in its own soft edge and the new asphalt starts at x=244, and a hard
 	# join between two floors read as two floors. A cast-iron grate across the mouth of the lane is what a street has where the
 	# surface changes, and it costs one quad.
-	_quad_c(walk, 243.90, 243.98, -97.5, -94.5, 0.052, Color(0.15, 0.15, 0.16))
+	_quad_c(walk, 239.90, 239.98, -97.5, -94.5, 0.052, Color(0.15, 0.15, 0.16))
 	_box(walk, ex0, ex1, -99.0, -97.5, 0.0, 0.07, SLAB_C)
 	_box(walk, ex0, ex1, -94.5, -93.0, 0.0, 0.07, SLAB_C)
 	# the kerb: 18 cm of stone, not a painted stripe, with its road side left in shadow by the box's own side shading
