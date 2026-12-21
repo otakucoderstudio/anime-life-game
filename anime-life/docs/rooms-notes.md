@@ -120,3 +120,18 @@ kills the process before it prints the lines you wanted.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
 * Report a failure as a failure with the numbers that ruled things out.
+
+* **The houses do not model stairs the same way, and one of them is a ramp.** Measured 21 Dec 2026 while H5 would not
+  climb: with a body placed on its own route's tread at y 1.430 and walked up, H1 reports a floor normal of
+  (0.66, 0.75, 0) - a 35 degree slope - and walks to the top without a single lift, while H2 and H5 report discrete
+  treads and climb them one riser at a time. So H1's visual staircase is a ramp collider underneath, which is a
+  legitimate technique and probably the right one for a game, but it means H1 cannot be used as the control for "a
+  tread stair is walkable here": a slope cannot fail the way a tread fails. The honest state of the entry work is that
+  H2 proves a body can climb discrete treads, H1 proves a body can walk a ramp, H4 proves a body can walk a floor, and
+  H5 is the only house asked to climb discrete treads and failed. If design intends treads everywhere, then H1's ramp
+  hides a problem rather than solving one, and every tread stair in the tree needs the climb's depth probe to work.
+* **Flush risers are the norm; the only nosing in the tree belongs to the house that walks.** tools/flight_riser_survey.py
+  reads every tread in every interior and pairs it with the riser rising off it: H1 15 of 15 flush, H3 2 of 2 flush, H5
+  26 of 26 flush, H6 one tread with a 0.02 overhang, and H2 the only 0.03 nosing - on its top tread. So a flush riser is
+  not the anomaly and a flush stair is walkable here, which is why a 3 cm mesh change to H5 would have been the wrong fix
+  on the wrong house. Run the survey before blaming a tread detail.
