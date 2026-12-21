@@ -46,3 +46,21 @@ Acceptance is a pair shot in one session with the bake present and then absent (
 out by measurement: geometry by node (none of 186 visible instances moves it when hidden), materials by colour (a magenta
 override paints it, so a mesh surface draws it), and the occlusion channel (COLOR_0 alpha forced to 1.0 leaves the pixels
 identical). The remaining suspect is the baked material path. It is cosmetic.
+
+## Standing instruction from design: the sheet setting stays off
+
+Recorded 21 Dec 2026, from design, and it applies to every future interior export rather than to one house: the optional
+sheet setting stays **off by default**, and no case-by-case approval is needed before exporting without it.
+
+Her reason, in her terms: the 0.502 vertex alpha on the H2 sheet matches the East Town glazing marker, so extra geometry
+above a ceiling is a thing to avoid exporting even when no view shows it. That is consistent with what the bake found
+independently - the H2 sheet's 72 vertices at exactly 0.502 form a flat 4.53 x 3.26 m panel above the level-1 ceiling,
+and no view from a place a player can stand shows it.
+
+Two limits on this note, and both are easy to over-read later:
+
+1. **The setting's identifier is not confirmed.** This records a decision, not a flag: no identifier is named here, and
+   nothing in the project config was changed. Whoever wires it up finds the name in the export code and quotes it with
+   the path before it goes anywhere near a config file.
+2. **It is not confirmed that this setting produced the H2 sheet.** The decision is a standing rule for future exports.
+   It is not a finding about the cause of the sheet that shipped, and it must not be written up as one.
