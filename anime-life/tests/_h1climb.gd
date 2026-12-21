@@ -172,6 +172,8 @@ func _ready():
 	# ---- 4. arriving from the north
 	await _northarrive()
 	# ---- 3. the turn off the top tread, both ways round the well
+	await _climb_side(2.30, "guard side")
+	await _climb_side(1.62, "rail side")
 	await _step_off()
 	await _turn("south (-z)", Vector2(0, -1), true)
 	await _turn("north (+z)", Vector2(0, 1), false)
@@ -280,6 +282,34 @@ func _step_off() -> void:
 	print("H1CLIMB step-off landing %.4f -> floor %.4f at x %.3f z %.3f, rise %.4f, max %.4f, lifts %d" % [y0, y1, pl.global_position.x, pl.global_position.z, y1 - y0, maxf, pl._lifts])
 	_check("step off the landing onto the level-1 floor", y1 > 3.36 and absf(y1 - 3.380) < 0.02, "feet %.4f against the 3.3800 floor, rise %.4f" % [y1, y1 - y0])
 	_check("the step onto the floor is the step-up, not the lift", pl._lifts == 0, "lifts %d" % pl._lifts)
+	stub.move = Vector2.ZERO
+	for k in 10: await get_tree().physics_frame
+
+# THE GUARD CORNER, WALKED AT BOTH EDGES OF THE FLIGHT. Design flagged one metal triangle - primitive 2 local 469, all
+# three vertices at y 4.324, x 0.90565..0.96165, z 1.494..2.462 - and claimed nothing about contact. The climb leg walks the
+# centre line at z 1.70; a capsule hugging either side of the flight is the case that would catch on a corner at z 1.494 or
+# z 2.462. Same controller, same step, and a stall counter that names the x where it stalls if it does.
+func _climb_side(z: float, label: String) -> void:
+	pl.teleport(Vector3(START_X, GROUND + 0.02, z))
+	stub.move = Vector2.ZERO
+	for i in 20: await get_tree().physics_frame
+	var l0: int = pl._lifts
+	stub.move = Vector2(-1, 0)
+	var frames := 0
+	var stalls := 0
+	var stall_x := 0.0
+	var last_x: float = pl.global_position.x
+	for i in 900:
+		await get_tree().physics_frame
+		frames += 1
+		if absf(pl.global_position.x - last_x) < 0.0005:
+			stalls += 1
+			if stalls == 1: stall_x = pl.global_position.x
+		last_x = pl.global_position.x
+		if pl.global_position.x < -2.45: break
+	var feet: float = pl.global_position.y
+	print("H1CLIMB %-12s z %.2f -> x %.3f feet %.4f in %d frames, stalls %d first at x %.3f, lifts %d" % [label, z, pl.global_position.x, feet, frames, stalls, stall_x, pl._lifts - l0])
+	_check("climb at %s (z %.2f) reaches the top tread" % [label, z], pl.global_position.x < -2.40 and feet > 3.10, "x %.3f feet %.4f" % [pl.global_position.x, feet])
 	stub.move = Vector2.ZERO
 	for k in 10: await get_tree().physics_frame
 
