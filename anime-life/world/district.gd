@@ -363,6 +363,24 @@ func _roads() -> void:
 					sx0 = r.at + 0.3; sx1 = r.at + 6.0
 				var zb: float = zc - side * 3.55
 				_quad(paint, sx0, sx1, zb - 0.225, zb + 0.225, 0.08)
+	# THE EAST TOWN LANE. The town already runs past the end of the road at x = 240: the far field's ground continues at y 0, the
+	# houses are solid, and the shipping player walks from the district into et_house_4_int through the clear band at z -99..-93
+	# (tests/_eastdoor.gd). What was missing was a street to look at, which is why the todo and everyone reading it believed the
+	# town stopped. Drawn here in the town's own materials and its own tools, so it costs no new asset and no extra draw call.
+	#
+	# IT IS DRAWN FLAT ON PURPOSE. There is no collision under this lane but the far field's ground at y 0, so a raised pavement
+	# would be a 35 cm step the body walks through. The carriageway sits at 0.05, the pavement at 0.07 and the kerb is a 12 cm
+	# lip the body steps over, which reads as a street from eye height and cannot trip anyone. A raised pavement needs its own
+	# collider and is the next pass, not this one.
+	var ex0 := 244.0; var ex1 := 282.0
+	_quad(asphalt, ex0, ex1, -97.5, -94.5, 0.05)
+	_box(walk, ex0, ex1, -99.0, -97.5, 0.0, 0.07, SLAB_C)
+	_box(walk, ex0, ex1, -94.5, -93.0, 0.0, 0.07, SLAB_C)
+	_box(walk, ex0, ex1, -97.62, -97.5, 0.0, 0.12, KERB_C)
+	_box(walk, ex0, ex1, -94.5, -94.38, 0.0, 0.12, KERB_C)
+	# the worn band along the kerb's road side, the same trick the town's own kerbs use to make a 12 cm lip read
+	_quad_c(walk, ex0, ex1, -97.66, -97.62, 0.05, ASPHALT_DIRT)
+	_quad_c(walk, ex0, ex1, -94.38, -94.34, 0.05, ASPHALT_DIRT)
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
 	_mesh_from(paint, Color(0.95, 0.93, 0.85), "Markings")
