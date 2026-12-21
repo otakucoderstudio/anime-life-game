@@ -26,9 +26,16 @@ func _measure(path: String) -> void:
 		var span_end := -1e9
 		var x := ab.position.x
 		while x <= ab.end.x:
-			var from := Vector3(x, y, ab.position.z - 0.35)
-			var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, 0, 1.6))
-			if space.intersect_ray(q).is_empty():
+			# FROM INSIDE OUT, so "open" means the ray passed the front wall rather than missed a wall that is not
+			# there. A ray cast inward from outside cannot tell an opening from the end of the frontage.
+			var from := Vector3(x, y, ab.position.z + 0.60)
+			var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, 0, -(ab.size.z + 1.2)))
+			var h := space.intersect_ray(q)
+			# OPEN MEANS THE RAY LEFT THE BUILDING. The front wall of these rooms sits inside the bounding box - measured
+			# at z -3.38 on shop_floor and -2.37 on laundry, against bounds of -3.50 and -2.50 - so "the hit is beyond
+			# the bounds" called the whole frontage open and reported a 3.374 m span that was not an opening at all.
+			var passed := h.is_empty()
+			if passed:
 				if x < span_start: span_start = x
 				if x > span_end: span_end = x
 			x += 0.002
@@ -36,6 +43,18 @@ func _measure(path: String) -> void:
 			print("SHOPOPEN   y %.2f open x %.4f..%.4f  width %.4f  centre %.4f" % [y, span_start, span_end, span_end - span_start, (span_start + span_end) * 0.5])
 		else:
 			print("SHOPOPEN   y %.2f no opening" % y)
+	# THE FRONT PROFILE. A span that runs to the bounds edge is not an opening; it is the wall not being where the
+	# bounds say it is. This prints the first hit going outward at y 1.2 for a coarse grid of x, so a recessed wall and a
+	# missing wall read differently.
+	var prof := ""
+	var xx := ab.position.x + 0.25
+	while xx < ab.end.x:
+		var f2 := Vector3(xx, 1.2, 0.0)
+		var q2 := PhysicsRayQueryParameters3D.create(f2, f2 + Vector3(0, 0, -(ab.size.z + 1.0)))
+		var h2 := space.intersect_ray(q2)
+		prof += "%.2f:%s " % [xx, ("none" if h2.is_empty() else "%.2f" % (h2.position as Vector3).z)]
+		xx += 0.5
+	print("SHOPOPEN   front profile at y 1.2 (x:hit z) %s" % prof)
 	rootn.queue_free()
 	body.queue_free()
 	await process_frame
