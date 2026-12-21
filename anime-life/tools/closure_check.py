@@ -105,8 +105,29 @@ def run(spec_path, mesh_path):
     tris = load_glb(mesh_path)
     sha = hashlib.sha256(open(mesh_path, 'rb').read()).hexdigest()
     print('%s  sha256 %s  %d triangles' % (mesh_path.split('/')[-1], sha[:8], len(tris)))
+    # THE ROWS ARE NOT ALWAYS CALLED walk_surfaces. H1's spec carries her authored tread_table - fifteen rectangles with
+    # y, x range and z range - and no walk_surfaces key at all, so this check used to iterate nothing and print
+    # "0 walk rows OPEN", which reads as closed and is the same defect as a patch that proves a patch. Rows are built
+    # from tread_table when walk_surfaces is absent, the count is printed, and a run with no rows at all exits 2 so an
+    # empty answer cannot be mistaken for a clean one.
+    rows = spec.get('walk_surfaces') or []
+    built = False
+    if not rows and spec.get('tread_table'):
+        for i, t in enumerate(spec['tread_table']):
+            x0, x1 = float(t['x'][0]), float(t['x'][1])
+            z0, z1 = float(t['z'][0]), float(t['z'][1])
+            kind = t.get('what') if t.get('what') in DEPTH else 'tread'
+            rows.append({'id': 'tread_table_%02d' % (i + 1), 'kind': kind,
+                         'top': [(x0 + x1) / 2.0, float(t['y']), max(z0, z1)],
+                         'bottom': [(x0 + x1) / 2.0, float(t['y']), min(z0, z1)],
+                         'width': abs(x1 - x0)})
+        built = True
+    print('   rows %d%s' % (len(rows), '  (built from tread_table: this file declares no walk_surfaces)' if built else ''))
+    if not rows:
+        print('   NO ROWS - closure is UNPROVEN for this file, not closed')
+        return 2
     bad = 0
-    for w in spec.get('walk_surfaces', []):
+    for w in rows:
         kind = w.get('kind')
         if kind not in DEPTH:
             continue
