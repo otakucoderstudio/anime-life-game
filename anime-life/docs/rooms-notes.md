@@ -89,6 +89,11 @@ kills the process before it prints the lines you wanted.
   day had this shape - an import cache serving the old mesh, a patch instrument proving a patch and not a frame, and a
   collider whose ids belonged to a file that never shipped - and in all three the evidence was measuring something
   adjacent to the claim.
+* **A collider is not a pixel.** A ray through a bright column in the frame met a collider on a 45 degree face, which read
+  as an answer - "it is that corner". Hiding the node drew no change, and the collider was a hit in the physics world, not
+  the thing painting the screen. Locate with the ray, then name with the pixel: hide the node and read the patch, paint a
+  material magenta and read the colour, and if neither moves, the answer is not a node at all. On H1 the column turned out
+  to be in the baked frame and absent unbaked, which is a question no hide test can ask.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
