@@ -112,10 +112,24 @@ func _initialize() -> void:
 	var p = m.player
 	p.teleport(Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])))
 	for i in 20: await process_frame
+	# THE DOOR PROMPT IS NOT A BUTTON WITH TEXT ANY MORE. It is drawn on the touch HUD (ui/touch.gd show_open/take_open), so
+	# looking for a Button whose text is "Enter" finds nothing and reports "no Enter button" while the door is right there.
+	# A player's tap is take_open(); that is what this presses now, and the old path stays as a fallback for a HUD that does
+	# use a button.
 	var b = _find_btn(root, "Enter")
-	if b == null:
-		print("WALK no Enter button"); quit(1); return
-	b.emit_signal("button_down")
+	var open_taken := false
+	if b == null and p.touch != null:
+		open_taken = bool(p.touch.take_open())
+		if open_taken: print("WALK door opened through the touch HUD's take_open()")
+	if b == null and not open_taken:
+		var nb := 0
+		for n2 in root.find_children("*", "Button", true, false): nb += 1
+		var txts := []
+		for n3 in root.find_children("*", "Button", true, false):
+			var bb := n3 as Button
+			if bb.is_visible_in_tree(): txts.append(String(bb.text))
+		print("WALK no Enter button: door=%s ret=%s, %d buttons in the tree, visible texts %s" % [str(dr.get("kind", "NONE")), str(dr.get("ret", "NONE")), nb, str(txts)]); quit(1); return
+	if b != null: b.emit_signal("button_down")
 	for i in 120: await process_frame
 	var iv: Node3D = m.interior
 	if iv == null:
