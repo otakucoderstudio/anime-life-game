@@ -930,6 +930,44 @@ func _bake_et_doors(meshes: Dictionary) -> void:
 		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["et:%d" % k] = out
 	meshes["etleaf:0"] = leaf
 
+
+# The character blob's own recipe (actors/character.gd _make_contact_blob), scaled to a footprint and instanced once per
+# house. Multiply blend so it darkens what is under it rather than drawing grey over it, no depth write so it never
+# fights the ground it sits on, and a radial gradient so there is no edge to see.
+func _contact_under(src: MultiMeshInstance3D, arr: Array, sx: float, sz: float, nm: String) -> void:
+	if OS.get_environment("AL_CONTACT") != "1": return
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64; gt.height = 64
+	var g := Gradient.new()
+	# A RING, NOT A BLOB. The quad is centred on the house, so a radial gradient that is darkest at the centre puts its
+	# dark part inside the building where nobody sees it and only the faint tail reaches the pavement - measured: 2.01% of
+	# pixels moving and a mean drop of 0.46. The dark band belongs just outside the walls, which on a 7 x 8 footprint with
+	# a 10 x 11 quad is 0.62..0.80 of the half-size.
+	g.offsets = PackedFloat32Array([0.0, 0.62, 0.80, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(0, 0, 0, 0.9), Color(1, 1, 1, 0)])
+	gt.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.disable_receive_shadows = true
+	var pm := PlaneMesh.new(); pm.size = Vector2(sx, sz)
+	var cm := MultiMesh.new(); cm.transform_format = MultiMesh.TRANSFORM_3D
+	cm.mesh = pm; cm.instance_count = arr.size()
+	for i in arr.size():
+		var xf: Transform3D = arr[i][0]
+		cm.set_instance_transform(i, Transform3D(Basis(), Vector3(xf.origin.x, xf.origin.y + 0.035, xf.origin.z)))
+	var cmi := MultiMeshInstance3D.new(); cmi.multimesh = cm; cmi.name = nm
+	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cmi.material_override = m
+	cmi.custom_aabb = src.custom_aabb
+	add_child(cmi)
+
 func _house_multimeshes() -> void:
 	var meshes := {}
 	for i in OT_HOUSES.size(): meshes["ot:%d" % i] = _first_mesh("res://assets/models/oldtown/%s.glb" % OT_HOUSES[i])
@@ -958,6 +996,14 @@ func _house_multimeshes() -> void:
 				var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
 				inf_leaf.append([mm, bases, ops])
 			add_child(mmi); far_nodes.append([mmi, (0.75 if key.begins_with("inf3") else 0.75) if key.begins_with("inf") else 1.0]); stats.models += 1
+			# CONTACT DARKENING UNDER EACH EAST TOWN HOUSE. Characters have had a contact blob since #624 (actors/character.gd):
+			# a radial gradient plane, unshaded, multiplied into the ground, no depth write. Nothing that does not move ever
+			# got one, which is why the street reads as objects stickered onto the pavement - the bench, the planter and the
+			# house all meet the ground with no darkening where they touch it. One extra MultiMesh per chunk carries the
+			# whole street, using the same recipe at the house's own footprint. AL_CONTACT=1 turns it on so a before and
+			# after can be shot in one session.
+			if key.begins_with("et:"):
+				_contact_under(mmi, arr, 12.0, 13.0, String(mmi.name).replace("Houses_", "Contact_"))
 			# east town door leaves: one instance per house, at that house's own door, slid by its own offset
 			if key.begins_with("et:") and ET_DOOR_X.has(int(key.get_slice(":", 1))):
 				var kk := int(key.get_slice(":", 1))
