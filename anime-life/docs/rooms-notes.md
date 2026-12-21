@@ -67,6 +67,15 @@ kills the process before it prints the lines you wanted.
 
 ## The rules that cost the most to learn
 
+* **A .glb is not what the game loads.** Godot serves a model through an imported `.scn` keyed to the source file's hash.
+  Replace the GLB and leave the previous `.scn` in `.godot/imported` and every load returns the OLD mesh while every check
+  still passes: on H1 v54 the first climb run after the swap came back 11 passed, 0 failed, against the mesh that was
+  already in the tree. The defence is to ask the loader what it actually read. `tests/_h1mesh.gd` prints the loaded
+  scene's surface count, triangle count and AABB, and those numbers are compared with the file meant to ship (v54: 6
+  surfaces, 1,491 triangles, AABB pos -2.844, 0.200, -2.414 size 5.689, 5.820, 5.748; the mesh it replaced: 11 and
+  1,513). `AL_GLB_RAW=1` on `_h1climb.gd` and `_h1mesh.gd` builds the scene straight out of the GLB with GLTFDocument, so
+  a walk can be tied to the bytes in the tree without waiting for a project reimport. This sits next to "a patch proves
+  what covers that patch, not what covers the frame": both are a check that answers the question next to the one asked.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.

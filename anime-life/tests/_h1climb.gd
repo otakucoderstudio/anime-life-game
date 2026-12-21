@@ -75,7 +75,19 @@ func _ready():
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(1, 1, 1)
 	e.ambient_light_energy = 1.0
 	env.environment = e; w.add_child(env)
-	var inst: Node3D = (load(INT) as PackedScene).instantiate(); w.add_child(inst)
+	# THE BYTES, NOT THE IMPORT CACHE. A .glb is loaded through an imported .scn keyed to the source hash, and when that
+	# cache is stale the harness walks the PREVIOUS mesh while every check still passes - measured on v54: the first run
+	# after the file was replaced came back 11 passed against the old 11-surface mesh. AL_GLB_RAW=1 builds the scene
+	# straight out of the GLB with GLTFDocument, so a walk can be tied to the file in the tree.
+	var inst: Node3D = null
+	if OS.get_environment("AL_GLB_RAW") == "1":
+		var _doc := GLTFDocument.new(); var _st := GLTFState.new()
+		var _err := _doc.append_from_file(ProjectSettings.globalize_path(INT), _st)
+		if _err != OK: print("H1CLIMB raw load failed %d" % _err); get_tree().quit(2); return
+		inst = _doc.generate_scene(_st) as Node3D
+	else:
+		inst = (load(INT) as PackedScene).instantiate()
+	w.add_child(inst)
 	await get_tree().process_frame
 	var mb := StaticBody3D.new(); mb.collision_layer = 1; mb.collision_mask = 0; w.add_child(mb)
 	var shapes := 0
