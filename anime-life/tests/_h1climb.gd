@@ -172,6 +172,7 @@ func _ready():
 	# ---- 4. arriving from the north
 	await _northarrive()
 	# ---- 3. the turn off the top tread, both ways round the well
+	await _step_off()
 	await _turn("south (-z)", Vector2(0, -1), true)
 	await _turn("north (+z)", Vector2(0, 1), false)
 	# ---- 5. the descent
@@ -255,6 +256,30 @@ func _turn(nm: String, dir: Vector2, expect_floor: bool) -> void:
 	else:
 		# the north rail runs the whole opening, so the same step north is stopped by it
 		_check("turn north: the north rail keeps the player out of the floor", feet < 3.34, "feet %.3f at z %.3f" % [feet, pl.global_position.z])
+	stub.move = Vector2.ZERO
+	for k in 10: await get_tree().physics_frame
+
+# THE STEP THAT MAKES THE HOUSE ENTERABLE, as its own leg. The climb ends on the top landing at 3.185; the level-1 floor
+# is 3.380. Design's inventory says the passed climb never stepped from one to the other, and that is the rise that
+# decides whether a player who climbs the flight is actually upstairs. Same controller, same teleport point the turn legs
+# use, and the rise is measured rather than asserted from the tread spacing.
+func _step_off() -> void:
+	pl.teleport(Vector3(-2.45, 3.20, 1.70))
+	stub.move = Vector2.ZERO
+	for i in 16: await get_tree().physics_frame
+	var y0: float = pl.global_position.y
+	stub.move = Vector2(0, -1)
+	var maxf := 0.0
+	var onfloor := 0
+	for k in 150:
+		await get_tree().physics_frame
+		maxf = maxf(maxf, pl.global_position.y)
+		if pl.is_on_floor() and pl.global_position.y > 3.30: onfloor += 1
+		if pl.global_position.y > 3.36 and onfloor > 10: break
+	var y1: float = pl.global_position.y
+	print("H1CLIMB step-off landing %.4f -> floor %.4f at x %.3f z %.3f, rise %.4f, max %.4f, lifts %d" % [y0, y1, pl.global_position.x, pl.global_position.z, y1 - y0, maxf, pl._lifts])
+	_check("step off the landing onto the level-1 floor", y1 > 3.36 and absf(y1 - 3.380) < 0.02, "feet %.4f against the 3.3800 floor, rise %.4f" % [y1, y1 - y0])
+	_check("the step onto the floor is the step-up, not the lift", pl._lifts == 0, "lifts %d" % pl._lifts)
 	stub.move = Vector2.ZERO
 	for k in 10: await get_tree().physics_frame
 
