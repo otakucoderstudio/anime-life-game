@@ -65,28 +65,38 @@ Two limits on this note, and both are easy to over-read later:
 2. **It is not confirmed that this setting produced the H2 sheet.** The decision is a standing rule for future exports.
    It is not a finding about the cause of the sheet that shipped, and it must not be written up as one.
 
-## Standing rule from design: house stairs are a ramp collider under visible treads
+## Standing rule from design: house stairs are discrete flat treads with vertical risers
 
-Recorded 21 Dec 2026, from design, for **future houses only**. It is not a retrofit: no shipped house is to be changed
-because of it, and H5 keeps the hybrid stair it has.
+Recorded 21 Dec 2026, from design, for **future houses only**. It **supersedes and withdraws** the ramp rule recorded
+earlier the same afternoon. That rule is not paused, not an option and not a fallback: it is replaced, and anything that
+reads it as current is reading a superseded record. Nothing in a shipped house is changed by this rule either.
 
 The rule:
 
-- A house stair gets a **continuous ramp collider under the visible treads, risers and nosings**. The collision follows
-  the tread-nose line through the inclined run.
+- A house stair is **discrete flat treads with vertical risers**. Treads are flat, risers are vertical, and the
+  collision is the same shape the eye sees.
 - **Slabs, landings and intermediate platforms stay flat.**
-- **Both joins are flush**: no lip, no step, nothing for a body to catch.
-- If a particular stair cannot meet the rule, it comes back to design. It is not switched locally to discrete risers.
+- **Two joins are checked at the ends of every flight**: the floor to the first tread, and the last tread to the
+  landing. A route that walks proves the treads can work; it does not prove either end join passes, so both are checked
+  by name on every flight.
+- If a particular stair cannot meet the rule, it comes back to design. It is not switched locally.
 
 The check she set for the first house built this way: **whether the feet look right against the visible noses**,
-especially near the joins. That is a visual check on the player's feet, not a collision check, and it belongs in the same
-pass as the room pictures.
+especially at the two end joins. That is a visual check on the player's feet, not a collision check, and it belongs in
+the same pass as the room pictures.
+
+**Why it changed, in one line, because it is the reason we got it wrong: we told her her treads were unclimbable, and
+they are not.** H2 walks its step on flat treads with a nosing, and H1's route is flat treads with 0.195 risers - twenty
+downward rays along it hit flat treads at exactly their route heights, and the 35 degree floor normal we reported was the
+body standing on a tread's edge, not a ramp. The ramp was a solution to a problem that did not exist, and design has
+withdrawn it on that evidence.
 
 Two things this does not mean, both worth writing down because both are easy to over-read:
 
-1. It is not a finding about the houses that exist. H1 already walks as a ramp; H5 is a hybrid of treads and ramps; H2 is
-   discrete treads with a nosing and it is the one that takes a step. H5's climb defect stays ours to fix, because design
-   has decided not to rebuild that stair.
+1. It is not a finding about the houses that exist, and it is not a licence to change them. H5's geometry stays held:
+   design will not change its collider unless we identify a geometry cause, which means **H5's climb defect is ours**
+   and stays ours. The rule is for the next house built, not for a retrofit of this one.
 2. Design has recorded the H1 correction on her side: the climb passed, the sampled flight contact was consistent with a
    slope, and **zero lifts did not prove discrete step-ups**. The separate landing-to-floor step stands as its own
-   result, and she explicitly did not accept any claim that the capsule diameter rules out discrete treads.
+   result, and she explicitly did not accept any claim that the capsule diameter rules out discrete treads. That is the
+   same reading the withdrawal rests on, so the two records agree rather than one correcting the other.
