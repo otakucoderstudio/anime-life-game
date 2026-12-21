@@ -166,3 +166,46 @@ kills the process before it prints the lines you wanted.
   the riser plane, and at the arming position the capsule's bottom sphere cannot reach the sheet's edge (at y 1.6400
   its horizontal reach is 0.0616 m from a centre at 1.9008, against an edge 0.2668 m away). So this is an open
   question with a measured candidate, not a conclusion, and closing it needs contact positions from the stall.
+* **A contact carries a normal and a shape index, never a triangle: cast back along the normal to name the face.**
+  A slide collision hands back a position, a normal and a collider; it does not say which triangle you are standing on, and
+  three descriptions of H5's stall were wrong for exactly that reason. Cast a second ray from `hit.position - normal * 0.30`
+  to `hit.position - normal * 0.001`, excluding the body's own rid, and the result carries `face_index`. On H5's nosing
+  contact that returned triangle 663, collider instance 431979772692, which is the tread's front edge and not the riser
+  behind it. The blind spot is the start point: a 0.30 m cast back from a face the body is pressed into can begin inside
+  the collider and come back empty (`face_index` -1), so the face is then named by its normal, its distance and its
+  collider id, and the row must say which of the two it is.
+* **The climb's forward rate is not what fails the step, and the trims say so before anything is built.** Measured with
+  `tests/_armwhere.gd` (branch `armwhere`), every arm logs the face it armed on, the run and rise it derived, and what a
+  forward cap at the face would trim: H2's working step run 0.5300 / rise 0.1884 (ratio 2.813) would be trimmed 0.2680;
+  H5's failing step run 0.3073 / rise 0.1884 (ratio 1.631) would be trimmed 0.0442; H1's working stair run 0.2641 /
+  rise 0.1909 (ratio 1.384) would be trimmed 0.004. The failing case's ratio sits between two working cases and the cap
+  binds hardest on the step that already works. On H5 the capsule is already at the face when the climb arms - face_d
+  0.2631 against a capsule radius of 0.2679 - so the body travels 0.191 forward into the riser while rising 0.186 and
+  stops 0.002 below the tread top, its centre 0.0721 short of the face plane and the capsule 0.196 past it. What fails
+  last is the last 2 mm of rise with the capsule's bottom wedged under the nosing, which no cap on forward travel reaches.
+* **A control's name is not what it walks.** The control labelled "H1's ramp" walks H1's staircase: the route samples on
+  that stretch rise 0.195 every 0.25 m in x, and all eleven arms are on vertical faces (normal (1,0,0), 90.0 deg off up,
+  one collider). A premise that says "the ramp arms eleven times" is then a premise about stairs, and any answer built on
+  it is an answer about stairs. Read the route the control walks before reasoning from its label.
+* **The last millimetres of a climb are the hard ones, and the arrival scaling is what starves them.** H5's failing
+  step, contact set per frame (`tests/_climbtail.gd`): the capsule's bottom rides the tread's front edge and the
+  contact normal rotates from (0,0.32,0.95) - 71.3 deg off vertical - to (0,0.97,0.26) at 15.1 deg over nine frames.
+  At 15.1 the surface is inside `floor_max_angle`, the solver treats it as a floor and holds the body, and the climb's
+  own arrival scaling gives the final frame `climb_v = rem/dt = 0.002/0.0167 = 0.12 m/s` to land exactly on the tread
+  top. 0.12 m/s does not beat a held contact; one frame earlier the climb's rate was 1.77 m/s and the body rose
+  0.0296. So "pushed up into the nosing" and "not rising" are both true, in that order, and the trade is the one the
+  code comment at that line already records: keep the full rate for the final frame and the body clears the edge and
+  sits about 0.03 in the air for a few ticks.
+* **H1's route is a staircase, and the 35 degree reading was an edge contact.** Twenty downward rays along H1's route
+  hit flat treads at exactly their route heights (0.260, 0.455, 0.650 ... 3.185), normal 0.0 deg off up, 20 flat and 0
+  sloped; the walk reads a floor normal over 5 deg on 11 of 150 frames, worst 47.5, and every one of them is the body
+  standing on a tread's edge - the first nine frames after a placement (47.1 decaying smoothly to 9.7 as the capsule
+  settles onto the tread) and two frames at the top. A body walking a ramp collider would read that ramp's angle for
+  the whole run. The instrument's blind spot, stated: a downward ray sees the topmost surface, so a ramp collider
+  hidden UNDER the treads is invisible to the survey; the walk's own floor normal is the check for that, and it reads
+  flat. Design was told H1 is a ramp under a staircase and that is not what the body walks.
+* **A control built in a room with furniture is not the control.** The 1.20 m wall test places the body at a fixed
+  point in H5's ground floor; the body settled at y 0.6801, 0.42 above the floor, so it stood on furniture and the
+  five arms it counted are a 0.20 rise at the wall's foot (rise 0.1999, face_d 0.263), not the wall. The wall face
+  itself is refused before any climb exists - 0.78 rise against the 0.22 indoor cap - so no climb rule ever applies to
+  it. Build a control in an empty room, or place it from a ray to the floor rather than to a remembered coordinate.
