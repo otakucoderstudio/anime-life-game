@@ -151,3 +151,18 @@ kills the process before it prints the lines you wanted.
   because the three fail differently. The second is that the climb's arithmetic has only ever been exercised on H2's
   treads and H5's hybrid; a fix for it has to keep H2's step, H1's ramp and a flat floor all working, or it trades one
   broken stair for another.
+
+* **The destination test does not look at the band it is stepping through, and H5 is the case where that may not
+  hold.** `_dest_free` in player/player.gd tests a capsule that starts at the destination floor plus the rise plus
+  STEP_CLEAR, and says so in its own words: "below that line is the step being climbed, and the body's own slide
+  resolves it". That is a documented assumption, not an oversight, and it governs every step in the game.
+  H5 is the case that questions it. Its landing is a slab 0.1800 thick between y 1.6400 and 1.8200, so the slab's
+  **underside is a continuous sheet 0.0150 above the top tread**, spanning the full stair width (x 1.0444..2.8444,
+  z -1.5814..-0.2668, prim 1 tris 352 and 353, normal (0, -1, 0)). That sheet sits inside the band `_dest_free`
+  deliberately refuses to examine.
+  What is established: the sheet is the only surface in that band on H5, and **H2 has nothing like it** - the same
+  query over H2's top tread returns six faces, every one a 0.054 x 0.060 m sliver at the rail line, and no sheet.
+  What is NOT established: that the body ever touched it. No recorded contact position sits near y 1.6400 or behind
+  the riser plane, and at the arming position the capsule's bottom sphere cannot reach the sheet's edge (at y 1.6400
+  its horizontal reach is 0.0616 m from a centre at 1.9008, against an edge 0.2668 m away). So this is an open
+  question with a measured candidate, not a conclusion, and closing it needs contact positions from the stall.
