@@ -101,6 +101,15 @@ kills the process before it prints the lines you wanted.
   7.81 / 11.01 x 8.00, with one instance per lot. Any scan that has to see instanced geometry must walk
   `multimesh.get_instance_transform(i)` and test each instance's origin; testing the mesh AABB will report an empty street
   and a clean result.
+* **Contact darkening under East Town: tried twice, dropped, and why.** The character blob's recipe (radial gradient plane,
+  unshaded, BLEND_MODE_MUL, no depth write - actors/character.gd) instanced per house reads as a stain: a radial ring on a
+  7 x 8 footprint is an ellipse, so it cuts the corners and runs diagonally across the pavement, and at the near camera it
+  showed as a dark wedge with a hard inner edge on the kerb. Four wall bands with a linear gradient - the right shape, dark
+  at the wall and fading outward - measured weaker than the ring (0.26% of pixels moving at the near camera, 0.76% at a
+  player's standing distance, against 2.16% and 3.04%) and left a black patch at one house, so the per-wall placement is
+  not landing where the footprint says it should. Neither pair passed the test that matters: cover the two frames and see
+  if you can tell which one has the pass on. It is dropped until the light model underneath changes; the frames are
+  /downloads/contact_wide_near.png, contact_wide_far.png, pair_far_left.png and band2_far.png.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
