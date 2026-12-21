@@ -136,7 +136,7 @@ kills the process before it prints the lines you wanted.
   not the anomaly and a flush stair is walkable here, which is why a 3 cm mesh change to H5 would have been the wrong fix
   on the wrong house. Run the survey before blaming a tread detail.
 
-* **There are three different stairs in this game, and only one of them behaves like a stair.** Measured 21 Dec 2026:
+* **There are three different stairs among the houses we have walked, and only one of them takes a step.** Measured 21 Dec 2026:
   - **H1** is a 35 degree ramp with a visual staircase over it. A body placed on it reports floor normal (0.66, 0.75, 0)
     and walks to the top without a single lift. So "H1 climbs 15 of 15 treads" is true of the route and false of the
     mechanism: a slope cannot fail the way a tread fails, and H1 is not a control for tread stairs.
@@ -144,8 +144,9 @@ kills the process before it prints the lines you wanted.
     (normal (0, 1, 0)) at z 0.3082, and on a 28.5 degree slope (normal (0, 0.879, 0.478)) at z 0.4582, with vertical
     risers (normal (0, 0, 1)) at z 0.0332. A body walking this flight walks the ramp until it meets a tread edge, and
     then the climb takes over.
-  - **H2** is discrete treads with a riser and a nosing, and it is the only one of the three that a body climbs the way
-    a player would expect: tread by tread, with the step-up doing the work and zero lifts.
+  - **H2** is discrete treads with a riser and a nosing, and among the stairs that have actually been walked it is the
+    only one where a body takes a step: tread by tread, with the step-up doing the work and zero lifts. H3 and H6 carry
+    treads that the riser survey read but that no walk has been run on, so they are not part of that claim either way.
   Two consequences. The first is that any claim of the form "the house walks" has to say which of the three it is,
   because the three fail differently. The second is that the climb's arithmetic has only ever been exercised on H2's
   treads and H5's hybrid; a fix for it has to keep H2's step, H1's ramp and a flat floor all working, or it trades one
