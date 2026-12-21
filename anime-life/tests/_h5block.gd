@@ -14,28 +14,30 @@ func _initialize() -> void:
 	var p = m.player
 	var iv: Node3D = m.interior
 	var org: Vector3 = iv.global_position
-	p.teleport(org + Vector3(1.4944, 1.70, 0.05))
+	p.teleport(org + Vector3(1.4944, 1.70, 0.00))
 	p.yaw = 0.0
-	for i: int in 20: await physics_frame
-	var g0: Vector3 = iv.to_local(p.global_position)
+	for i: int in 25: await physics_frame
+	var g: Vector3 = iv.to_local(p.global_position)
+	print("WHY settled at (%.4f,%.4f,%.4f)" % [g.x, g.y, g.z])
+	# 1. how far forward can the body be swept before something stops it
+	for sw in [0.005, 0.01, 0.02, 0.04, 0.08, 0.12, 0.16, 0.20]:
+		var blocked: bool = p.test_move(p.global_transform, Vector3(0, 0, -1) * sw)
+		print("WHY test_move sweep %.3f -> %s" % [sw, "BLOCKED" if blocked else "free"])
+	# 2. what is actually in front of it, at heights a capsule occupies
+	var space: PhysicsDirectSpaceState3D = (m as Node3D).get_world_3d().direct_space_state
+	var c: Vector3 = p.global_position + Vector3(0, 0.2679, 0)
+	for h in [0.00, 0.05, 0.10, 0.20, 0.30, 0.50, 0.80, 1.20]:
+		var from: Vector3 = c + Vector3(0, h, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, 0, -0.9))
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			print("WHY ray at sphere-centre +%.2f: nothing within 0.9 m" % h)
+		else:
+			var lp: Vector3 = iv.to_local(hit.position)
+			print("WHY ray at sphere-centre +%.2f: hit (%.4f,%.4f,%.4f) dist %.4f normal %s" % [h, lp.x, lp.y, lp.z, from.distance_to(hit.position), str(hit.normal)])
+	# 3. the controller's own state while pushing
 	Input.action_press("ui_up")
-	for k: int in 40:
-		await physics_frame
+	for k: int in 10: await physics_frame
+	print("WHY while pushing: _h %s velocity %s reason '%s' lifts %d deferrals %d climbing %s" % [str(p._h), str(p.velocity), str(p._dest_reason), int(p._lifts), int(p._lift_deferrals), str(p._climbing)])
 	Input.action_release("ui_up")
-	var g1: Vector3 = iv.to_local(p.global_position)
-	print("STEP start (%.4f,%.4f,%.4f) end (%.4f,%.4f,%.4f)" % [g0.x, g0.y, g0.z, g1.x, g1.y, g1.z])
-	# the controller says why it refused: these are its own fields, read after the attempt rather than guessed at
-	print("STEP reason '%s' dest %s rise %.4f free %s lifts %d deferrals %d climbing %s on_floor %s normal %s" % [str(p._dest_reason), str(p._last_dest), float(p._last_rise), str(p._last_dest_free), int(p._lifts), int(p._lift_deferrals), str(p._climbing), str(p.is_on_floor()), str(p.get_floor_normal())])
-	var probe: Vector3 = p.global_transform.origin + Vector3(0, 0, -0.3 * 1.0)
-	print("STEP probe point room-local %s" % str(iv.to_local(probe)))
-	print("STEP riding %s _h %s velocity %s" % [str(p.riding), str(p._h), str(p.velocity)])
-	var push := Vector3(p._h.x, 0.0, p._h.y)
-	if push.length() < 0.001: push = Vector3(p.velocity.x, 0, p.velocity.z) * (1.0/60.0)
-	var hp: Vector3 = push.normalized() * 0.3 if push.length() > 0.0001 else Vector3.ZERO
-	print("STEP push %s hprobe %s" % [str(push), str(hp)])
-	if hp != Vector3.ZERO:
-		print("STEP test_move %s" % str(p.test_move(p.global_transform, hp.normalized() * maxf((Vector3(p.velocity.x,0,p.velocity.z)*(1.0/60.0)).length(), p.ARM_SWEEP))))
-		print("STEP _is_step %s" % str(p._is_step(hp)))
-		var d = p._derive_step(hp, p.step_max)
-		print("STEP _derive_step -> %s (STEP_NONE=%s)" % [str(d), str(p.STEP_NONE)])
 	quit(0)
