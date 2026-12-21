@@ -308,7 +308,7 @@ func _draw_view(c: Control) -> void:
 		c.draw_string_outline(ThemeDB.fallback_font, lp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), 4, Color("#2b2b33"))
 		c.draw_string(ThemeDB.fallback_font, lp + Vector2(11, 5) * _pu, String(t.label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * _pu), Color.WHITE)
 	var pp := _w2s(Vector2(player.global_position.x, player.global_position.z), c)
-	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
+	var yaw: float = player.yaw if player != null else 0.0   # typed: player is declared as PlayerScript, so the string lookup bought nothing
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	c.draw_circle(pp, (13.0 + 5.0 * pulse) * _pu, Color(0.2, 0.55, 1.0, 0.22))
 	_arrow(c, pp, yaw, 9.0 * _pu)
@@ -398,7 +398,7 @@ func _finder_text() -> void:
 	# nearest target: "Bus 85 m  <arrow>" where the arrow is relative to where the player looks. Hidden when close (you are there) or while the phone is open.
 	var best := ""; var bd := 1e9
 	if player == null: return
-	var yaw: float = player.get("yaw") if player.get("yaw") != null else 0.0
+	var yaw: float = player.yaw if player != null else 0.0   # typed: player is declared as PlayerScript, so the string lookup bought nothing
 	for t in targets:
 		var n: Node3D = t.node
 		var tl: float = float(t.get("len", 0.0))

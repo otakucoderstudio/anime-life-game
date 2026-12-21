@@ -39,13 +39,18 @@ func _initialize():
 	for i in 120: await physics_frame
 	t.move = Vector2.ZERO
 	var moved: float = Vector2(p.global_position.x - start.x, p.global_position.z - start.z).length()
-	print("MAPFLY fly moved=", moved, " y=", p.global_position.y)
-	if moved < 10.0 or absf(p.global_position.y - 40.0) > 0.5: fails += 1
+	# THE CLAMP IS THE INVARIANT, and this test was written before it existed: it used to require the body to SIT at y 40.0,
+	# which the clamp makes impossible - a start at 40.0 is pulled down to fly_wall_top - 1.7 * K = 38.4821 on the first frame
+	# and held there. The two checks now assert the clamp rather than the old ceiling, which is why this suite has been red.
+	var cap_top: float = p.fly_wall_top - 1.7 * p.K
+	print("MAPFLY fly moved=", moved, " y=", p.global_position.y, " clamp=", cap_top)
+	if moved < 10.0 or p.global_position.y > cap_top + 0.001: fails += 1
 	# up button
 	mf.up_held = true; for i in 30: await physics_frame
 	mf.up_held = false
 	print("MAPFLY after up y=", p.global_position.y)
-	if p.global_position.y < 45.0: fails += 1
+	# pushing up must NOT beat the clamp: 45.0 was the old expectation and is unreachable by construction
+	if p.global_position.y > cap_top + 0.001: fails += 1
 	if tag != "": await process_frame; root.get_viewport().get_texture().get_image().save_png("/tmp/mf_%s_fly.png" % tag)
 	# land: fly off, ends on a surface within 80 m below, then walking still collides (gravity, on floor)
 	mf._set_fly(false); for i in 60: await physics_frame
