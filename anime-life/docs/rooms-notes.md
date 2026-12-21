@@ -110,6 +110,12 @@ kills the process before it prints the lines you wanted.
   not landing where the footprint says it should. Neither pair passed the test that matters: cover the two frames and see
   if you can tell which one has the pass on. It is dropped until the light model underneath changes; the frames are
   /downloads/contact_wide_near.png, contact_wide_far.png, pair_far_left.png and band2_far.png.
+* **A test that asserts the old behaviour is worse than no test.** The fly clamp has been in the tree and working - feet held
+  at fly_wall_top - 1.7 * K = 38.4821, the horizontal inset 0.3 * K within 0.4 mm of the capsule radius, the bounds read
+  from Zones.bounds() over data/zones_v3.json - and tests/mapfly.gd kept asserting the pre-clamp ceiling (|y - 40.0| <= 0.5,
+  then y >= 45.0). So the suite was red, and the red line was read as "the fly can leave the world" for a week while the
+  clamp held. A fix that leaves its test asserting the thing it replaced turns a green change into a defect report. When a
+  behaviour changes on purpose, the assertion changes in the same commit.
 * Two runs of the same code differ on 16.4% of pixels. Never diff frames across runs; toggle inside one run or compare data.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
