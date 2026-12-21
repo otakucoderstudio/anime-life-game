@@ -385,11 +385,17 @@ func _roads() -> void:
 	# join between two floors read as two floors. A cast-iron grate across the mouth of the lane is what a street has where the
 	# surface changes, and it costs one quad.
 	_quad_c(walk, 239.90, 239.98, -97.5, -94.5, 0.052, Color(0.15, 0.15, 0.16))
-	_box(walk, ex0, ex1, -99.0, -97.5, 0.0, 0.07, SLAB_C)
-	_box(walk, ex0, ex1, -94.5, -93.0, 0.0, 0.07, SLAB_C)
+	# THE PAVEMENT IS MID CONCRETE, NOT SLAB WHITE. SLAB_C is the town's kerbstone colour and at 1.5 m wide either side of a
+	# 3 m carriageway it made the two strips the brightest thing in the frame - a pavement in a residential street is not
+	# brighter than the road. Measured on the frame before this change: pavement (78,87,102) against road (68,70,77). The kerb
+	# stays a shade lighter than the pavement so it reads as the line, and is no longer the lightest thing on the ground.
+	const EAST_PAVE := Color(0.42, 0.41, 0.39)
+	const EAST_KERB := Color(0.52, 0.50, 0.47)
+	_box(walk, ex0, ex1, -99.0, -97.5, 0.0, 0.07, EAST_PAVE)
+	_box(walk, ex0, ex1, -94.5, -93.0, 0.0, 0.07, EAST_PAVE)
 	# the kerb: 18 cm of stone, not a painted stripe, with its road side left in shadow by the box's own side shading
-	_box(walk, ex0, ex1, -97.68, -97.5, 0.0, 0.18, KERB_C)
-	_box(walk, ex0, ex1, -94.5, -94.32, 0.0, 0.18, KERB_C)
+	_box(walk, ex0, ex1, -97.68, -97.5, 0.0, 0.18, EAST_KERB)
+	_box(walk, ex0, ex1, -94.5, -94.32, 0.0, 0.18, EAST_KERB)
 	_mesh_from(asphalt_e, Color(0.19, 0.19, 0.20), "EastAsphalt")
 	_mesh_from(asphalt, Color(0.30, 0.31, 0.36), "Asphalt")
 	_mesh_from(walk, Color.WHITE, "Sidewalks")
