@@ -151,3 +151,20 @@ kills the process before it prints the lines you wanted.
   because the three fail differently. The second is that the climb's arithmetic has only ever been exercised on H2's
   treads and H5's hybrid; a fix for it has to keep H2's step, H1's ramp and a flat floor all working, or it trades one
   broken stair for another.
+
+* **Design's direction for H5's first flight: a continuous ramp collider under the stair that is already there.** Recorded
+  21 Dec 2026, after she was given the two failed controller trials and the cost of each route. Her instruction: a
+  continuous ramp collider for H5's first flight under the **existing** stair visuals, with treads, risers, nosings and
+  dimensions unchanged, following the tread-nose line, **no vertical collision risers**, floor and landing flat, and both
+  joins flush. That is a collider generated from the mesh we already have: no export from her, no change to her geometry,
+  and the visuals stay exactly as they are.
+  Two things she attached to it, and both matter:
+  1. The failed controller trials **informed her choice but do not diagnose H5 and do not rule out a controller fix**. The
+     controller question stays open; this direction does not close it.
+  2. **Both level_openings rows, the closed land-leg headroom finding, and the existing entry-chain scope all stay as they
+     are.**
+  The check she set for when it is built is the same shape as the one she asked for on new houses: both joins verified,
+  passage to the upper floor, feet Y recorded at the start, at the flight top and on the landing, any lift or stall
+  recorded, and whether the feet look right against the visible treads.
+  **Nothing is released.** No cut, no export, no install, no test: this is direction in the notes, and H5 stays parked
+  until it is released explicitly.
