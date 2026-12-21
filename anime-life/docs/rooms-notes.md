@@ -120,3 +120,28 @@ kills the process before it prints the lines you wanted.
 * Aim at the thing's own geometry, not a list index or a node origin.
 * A magenta unshaded object that puts no pixels on screen is buried or occluded. That test comes before exposure theories.
 * Report a failure as a failure with the numbers that ruled things out.
+
+* **The bright line hunt, and the sequence that ended it.** A thin bright strip showed up in H1's baked frame (a column at
+  room-local x 2.81 z 0.55), again in H2's (a cream line along the rail base and the level-1 floor edge, up to 83 luma
+  brighter than the unbaked frame), and the dormer carried 72 vertices written unoccluded at 1.0. Three sightings, two
+  houses, one afternoon, and the answer took three tests to reach because the first two theories were both wrong:
+  1. **The bake, ruled out by three states in one session at one camera.** tests/_h2key.gd. As shipped the strip's 16,424
+     pixels average 189.4 luma. With `key_energy = 0` all 16,424 change and the mean falls to 93.2 - the strip is gone.
+     With `ao_force = 1.0`, which neutralises the occlusion bake, the strip survives and brightens to 197.2. An occlusion
+     artefact cannot disappear when the key goes off, so the bake was never writing the brightening.
+  2. **The mask's snap at the plane, ruled out by a uniform softness test.** The shader's well_mask() returned 1.0 for
+     every s <= 0.0, and the level-1 floor sits at exactly well_y, so that floor was fully key-lit - a real bug, fixed by
+     clamping s at zero (world/interior_ao.gdshader). It did not close the strip: 189.4 -> 182.6, 14,633 bright pixels
+     left. Then `well_soft = 100.0` made the mask uniform and 14,633 pixels fell to 1,063, mean 197.0 -> 116.3.
+  3. **Therefore the strip is the edge of the key's own patch** - the sun through the well opening landing on a surface
+     at a grazing angle, delivered correctly by the model as written. Not a defect. Whether a hard-edged sun patch
+     belongs in a Japanese house interior is a look decision, and it belongs with the sun question, not with whoever is
+     holding the shader.
+  The lesson is the order, not the answer: switch each candidate off in one session at one camera before theorising
+  about which one is wrong, and when a fix does not move the number, that is information about the cause.
+* **A ceiling panel flagged lit is not a defect you can see.** The dormer mesh carries 72 of 1,874 vertices at alpha
+  exactly 0.502, her old material switch, and the bake writes those unoccluded at 1.0. They form a flat horizontal sheet
+  4.53 x 3.26 m and 0.098 m thick at local y 4.05, above the level-1 ceiling, not a roof face. Aimed at from below at
+  0.7 and 1.6 m the frame shows a uniform brown ceiling and no bright panel: the sheet faces down, so ndl against a sun
+  at y 0.78 is zero and the key contributes nothing to it, and the 1.0 it is written at costs it only the fill it would
+  have had. Do not spend a pass on it; the frame is /downloads/panel_2.png.
