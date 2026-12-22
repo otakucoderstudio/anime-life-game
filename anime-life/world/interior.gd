@@ -269,6 +269,11 @@ func set_daylight(d: float) -> void:
 # EVERY ROOM GETS ONE. Marwan said "everywhere in the houses"; the parent's reading, and the one the doors and windows
 # already follow, is every house AND every shop - a room is a room, and a switch that exists in one and not the next is the
 # kind of difference nobody can explain later.
+# WHAT THE SWITCH HAS TO TAKE WITH IT. The lamps are OmniLight3Ds and go out with the energy, but the fixture face and the
+# ceiling pool are this builder's own unshaded decals: unshaded means nothing lights them, so they stay bright in a dark
+# room unless the switch touches them too. Kept with their build-time values so "on" restores exactly what was built.
+var glow_mats: Array = []
+var pool_mats: Array = []
 var switch_on := true
 var switch_pos := Vector3.ZERO
 var switch_node: MeshInstance3D = null
@@ -291,6 +296,18 @@ func set_lights_on(v: bool) -> void:
 	for e in room_lights:
 		var l := e[0] as OmniLight3D
 		if l != null and is_instance_valid(l): l.light_energy = float(e[1]) if v else 0.0
+	# THE FIXTURE FACE AND THE CEILING POOL GO WITH THE LAMPS. Unshaded decals do not respond to the light going out, so
+	# a switch that only dims the OmniLight3Ds leaves a glowing lamp in a dark room - the first thing anyone notices.
+	for e in glow_mats:
+		var gm := e[0] as StandardMaterial3D
+		if gm == null or not is_instance_valid(gm): continue
+		# THE FIXTURE IS UNSHADED, so killing its emission is not enough: an unshaded face renders at its albedo no matter
+		# what the lights do. Both go with the switch, or the lamp keeps a bright face in a dark room.
+		gm.emission_energy_multiplier = float(e[1]) if v else 0.0
+		gm.albedo_color = (e[2] as Color) if v else Color(0.10, 0.09, 0.08, 1.0)
+	for e2 in pool_mats:
+		var pm2 := e2[0] as StandardMaterial3D
+		if pm2 != null and is_instance_valid(pm2): pm2.albedo_color = (e2[1] as Color) if v else Color(0.0, 0.0, 0.0, 0.0)
 	if switch_node != null:
 		var m := switch_node.material_override as StandardMaterial3D
 		if m != null: m.albedo_color = Color(0.92, 0.91, 0.88) if v else Color(0.55, 0.54, 0.52)
@@ -575,6 +592,7 @@ func _floor_grain(hx: float, hz: float, y: float) -> void:
 	m.uv1_scale = Vector3(maxf(hz, 1.0) * 0.8, maxf(hx, 1.0) * 0.8, 1.0)   # boards run away from the door, not across the room
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material_override = m
+	pool_mats.append([m, m.albedo_color])
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	q.position = Vector3(0.0, y + 0.003, 0.0)
 	add_child(q)
@@ -616,6 +634,7 @@ func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
 	fm.albedo_color = Color(1.0, 0.92, 0.78)
 	fm.emission_enabled = true; fm.emission = Color(1.0, 0.90, 0.74); fm.emission_energy_multiplier = 1.6
 	f.material_override = fm
+	glow_mats.append([fm, fm.emission_energy_multiplier, fm.albedo_color])
 	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	f.position = Vector3(at.x, y + 0.02, at.z)
 	add_child(f)
@@ -711,6 +730,7 @@ const LEAF_SWING_DEG := -90.0
 const LEAF_NEAR := 2.20      # m from the hinge at which the leaf starts to open
 var _leaf: Node3D = null
 var _leaf_rest := Transform3D()
+var _leaf_hinge: Vector3 = LEAF_HINGE   # this room's pivot: the record's leaf_split, else the leaf's own node origin
 var _leaf_open := 0.0
 
 func spawn_point() -> Vector3:
@@ -1838,10 +1858,19 @@ func _bind_leaf(spec: Dictionary = {}) -> void:
 	for n in find_children("*", "MeshInstance3D", true, false):
 		if String((n as MeshInstance3D).name) != LEAF_NODE: continue
 		_leaf = n as Node3D
+		# THE PIVOT IS THIS ROOM'S, NOT A CONSTANT FROM ANOTHER HOUSE. The record's leaf_split decides it; a room with
+		# no leaf_split falls back to the leaf's own node origin. House 4's record yields its own constant, so its
+		# behaviour is unchanged - the check below still compares the record's bounds against the hinge in use.
+		var ls0 = spec.get("leaf_split", {})
+		var b0 = (ls0 as Dictionary).get("bounds_of_leaf", {}) if ls0 is Dictionary else {}
+		if b0 is Dictionary and b0.has("x") and b0.has("y") and b0.has("z"):
+			_leaf_hinge = Vector3(float(b0["x"][0]), float(b0["y"][0]), float(b0["z"][1]))
+		else:
+			_leaf_hinge = (_leaf as Node3D).transform.origin
 		_leaf_check_record(n as MeshInstance3D, spec)
 		_leaf_rest = _leaf.transform
 		print("LEAF %s bound: hinge %s about +Y, swing %.1f deg, rest origin %s, opens within %.2f m of the hinge" % [
-			LEAF_NODE, str(LEAF_HINGE), LEAF_SWING_DEG, str(_leaf_rest.origin), LEAF_NEAR])
+			LEAF_NODE, str(_leaf_hinge), LEAF_SWING_DEG, str(_leaf_rest.origin), LEAF_NEAR])
 		return
 	print("LEAF no node named %s in this room, so nothing swings" % LEAF_NODE)
 
@@ -1852,7 +1881,7 @@ func _leaf_tick(dt: float) -> void:
 	var m2 = get_parent()
 	var target := 0.0
 	if m2 != null and ("player" in m2) and m2.player != null:
-		var d: float = (m2.player as Node3D).global_position.distance_to(global_position + LEAF_HINGE)
+		var d: float = (m2.player as Node3D).global_position.distance_to(global_position + _leaf_hinge)
 		target = 1.0 if d < LEAF_NEAR else 0.0
 	_leaf_open = move_toward(_leaf_open, target, dt * 2.5)
 	_leaf_set(_leaf_open)
@@ -1861,7 +1890,7 @@ func _leaf_tick(dt: float) -> void:
 func _leaf_set(open_frac: float) -> void:
 	if _leaf == null: return
 	var b := Basis(Vector3.UP, deg_to_rad(LEAF_SWING_DEG) * open_frac)
-	_leaf.transform = Transform3D(b * _leaf_rest.basis, LEAF_HINGE + b * (_leaf_rest.origin - LEAF_HINGE))
+	_leaf.transform = Transform3D(b * _leaf_rest.basis, _leaf_hinge + b * (_leaf_rest.origin - _leaf_hinge))
 
 # THE LEAF'S NUMBERS LIVE IN HER RECORD AND NOTHING COMPARED THEM. leaf_split declares the node, its triangle count and
 # the leaf's own bounds; the hinge and swing above are constants transcribed by hand and tied to v28 by a comment. That is
@@ -1882,7 +1911,7 @@ func _leaf_check_record(mi: MeshInstance3D, spec: Dictionary) -> void:
 	var bnd = ls.get("bounds_of_leaf", {})
 	if bnd is Dictionary and (bnd as Dictionary).has("x") and (bnd as Dictionary).has("y") and (bnd as Dictionary).has("z"):
 		hinge = Vector3(float(bnd["x"][0]), float(bnd["y"][0]), float(bnd["z"][1]))
-		if hinge.distance_to(LEAF_HINGE) > 0.0005:
+		if hinge.distance_to(_leaf_hinge) > 0.0005:
 			ok = false
 			push_error("LEAFBIND MISMATCH %s: the record's leaf bounds put the hinge at (%.4f, %.4f, %.4f) but the code swings about (%.4f, %.4f, %.4f)" % [kind, hinge.x, hinge.y, hinge.z, LEAF_HINGE.x, LEAF_HINGE.y, LEAF_HINGE.z])
 	else:
