@@ -8,14 +8,16 @@ var _peak := 0.0
 var _target := 0.0
 var _t_end := 0
 var _settled := -1
-var _k := 0
 var _z0 := 0.0
 var _tag := ""
+var _endz := 0.0
 func _close() -> void:
 	if not _open: return
 	_open = false
-	print("SPD %s step %d ended f%03d target %.4f peak %+.4f over, settled %s frames" % [
-		_tag, _n, _t_end, _target, _peak - _target, (str(_settled) if _settled >= 0 else "never")])
+	print("SPD %s step %d ended f%03d target %.4f peak %+.4f over, settled %s frames, end z %.4f" % [
+		_tag, _n, _t_end, _target, _peak - _target, (str(_settled) if _settled >= 0 else "never"), _endz])
+# EVERY STEP CARRIES ITS OWN TARGET. The earlier version kept one target for the whole walk and overwrote it on
+# every climbing frame, so any step closed early by the next climb's end was compared against the next climb.
 func _walk(p, iv: Node3D, tag: String, frames: int, strength: float, run: bool) -> void:
 	_tag = tag; _n = 0; _open = false
 	if run:
@@ -23,12 +25,12 @@ func _walk(p, iv: Node3D, tag: String, frames: int, strength: float, run: bool) 
 		Input.parse_input_event(ev)
 	Input.action_press("ui_up", strength)
 	var prev := false
+	var tgt := 0.0
 	for k: int in frames:
 		await physics_frame
-		_k = k
 		var g: Vector3 = iv.to_local(p.global_position)
 		if p._climbing:
-			_target = float(p._climb_y0) + float(p._climb_rise)
+			tgt = float(p._climb_y0) + float(p._climb_rise)
 			prev = true
 			continue
 		if prev:
@@ -36,9 +38,11 @@ func _walk(p, iv: Node3D, tag: String, frames: int, strength: float, run: bool) 
 			_close()
 			_n += 1
 			_open = true
-			_peak = g.y; _t_end = k; _settled = -1; _z0 = g.z
+			_target = tgt
+			_peak = g.y; _t_end = k; _settled = -1; _z0 = g.z; _endz = g.z
 		if _open:
 			if g.y > _peak: _peak = g.y
+			_endz = g.z
 			if _settled < 0 and p.is_on_floor() and absf(g.y - _target) < 0.008:
 				_settled = k - _t_end
 			if k - _t_end >= 20: _close()
