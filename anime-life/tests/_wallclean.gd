@@ -47,14 +47,16 @@ func _initialize() -> void:
 		print("WC H5 interior never built"); quit(1); return
 	var iv: Node3D = m.interior
 	var org: Vector3 = iv.global_position
+	print("WC interior built, org (%.3f,%.3f,%.3f)" % [org.x, org.y, org.z])
 	var space: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state
 	# THE STANDING POINT COMES FROM THE FLOOR, NOT FROM A REMEMBERED COORDINATE. A downward ray at the floor plane,
 	# flat, and clear of anything for 1.5 m in -z, so the wall can be built in front of it with nothing between.
 	var spot := Vector3.INF
 	var floor_y := 0.0
-	for ix in 20:
-		for iz in 20:
-			var c := Vector3(-2.4 + 0.24 * float(ix), 0.0, -2.4 + 0.24 * float(iz))
+	for ix in 12:
+		print("WC scan row %d" % ix)
+		for iz in 12:
+			var c := Vector3(-2.2 + 0.40 * float(ix), 0.0, -2.2 + 0.40 * float(iz))
 			var from: Vector3 = org + c + Vector3(0, 1.20, 0)
 			var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.4, 0))
 			q.exclude = [p.get_rid()]
