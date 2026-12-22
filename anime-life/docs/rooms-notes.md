@@ -219,8 +219,3 @@ kills the process before it prints the lines you wanted.
   corroboration is in the counters: `_lift_deferrals` is stuck at 2, and it only increments inside that block, so the
   block is not being entered at all. One defect, not two, and it is the same 15.1 deg contact the whole investigation
   started from.
-* **A control that needs a room to behave is not yet a control.** The 1.00 m ceiling control cannot be built in H5's
-  ground floor with a 4 x 4 m slab: with the slab above it the body walks from 0.2616 on the room floor and ends at
-  0.0067, standing on the world ground plane. Placing the body first and the slab above it afterwards does not help.
-  The assertion held (0 arms, 0 lifts, no rise) but it was a body under a slab on the ground plane, not in the room, so
-  the row is worth less than the ones beside it. Use a smaller slab, or another room, before quoting it.
