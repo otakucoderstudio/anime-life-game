@@ -223,3 +223,15 @@ kills the process before it prints the lines you wanted.
   still happening, when the gate that actually held the lift was `level` and the body stood on a 15.1 degree contact.
   The rule that follows: before believing a number, say out loud which thing it measures, and check that this is the
   thing the question is about.
+* **The bob was measured and rejected, with the numbers, so it does not get rediscovered.** The climb scales its
+  vertical by the player's INTENT speed: `climb_v = h.length() * rise / hyp`, and `h` reaches 4.464 m/s at full stick and
+  7.589 at run whether or not the body is moving, so a body blocked against a riser arrives at the top of its climb
+  carrying a rate set by a speed it never achieved. The final-frame scaling (`climb_v = rem / dt`) was the only thing
+  between the player and that number. Removing it does make H5's failing step take - peak 1.6500 against a 1.6250 tread
+  top, settling onto the tread in 4 frames, centre inside the footprint - and it costs this: on H1's eleven steps at full
+  stick it adds 33 mm above every tread top, settling over 4 frames; at half stick 5 to 10 mm; on H2's landing step 7.5 mm
+  at every speed. And it does not repair H5 at half stick at all, where the body still ends 1.6 mm short on the nosing.
+  So it is a bounce on every step of every staircase in three houses to repair one join in one of them, and not even at
+  every speed. Rejected on that. If H5 is ever revisited, start here: it is a body standing on the nose of a tread
+  because the climb's rate overshoots, on a contact the controller reads as a slope (15.1 deg against LEVEL_MAX 10) and
+  refuses to step from - the lift and the re-arm both live behind that `level` check.
