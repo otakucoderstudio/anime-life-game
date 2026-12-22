@@ -235,3 +235,16 @@ kills the process before it prints the lines you wanted.
   every speed. Rejected on that. If H5 is ever revisited, start here: it is a body standing on the nose of a tread
   because the climb's rate overshoots, on a contact the controller reads as a slope (15.1 deg against LEVEL_MAX 10) and
   refuses to step from - the lift and the re-arm both live behind that `level` check.
+* **The door record already carried the approach, and two invented ones failed first.** Sweeping East Town's doors
+  needed a place for the body to stand in front of each one. A fixed offset from the door point (the one the old
+  pavement instrument used) put 44 of 84 bodies on the wrong side of their door. A sixteen-direction ground sample
+  that picked the biggest drop put all 84 there. What works is the record's own field: every door carries `ret`, the
+  spot the player is returned to when they come out, so `ret - p` is that door's outward normal and `ret` is where a
+  player stands in front of it. Two invented approaches, one field that was there all along.
+* **East Town has 84 enterable door records and a player can walk into 62 of them; the other 22 are all house 1, and
+  the body stops against a wall where the doorway should be.** With the same approach from `ret`, et_house_4's body
+  enters at frame 33 at 0.53 m from the door point; et_house_1's walks to 0.31 m and stops dead for the rest of the
+  run against a StaticBody3D face (normal (0,0,1)) 0.58 m in front of it. `ret` is not at fault - it is on the pavement
+  at -0.050, 1.90 m out, identical to house 4's. One warning about the sweep's own output: its "kerb" column is an
+  artifact, because a downward ray at the door point hits the facade at 5.500 in both houses, so the difference it
+  printed was a wall and not a kerb. Do not quote that column.
