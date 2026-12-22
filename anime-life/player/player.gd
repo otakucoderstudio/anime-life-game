@@ -327,8 +327,11 @@ func _physics_process(dt: float) -> void:
 		# STOP AT THE TOP, NOT A FRAME PAST IT. The disarm test runs at the start of the frame, so a full frame of
 		# rise (0.0447 m) carried the body past the tread and left it 0.0370 m in the air, to fall back for four
 		# ticks. Scale the last frame's vertical to land exactly on the top instead of overshooting it.
+		# EXPERIMENT, NOT A FIX: the final frame keeps the climb's own vertical rate instead of being scaled down to
+		# land exactly on the top. Measuring what the body then does - how far over the tread it goes, how many frames
+		# it takes to settle, and whether it settles onto the tread or slides off its edge.
 		var _rem: float = (_climb_y0 + _climb_rise) - global_position.y
-		if climb_v * dt > _rem: climb_v = maxf(_rem / dt, 0.0)
+		if false and climb_v * dt > _rem: climb_v = maxf(_rem / dt, 0.0)
 		velocity = Vector3(_climb_dir.x * climb_h, climb_v, _climb_dir.z * climb_h)
 		floor_snap_length = 0.0
 		_climb_ticks += 1
