@@ -209,3 +209,17 @@ kills the process before it prints the lines you wanted.
   five arms it counted are a 0.20 rise at the wall's foot (rise 0.1999, face_d 0.263), not the wall. The wall face
   itself is refused before any climb exists - 0.78 rise against the 0.22 indoor cap - so no climb rule ever applies to
   it. Build a control in an empty room, or place it from a ray to the floor rather than to a remembered coordinate.
+* **Every wrong turn in the H5 investigation was one number used where a different one was meant.** In one sentence,
+  because it explains the whole day: intent speed where achieved speed was meant, a shape index where a face was meant,
+  a sample count where a step count was meant, a control coordinate where a floor was meant, a stale rise where a live
+  climb was meant. Spelled out, each one is the same mistake in a different coat. The climb's vertical is `h * rise/hyp`
+  where `h` is the walk intent, which reaches 4.464 m/s at full stick whether or not the body ever moves, so a blocked
+  body arrives at the top of its climb carrying a rate set by a speed it never achieved. `get_slide_collision` hands back
+  a shape index and a normal, never a face, and three descriptions of the stall were wrong until a ray cast back along
+  the normal named the triangle. A harness that printed "6 samples" was read as "6 steps" and a flight that walked was
+  reported as broken. A wall control placed at a remembered coordinate put the body 0.42 above the floor on furniture,
+  so five "arms at a 1.20 m wall" were five arms at a 0.20 step, and the fix that control rejected was rejected by
+  something that could not judge it. `_last_rise` outlived the climb that set it and was read as evidence of a climb
+  still happening, when the gate that actually held the lift was `level` and the body stood on a 15.1 degree contact.
+  The rule that follows: before believing a number, say out loud which thing it measures, and check that this is the
+  thing the question is about.
