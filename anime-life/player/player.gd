@@ -88,8 +88,6 @@ var _climb_pre := Transform3D()
 var _climb_pre_pos := Vector3.ZERO
 var _climb_y0 := 0.0         # height the climb armed at
 var _climb_rise := 0.0       # riser this climb is climbing (derived from the obstruction, not assumed)
-var _climb_top := NAN        # the tread top this climb is climbing to, as _derive_step measured it
-var _climb_arrive_contact := 0  # climbs ended because the body was standing on that tread, not because its feet reached it
 var _climb_run := 0.0        # how far forward the obstruction's top extends (derived the same way)
 var _climb_ticks := 0        # consecutive physics frames spent climbing (tests read this)
 var _climb_candidates := 0  # ticks on which the arm condition held and was evaluated (a candidate, not an arm)
@@ -426,28 +424,7 @@ func _physics_process(dt: float) -> void:
 			_climb_gap_min = minf(_climb_gap_min, (c3.get_position() - global_position).length() - 0.3 * K)
 		# ONE RISER PER CLIMB. The climb stops when the body has risen the riser it armed on, so it cannot carry the
 		# body past a tread it should be standing on, and it stops if the player stops asking or it runs too long.
-		# ARRIVAL ON THE TREAD, READ FROM THE FLOOR THE BODY IS STANDING ON. The height test above asks whether the
-		# FEET have reached the top, and on a capsule riding a tread's nosing they do not: the body stalls with its
-		# bottom wedged under the edge, two millimetres short, while its own floor contact sits exactly on the tread
-		# top it was climbing to (measured on H5: contact y 1.6250, feet 1.6230, held for thirty frames). So the
-		# climb also ends when the surface under the body IS the tread it was climbing to and the body did not move
-		# vertically this frame. Both halves are facts about the frame - the contact's height and a position that
-		# did not change - and neither is a threshold. The stall half is what keeps a rising step out of it: on H1
-		# and H2 the contact reaches the tread top two to four frames before the feet do, while the body is still
-		# rising, and this must not end those climbs early.
-		var _floor_cy := NAN
-		if is_on_floor():
-			var _fn: Vector3 = get_floor_normal()
-			for i3 in get_slide_collision_count():
-				var c3f: KinematicCollision3D = get_slide_collision(i3)
-				if c3f.get_normal().dot(_fn) > 0.99:
-					_floor_cy = c3f.get_position().y
-					break
-		var _on_tread_stalled: bool = not is_nan(_floor_cy) and not is_nan(_climb_top) \
-				and _floor_cy >= _climb_top and global_position.y == _climb_pre_pos.y
-		if _on_tread_stalled:
-			_climb_arrive_contact += 1
-		if h.length() <= 0.01 or global_position.y >= _climb_y0 + _climb_rise - CLIMB_ARRIVAL_EPS or _on_tread_stalled or _climb_ticks > 40:
+		if h.length() <= 0.01 or global_position.y >= _climb_y0 + _climb_rise - CLIMB_ARRIVAL_EPS or _climb_ticks > 40:
 			_climbing = false
 			# THE RISE ENDS WITH THE CLIMB. The climb hands the body an upward velocity, and leaving it behind makes
 			# the body coast above the top it just reached: on a box that is the 0.199 m hop above a 0.42 crate. The
@@ -475,7 +452,6 @@ func _physics_process(dt: float) -> void:
 				_climb_dir = hprobe.normalized()
 				_climb_y0 = global_position.y
 				_climb_rise = _rise_left
-				_climb_top = _last_top
 				_climb_run = Vector2(_d.x - global_position.x, _d.z - global_position.z).length()
 				_climb_ticks = 0
 				_climb_arms += 1
@@ -542,7 +518,6 @@ const STEP_CLEAR := 0.03
 var _last_dest := Vector3.ZERO
 var _last_dest_free := false
 var _last_rise := 0.0
-var _last_top := NAN        # the tread top _derive_step measured, not reconstructed from a rise
 var _last_dir := Vector3.ZERO
 var _last_depth := 0.0
 var _dest_reason := ""
@@ -612,7 +587,6 @@ func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
 		tread_top = (hb.position as Vector3).y
 	var rise: float = tread_top - global_position.y
 	_last_rise = rise
-	_last_top = tread_top
 	if rise <= 0.0: _dest_reason = "flush"; return STEP_NONE
 	# THE CAP IS A HEIGHT ABOVE THE FLOOR, NOT ABOVE THE BODY. cap means "a step up to this high above the floor the
 	# player is standing on". Measuring it from the feet makes the cap move with the standing offset, which is an open

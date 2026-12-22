@@ -209,3 +209,18 @@ kills the process before it prints the lines you wanted.
   five arms it counted are a 0.20 rise at the wall's foot (rise 0.1999, face_d 0.263), not the wall. The wall face
   itself is refused before any climb exists - 0.78 rise against the 0.22 indoor cap - so no climb rule ever applies to
   it. Build a control in an empty room, or place it from a ray to the floor rather than to a remembered coordinate.
+* **A stale value is not always the one holding the door: check what the gate actually reads.** The arrival
+  conjunction (a climb ends when the body's own floor contact is at the tread top and the body did not move) fires on
+  H5 at f10 and changes the state and not the body: thirty frames at (1.4944,1.6230,0.1053), still 2 mm below the tread
+  top. The obvious suspect was `_last_rise`, left at 0.1884 by the climb that had just ended, keeping `climb_candidate`
+  true and the lift stood down. Measured and falsified: clearing `_last_rise` on every frame after the disarm changes
+  nothing - lifts 0, the position identical. The real gate is `level` (`on_floor` and floor normal within `LEVEL_MAX`),
+  and the body is standing on a 15.1 deg contact, so the whole step-up block - lift and re-arm both - never runs. The
+  corroboration is in the counters: `_lift_deferrals` is stuck at 2, and it only increments inside that block, so the
+  block is not being entered at all. One defect, not two, and it is the same 15.1 deg contact the whole investigation
+  started from.
+* **A control that needs a room to behave is not yet a control.** The 1.00 m ceiling control cannot be built in H5's
+  ground floor with a 4 x 4 m slab: with the slab above it the body walks from 0.2616 on the room floor and ends at
+  0.0067, standing on the world ground plane. Placing the body first and the slab above it afterwards does not help.
+  The assertion held (0 arms, 0 lifts, no rise) but it was a body under a slab on the ground plane, not in the room, so
+  the row is worth less than the ones beside it. Use a smaller slab, or another room, before quoting it.
