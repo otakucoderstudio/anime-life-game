@@ -884,6 +884,32 @@ func _process(dt: float) -> void:
 			if lo[i] == tgt2: continue
 			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
 			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)))
+	# THE BODY FOLLOWS THE SAME NUMBER. Nearest leaves first; a leaf whose slide is past half is open enough that its body
+	# is switched off, and every body is placed from lo[i] exactly as the instance transform above is.
+	var near_leaves: Array = []
+	for rec3 in et_leaf:
+		var mm3: MultiMesh = rec3[0]; var lb3: Array = rec3[1]; var lo3: Array = rec3[2]
+		for i3 in lb3.size():
+			var b3: Transform3D = lb3[i3]
+			var d3: float = pp.distance_squared_to(b3.origin)
+			if d3 > LEAF_BODY_R * LEAF_BODY_R: continue
+			near_leaves.append([d3, mm3, b3, float(lo3[i3])])
+	near_leaves.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	var want: int = mini(near_leaves.size(), LEAF_BODY_N)
+	_ensure_leaf_bodies(want)
+	for j in _leaf_bodies.size():
+		var recb: Dictionary = _leaf_bodies[j]
+		var bd: StaticBody3D = recb.body
+		var csb: CollisionShape3D = recb.cs
+		if j >= want:
+			csb.disabled = true
+			continue
+		var ent: Array = near_leaves[j]
+		var mm4: MultiMesh = ent[1]; var bx: Transform3D = ent[2]; var lo4: float = ent[3]
+		var ab: AABB = mm4.mesh.get_aabb()
+		(recb.shape as BoxShape3D).size = ab.size
+		bd.global_transform = Transform3D(bx.basis, bx.origin + bx.basis * Vector3(ET_LEAF_SLIDE * lo4, 0, 0) + bx.basis * ab.get_center())
+		csb.disabled = lo4 > 0.5
 	if inf_leaf.is_empty(): return
 	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
 	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
@@ -908,10 +934,28 @@ const ET_DOOR_X := {0: 1.540, 1: 1.540, 2: 2.050, 3: 0.000, 4: 1.545, 5: 2.050}
 const ET_WALL_FACE := -2.414
 const ET_LEAF_SLIDE := 0.85
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
+# THE LEAF'S BODY. The leaf already slides; this gives it a body that follows the SAME number, so a shut door blocks and
+# an open one does not. The collider is placed from lo[i] - the value the instance transform is built from - and from
+# nothing else, so the mesh and the body cannot drift apart. Only the nearest few leaves get a body: the street carries
+# hundreds of instances and all but a handful are too far away to matter.
+var _leaf_bodies: Array = []   # [{body, cs, shape}]
+const LEAF_BODY_R := 6.0       # metres: a leaf further than this from the player gets no body
+const LEAF_BODY_N := 4         # the most bodies that exist at once
 # ONE ENTRY PER EAST TOWN SHELL INSTANCE: [MultiMesh, instance index, base transform]. A seamless room stands inside its own
 # shell, so the district's shell for that lot must step aside while the body is inside - the same mesh cannot be world-lit
 # on the outside and on the interior AO model on the inside, and the baked copy is the one that carries the interior model.
 var et_shells: Array = []
+func _ensure_leaf_bodies(n: int) -> void:
+	while _leaf_bodies.size() < n:
+		var b := StaticBody3D.new()
+		b.name = "LeafBody%d" % _leaf_bodies.size()
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		cs.shape = sh
+		b.add_child(cs)
+		add_child(b)
+		_leaf_bodies.append({"body": b, "cs": cs, "shape": sh})
+
 func _bake_et_doors(meshes: Dictionary) -> void:
 	var dp = load("res://assets/models/easttown/et_door_w100.glb")
 	if dp == null: return
