@@ -466,7 +466,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 # A shell whose openings we had to cut ourselves ships as a derived variant beside her file, so a re-delivery from her
 # cannot silently restore the windows and the diff is one line. Only the interior takes it: the far field keeps her own
 # glb, where an opening with no glazing would read as a hole from the street.
-const ET_SHELL_VARIANT := {3: "et_house_4_green_bungalow_cut"}
+const ET_SHELL_VARIANT := {1: "et_house_2_brick_dormer_piercap", 3: "et_house_4_green_bungalow_cut"}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 2: "et_house_3_int", 3: "et_house_4_int", 4: "et_house_5_int", 5: "et_house_6_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"

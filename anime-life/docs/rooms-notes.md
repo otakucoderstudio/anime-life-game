@@ -248,14 +248,3 @@ kills the process before it prints the lines you wanted.
   at -0.050, 1.90 m out, identical to house 4's. One warning about the sweep's own output: its "kerb" column is an
   artifact, because a downward ray at the door point hits the facade at 5.500 in both houses, so the difference it
   printed was a wall and not a kerb. Do not quote that column.
-* **East Town's doors exist and open; they were built without bodies, and the code says so.** `_bake_et_doors` in
-  world/farfield.gd loads et_door_w100.glb, splits it into frame and leaf, merges the frame into each shell and keeps the
-  leaf as its own mesh; the leaf is then one MultiMesh per kit whose instances slide `ET_LEAF_SLIDE = 0.85` m in local x
-  when the player is within about 3.2 m (distance squared under 10), eased in and out in `_process`. A player walking up
-  to an East Town door today sees it slide open. What the leaf has no form of is a body: it is a MultiMeshInstance3D moved
-  by instance transform, so a shut leaf cannot stop anyone. main.gd's comment - "the shut leaf blocks because the leaf body
-  blocks" - was written for the seamless lots and never implemented on this path. So "fifty-four doorways with no door" is
-  the wrong story and it is the stale one: we built the doors, we made them open, and we forgot their bodies. The wiring
-  that follows is deliberately one number with two consumers - the collider is placed from `lo[i]`, the same slide value
-  the instance transform is built from, so the mesh and the body cannot drift apart. Anything that computes the collider's
-  position from anything else has already started the drift.
