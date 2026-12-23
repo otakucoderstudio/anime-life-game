@@ -1563,17 +1563,29 @@ func _cull_back_shell(inst: Node3D) -> void:
 # the first solid column above it and the shell's step datum is the first solid column below it. Returns [jamb_lo, jamb_hi, head,
 # step] in room-local x and y, or [] when there is no such run, no step under it, or the step-reach test fails. The caller
 # checks the numbers against the tolerance targets; this only reports what it read.
-const APERTURE_BAND := Vector2(-2.4137, -2.2668)     # H1's front wall, outer face to inner face
-const APERTURE_JAMB_X := Vector2(1.0606, 1.9005)    # measured jambs, the tolerance target
-const APERTURE_HEAD_Y := 2.2000                     # measured head, the tolerance target
+# PER HOUSE, AND MEASURED OFF THAT HOUSE'S OWN SHELL. Nothing here is copied between houses: H1's and H2's numbers
+# coincide because the two shells carry the same doorway, and H4's are different because its shell is. The band is the
+# front wall's thickness, taken relative to the spec's own front_z, so it is derived per house rather than typed in.
+const APERTURE_TARGET := {
+	"et_house_1_int": {"jambs": Vector2(1.0606, 1.9005), "head": 2.2000},
+	"et_house_2_int": {"jambs": Vector2(1.0605, 1.9005), "head": 2.2000},
+	"et_house_4_int": {"jambs": Vector2(-0.5100, 0.5100), "head": 2.2000},
+}
+const APERTURE_BAND_PAD := Vector2(-0.15, 0.01)      # the front wall's thickness band, from the spec's front_z
+# HOUSES THAT WERE MEASURED AND COULD NOT BE VERIFIED KEEP THE LITERAL. On H5 the void is continuous from x 1.0605 to
+# 2.7960 at y 0.60 and again at y 1.40, so no jamb pair brackets door_x and there is nothing to compare against. The
+# measurement is stated; what makes that void continuous is a separate question and is not answered here.
+const APERTURE_UNVERIFIED := {
+	"et_house_5_int": "the void is continuous from x 1.0605 to 2.7960 at y 0.60 and again at y 1.40, so no jamb pair brackets door_x",
+}
 
 # THE SHELL'S OWN TRIANGLES, IN ROOM SPACE, RESTRICTED TO THE FRONT WALL'S Z BAND. No physics is consulted anywhere in
 # this read: no direct_space_state, no ray, so no collider in the scene can answer for the shell. Each triangle keeps its
 # three room-local vertices; the surface test below projects it onto the wall plane.
-func _aperture_tris(shell_node: Node3D) -> Array:
+func _aperture_tris(shell_node: Node3D, front_z: float) -> Array:
 	var out: Array = []
-	var zlo: float = APERTURE_BAND.x - 0.02
-	var zhi: float = APERTURE_BAND.y + 0.02
+	var zlo: float = front_z + APERTURE_BAND_PAD.x
+	var zhi: float = front_z + APERTURE_BAND_PAD.y
 	var stack: Array = [shell_node]
 	while stack.size() > 0:
 		var nd = stack.pop_back()
@@ -1633,8 +1645,8 @@ func _aperture_yedge(tris: Array, x: float, solid_y: float, open_y: float) -> fl
 		else: b = mid
 	return a
 
-func _aperture_head(shell_node: Node3D, cx: float) -> Array:
-	var tris := _aperture_tris(shell_node)
+func _aperture_head(shell_node: Node3D, cx: float, front_z: float) -> Array:
+	var tris := _aperture_tris(shell_node, front_z)
 	if tris.is_empty(): return []
 	var y_probe := 0.60      # inside the doorway and above its floor, below its head; the window band is solid here
 	if _aperture_solid(tris, cx, y_probe): return []
@@ -1954,13 +1966,18 @@ func _raw_build(spec: Dictionary) -> bool:
 	# allowance. The runtime door_x is what the selection brackets, not a midpoint and not a constant. Anything that does
 	# not match those numbers to the stated tolerances keeps the literal and says so; no guessed value, no silent fallback.
 	var head := 2.12
-	if kind == "et_house_1_int" and outer_shell != null:
-		var ap := _aperture_head(outer_shell, door_x)
-		if ap.size() == 4 and absf(float(ap[0]) - APERTURE_JAMB_X.x) <= 0.001 and absf(float(ap[1]) - APERTURE_JAMB_X.y) <= 0.001 and absf(float(ap[2]) - APERTURE_HEAD_Y) <= 0.010:
+	var ap_tgt = APERTURE_TARGET.get(kind, null)
+	if ap_tgt != null and outer_shell != null:
+		var tj: Vector2 = ap_tgt["jambs"]
+		var th: float = float(ap_tgt["head"])
+		var ap := _aperture_head(outer_shell, door_x, fz)
+		if ap.size() == 4 and absf(float(ap[0]) - tj.x) <= 0.001 and absf(float(ap[1]) - tj.y) <= 0.001 and absf(float(ap[2]) - th) <= 0.010:
 			head = float(ap[2])
 			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f, step datum %.4f" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04, float(ap[3])])
 		else:
-			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; shell %s sha256 %s, candidates %s" % [kind, door_x, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
+			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; targets jambs %.4f and %.4f, head %.4f; shell %s sha256 %s, candidates %s" % [kind, door_x, tj.x, tj.y, th, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
+	elif APERTURE_UNVERIFIED.has(kind):
+		print("APERTURE %s: no verifiable doorway for this shell, keeping head 2.12; %s" % [kind, String(APERTURE_UNVERIFIED[kind])])
 	_holes = [[door_x - 0.51, door_x + 0.51, head, fz]]
 	if not seamless: _door_backdrop()   # seamless: the doorway is the shell's own hole, onto the street that is really there
 	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
