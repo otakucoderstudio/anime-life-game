@@ -728,6 +728,11 @@ const LEAF_NODE := "leaf_front"
 const LEAF_HINGE := Vector3(-0.5000, 0.2650, -2.1780)
 const LEAF_SWING_DEG := -90.0
 const LEAF_NEAR := 2.20      # m from the hinge at which the leaf starts to open
+# HOW FAR STREETWARD THIS ROOM'S DOORWAY PICTURE SITS, in metres of room-local z. At the hole's own plane the picture sits
+# 3.0 mm room-side of a shut leaf, so the leaf hides behind it and a shut door reads as an open street. At -2.3700 the
+# picture is 7.0 mm street-side of the leaf and the shut leaf masks it. H1 only: no other room has a leaf bound yet, and
+# every other room keeps the hole's plane. Measured, not inferred: see the control and the depth capture.
+const DOORVIEW_DZ := {"et_house_1_int": -0.0930}
 var _leaf: Node3D = null
 var _leaf_rest := Transform3D()
 var _leaf_hinge: Vector3 = LEAF_HINGE   # this room's pivot: the record's leaf_split, else the leaf's own node origin
@@ -1480,6 +1485,11 @@ func _door_picture(x0: float, x1: float, ytop: float, z: float, is_door := false
 	var pz: float = z - 0.01
 	if not is_door and _wall_inner_z != 0.0:
 		pz = _wall_inner_z - 0.012 if z < 0.0 else _wall_inner_z + 0.012
+	# THE DOORWAY PICTURE SITS BEHIND THE LEAF. Depth only: x, y and size are untouched, the wall's reveal still hides the
+	# edges, and the overhang branch above tests z against _front_z + 0.005, which -2.3700 is still below, so the 0.60
+	# overhang and the head margin do not change with the move.
+	if is_door and z < 0.0:
+		pz += float(DOORVIEW_DZ.get(kind, 0.0))
 	q.position = Vector3((x0 + x1) * 0.5, h * 0.5, pz)
 	if not is_door: _street_panels.append(q)
 	add_child(q)
