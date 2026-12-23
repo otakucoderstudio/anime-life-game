@@ -334,6 +334,23 @@ func _collect_save() -> Dictionary:
 	if daynight != null: d["hour"] = float(daynight.hour)
 	return d
 
+# THE ROOM A SAVE RESUMES INTO NEEDS ITS PICTURE BEFORE IT IS BUILT. A room built with no doorway photograph fills its
+# opening with the loader's dark no-picture shade, and now that enter() reuses the standing room instead of stacking a
+# second one, that shade would stay for the whole session. So the photograph is taken first, by the same call the street
+# door and the resident path use, and only then is the room built. This is a coroutine and _apply_save does not wait for
+# it: the room appears a frame or two later than before, and the player is already standing where the save left them.
+func _resume_into(kind: String, back: Vector3) -> void:
+	if _door_tex == null:
+		var dr := _nearest_door(back)
+		if not dr.is_empty() and dr.has("ret"):
+			var rp := Vector3(float(dr.ret[0]), float(dr.ret[1]), float(dr.ret[2]))
+			var door := Vector3(float(dr.p[0]), 0.0, float(dr.p[2]))
+			await _snap_door_view(rp, atan2(-(door - rp).x, -(door - rp).z) + PI)
+			print("SAVE doorway photograph taken for %s from the door at (%.2f, %.2f)" % [kind, door.x, door.z])
+		else:
+			print("SAVE no door record with ret for %s, the room will be built without a photograph" % kind)
+	enter(kind, back)
+
 func _apply_save(d: Dictionary) -> void:
 	if d.is_empty(): return
 	_loading = true
@@ -366,7 +383,7 @@ func _apply_save(d: Dictionary) -> void:
 		for dr in doors:
 			if String(dr.get("kind", "")) == room_kind and dr.has("ret"):
 				back = Vector3(float(dr.ret[0]), 0.1, float(dr.ret[2])); break
-		enter(room_kind, back)
+		_resume_into(room_kind, back)
 		print("SAVE resumed inside '%s'" % room_kind)
 	_loading = false
 	print("SAVE resumed: balance %d, hour %.2f, room '%s', mission '%s'" % [int(d.get("balance", 0)), float(d.get("hour", 0.0)), String(d.get("room", "")), String(d.get("mission", {}).get("state", "")) if d.get("mission", {}) is Dictionary else ""])
@@ -891,6 +908,20 @@ func _clear_landing(it: Node3D, at: Vector3) -> void:
 		moved += 1
 	if moved > 0: print("LANDING moved %d off the spawn point in %s" % [moved, inside_kind])
 
+# A ROOM FOR THIS KIND THAT IS ALREADY STANDING. enter() used to build unconditionally, so a player who re-entered the
+# house they had resumed in got a second room at the same coordinates: measured, +1 kit, +1 picture, +36 colliders and
+# +2 lights per entry, and nothing freed the one before it. resident_enter() has always reused the standing room; this
+# is the same rule for the player's own door. Seamless rooms belong to a lot, not to the room row, so they are not
+# offered here: they carry the lot's threshold and must not stand in for a layout room.
+func _standing_room(kind: String) -> Node3D:
+	for c in get_children():
+		if not (c is Node3D): continue
+		var k = c.get("kind")
+		if k == null or String(k) != kind: continue
+		if bool(c.get("seamless")): continue
+		return c as Node3D
+	return null
+
 func enter(kind: String, ret: Vector3) -> void:
 	if player != null and player.sitting: player.stand_up()
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
@@ -901,7 +932,9 @@ func enter(kind: String, ret: Vector3) -> void:
 	# resident in the one the player cannot see.
 	if resident_rooms.has(kind) and is_instance_valid(resident_rooms[kind]):
 		it = resident_rooms[kind]
-	else:
+	if it == null:
+		it = _standing_room(kind)
+	if it == null:
 		it = InteriorScript.new()
 		it.position = Vector3(300.0 + idx * 40.0, 0, 600.0)
 		it.door_tex = _door_tex
