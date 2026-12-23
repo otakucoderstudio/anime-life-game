@@ -1556,37 +1556,109 @@ func _cull_back_shell(inst: Node3D) -> void:
 	print("INTERIOR cull back on %d shell surfaces (%s)" % [n, inst.name])
 
 # ---- Raw mode. Her files are the authority: boxes, levels and walk surfaces straight out of the collider JSON.
-# THE DOORWAY VOID, READ THROUGH THE FRONT WALL RATHER THAN OFF ONE FACE. H1 only. The void is the run of x columns that
-# are open straight through the wall's z band at y 0.30, which is low enough that the window openings on this shell are
-# solid there and the doorway is not; the run that brackets door_x wins. The jambs are where that run closes and the head
-# is the first face above it, cast up through the middle of the band. Returns [jamb_lo, jamb_hi, head] in room-local x and
-# y, or [] when door_x is not in an open run at all. The caller checks the numbers; this only reports what it read.
+# THE DOORWAY VOID, READ OFF THE SHELL'S OWN TRIANGLES. H1 only, and no physics anywhere in it: the shell's mesh is the
+# authority here, so no collider in the world can answer for it. The shell's triangles are taken into room-local space and
+# restricted to the front wall's z band, then projected on x and y; a column of the wall plane is SOLID where any of them
+# covers it. The doorway is the run of open columns that brackets door_x, the jambs are where that run closes, the head is
+# the first solid column above it and the shell's step datum is the first solid column below it. Returns [jamb_lo, jamb_hi, head,
+# step] in room-local x and y, or [] when there is no such run, no step under it, or the step-reach test fails. The caller
+# checks the numbers against the tolerance targets; this only reports what it read.
 const APERTURE_BAND := Vector2(-2.4137, -2.2668)     # H1's front wall, outer face to inner face
 const APERTURE_JAMB_X := Vector2(1.0606, 1.9005)    # measured jambs, the tolerance target
 const APERTURE_HEAD_Y := 2.2000                     # measured head, the tolerance target
 
+# THE SHELL'S OWN TRIANGLES, IN ROOM SPACE, RESTRICTED TO THE FRONT WALL'S Z BAND. No physics is consulted anywhere in
+# this read: no direct_space_state, no ray, so no collider in the scene can answer for the shell. Each triangle keeps its
+# three room-local vertices; the surface test below projects it onto the wall plane.
+func _aperture_tris(shell_node: Node3D) -> Array:
+	var out: Array = []
+	var zlo: float = APERTURE_BAND.x - 0.02
+	var zhi: float = APERTURE_BAND.y + 0.02
+	var stack: Array = [shell_node]
+	while stack.size() > 0:
+		var nd = stack.pop_back()
+		if nd is Node3D:
+			for c in (nd as Node3D).get_children(): stack.append(c)
+		if not (nd is MeshInstance3D) or (nd as MeshInstance3D).mesh == null: continue
+		var xf: Transform3D = global_transform.affine_inverse() * (nd as Node3D).global_transform
+		var mesh: Mesh = (nd as MeshInstance3D).mesh
+		for si in mesh.get_surface_count():
+			var arr: Array = mesh.surface_get_arrays(si)
+			if arr.size() <= Mesh.ARRAY_VERTEX: continue
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var nt: int = idx.size() / 3 if idx.size() > 0 else v.size() / 3
+			for t in nt:
+				var a: Vector3 = xf * v[idx[t * 3] if idx.size() > 0 else t * 3]
+				var b: Vector3 = xf * v[idx[t * 3 + 1] if idx.size() > 0 else t * 3 + 1]
+				var c: Vector3 = xf * v[idx[t * 3 + 2] if idx.size() > 0 else t * 3 + 2]
+				if a.z < zlo or a.z > zhi or b.z < zlo or b.z > zhi or c.z < zlo or c.z > zhi: continue
+				out.append([a, b, c])
+	return out
+
+# A column of the wall plane is SOLID where any triangle of the band covers (x, y) when projected on x and y. That is the
+# whole surface test: a wall face, a jamb reveal and a sill all count, and an empty column is the doorway void.
+func _aperture_solid(tris: Array, x: float, y: float) -> bool:
+	var p := Vector2(x, y)
+	for t in tris:
+		var a: Vector3 = t[0]
+		var b: Vector3 = t[1]
+		var c: Vector3 = t[2]
+		var d1: float = (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y)
+		var d2: float = (p.x - c.x) * (b.y - c.y) - (b.x - c.x) * (p.y - c.y)
+		var d3: float = (p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)
+		var neg: bool = d1 < 0.0 or d2 < 0.0 or d3 < 0.0
+		var pos: bool = d1 > 0.0 or d2 > 0.0 or d3 > 0.0
+		if not (neg and pos): return true
+	return false
+
+# The boundary of a covered/uncovered pair, bisected to 0.1 mm, so the number reported is the shell's own edge and not a
+# grid step. Returns the covered side.
+func _aperture_edge(tris: Array, solid_x: float, open_x: float, y: float) -> float:
+	var a := solid_x
+	var b := open_x
+	for i in 14:
+		var mid: float = (a + b) * 0.5
+		if _aperture_solid(tris, mid, y): a = mid
+		else: b = mid
+	return a
+
+# The same bisection on y, for the head and for the floor datum, so neither is reported to a 5 mm scan step.
+func _aperture_yedge(tris: Array, x: float, solid_y: float, open_y: float) -> float:
+	var a := solid_y
+	var b := open_y
+	for i in 14:
+		var mid: float = (a + b) * 0.5
+		if _aperture_solid(tris, x, mid): a = mid
+		else: b = mid
+	return a
+
 func _aperture_head(shell_node: Node3D, cx: float) -> Array:
-	var sp: PhysicsDirectSpaceState3D = shell_node.get_world_3d().direct_space_state
-	if sp == null: return []
-	var z0: float = APERTURE_BAND.x - 0.05
-	var z1: float = APERTURE_BAND.y + 0.05
-	var y_probe := 0.30
-	var open_at := func(x: float) -> bool:
-		var q := PhysicsRayQueryParameters3D.create(shell_node.to_global(Vector3(x, y_probe, z0)), shell_node.to_global(Vector3(x, y_probe, z1)))
-		return sp.intersect_ray(q).is_empty()
-	if not bool(open_at.call(cx)): return []
-	var lo := cx
-	while lo > cx - 3.0 and bool(open_at.call(lo - 0.02)): lo -= 0.02
-	while lo > cx - 3.0 and bool(open_at.call(lo - 0.001)): lo -= 0.001
-	var hi := cx
-	while hi < cx + 3.0 and bool(open_at.call(hi + 0.02)): hi += 0.02
-	while hi < cx + 3.0 and bool(open_at.call(hi + 0.001)): hi += 0.001
-	var zc: float = (APERTURE_BAND.x + APERTURE_BAND.y) * 0.5
-	var q2 := PhysicsRayQueryParameters3D.create(shell_node.to_global(Vector3(cx, 0.40, zc)), shell_node.to_global(Vector3(cx, 6.0, zc)))
-	var r2: Dictionary = sp.intersect_ray(q2)
-	var head := 0.0
-	if not r2.is_empty(): head = shell_node.to_local(r2["position"]).y
-	return [lo, hi, head]
+	var tris := _aperture_tris(shell_node)
+	if tris.is_empty(): return []
+	var y_probe := 0.60      # inside the doorway and above its floor, below its head; the window band is solid here
+	if _aperture_solid(tris, cx, y_probe): return []
+	var xl := cx
+	while xl > cx - 3.0 and not _aperture_solid(tris, xl - 0.01, y_probe): xl -= 0.01
+	var xr := cx
+	while xr < cx + 3.0 and not _aperture_solid(tris, xr + 0.01, y_probe): xr += 0.01
+	var lo := _aperture_edge(tris, xl - 0.01, xl, y_probe)
+	var hi := _aperture_edge(tris, xr + 0.01, xr, y_probe)
+	var xc: float = (lo + hi) * 0.5
+	var y := y_probe
+	while y < 6.0 and not _aperture_solid(tris, xc, y + 0.005): y += 0.005
+	if y >= 6.0: return []
+	var head: float = _aperture_yedge(tris, xc, y + 0.005, y)
+	# THE SHELL'S STEP UNDER THE DOORWAY IS ITS OWN CONDITION, NOT A PROBE HEIGHT STANDING IN FOR IT. The first solid
+	# column below the probe is the STEP the void runs down to: the shell's exterior step, nominal 0.2400, which is NOT
+	# the room's 0.2600 finished floor and must not be read as it. The read is accepted only if the column is open 10 mm
+	# above that step and solid 10 mm below it, which is the step-reach evidence and nothing more.
+	var yd := y_probe
+	while yd > -0.20 and not _aperture_solid(tris, xc, yd - 0.005): yd -= 0.005
+	if yd <= -0.20: return []
+	var step_y: float = _aperture_yedge(tris, xc, yd - 0.005, yd)
+	if _aperture_solid(tris, xc, step_y + 0.010) or not _aperture_solid(tris, xc, step_y - 0.010): return []
+	return [lo, hi, head, step_y]
 
 func _raw_build(spec: Dictionary) -> bool:
 	var glb := String(spec.get("glb", ""))
@@ -1884,9 +1956,9 @@ func _raw_build(spec: Dictionary) -> bool:
 	var head := 2.12
 	if kind == "et_house_1_int" and outer_shell != null:
 		var ap := _aperture_head(outer_shell, door_x)
-		if ap.size() == 3 and absf(float(ap[0]) - APERTURE_JAMB_X.x) <= 0.001 and absf(float(ap[1]) - APERTURE_JAMB_X.y) <= 0.001 and absf(float(ap[2]) - APERTURE_HEAD_Y) <= 0.010:
+		if ap.size() == 4 and absf(float(ap[0]) - APERTURE_JAMB_X.x) <= 0.001 and absf(float(ap[1]) - APERTURE_JAMB_X.y) <= 0.001 and absf(float(ap[2]) - APERTURE_HEAD_Y) <= 0.010:
 			head = float(ap[2])
-			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04])
+			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f, step datum %.4f" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04, float(ap[3])])
 		else:
 			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; shell %s sha256 %s, candidates %s" % [kind, door_x, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
 	_holes = [[door_x - 0.51, door_x + 0.51, head, fz]]
