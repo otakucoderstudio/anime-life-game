@@ -1556,6 +1556,38 @@ func _cull_back_shell(inst: Node3D) -> void:
 	print("INTERIOR cull back on %d shell surfaces (%s)" % [n, inst.name])
 
 # ---- Raw mode. Her files are the authority: boxes, levels and walk surfaces straight out of the collider JSON.
+# THE DOORWAY VOID, READ THROUGH THE FRONT WALL RATHER THAN OFF ONE FACE. H1 only. The void is the run of x columns that
+# are open straight through the wall's z band at y 0.30, which is low enough that the window openings on this shell are
+# solid there and the doorway is not; the run that brackets door_x wins. The jambs are where that run closes and the head
+# is the first face above it, cast up through the middle of the band. Returns [jamb_lo, jamb_hi, head] in room-local x and
+# y, or [] when door_x is not in an open run at all. The caller checks the numbers; this only reports what it read.
+const APERTURE_BAND := Vector2(-2.4137, -2.2668)     # H1's front wall, outer face to inner face
+const APERTURE_JAMB_X := Vector2(1.0606, 1.9005)    # measured jambs, the tolerance target
+const APERTURE_HEAD_Y := 2.2000                     # measured head, the tolerance target
+
+func _aperture_head(shell_node: Node3D, cx: float) -> Array:
+	var sp: PhysicsDirectSpaceState3D = shell_node.get_world_3d().direct_space_state
+	if sp == null: return []
+	var z0: float = APERTURE_BAND.x - 0.05
+	var z1: float = APERTURE_BAND.y + 0.05
+	var y_probe := 0.30
+	var open_at := func(x: float) -> bool:
+		var q := PhysicsRayQueryParameters3D.create(shell_node.to_global(Vector3(x, y_probe, z0)), shell_node.to_global(Vector3(x, y_probe, z1)))
+		return sp.intersect_ray(q).is_empty()
+	if not bool(open_at.call(cx)): return []
+	var lo := cx
+	while lo > cx - 3.0 and bool(open_at.call(lo - 0.02)): lo -= 0.02
+	while bool(open_at.call(lo - 0.001)): lo -= 0.001
+	var hi := cx
+	while hi < cx + 3.0 and bool(open_at.call(hi + 0.02)): hi += 0.02
+	while bool(open_at.call(hi + 0.001)): hi += 0.001
+	var zc: float = (APERTURE_BAND.x + APERTURE_BAND.y) * 0.5
+	var q2 := PhysicsRayQueryParameters3D.create(shell_node.to_global(Vector3(cx, 0.40, zc)), shell_node.to_global(Vector3(cx, 6.0, zc)))
+	var r2: Dictionary = sp.intersect_ray(q2)
+	var head := 0.0
+	if not r2.is_empty(): head = shell_node.to_local(r2["position"]).y
+	return [lo, hi, head]
+
 func _raw_build(spec: Dictionary) -> bool:
 	var glb := String(spec.get("glb", ""))
 	if glb == "" or not ResourceLoader.exists(glb): return false
@@ -1845,7 +1877,19 @@ func _raw_build(spec: Dictionary) -> bool:
 	# picture) goes on the front-wall line at the shell's own door. An open hole onto empty ground is the worst thing a room
 	# can do, and raw mode must not be the exception.
 	var fz := float(spec.get("front_z", 0.0))
-	_holes = [[door_x - 0.51, door_x + 0.51, 2.12, fz]]
+	# H1'S HEAD COMES OFF THE SHELL'S OWN APERTURE. Every other room keeps the literal 2.12. Measured on shell 719ed7ad:
+	# the doorway void runs x 1.0606..1.9005 with its head face at 2.2000, so the picture's top becomes head + the 0.04
+	# allowance. The runtime door_x is what the selection brackets, not a midpoint and not a constant. Anything that does
+	# not match those numbers to the stated tolerances keeps the literal and says so; no guessed value, no silent fallback.
+	var head := 2.12
+	if kind == "et_house_1_int" and outer_shell != null:
+		var ap := _aperture_head(outer_shell, door_x)
+		if ap.size() == 3 and absf(float(ap[0]) - APERTURE_JAMB_X.x) <= 0.001 and absf(float(ap[1]) - APERTURE_JAMB_X.y) <= 0.001 and absf(float(ap[2]) - APERTURE_HEAD_Y) <= 0.010:
+			head = float(ap[2])
+			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04])
+		else:
+			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; shell %s sha256 %s, candidates %s" % [kind, door_x, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
+	_holes = [[door_x - 0.51, door_x + 0.51, head, fz]]
 	if not seamless: _door_backdrop()   # seamless: the doorway is the shell's own hole, onto the street that is really there
 	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
 	# of every mesh beside her file, and this swaps those in and puts the composed shader on the ones that take it.
