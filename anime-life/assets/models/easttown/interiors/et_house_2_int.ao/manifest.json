@@ -1,0 +1,118 @@
+{
+  "meshes": [
+    {
+      "baked": true,
+      "bytes": 265733,
+      "data_hash": "668eaded254c48273adebdd44f633f4772529961df5e4548eb3041c08a77ea1b",
+      "file": "FloorGrain.ao.res",
+      "flagged": 0,
+      "key": "FloorGrain",
+      "name": "FloorGrain",
+      "pos_hash": "f8962432db9a89b878f5a2e1dffcf95ee3cb015648e980fccf81d1e009bbe891",
+      "reason": "carries a texture: keeps its own material, AO in COLOR_0 unused",
+      "shader": false,
+      "surfaces": 1,
+      "verts": 4
+    },
+    {
+      "baked": true,
+      "bytes": 3977,
+      "data_hash": "460c86f4433cb4c74f8dfe5eb140b0c3765bb1f791448622e24debc8223b1880",
+      "file": "auto_1_24_-0.0450_0.0650_0.0100.ao.res",
+      "flagged": 0,
+      "key": "auto:1/24/-0.0450,0.0650,0.0100",
+      "name": "auto:1/24/-0.0450,0.0650,0.0100",
+      "pos_hash": "9ec495d4ee1295d90d84acfcabf8f9a256fe1fdbd6d0132551eae69dd54f91c9",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 24
+    },
+    {
+      "baked": true,
+      "bytes": 53912,
+      "data_hash": "c175f41bf772060fe2534b74e155fe54a5325576c8f30c9d711c1ab91b4f7ada",
+      "file": "et_house_2_brick_dormer_v2.ao.res",
+      "flagged": 72,
+      "key": "et_house_2_brick_dormer_v2",
+      "name": "et_house_2_brick_dormer_v2",
+      "pos_hash": "cc351ab77893240d15711944314dfd64a1e8a4ed53d877d902eba16e4fb2487c",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 1882
+    },
+    {
+      "baked": true,
+      "bytes": 76600,
+      "data_hash": "b609410709df965f0a1ffe18ce74f99cfa0dade5810ff066891ad4a794eccf95",
+      "file": "et_house_2_int.ao.res",
+      "flagged": 0,
+      "key": "et_house_2_int",
+      "name": "et_house_2_int",
+      "pos_hash": "cf5515bfe2475d386693ccc1e7840f8cd845bc3b912429494bb4f25ef4f53946",
+      "reason": "no texture: composed shader",
+      "shader": true,
+      "surfaces": 1,
+      "verts": 2714
+    }
+  ],
+  "output_hash": "4e23f83c8438823484b8f5ce8a0d4f086f60a38baf4be2fcc3910eefc231a780",
+  "params": {
+    "ao_floor": 0.4,
+    "grad_low": 0.62,
+    "grad_y0": 0.26,
+    "grad_y1": 3.38,
+    "radius": 0.85,
+    "rays": 24
+  },
+  "room": "et_house_2_int",
+  "skipped": [
+    {
+      "kind": "lighting",
+      "name": "CeilingPool",
+      "reason": "material blends in mode 1, so it adds light rather than being a surface",
+      "verts": 4
+    },
+    {
+      "kind": "lighting",
+      "name": "LampFixture",
+      "reason": "material emits (emission on), so it is a light and not a surface",
+      "verts": 138
+    },
+    {
+      "kind": "unknown",
+      "name": "Contacts",
+      "reason": "unshaded with a flat colour, which could be a decal or a glow",
+      "verts": 2688
+    },
+    {
+      "kind": "lighting",
+      "name": "@MeshInstance3D@5587",
+      "reason": "material blends in mode 1, so it adds light rather than being a surface",
+      "verts": 4
+    },
+    {
+      "kind": "lighting",
+      "name": "@MeshInstance3D@5588",
+      "reason": "material emits (emission on), so it is a light and not a surface",
+      "verts": 138
+    },
+    {
+      "kind": "lighting",
+      "name": "DoorView",
+      "reason": "unshaded with a texture: a painted glow, not a surface",
+      "verts": 4
+    },
+    {
+      "kind": "unknown",
+      "name": "Junctions",
+      "reason": "unshaded with a flat colour, which could be a decal or a glow",
+      "verts": 48
+    }
+  ],
+  "source_file": "res://assets/models/easttown/interiors/et_house_2_int.glb",
+  "source_sha256": "787ba4055391d96301d84c28a440d4509fae80932dff68f2094b726797e83ebe",
+  "tool": "res://tools/bake_interior_ao.gd",
+  "tool_sha256": "c7324950681117ef3bc21dd871067f0e6ad6532b99f7ae7215f7f578e0f587f9"
+}

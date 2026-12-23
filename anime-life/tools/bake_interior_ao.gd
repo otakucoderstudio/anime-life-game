@@ -77,6 +77,10 @@ func _initialize() -> void:
 		elif a.begins_with("--out="): out_dir = a.substr(6)
 		elif a.begins_with("--exclude="): exclude = a.substr(10)
 	# the world the game ships, entered the way the game enters it: same spec, same colliders, same transforms
+	# THE GUARD GOES ON BEFORE THE WORLD IS BUILT, NOT AFTER IT. The world comes up already standing inside a room, and
+	# that room's attach runs during the first frames: with the guard set afterwards, the bake classified meshes the
+	# PREVIOUS bake had already put a shader on, and its output depended on whatever was already in the directory.
+	AO.disabled = true
 	m = load("res://world/main.tscn").instantiate()
 	root.add_child(m)
 	for i in 60: await process_frame
@@ -96,7 +100,6 @@ func _initialize() -> void:
 	# The geometry that gets baked comes from the file, so the loader must not put a baked mesh in the room we cast
 	# against either: with the swap off, every occluder in the space is her geometry, and a bake is a function of the
 	# file rather than of what the loader has already done to the scene.
-	AO.disabled = true
 	m._fading = true
 	m.enter(room_name, Vector3(0, 0, -40))
 	for i in 90: await process_frame
@@ -137,6 +140,10 @@ func _initialize() -> void:
 	for e in entries:
 		if bool(e.baked): hash_lines.append("%s %d %s" % [e.key, int(e.verts), String(e.data_hash)])
 	var out_hash := "\n".join(hash_lines).sha256_text()
+	# THE NAME IS THE KEY, NOT THE NODE'S. An anonymous node's name is @MeshInstance3D@NNNN, numbered by Godot's
+	# process-wide counter, so writing it made the manifest depend on how many nodes the process had created before it
+	# reached this room: two identical bakes differed, and every future re-bake would show a diff that is not a change.
+	# The key is the deterministic identity the loader matches on, so it is what the manifest records.
 	var manifest := {
 		"tool": "res://tools/bake_interior_ao.gd",
 		"tool_sha256": FileAccess.get_sha256("res://tools/bake_interior_ao.gd"),
@@ -324,7 +331,7 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 			var n0 := 0
 			for arr1 in arrs:
 				if arr1[Mesh.ARRAY_VERTEX] != null: n0 += (arr1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-			return {"key": key, "name": String(mi.name), "file": "", "verts": n0, "surfaces": arrs.size(),
+			return {"key": key, "name": key, "file": "", "verts": n0, "surfaces": arrs.size(),
 				"baked": false, "shader": false, "bytes": 0, "reason":
 				"no vertex normals: unshaded decal with its own per-vertex colour, not baked"}
 	# A PrimitiveMesh carries its material on itself, not on a surface, and get_mesh_arrays() returns geometry
@@ -415,7 +422,7 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 		if share > 0.90:
 			push_error("BAKE FLOORED %s surface %d: %.1f%% of %d vertices below 0.05, not writing this artefact" % [key, s, share * 100.0, cols.size()])
 			print("BAKE FLOORED %s surface %d: %.1f%% of %d vertices below 0.05, not writing this artefact" % [key, s, share * 100.0, cols.size()])
-			return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(), "baked": false, "reason": "the bake came out at the occlusion floor on %.1f%% of its vertices" % (share * 100.0)}
+			return {"key": key, "name": key, "file": "", "verts": verts, "surfaces": arrs.size(), "baked": false, "reason": "the bake came out at the occlusion floor on %.1f%% of its vertices" % (share * 100.0)}
 		newarr[Mesh.ARRAY_COLOR] = cols
 		baked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, newarr)
 		if mat != null: baked.surface_set_material(s, mat)
@@ -424,12 +431,12 @@ func _bake_one(mi: MeshInstance3D, dir_abs: String) -> Dictionary:
 	var err := ResourceSaver.save(baked, path)
 	if err != OK:
 		push_error("BAKE save failed for %s: %d" % [key, err])
-		return {"key": key, "name": String(mi.name), "file": "", "verts": verts, "surfaces": arrs.size(),
+		return {"key": key, "name": key, "file": "", "verts": verts, "surfaces": arrs.size(),
 			"baked": false, "shader": false, "bytes": 0, "reason": "save failed: %d" % err}
 	var reason := "no texture: composed shader"
 	if textured: reason = "carries a texture: keeps its own material, AO in COLOR_0 unused"
 	return {
-		"key": key, "name": String(mi.name), "file": fname,
+		"key": key, "name": key, "file": fname,
 		"verts": verts, "surfaces": arrs.size(),
 		"baked": true, "shader": not textured, "reason": reason,
 		"data_hash": "\n".join(sig).sha256_text(),
