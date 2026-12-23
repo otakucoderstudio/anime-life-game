@@ -63,7 +63,9 @@ static func attach(room: Node3D, manifest_path: String) -> int:
 		var have_hash := pos_hash(m3.mesh)
 		if want_hash == "" or want_hash != have_hash:
 			named += 1
-			print("AO STALE %s: the bake was made for different geometry (%s vs %s), neutral fill" % [key, want_hash.substr(0, 8) if want_hash != "" else "no hash", have_hash.substr(0, 8)])
+			# NAME BOTH SIDES. A mismatch that says only "different geometry" cannot be acted on: the reader needs to
+			# know which hash the bake was made for and which one the mesh in the tree has, so the two can be traced.
+			print("AO STALE %s: the bake was made for different geometry, neutral fill | expected %s | loaded %s" % [key, want_hash if want_hash != "" else "no hash in the manifest", have_hash])
 			continue
 		# A bake that comes out at the floor on nearly every vertex is a broken bake, not a dark room, and from inside it
 		# looks exactly like a lighting bug. Missing values have read as valid values three times this week; this is the
