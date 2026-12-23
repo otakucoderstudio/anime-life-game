@@ -1577,10 +1577,10 @@ func _aperture_head(shell_node: Node3D, cx: float) -> Array:
 	if not bool(open_at.call(cx)): return []
 	var lo := cx
 	while lo > cx - 3.0 and bool(open_at.call(lo - 0.02)): lo -= 0.02
-	while bool(open_at.call(lo - 0.001)): lo -= 0.001
+	while lo > cx - 3.0 and bool(open_at.call(lo - 0.001)): lo -= 0.001
 	var hi := cx
 	while hi < cx + 3.0 and bool(open_at.call(hi + 0.02)): hi += 0.02
-	while bool(open_at.call(hi + 0.001)): hi += 0.001
+	while hi < cx + 3.0 and bool(open_at.call(hi + 0.001)): hi += 0.001
 	var zc: float = (APERTURE_BAND.x + APERTURE_BAND.y) * 0.5
 	var q2 := PhysicsRayQueryParameters3D.create(shell_node.to_global(Vector3(cx, 0.40, zc)), shell_node.to_global(Vector3(cx, 6.0, zc)))
 	var r2: Dictionary = sp.intersect_ray(q2)
