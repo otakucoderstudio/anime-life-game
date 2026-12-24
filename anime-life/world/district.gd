@@ -560,6 +560,7 @@ func _lots() -> void:
 						var sb := StaticBody3D.new(); var scs := CollisionShape3D.new(); var sbs := BoxShape3D.new()
 						sbs.size = Vector3(door_w, top, tread); scs.shape = sbs; sb.add_child(scs)
 						holder.add_child(sb); sb.position = mi3.position
+						sb.name = "Stoop_%s_%d" % [String(l.id), i]
 					print("SEAMLESS LOT %s: stoop %d risers of %.4f, tread %.2f, run %.2f, door z %.4f" % [String(l.id), n, rise, tread, float(n) * tread, door_z])
 					# THE LOT'S FLOOR, BUILT WITH THE WORLD. The doorway has to be geometry before the player arrives: entry
 					# is a crossing of the aperture, not a distance test, so the surface he steps onto cannot be built at
