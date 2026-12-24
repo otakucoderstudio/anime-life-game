@@ -167,7 +167,9 @@ func apply() -> void:
 	# pulled down and the blue kept, so the sky deepens with altitude without a second palette to keep in sync.
 	if grad_mat != null:
 		var horizon: Color = env.background_color
-		grad_mat.set_shader_parameter("horizon_color", Vector3(lerp(horizon.r, 0.93, 0.55), lerp(horizon.g, 0.95, 0.55), lerp(horizon.b, 0.97, 0.45)))
+		var hc := Vector3(lerp(horizon.r, 0.76, 0.42), lerp(horizon.g, 0.70, 0.42), lerp(horizon.b, 0.58, 0.42))
+		grad_mat.set_shader_parameter("horizon_color", hc)
+		env.fog_light_color = Color(hc.x, hc.y, hc.z)
 		# 0.34/0.36/0.80 left the zenith almost as pale as the horizon, so at eye level the sky was one wash. Pulling
 		# the red and green down further and keeping the blue gives the dome a range the camera can actually see.
 		grad_mat.set_shader_parameter("zenith_color", Vector3(horizon.r * 0.26, horizon.g * 0.30, horizon.b * 0.72))
