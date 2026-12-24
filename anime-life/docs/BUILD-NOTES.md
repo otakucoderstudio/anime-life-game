@@ -100,3 +100,38 @@ is what this project's own harnesses use; fewer gives you a frame of the world s
 **A harness that has never run is not a harness.** This section replaced `tests/_winview2.gd`, which was committed with
 exactly the mistake above, could not parse, and was referenced by nothing for its whole life. If a `-s` harness is
 written for one question and that question is answered, delete it and keep the recipe here.
+
+## The tree that renders is the tree that has been imported
+
+A fresh `git archive` of the repo is not a runnable world. Godot renders only what it has imported, and an import that
+half-finishes renders *less* than a dirty working tree does — the scene loads, the props appear, and the ground and the
+buildings are simply not there. Two hours went into frames of an empty blue world that were, in fact, frames of a tree
+whose imports had not finished.
+
+The checks, in the order they are worth doing:
+- `--headless --import` until it exits on its own; killed halfway it leaves `.md5` records without artifacts, and the
+  next pass skips those files because the record says they are done.
+- A `.import` sidecar without its artifact in `.godot/imported` is the fingerprint: delete the `.md5` and re-import, or
+  copy the artifact across from a tree that already has it (same source hash, same artifact).
+- Before using a frame, count the render's own errors: `Cannot open file` and `No loader found` mean the picture is
+  missing pieces, not that the lighting changed.
+
+## Shoot the game the way the player sees it, from the state the player is in
+
+A capture harness that builds its own camera can photograph a world the game has switched off. The player spawns
+*inside a house*, and while inside, `main.gd` hides the district and renders the room — so an outdoor camera pointed at
+the street renders sky, with no error and no warning. Call `exit_interior()` first, wait for the world to come back, and
+then place the camera. If a frame looks empty, check the game's own state before doubting the geometry.
+
+## A docs-only change merges on a verified diff, not on a check
+
+The pull-request workflows trigger on `anime-life/world/**`, `assets/models/**`, `docs/hotaru/**`, `data/**`,
+`tests/_interiorbuild.gd` and the workflow files themselves. A change under `anime-life/docs/` matches none of them, so
+GitHub starts no workflow and the PR carries **no check at all** - it can never be green. Waiting for green on a docs PR
+is a deadlock, and the tempting fix is the wrong one: bolting `docs/**` onto the GDScript parse filter runs a parse
+over markdown and reports success about nothing, which launders the absence of a check rather than replacing it.
+
+So a docs-only PR is gated on its diff instead. Before merging, `git diff --name-only <base> <head>` must contain
+nothing but `.md` files under `anime-life/docs/`. A single `.gd`, `.tscn`, asset, workflow file or `data/*.json` in
+that list means stop and report. This is an exception with a reason, not a lower bar: it exists because the check that
+would cover this change does not exist, and it is only valid while the diff is genuinely documentation.
