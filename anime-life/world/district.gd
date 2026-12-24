@@ -84,6 +84,10 @@ func _lot_edge_strips(st: SurfaceTool, along_z: bool, b0: float, b1: float, s0: 
 			# its width - the paving keeps every vertex it had, so the geometry increase is local to the strip and not a
 			# subdivision pass over the street. Occlusion is quadratic in distance from the wall, the shape a wall casts
 			# on the ground under it: tight at the contact, gone by CONTACT_W.
+			# KNOWN APPROXIMATION, on purpose: the DEPTH of the falloff (GRIME_C at the wall) is a chosen value, not
+			# derived from the lot's height or the sun. A 20 m tower and a 14 m house meet the ground the same way here,
+			# and the junction is dominated by that meeting rather than by how far the wall goes up. Derive it from lot
+			# height the day a frame shows it wrong against a tall tower - then there is a frame to judge it by.
 			for i in CONTACT_SEGS:
 				var t0: float = float(i) / float(CONTACT_SEGS)
 				var t1: float = float(i + 1) / float(CONTACT_SEGS)
