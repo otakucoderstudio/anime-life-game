@@ -153,3 +153,40 @@ measurable share of the sun's own contribution (9.3% of the sun-only frame at 16
 
 The general lesson is the one this file keeps learning: a control that changes two things at once is not a control.
 When a toggle produces a result that cannot be physical, the toggle is the suspect, not the scene.
+
+## A capture harness that cannot tell you it is stale is not a harness
+
+Two ways a harness writes a frame that looks like a result and is not, both hit on 24 December:
+
+**Pinning the state can pin the thing you are trying to change.** Setting `main.set_process(false)` to stop the game
+overwriting the sun and ambient also stops the day/night update, because the cycle is driven from main - so the sky and
+fog freeze at whatever hour was last written, and the frame is captured at the wrong hour while carrying the right sun.
+Set the hour, let main run, and pin only the parts that fight you (shadow flags, pedestrian motion).
+
+**Assert before the shutter.** A capture must check that the sky band it is about to save matches the cycle's own
+background colour for that hour, and fail loudly instead of writing the frame. Compare against what the cycle says, not
+against what looks plausible: on 24 December a run produced six frames whose sky was the 18:00 colour at 12:00 and
+16:30, and the difference was large enough to be read as the effect being measured.
+
+The settle is part of the measurement: 40 frames per hour with the cycle running, then the capture, then a check.
+
+## Closed question: the district on the toon ramp (24 December)
+
+Attempted, rejected, and closed with its method attached so a future attempt starts from the arithmetic.
+
+**Census** of the District node at `f9f0acf`: 121 meshes - 1 ground with its own noise shader, 3 flat-colour
+per-vertex, 57 with a material override using vertex colours and per-vertex shading, 51 with per-surface materials
+using vertex colours and per-pixel shading, 9 with none. The visible facades are the last two groups.
+
+**What happens if you convert them.** 111 surfaces put on `world/toon.gd`: facade crop 117 -> 206 at 12:00, 121 -> 201
+at 16:30, 92 -> 145 at 18:00. The facades roughly double and the street reads washed out, not cel-shaded.
+
+**Why, in arithmetic.** The ramp is `band = ndl > 0.42 ? 1.0 : (ndl > -0.02 ? band_mid : band_low)`. A facade at 30
+degrees to the sun takes band 1.0 - full light - where Lambert gave it about 0.5. Every surface within about 65 degrees
+of the sun is lit flat out, and the exposure is tuned for Lambert. It is not double counting: the same ramp rebuilt
+without `render_mode diffuse_toon` produces identical frames.
+
+**What a real attempt needs.** Band values that preserve the exposure - something near 0.85 / 0.60 / 0.40 rather than
+1.0 / 0.86 / 0.70 - derived from the ndl distribution of the district's surfaces against Lambert, not chosen by eye in
+one camera. Also: exclude the missing-asset proxy materials, or a missing asset stops looking like a missing asset, and
+note that the ramp is `specular_disabled`, so `roughness = 1.0` is doing work the ramp will not do.
