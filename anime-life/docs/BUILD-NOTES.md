@@ -60,3 +60,43 @@ It is worth knowing both cases, because the fix is different and one of them loo
 - **Shadow bias** - the speckle moves when the light or the camera moves, appears on slopes and grazing angles, and is fixed by bias settings on the light, not by moving geometry.
 
 If offsetting the surface does nothing, stop looking for a duplicate and look at the light.
+
+## A frame from a `-s` harness, and the one thing that stops it working
+
+When a question is about what the camera sees, the cheapest instrument is a `SceneTree` script run directly
+(`godot --headless --path anime-life -s tests/_yourharness.gd`) that instantiates the real scene, points a
+`SubViewport` camera at a spot, and saves a PNG to `/tmp`. Nine lines, no test framework:
+
+```gdscript
+extends SceneTree
+func _cap(eye: Vector3, dir: Vector3, tag: String) -> void:
+	var sv := SubViewport.new()
+	sv.size = Vector2i(480, 270)
+	sv.own_world_3d = false
+	sv.world_3d = root.get_world_3d()   # NOT get_world_3d(): a SceneTree is not a Viewport
+	root.add_child(sv)                   # NOT add_child(): children hang off the tree's root Window
+	var cam := Camera3D.new(); cam.fov = 70.0; cam.near = 0.05; cam.far = 600.0
+	sv.add_child(cam); cam.global_position = eye; cam.look_at(eye + dir * 10.0, Vector3.UP)
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	for i: int in 4: await process_frame
+	sv.get_texture().get_image().save_png("/tmp/%s.png" % tag)
+	sv.queue_free()
+
+func _initialize() -> void:
+	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
+	for i: int in 100: await process_frame
+	# ...place the camera, call _cap(), then quit(0)
+```
+
+**The one thing that stops it:** `extends SceneTree` means `self` is the tree, not a node. `get_world_3d()` and
+`add_child()` do not exist on it, and Godot reports that as a *parse* error, so the file never loads at all — it does
+not fail at run time where you would notice. Use `root`, which is the tree's `Window` (a `Viewport`). A harness written
+with `self` compiles nowhere and stays dead until someone runs it.
+
+**Two smaller things.** `sv.own_world_3d = false` makes the capture use the live world rather than an empty one, which
+is the point of a street-level frame. And the scene needs real frames to settle before the first capture — 100 frames
+is what this project's own harnesses use; fewer gives you a frame of the world still being built.
+
+**A harness that has never run is not a harness.** This section replaced `tests/_winview2.gd`, which was committed with
+exactly the mistake above, could not parse, and was referenced by nothing for its whole life. If a `-s` harness is
+written for one question and that question is answered, delete it and keep the recipe here.
