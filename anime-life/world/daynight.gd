@@ -17,6 +17,7 @@ const AMB_SCALE := 0.45
 # entire evening (near road unchanged at 51.8). If the dusk keyframe's elevation ever changes, re-derive this, do not
 # keep it.
 const AZIMUTH_OFFSET := -97.5
+const AZIMUTH_AFTERNOON := 90.0
 const NIGHT_AMBIENT := Color(0.27, 0.19, 0.14)   # lifted 2026-12-16: 0.19/0.13/0.10 left the pavement and the shopfronts near-black at 23:00
 const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
@@ -143,7 +144,13 @@ func apply() -> void:
 	var sun: DirectionalLight3D = main.sun; var env: Environment = main.env
 	var rot := Vector3()
 	for k in 3: rot[k] = rad_to_deg(lerp_angle(deg_to_rad(float(a[1][k])), deg_to_rad(float(b[1][k])), t))
-	rot.y += AZIMUTH_OFFSET
+	# THE AFTERNOON SUN CROSSES THE STREET. The approved look puts the 16:30 sun at 29.85 deg elevation, which the
+	# cycle already gives it, and -75 deg azimuth instead of -165. Rotating the whole path by that +90 also moves
+	# dawn, and the street crop shows the cost: 07:00 falls 95.6 -> 61.9, because the morning sun then sits behind
+	# the buildings on the other side of the road. So the rotation ramps in over the late morning, where the sun is
+	# high enough that azimuth does not matter (12:00 measured 97.7 -> 95.9), and holds through the evening, which
+	# improves 16:30 89.7 -> 99.9 and 18:00 47.1 -> 55.8. Sunrise stays exactly where it was.
+	rot.y += AZIMUTH_OFFSET + AZIMUTH_AFTERNOON * clampf((hour - 9.0) / 4.0, 0.0, 1.0)
 	sun.rotation_degrees = rot
 	sun.light_color = _col(a[2], b[2], t)
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
