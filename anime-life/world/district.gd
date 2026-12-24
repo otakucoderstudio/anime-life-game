@@ -600,6 +600,16 @@ func _lots() -> void:
 				# trigger at the doorway it already has. Nothing about this mesh or this collider changes.
 				shell_lots.append(l)
 				continue
+			else:
+				# A MISSING ASSET MUST NOT LEAVE A HOLE IN THE WORLD. This lot keeps the same stand-in box a non-tower lot
+				# gets, built from the placement it already has, so a failed asset makes the failure a visual one rather than
+				# an empty footprint a player can walk through. Loud on purpose: a lot that fails to load is a fault to be
+				# seen in the log, not a quiet shape change.
+				var pb := StaticBody3D.new(); var pcs := CollisionShape3D.new(); var pbs := BoxShape3D.new()
+				pbs.size = Vector3(l.size_x, hcls, l.size_z)
+				pcs.shape = pbs; pb.add_child(pcs); holder.add_child(pb); pb.position = Vector3(l.cx, hcls / 2.0, l.cz)
+				print("DISTRICT lot %s: %s is NOT loadable, so the footprint keeps a collision proxy and no tower is drawn" % [String(l.id), tp])
+				push_warning("tower asset missing for lot %s: %s did not load; a proxy box stands in" % [String(l.id), tp])
 		elif l.kind == "generated":
 			# Hotaru: five height classes, any class per lot, neighbours must differ (not keyed by G id)
 			var tries := 0
