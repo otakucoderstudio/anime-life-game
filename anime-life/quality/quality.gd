@@ -2,13 +2,13 @@ extends Node
 # Quality tiers. Every cost knob lives here so the budget is controlled from one place.
 # 0 Economy (target 30 fps phones), 1 Balanced, 2 High. No fps claims: use tests/budget.gd for draws and triangles.
 const TIERS := [
-	{"name":"Economy","render_h":720,"shadows":true,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4,"water":"lite","shadow_dist":12.0,"shadow_size":2048,"contact_shadow":true},
-	{"name":"Balanced","render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8,"water":"lite","contact_shadow":true},
-	{"name":"High","render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true,"contact_shadow":true},
+	{"name":"Economy","fxaa":1,"render_h":720,"shadows":true,"draw_dist":70.0,"outline":false,"int_shadows":false,"int_ambient":0.85,"cars":3,"parked":0,"npcs":4,"water":"lite","shadow_dist":12.0,"shadow_size":2048,"contact_shadow":true},
+	{"name":"Balanced","fxaa":1,"render_h":900,"shadows":true,"draw_dist":110.0,"outline":false,"int_shadows":true,"int_ambient":0.7,"cars":6,"parked":0,"npcs":8,"water":"lite","contact_shadow":true},
+	{"name":"High","fxaa":1,"render_h":0,"shadows":true,"draw_dist":160.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":10,"parked":0,"npcs":14,"water":"full","bus_v11":true,"contact_shadow":true},
 	# Ultra: the top tier (in the Quality cycle since v6). No phone budget, size is no limit. Extra knobs: msaa (0,2,4,8), shadow_size (directional atlas px), shadow_dist (m),
 	# splits (1..4), soft (soft shadow filter 0..5), glow, filmic tonemap, colour grade. GL Compatibility has no SSAO/SSR/SDFGI; those are not used.
 	{"name":"Ultra","render_h":0,"shadows":true,"draw_dist":240.0,"outline":true,"int_shadows":true,"int_ambient":0.6,"cars":14,"parked":0,"npcs":20,"water":"full","bus_v11":true,"water_foam2":true,
-		"msaa":4,"shadow_size":4096,"shadow_dist":110.0,"splits":4,"soft":4,"glow":false,"filmic":false,"grade":true},
+		"fxaa":1,"msaa":4,"shadow_size":4096,"shadow_dist":110.0,"splits":4,"soft":4,"glow":false,"filmic":false,"grade":true},
 ]
 const CYCLE := 4 # tiers the Quality button cycles through
 const PROFILE := "user://quality.json"
@@ -153,6 +153,10 @@ func set_tier(t:int):
 	if win != null: win.content_scale_size = Vector2i(int(round(rh * 16.0 / 9.0)), rh) if rh > 0 else Vector2i.ZERO
 	var vp := get_viewport()
 	if vp != null: vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(int(c.get("msaa", 0)), Viewport.MSAA_DISABLED)
+	# FXAA on every tier, including Economy: it is one fullscreen pass and it is the only thing that resolves the
+	# stair balusters' thin vertical edges in this renderer (gl_compatibility has no TAA). Measured on the street with
+	# traffic, llvmpipe: +2.90 ms mean, +4.59 ms worst. Explicit key per tier so any tier can turn it off in the table.
+	if vp != null: vp.screen_space_aa = int(c.get("fxaa", 0))
 	var ss: int = int(c.get("shadow_size", 2048))
 	RenderingServer.directional_shadow_atlas_set_size(ss, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(c.get("soft", 2)) as RenderingServer.ShadowQuality)
