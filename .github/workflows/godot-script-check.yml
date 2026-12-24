@@ -1,0 +1,99 @@
+name: Script parse check
+
+# A CHANGE TO ANY .gd FILE GETS AT LEAST A PARSE CHECK.
+#
+# Why this exists: the only other check is "Interior build check", and it is path-filtered to world/, assets/models/,
+# docs/hotaru/ and data/. Two changes landed on main on 24 Dec - the missing-asset collision proxy and FXAA on every
+# quality tier - and the second one returned ZERO check runs, because quality/quality.gd is not in that filter. Zero
+# runs is not a pass; it is nothing. This job closes that: any .gd change anywhere in anime-life/ is parsed.
+#
+# WHAT IT DOES AND DOES NOT DO
+#   GATES on: a syntax error in any .gd file the pull request touches, and on its own positive control failing.
+#   REPORTS, DOES NOT GATE, on: a full headless boot of the project, because that step is slow and its timing on a
+#     runner is not something this repository controls. A red mark from it is information, not a verdict.
+#   DOES NOT CATCH: a compile error that needs an autoload at parse time (--check-only has no autoloads, so
+#     "Identifier not found: Quality" is expected there and is deliberately not treated as a failure), a script that
+#     parses but is never loaded and is wrong, a missing scene or asset reference, or anything about runtime
+#     behaviour. Those stay uncovered and are listed here rather than papered over.
+on:
+  pull_request:
+    paths:
+      - 'anime-life/**/*.gd'
+      - 'anime-life/project.godot'
+      - '.github/workflows/godot-script-check.yml'
+  workflow_dispatch:
+
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Godot 4.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q -o godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          echo "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" > "$RUNNER_TEMP/godot_path"
+
+      # POSITIVE CONTROL FIRST. An instrument that has only ever printed ok cannot be trusted, so a deliberately broken
+      # script is parsed before any real one: if it does not produce "Parse Error", this job fails and says why.
+      - name: Positive control (a broken script must fail)
+        run: |
+          set -euo pipefail
+          G="$(cat "$RUNNER_TEMP/godot_path")"
+          printf 'extends Node\nfunc _ready() -> void:\n\tif\n' > anime-life/tests/_parsecheck_probe.gd
+          set +e
+          "$G" --headless --path anime-life --check-only --script res://tests/_parsecheck_probe.gd > probe.txt 2>&1
+          set -e
+          rm -f anime-life/tests/_parsecheck_probe.gd
+          if ! grep -q 'Parse Error' probe.txt; then
+            echo "POSITIVE CONTROL FAILED: a script with a syntax error did not report a Parse Error, so this check cannot detect one."
+            cat probe.txt
+            exit 1
+          fi
+          echo "POSITIVE CONTROL ok: a broken script reports a Parse Error in this runner."
+
+      - name: Parse every .gd file this pull request touches
+        run: |
+          set -euo pipefail
+          G="$(cat "$RUNNER_TEMP/godot_path")"
+          BASE="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$BASE" ]; then
+            echo "No pull_request base sha (workflow_dispatch): checking every .gd file instead."
+            git ls-files 'anime-life/*.gd' | sed 's|^anime-life/||' > files.txt
+          else
+            git diff --name-only "$BASE" HEAD -- '*.gd' | grep '^anime-life/' | sed 's|^anime-life/||' > files.txt || true
+          fi
+          echo "files to parse: $(wc -l < files.txt)"
+          [ -s files.txt ] || { echo "no .gd files changed"; exit 0; }
+          fail=0
+          while IFS= read -r f; do
+            [ -f "anime-life/$f" ] || { echo "removed: $f"; continue; }
+            set +e
+            "$G" --headless --path anime-life --check-only --script "res://$f" > one.txt 2>&1
+            set -e
+            if grep -q 'Parse Error' one.txt; then
+              echo "PARSE FAIL: $f"
+              grep -A2 'Parse Error' one.txt | head -8
+              fail=1
+            fi
+          done < files.txt
+          exit "$fail"
+
+      # REPORT ONLY. Slow, and its timing is not ours to control, so it never gates. A red mark here is information.
+      - name: Boot the project headless (report only)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          G="$(cat "$RUNNER_TEMP/godot_path")"
+          "$G" --headless --path anime-life --import > import.txt 2>&1 || true
+          timeout 300 "$G" --headless --path anime-life --quit-after 120 > boot.txt 2>&1 || true
+          echo "--- import/boot lines mentioning a script failure ---"
+          grep -nE 'SCRIPT ERROR|Parse Error|Failed to load script' import.txt boot.txt || echo "none"
+          echo "--- tail of boot ---"
+          tail -5 boot.txt
