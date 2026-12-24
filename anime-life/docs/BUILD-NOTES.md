@@ -136,23 +136,24 @@ nothing but `.md` files under `anime-life/docs/`. A single `.gd`, `.tscn`, asset
 that list means stop and report. This is an exception with a reason, not a lower bar: it exists because the check that
 would cover this change does not exist, and it is only valid while the diff is genuinely documentation.
 
-## Toggling `shadow_enabled` inverts frame brightness in this renderer
+## The shadow toggle inverts when ambient is present - measure with ambient at zero
 
-Measured, twice, in two different trees: with the light's shadows switched OFF the frame gets **darker**, not lighter.
-On the street at 16:30 that is 139.4 mean with shadows on against 115.7 with them off, reproducible in either order
-and stable across repeated frames, across 71% of the pixels.
+With the light's shadows switched OFF the frame gets **darker**, not lighter, on the street at 16:30: 139.4 mean with
+shadows on against 115.7 with them off, reproducible in either order and stable across repeated frames, across 71% of
+the pixels. It is not this project - a minimal scene with a plane, a box, one `DirectionalLight3D` and a flat-colour
+ambient reproduces it (169.96 against 148.25).
 
-It is not this project. A minimal scene - a plane, a box, one `DirectionalLight3D`, a flat-colour ambient, nothing of
-ours in it - reproduces the same inversion (169.96 on against 148.25 off). Godot 4.3 GL Compatibility, ambient as
-`AMBIENT_SOURCE_COLOR`, and disabling the directional shadow makes the scene darker.
+**But the condition matters, and it is the difference between a warning and a dead end: the inversion only happens when
+ambient is present.** With the ambient at zero the same toggle behaves correctly - at 16:30 the sun-only frame is 70.66
+with shadows and 78.43 without, so the shadow removes 7.76, which is 9.9% of the sun-only frame.
 
-**So never derive a shadow depth from that toggle.** Every number taken that way in this project is void, including the
-6.6% and 11.6% depths quoted on 18 December for 17:00 and 13:00. The comparison that does behave is **sun-only**: set
-the ambient to zero, keep the sun, and switch the shadows. There the polarity is correct and the shadow removes a
-measurable share of the sun's own contribution (9.3% of the sun-only frame at 16:30).
+So the rule is not "shadows cannot be measured". It is:
 
-The general lesson is the one this file keeps learning: a control that changes two things at once is not a control.
-When a toggle produces a result that cannot be physical, the toggle is the suspect, not the scene.
+- measure shadows with the ambient at zero, where the polarity is correct;
+- state the ambient you measured under, because the same numbers mean something else with it in;
+- never quote a depth taken by flipping the flag with the ambient on - every such number in this project is void,
+  including the 6.6% and 11.6% quoted on 18 December;
+- and when a toggle produces a result that cannot be physical, suspect the toggle before the scene.
 
 ## A capture harness that cannot tell you it is stale is not a harness
 
