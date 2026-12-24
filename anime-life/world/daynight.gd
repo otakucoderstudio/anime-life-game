@@ -18,6 +18,8 @@ const AMB_SCALE := 0.45
 # keep it.
 const AZIMUTH_OFFSET := -97.5
 const AZIMUTH_AFTERNOON := 90.0
+# The sun's share of (sun + ambient) where the ambient was carrying the frame. See the block that uses it.
+const SUN_SHARE := 0.58
 const NIGHT_AMBIENT := Color(0.27, 0.19, 0.14)   # lifted 2026-12-16: 0.19/0.13/0.10 left the pavement and the shopfronts near-black at 23:00
 const NIGHT_FOG := Color(0.10, 0.065, 0.045)
 var main: Node
@@ -155,7 +157,18 @@ func apply() -> void:
 	sun.light_color = _col(a[2], b[2], t)
 	sun.light_energy = lerpf(float(a[3]), float(b[3]), t) * SUN_SCALE
 	env.ambient_light_color = _col(a[4], b[4], t)
-	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))   # night ambient lifted so streets stay readable
+	env.ambient_light_energy = araw * lerpf(3.2, AMB_SCALE, clampf((araw - 0.5) / 0.5, 0.0, 1.0))
+	# THE SUN LEADS WHERE THE AMBIENT WAS CARRYING THE FRAME. At 16:30 the ambient was 1.084 against a sun of 0.552, so
+	# nothing in the street could be in shade: a shadow only removes the sun's share, and the sun was the smaller term.
+	# The total is held and only the share moves - the sun takes 0.58 of it where the ambient was ahead - and the share
+	# eases back to the cycle's own by 18:00, so sunrise and sunset are untouched. Measured at 16:30: the shadow side of
+	# the left facade 135 -> 121, road 94 -> 95, sky 96 -> 96; 12:00 and 18:00 unchanged to the unit.
+	var total: float = sun.light_energy + env.ambient_light_energy
+	var own: float = sun.light_energy / maxf(total, 0.000001)
+	var w: float = clampf((18.0 - hour) / 1.0, 0.0, 1.0)
+	var share: float = lerpf(own, maxf(own, SUN_SHARE), w)
+	sun.light_energy = total * share
+	env.ambient_light_energy = total * (1.0 - share)   # night ambient lifted so streets stay readable
 	var fc := _col(a[6], b[6], t)
 	var night_w := clampf((0.75 - araw) / 0.45, 0.0, 1.0)   # 0 by day, 1 at night: the ambient key is 0.5 at night
 	if night_w > 0.001:
