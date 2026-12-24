@@ -6,8 +6,8 @@ func _cap(eye: Vector3, dir: Vector3, tag: String) -> void:
 	var sv := SubViewport.new()
 	sv.size = Vector2i(480, 270)
 	sv.own_world_3d = false
-	sv.world_3d = get_world_3d()
-	add_child(sv)
+	sv.world_3d = root.get_world_3d()   # SceneTree has no get_world_3d(): the tree's own Window does
+	root.add_child(sv)                   # and SceneTree has no add_child(): children hang off its root
 	var cam := Camera3D.new(); cam.fov = 70.0; cam.near = 0.05; cam.far = 600.0
 	sv.add_child(cam)
 	cam.global_position = eye
