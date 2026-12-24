@@ -135,3 +135,21 @@ So a docs-only PR is gated on its diff instead. Before merging, `git diff --name
 nothing but `.md` files under `anime-life/docs/`. A single `.gd`, `.tscn`, asset, workflow file or `data/*.json` in
 that list means stop and report. This is an exception with a reason, not a lower bar: it exists because the check that
 would cover this change does not exist, and it is only valid while the diff is genuinely documentation.
+
+## Toggling `shadow_enabled` inverts frame brightness in this renderer
+
+Measured, twice, in two different trees: with the light's shadows switched OFF the frame gets **darker**, not lighter.
+On the street at 16:30 that is 139.4 mean with shadows on against 115.7 with them off, reproducible in either order
+and stable across repeated frames, across 71% of the pixels.
+
+It is not this project. A minimal scene - a plane, a box, one `DirectionalLight3D`, a flat-colour ambient, nothing of
+ours in it - reproduces the same inversion (169.96 on against 148.25 off). Godot 4.3 GL Compatibility, ambient as
+`AMBIENT_SOURCE_COLOR`, and disabling the directional shadow makes the scene darker.
+
+**So never derive a shadow depth from that toggle.** Every number taken that way in this project is void, including the
+6.6% and 11.6% depths quoted on 18 December for 17:00 and 13:00. The comparison that does behave is **sun-only**: set
+the ambient to zero, keep the sun, and switch the shadows. There the polarity is correct and the shadow removes a
+measurable share of the sun's own contribution (9.3% of the sun-only frame at 16:30).
+
+The general lesson is the one this file keeps learning: a control that changes two things at once is not a control.
+When a toggle produces a result that cannot be physical, the toggle is the suspect, not the scene.
