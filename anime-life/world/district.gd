@@ -78,9 +78,21 @@ func _lot_edge_strips(st: SurfaceTool, along_z: bool, b0: float, b1: float, s0: 
 		for e in [[e0, -1.0], [e1, 1.0]]:
 			var x: float = float(e[0])
 			if x <= lo + 0.05 or x >= hi - 0.05: continue
-			var d: float = float(e[1]) * 0.20
-			if along_z: _quad_c(st, minf(x, x + d), maxf(x, x + d), g0, g1, 0.3565, SLAB_C * GRIME_C)
-			else: _quad_c(st, g0, g1, minf(x, x + d), maxf(x, x + d), 0.3565, SLAB_C * GRIME_C)
+			var d: float = float(e[1]) * CONTACT_W
+			# THE STRIP CARRIES A BAKED OCCLUSION TERM, NOT A CONSTANT. A band of one colour is a painted line and
+			# measured 0.07% of pixels twice; the falloff is what reads as contact. Only the band is subdivided, across
+			# its width - the paving keeps every vertex it had, so the geometry increase is local to the strip and not a
+			# subdivision pass over the street. Occlusion is quadratic in distance from the wall, the shape a wall casts
+			# on the ground under it: tight at the contact, gone by CONTACT_W.
+			for i in CONTACT_SEGS:
+				var t0: float = float(i) / float(CONTACT_SEGS)
+				var t1: float = float(i + 1) / float(CONTACT_SEGS)
+				var a: float = x + d * t0
+				var b: float = x + d * t1
+				var ca: Color = SLAB_C * lerpf(GRIME_C, 1.0, t0 * t0)
+				var cb: Color = SLAB_C * lerpf(GRIME_C, 1.0, t1 * t1)
+				if along_z: _quad_2c(st, minf(a, b), maxf(a, b), g0, g1, 0.3565, ca, cb, true)
+				else: _quad_2c(st, g0, g1, minf(a, b), maxf(a, b), 0.3565, ca, cb, false)
 
 func _walk_cut(st: SurfaceTool, xa: float, xb: float, za: float, zb: float) -> void:
 	for h in WALK_HOLES:
@@ -103,7 +115,9 @@ const SLAB_L := 0.9
 const JOINT_C := Color(0.62, 0.60, 0.57)
 const SLAB_C := Color(0.80, 0.76, 0.72)
 const SLAB_VAR := 0.05        # how much a slab's own corners differ from each other, fraction of its colour
-const GRIME_C := 0.62         # the strip where a building lot meets the paving: the same stone, dirty
+const CONTACT_W := 0.55       # how far out from a wall the ground is still visibly darkened
+const CONTACT_SEGS := 5       # segments across the contact band: the only vertices this change adds
+const GRIME_C := 0.50         # the strip where a building lot meets the paving: the same stone, dirty
 const GRATE_C := Color(0.20, 0.20, 0.22)   # cast-iron drain grate, darker than the asphalt so it reads as a hole
 const KERB_C := Color(0.72, 0.70, 0.68)
 const KERB_DIRT := Color(0.34, 0.31, 0.28)
@@ -124,6 +138,16 @@ func _quad_grad(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: 
 		st.set_color(base * (1.0 + amp * _noise2(p[k].x, p[k].z)))
 		st.add_vertex(p[k])
 const SOIL_C := Color(0.42, 0.36, 0.30)   # planting strip along the outer pavement edge, so grass meets a border
+
+# A quad whose two rows carry different vertex colours, so the colour ramps across it. `across_x` says which axis the
+# ramp runs along; the row at the low end of that axis gets `c_lo`.
+func _quad_2c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c_lo: Color, c_hi: Color, across_x: bool) -> void:
+	var p := [Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]
+	var cc := [c_lo, c_hi, c_hi, c_lo] if across_x else [c_lo, c_lo, c_hi, c_hi]
+	st.set_normal(Vector3.UP)
+	for k in [0, 1, 2, 0, 2, 3]:
+		st.set_color(cc[k])
+		st.add_vertex(p[k])
 
 func _quad_c(st: SurfaceTool, x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
 	var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z0); var c2 := Vector3(x1, y, z1); var d := Vector3(x0, y, z1)
