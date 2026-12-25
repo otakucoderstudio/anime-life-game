@@ -805,6 +805,14 @@ func _install_shells(_holder: Node3D) -> void:
 	add_child(inst)
 	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/towers_g.json"))
 	inst.plan_lots(shell_lots, tg)
+	# THE CITY'S ROOM COUNT, SAID OUT LOUD. `ready` used to be computed from a path no file is ever named after and was
+	# read by nothing but a debug print, so a city of 40 lots where 25 rooms did not resolve looked like 40 lots for four
+	# days. One line, every run: how many lots have a room asset and how many fall to the placeholder.
+	var rooms_ready := 0
+	for e2 in inst.plan:
+		if bool(e2.get("ready", false)): rooms_ready += 1
+	print("SHELL ROOMS: %d of %d lots resolve a room asset; %d fall to the placeholder" % [
+		rooms_ready, inst.plan.size(), inst.plan.size() - rooms_ready])
 	# the travel and the doorway point each leaf is driven from: the doorway the tower reports, and the trigger point on
 	# the street side of it, so the leaf opens as the player walks up to the door they are about to cross.
 	for e in inst.plan:
