@@ -191,3 +191,14 @@ without `render_mode diffuse_toon` produces identical frames.
 1.0 / 0.86 / 0.70 - derived from the ndl distribution of the district's surfaces against Lambert, not chosen by eye in
 one camera. Also: exclude the missing-asset proxy materials, or a missing asset stops looking like a missing asset, and
 note that the ramp is `specular_disabled`, so `roughness = 1.0` is doing work the ramp will not do.
+
+## A comment describing intended behaviour, next to a line that does not implement it, survives review indefinitely
+
+The tower door's travel had a comment above it claiming ".996 on the base towers, 0.971 on the s0975 ones" while the
+line computed .930 and .919, and the shipped doors left 54 to 68 mm of the opening covered for as long as anyone can
+trace. Nobody caught it because the comment was the review: a reader who trusts it has no reason to check the
+arithmetic under it, and a reader who checks the arithmetic sees a plausible expression, not a contradiction.
+
+The defence is narrow and it works: **when you touch a line, read the comment above it and check the two agree.** Not
+when you write the comment - when you touch the line. That is the moment the mismatch is cheap to find, and the only
+moment anybody is looking at both.
