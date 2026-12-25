@@ -125,14 +125,19 @@ func plan_lots(lots: Array, towers: Dictionary) -> Array:
 				choice = [shell, pal]; break
 		if choice.is_empty(): choice = [band[ci % band.size()], ci % PALETTES.size()]
 		ci += 1
+		# THE CONSTRUCTED PATH IS DEAD AND ALWAYS HAS BEEN: no file is ever named <shell>_<layout>.glb, so testing it
+		# answers "not ready" for every lot in the city. The room a lot actually gets comes from _shell_room_path, which
+		# tries the spec's shell_asset and then res://assets/models/shells/<layout>.glb - so `ready` is computed from
+		# THAT, below, and means what a reader assumes it means: this lot's room asset resolves.
 		var asset := DIR + String(choice[0]) + "_" + String(BAND_LAYOUT[h]) + ".glb"
+		var room_asset := "res://assets/models/shells/%s.glb" % String(BAND_LAYOUT[h])
 		var e := {
 			"l": l, "shell": String(choice[0]), "palette": int(choice[1]),
-			"layout": String(BAND_LAYOUT[h]), "asset": asset,
+			"layout": String(BAND_LAYOUT[h]), "asset": asset, "room_asset": room_asset,
 			"tower": "res://assets/models/towers/%s.glb" % String(towers[l.id].asset),
 			"rot": int(towers[l.id].get("rot", 0)),
 		}
-		e["ready"] = ResourceLoader.exists(asset)
+		e["ready"] = ResourceLoader.exists(room_asset)
 		e["door"] = _tower_door(String(e.tower))
 		e["room_inside"] = SEAMLESS_LOTS.has(String(l.id))
 		plan.append(e); placed.append(e)
