@@ -159,9 +159,15 @@ func _tower_door(path: String) -> Dictionary:
 func _door_from_points(pts: Array[Vector3]) -> Dictionary:
 	var out := {"x": 0.0, "z": 0.0, "face": -1, "measured": false, "w": 0.0}
 	if pts.is_empty(): return out
+	# THE COLUMNS COME FROM THE DOORWAY'S OWN HEIGHT BAND, NOT FROM EVERYTHING UNDER THE HEAD. A stoop or a plinth in
+	# front of the door is a low, wide object, and with the whole sub-2.2 m set in the histogram its own x columns sit in
+	# the same z bin as the opening and widen the gap it reports. Measured on tower_g_11m_v1_4_s0975_enterable: 1.200000
+	# at z -4.5500, reading the stoop, against 0.955516 at z -3.9500 on the production asset it was cut from. Starting the
+	# band at 0.6 m leaves the wall's own columns - which run the full height - and drops the stoop: that asset then
+	# answers 0.955502 at z -3.9500, and every other tower moves by 1.4e-5 or less.
 	var low: Array = []
 	for p in pts:
-		if p.y < 2.2: low.append(p)
+		if p.y >= 0.6 and p.y < 2.2: low.append(p)
 	var hist := {}
 	for p in low:
 		var k := int(round(p.z * 20.0))
