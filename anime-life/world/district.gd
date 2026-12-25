@@ -778,13 +778,18 @@ func _install_shells(_holder: Node3D) -> void:
 		var lid := String(e.l.id)
 		if not leaf_slots.has(lid): continue
 		if float(leaf_slots[lid]["travel"]) <= 0.0:
-			# the open position: the leaf's inner edge on the jamb's inner face, which is half the wall opening minus the jamb's
-			# own thickness (0.062 at base scale, measured off the frame: wall opening half 0.550, jamb face 0.488), plus half
-			# the leaf so the whole leaf is past it. 0.996 on the base towers, 0.971 on the s0975 ones.
+			# THE OPEN POSITION IS HALF THE OPENING PLUS HALF THE LEAF, and nothing else. The leaf is centred on the
+			# doorway - measured off the assets, its x extent is -0.4953..0.4953 on s0975 and -0.5080..0.5080 on the base
+			# towers, the negative of its own width on both - so it slides toward the NEAR jamb and the face it has to
+			# clear is the FAR one. Travel is therefore w/2 + lw/2: 0.973059 on s0975 against a measured requirement of
+			# 0.973058, and 0.998008 on the base towers.
+			# This used to subtract a near-jamb allowance, 0.062 * (w / 1.10), which pulled every leaf back by 53.9 mm on
+			# s0975 and left that much of the opening still covered: the doors never quite opened. The comment above the
+			# old line claimed .996 for the base towers while the line computed .930, so the intent was written down and
+			# the code did not implement it, which is how it survived.
 			var lw := float(leaf_slots[lid]["w"])
 			if bool(e.door.measured):
-				var sc := float(e.door.w) / 1.10
-				leaf_slots[lid]["travel"] = float(e.door.w) * 0.5 - 0.062 * sc + lw * 0.5
+				leaf_slots[lid]["travel"] = float(e.door.w) * 0.5 + lw * 0.5
 			else:
 				leaf_slots[lid]["travel"] = lw * 0.98
 		var dp: Array = inst.door_for(e)["p"]
