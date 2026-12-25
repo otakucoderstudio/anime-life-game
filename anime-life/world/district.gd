@@ -472,6 +472,12 @@ func _lots() -> void:
 	var sh: Node = load("res://world/shells.gd").new()   # for the tower's own doorway measurement; freed at the end of this pass
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_v4.json"))
 	var cells := {}  # 40 m grid cell -> SurfaceTool, so far chunks can be culled by distance
+	# THE MERGED CELL KEEPS EACH SOURCE SURFACE'S CULL MODE. One override with the default CULL_BACK replaced every
+	# source material's mode, so a double-sided wall vanished when seen from inside and a tower interior showed the
+	# street. Three passes, one per mode the engine has: back (the default, and where massing boxes go), disabled, and
+	# front - front is handled explicitly rather than falling through, because "not disabled" is not "back cull".
+	var cells_ds := {}
+	var cells_front := {}
 	var nblocks := 0
 	var classes := [11.0, 14.0, 17.0, 20.0, 23.0]
 	# Hotaru towers G1-G41 v1.2 placement (data/towers_g.json): 17/20/23 m lots get the tower GLB, 11/14 m lots keep the massing box at that class height until those models land
@@ -511,10 +517,27 @@ func _lots() -> void:
 						leaf_travel_m = float((mi2 as MeshInstance3D).get_meta("slide_travel", 0.0))
 						continue
 					var arr: Array = (mi2 as MeshInstance3D).mesh.surface_get_arrays(0)
+					var smat: Material = (mi2 as MeshInstance3D).mesh.surface_get_material(0)
+					var cmode := int(BaseMaterial3D.CULL_BACK)
+					if smat is BaseMaterial3D: cmode = int((smat as BaseMaterial3D).cull_mode)
 					var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 					var cs2: PackedColorArray = arr[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+					var target: SurfaceTool
+					match cmode:
+						int(BaseMaterial3D.CULL_DISABLED):
+							if not cells_ds.has(ck2):
+								var nst7 := SurfaceTool.new(); nst7.begin(Mesh.PRIMITIVE_TRIANGLES); cells_ds[ck2] = nst7
+							target = cells_ds[ck2]
+						int(BaseMaterial3D.CULL_FRONT):
+							if not cells_front.has(ck2):
+								var nst8 := SurfaceTool.new(); nst8.begin(Mesh.PRIMITIVE_TRIANGLES); cells_front[ck2] = nst8
+							target = cells_front[ck2]
+						_:
+							if not cells.has(ck2):
+								var nst9 := SurfaceTool.new(); nst9.begin(Mesh.PRIMITIVE_TRIANGLES); cells[ck2] = nst9
+							target = cells[ck2]
 					for i in ix:
-						cells[ck2].set_color(cs2[i] * 0.8); cells[ck2].set_normal(tx.basis * ns[i]); cells[ck2].add_vertex(tx * vs[i])
+						target.set_color(cs2[i] * 0.8); target.set_normal(tx.basis * ns[i]); target.add_vertex(tx * vs[i])
 					if in_place:
 						for i in ix: tri.append(tx * vs[i])
 						# the front wall's inner face: the largest z of the wall's own vertices in the door's band, so the
@@ -680,6 +703,16 @@ func _lots() -> void:
 		var mi := MeshInstance3D.new(); mi.name = "Blocks_%d_%d" % [ck.x, ck.y]; mi.mesh = cells[ck].commit()
 		mi.material_override = m; holder.add_child(mi)
 		far_nodes.append(mi)
+	# the same material with only the cull mode changed, one pass per mode the sources actually use
+	for pair in [[cells_ds, "BlocksDS", BaseMaterial3D.CULL_DISABLED], [cells_front, "BlocksFR", BaseMaterial3D.CULL_FRONT]]:
+		var grp: Dictionary = pair[0]
+		if grp.is_empty(): continue
+		var mm2 := StandardMaterial3D.new(); mm2.vertex_color_use_as_albedo = true; mm2.roughness = 1.0
+		mm2.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX; mm2.cull_mode = pair[2]
+		for ck in grp:
+			var mi3 := MeshInstance3D.new(); mi3.name = "%s_%d_%d" % [String(pair[1]), ck.x, ck.y]
+			mi3.mesh = grp[ck].commit(); mi3.material_override = mm2
+			holder.add_child(mi3); far_nodes.append(mi3)
 	for lk in leaf_slots:
 		var li3: MeshInstance3D = leaf_slots[lk]["node"]
 		li3.material_override = m
