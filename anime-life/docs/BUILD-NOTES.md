@@ -226,3 +226,18 @@ the well's edge. It is not a bake, not AO, and not the key's occlusion. An earli
 clamp was a no-op on that wall because the wall sits below the well plane; that reading was not measured and it is
 wrong - the fragments are at y 3.58..5.93, above the plane. Two readings were corrected by measurement on the way to
 this one, and both are kept here rather than tidied away.
+
+## Pushing from the build sandbox: the route is ssh, not https (26 Dec 2026)
+
+Operational, because a reset hits this wall again and the answer should be in the repo rather than in a conversation.
+
+`origin` is `https://github.com/otakucoderstudio/anime-life-game.git` and **https has no credential**: no
+`~/.git-credentials`, no credential helper, no token in the remote URL, so `git push` fails with
+`could not read Username for 'https://github.com'`. The working route is the authorised ssh key at
+`~/.ssh/id_ed25519`, and `ssh -T git@github.com` authenticates as `otakucoderstudio/anime-life-game`.
+
+Push by naming the ssh remote explicitly rather than rewriting `origin`:
+
+    git push git@github.com:otakucoderstudio/anime-life-game.git <branch>
+
+Read the ref back with `git ls-remote` before reporting a push, and never force-push main.
