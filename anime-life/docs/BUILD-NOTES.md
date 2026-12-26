@@ -241,3 +241,25 @@ Push by naming the ssh remote explicitly rather than rewriting `origin`:
     git push git@github.com:otakucoderstudio/anime-life-game.git <branch>
 
 Read the ref back with `git ls-remote` before reporting a push, and never force-push main.
+
+## Importing a new asset in this sandbox: it cannot be done here (26 Dec 2026)
+
+`--headless --import` hangs before its first scan line - the log holds the version banner and nothing else, and it
+was given 60, 65, 80 and 100 seconds with the process table cleared first. `--headless --editor --quit` exits 0 in
+seven seconds with `WARNING: Scan thread aborted` (`editor_file_system.cpp:1434`) and writes no `.import` and no
+cache entry. Backgrounding it does not help: detached child processes are terminated when the bash call returns, so
+a launch-and-poll across calls is not available either.
+
+Every other Godot invocation works - the harness runs that produce frames, tables and spec dumps all load the
+project and render. It is `--import` specifically.
+
+**So every new asset in this project needs its `.import` and its `.godot/imported` entry produced somewhere that is
+not this sandbox** - the export pipeline or a machine with the editor - and committed, before a sandbox run can load
+it. `.import` files are tracked in this repo (fifteen of them under `assets/models/easttown` alone), so that is the
+established route, not an invention.
+
+This explains a whole class of "asset did not load" that otherwise reads as a broken file. The workaround that
+verified the door mechanic was to test against `h1_door_leaf_wide.glb`, which is already imported in the working
+tree - and that workaround has its own caveat, recorded here: the wide leaf's local AABB starts at z = 0 while the
+selected `5ccd785b` straddles its pivot (z -0.045..+0.038), so the two are not interchangeable pixel-for-pixel in
+z and the swap needs its own frames.
