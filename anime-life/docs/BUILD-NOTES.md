@@ -485,3 +485,15 @@ What the two earlier frames did show is real, and it is about the faces they wer
 colour with grey panels for windows and no frame or depth. So the note that belongs in the record is the measurement and
 not the verdict - sides flat, fronts framed - and whether the flat faces should carry detail is a design question with a
 number attached, not a claim that the street has no doors.
+
+## Merged props have no identity in the scene tree (27 Dec 2026)
+
+A frame of the street shows two boxes, one red and one pale, and a flat green ground plane taking half the picture.
+Asked what they are, the answer is not in the scene: a query over every `MeshInstance3D` within 16 m of the camera,
+filtered to anything between 0.15 and 2.2 m on a side and to ground slabs, returned nothing at all. The district merges
+its props into chunk meshes, so a prop is a face inside a large mesh with no node, no name and no transform of its own.
+
+That is an architectural fact worth knowing before it costs an hour: any "what is this thing" question about district
+props is answered from `world/props.gd` and the chunk build, never from the scene tree. And the same is true in reverse
+for anything that needs a prop to be moved, hidden or made solid on its own - it has to be named in the merge, or it does
+not exist as an object to act on.
