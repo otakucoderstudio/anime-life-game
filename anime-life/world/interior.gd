@@ -1965,7 +1965,14 @@ func _raw_build(spec: Dictionary) -> bool:
 	# the doorway void runs x 1.0606..1.9005 with its head face at 2.2000, so the picture's top becomes head + the 0.04
 	# allowance. The runtime door_x is what the selection brackets, not a midpoint and not a constant. Anything that does
 	# not match those numbers to the stated tolerances keeps the literal and says so; no guessed value, no silent fallback.
+	# THE HOLE IS THE APERTURE WHEN THE APERTURE WAS MEASURED. This used to write the 1.02 literal over whatever the
+	# measurement returned, so on H1 a 0.8340 leaf sat in a 1.0200 gap with 93 mm of street either side of it, and the
+	# head stayed at 2.12 while the leaf it has to pass tops out at 2.1970. The literal is now the fallback, not the
+	# winner: it is used only when the aperture check does not pass, which is every house whose shell was not measured.
 	var head := 2.12
+	var hole_x0: float = door_x - 0.51
+	var hole_x1: float = door_x + 0.51
+	var hole_measured := false
 	var ap_tgt = APERTURE_TARGET.get(kind, null)
 	if ap_tgt != null and outer_shell != null:
 		var tj: Vector2 = ap_tgt["jambs"]
@@ -1973,12 +1980,14 @@ func _raw_build(spec: Dictionary) -> bool:
 		var ap := _aperture_head(outer_shell, door_x, fz)
 		if ap.size() == 4 and absf(float(ap[0]) - tj.x) <= 0.001 and absf(float(ap[1]) - tj.y) <= 0.001 and absf(float(ap[2]) - th) <= 0.010:
 			head = float(ap[2])
-			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f, step datum %.4f" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04, float(ap[3])])
+			hole_x0 = float(ap[0]); hole_x1 = float(ap[1]); hole_measured = true
+			print("APERTURE %s: door_x %.4f bracketed by jambs %.4f and %.4f, head %.4f, picture top %.4f, step datum %.4f, hole %.4f..%.4f (width %.4f)" % [kind, door_x, float(ap[0]), float(ap[1]), head, head + 0.04, float(ap[3]), hole_x0, hole_x1, hole_x1 - hole_x0])
 		else:
 			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; targets jambs %.4f and %.4f, head %.4f; shell %s sha256 %s, candidates %s" % [kind, door_x, tj.x, tj.y, th, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
 	elif APERTURE_UNVERIFIED.has(kind):
 		print("APERTURE %s: no verifiable doorway for this shell, keeping head 2.12; %s" % [kind, String(APERTURE_UNVERIFIED[kind])])
-	_holes = [[door_x - 0.51, door_x + 0.51, head, fz]]
+	_holes = [[hole_x0, hole_x1, head, fz]]
+	print("DOORWAY %s: hole %.4f..%.4f width %.4f head %.4f%s" % [kind, hole_x0, hole_x1, hole_x1 - hole_x0, head, " (measured aperture)" if hole_measured else " (1.02 literal fallback)"])
 	if not seamless: _door_backdrop()   # seamless: the doorway is the shell's own hole, onto the street that is really there
 	# THE BAKE IS APPLIED HERE, AND ONLY IF ONE EXISTS. tools/bake_interior_ao.gd writes the AO into a baked copy
 	# of every mesh beside her file, and this swaps those in and puts the composed shader on the ones that take it.
