@@ -457,3 +457,31 @@ the same scene. If a measurement is about entering, the harness asserts `inside_
 before the first frame is driven, and fails loudly instead of measuring the wrong room.
 
 A run that cannot describe its starting world is not a measurement, it is an anecdote with decimal places.
+
+## A harness writes the player's save, and the next run inherits it (26 Dec 2026)
+
+`main.enter()` ends with `save_now("entered %s" % kind)`, so every harness run that entered a room wrote `user://save.json`
+with that room and that position in it. The next run resumed from it: measured on a clean scene start, `inside_kind` was
+empty and the district visible at frame 0, and by frame 10 the body was inside `et_house_2_int` at (301.25, 0.26, 598.09)
+with `district_visible=false` - the game restoring a save, not a bug, and the save was mine.
+
+The file says it plainly: `"room": "et_house_2_int"`, `"pos": [301.25, -0.05446246266365, 598.092529296875]`,
+`"yaw": 3.14159265358979`. With it moved aside, the same scene opens at (0, 0.1, 0) with `inside_kind` empty and the
+district visible, and stays there.
+
+So a harness either runs against a scratch `user://` or removes the save after itself. Otherwise every run starts where
+the run before it finished, and a measurement about the street quietly becomes a measurement about a house interior -
+which is what happened to the first East Town number taken on 26 Dec.
+
+## The fronts carry framed doors and windows; the flat grey panels were the sides (26 Dec 2026)
+
+Two street frames of the district were read as "flat colour, windows are grey rectangles stuck on with no frame, and not
+one legible door at street level". The reading was wrong about the fronts, and the way it was wrong is the day's usual
+one: the camera was pointed at side walls. From the pavement 6.49 m in front of a house the front carries a framed door
+with a mullioned leaf, a porch canopy over it and a step in front, and framed windows on both the house and its
+neighbour. From 1.90 m the same door reads as frame, leaf and dark opening.
+
+What the two earlier frames did show is real, and it is about the faces they were pointed at: some wall faces are a flat
+colour with grey panels for windows and no frame or depth. So the note that belongs in the record is the measurement and
+not the verdict - sides flat, fronts framed - and whether the flat faces should carry detail is a design question with a
+number attached, not a claim that the street has no doors.
