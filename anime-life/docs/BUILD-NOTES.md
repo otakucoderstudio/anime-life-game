@@ -202,3 +202,27 @@ arithmetic under it, and a reader who checks the arithmetic sees a plausible exp
 The defence is narrow and it works: **when you touch a line, read the comment above it and check the two agree.** Not
 when you write the comment - when you touch the line. That is the moment the mismatch is cheap to find, and the only
 moment anybody is looking at both.
+
+## An instrument that answers about something other than the thing (26 Dec 2026)
+
+Two entries, one pattern, because recording the individual corrections without the pattern will not stop the next one.
+
+**The swing was first computed against the leaf's bounding box, which reported 1.65 degrees, and that was wrong in the
+direction that would have stopped the work.** `door_leaf_834_axis_origin.glb` is 0.8340 x 1.9370 with a z envelope of
+-0.0450..0.0380, and at its hinge edge (x = 0) its own vertices occupy z -0.0450..0.0000 only. A box built from the
+envelope has thickness at the hinge that the panel does not have, and a box that thick against a 3.4 mm jamb gap clips
+within two degrees. Swept as its own 36 triangles the same leaf clears 90 degrees and first touches at 93.40. The box
+was answering about a solid the asset never contained.
+
+**The same class as the vertex count, the `ready` flag and the AABB minimum.** A count of vertices is not coverage, a
+flag that says ready is not a room that loads, and a box's minimum is not the geometry's edge. In each case the
+instrument returned a number about its own model of the thing, and the number was believed because it was precise.
+
+**The strip's clamp, for the record, since four days went into it.** `world/interior_ao.gdshader:74` clamps `s` to zero
+and that clamp IS on the strip's path: above y 3.38 `s` is negative, `q` collapses to the fragment's own position, and
+a service strip on `et_house_1_sand_shed.glb` (sha256 `719ed7ad…`, 124,384 B) whose inner face sits 5.26 cm outside the
+well's x_max of 2.750 reads well_mask 0.19 against 0.00 on the wall beside it. The strip is the mask's soft fringe on
+the well's edge. It is not a bake, not AO, and not the key's occlusion. An earlier reading in this record held that the
+clamp was a no-op on that wall because the wall sits below the well plane; that reading was not measured and it is
+wrong - the fragments are at y 3.58..5.93, above the plane. Two readings were corrected by measurement on the way to
+this one, and both are kept here rather than tidied away.
