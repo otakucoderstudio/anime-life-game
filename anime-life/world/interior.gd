@@ -272,6 +272,8 @@ func set_daylight(d: float) -> void:
 # WHAT THE SWITCH HAS TO TAKE WITH IT. The lamps are OmniLight3Ds and go out with the energy, but the fixture face and the
 # ceiling pool are this builder's own unshaded decals: unshaded means nothing lights them, so they stay bright in a dark
 # room unless the switch touches them too. Kept with their build-time values so "on" restores exactly what was built.
+# HOW DARK "OFF" IS. Picked by looking at a frame, and stated here so it is not a number buried in a setter.
+const ROOM_DARK := 0.35
 var glow_mats: Array = []
 var pool_mats: Array = []
 var switch_on := true
@@ -290,6 +292,14 @@ func _build_switch() -> void:
 	switch_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(switch_node)
 	print("INTERIOR %s: light switch at (%.2f, %.2f, %.2f)" % [kind, switch_pos.x, switch_pos.y, switch_pos.z])
+
+func _surface_materials(mi: MeshInstance3D) -> Array:
+	var out: Array = []
+	if mi.mesh == null: return out
+	for i in mi.mesh.get_surface_count():
+		var sm := mi.get_surface_override_material(i)
+		if sm != null: out.append(sm)
+	return out
 
 func set_lights_on(v: bool) -> void:
 	switch_on = v
@@ -311,6 +321,19 @@ func set_lights_on(v: bool) -> void:
 	if switch_node != null:
 		var m := switch_node.material_override as StandardMaterial3D
 		if m != null: m.albedo_color = Color(0.92, 0.91, 0.88) if v else Color(0.55, 0.54, 0.52)
+	# THE ROOM ITSELF GOES DOWN, which the lamps cannot do: the interior shader is unshaded, so its output is the whole
+	# picture and killing the OmniLight3Ds leaves every wall exactly as bright as it was. This walks the room's own
+	# surfaces and turns their final colour down through the shader's multiplier. The street photograph and the window
+	# sky are not these materials, so they keep their daylight - which is the point: the day outside does not end
+	# because a lamp went off indoors.
+	var dark := 1.0 if v else ROOM_DARK
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m2 := (mi as MeshInstance3D)
+		for slot in [m2.material_override] + _surface_materials(m2):
+			var sm := slot as ShaderMaterial
+			if sm == null: continue
+			if sm.shader == null or not String(sm.shader.resource_path).contains("interior_ao"): continue
+			sm.set_shader_parameter("room_dark", dark)
 	print("INTERIOR %s: lights %s, %d lamp(s)" % [kind, "on" if v else "off", room_lights.size()])
 
 # Multi-floor informal kits (Hotaru v3.1): one stairwell column at the back-right. Each upper floor is a slab with a hole over the stairs, and each run is a straight
