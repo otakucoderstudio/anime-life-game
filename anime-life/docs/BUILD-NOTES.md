@@ -344,3 +344,6 @@ reported 234.9 to 106.8 and would have read as "the window went dark too" - it h
 its railing still legible, not as a black box. The fixture face and the ceiling pool keep the behaviour they already
 had.
 
+**The plate still has no toggle.** It is one `BoxMesh` 0.09 x 0.13 x 0.02 with no children, and its only state change is
+its own albedo dropping from 0.92/0.91/0.88 to 0.55/0.54/0.52 - which is invisible in a room that has just gone dark.
+That is an asset, and Design has it.

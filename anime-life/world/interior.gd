@@ -279,6 +279,7 @@ var pool_mats: Array = []
 var switch_on := true
 var switch_pos := Vector3.ZERO
 var switch_node: MeshInstance3D = null
+var switch_toggle: Node3D = null   # code stand-in for Design's toggle GLB; see _build_switch
 
 func _build_switch() -> void:
 	var fz: float = _wall_inner_z if absf(_wall_inner_z) > 0.001 else -hz
@@ -290,6 +291,23 @@ func _build_switch() -> void:
 	switch_node.material_override = m
 	switch_node.position = switch_pos
 	switch_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# THE TOGGLE IS A CODE STAND-IN FOR DESIGN'S DELIVERED FILE, NOT A DESIGN OF MINE. Hers is
+	# /downloads/00-switch_toggle_v2-21b0f28c-358740ef.glb, 1,408 B, sha256 21b0f28c19883d762dadeb1da6014e8f16096a33e32844b5b35a00db7d6d45a9:
+	# one metre-scale mesh, 24 vertices, 12 triangles, no plate, no boss, no material, no COLOR_0, origin at the
+	# horizontal pivot, lever along local +Z at rest, ON -30 degrees about local +X and OFF +30. This sandbox cannot
+	# import a .glb, so the same object is built here from her own numbers - a box 0.024 x 0.011 x 0.048 with the pivot
+	# at its origin and the lever running 0 to +0.048 in z - and mounted at plate-local (0, 0, +0.010), which is the
+	# plate's front face. 24 vertices and 12 triangles is a box with flat normals, so the stand-in is the same object to
+	# the millimetre. When an import can run, the swap is a file change and not a rewrite.
+	switch_toggle = Node3D.new(); switch_toggle.name = "Toggle"
+	switch_toggle.position = Vector3(0.0, 0.0, 0.010)
+	switch_node.add_child(switch_toggle)
+	var tm := BoxMesh.new(); tm.size = Vector3(0.024, 0.011, 0.048)
+	var lever := MeshInstance3D.new(); lever.name = "Lever"; lever.mesh = tm
+	lever.position = Vector3(0.0, 0.0, 0.024)   # the box is centred, so this puts its long axis 0..+0.048 from the pivot
+	lever.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lever.material_override = m                   # Design's instruction: reuse the plate's material
+	switch_toggle.add_child(lever)
 	add_child(switch_node)
 	print("INTERIOR %s: light switch at (%.2f, %.2f, %.2f)" % [kind, switch_pos.x, switch_pos.y, switch_pos.z])
 
@@ -321,6 +339,9 @@ func set_lights_on(v: bool) -> void:
 	if switch_node != null:
 		var m := switch_node.material_override as StandardMaterial3D
 		if m != null: m.albedo_color = Color(0.92, 0.91, 0.88) if v else Color(0.55, 0.54, 0.52)
+	# DESIGN'S TWO POSES, her numbers: ON is -30 degrees about the toggle's local +X (lever up), OFF is +30 (lever down).
+	if switch_toggle != null:
+		switch_toggle.rotation_degrees = Vector3(-30.0 if v else 30.0, 0.0, 0.0)
 	# THE ROOM ITSELF GOES DOWN, which the lamps cannot do: the interior shader is unshaded, so its output is the whole
 	# picture and killing the OmniLight3Ds leaves every wall exactly as bright as it was. This walks the room's own
 	# surfaces and turns their final colour down through the shader's multiplier. The street photograph and the window
