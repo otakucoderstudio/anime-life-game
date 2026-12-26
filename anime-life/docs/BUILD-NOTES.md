@@ -407,3 +407,36 @@ The same run is a reminder about the other direction: a probe built on `move_and
 the bottom riser of a stoop that the real player climbs. The probe's stall was real, repeatable and wrong about the game.
 The player's own controller, driven with its own input from the same point, stopped 0.62 m further on - at the top step,
 `_lifts` 0 - which is the number that mattered, and it took the player itself to get it.
+
+## A door that opens in the game, and a harness that could not open it (26 Dec 2026)
+
+The G2 office door was recorded as impossible to enter. The body stopped at (-51.70008, 0.464286, -0.440335) with the
+step-up's lift count at zero, and the stall reproduced exactly on a later build - same point, same height, byte for byte.
+It was a harness artifact, and the mechanism is worth writing down because the number was so convincing.
+
+Two calls in `world/main.gd` are gated on `inside_kind == ""`: `district.leaf_update(player.global_position)`, which is
+what slides a lot's leaf open, and `_enter_seamless(dr)`, which returns immediately when `interior != null`. A resident's
+room is standing when the harness scene starts, so `inside_kind` is set, the leaf never slides, and the closed leaf's own
+collider stands in the doorway. The step-up then derives a place to stand 0.135 m in front of the leaf - the query names
+it: `LeafBody_G2`, shape 0, destination (-51.70008, 0.53, -0.3), floor under it walkable - and refuses the lift because
+the player's capsule, 0.268 in radius, reaches from z -0.3 to z -0.032 and crosses the leaf at capsule mid-height. The
+body stops, the lift count stays at zero, and it reads as a bug in the room.
+
+Clear the standing room and the same build does the opposite: the player enters at frame 34 at
+(-51.70008, 0.506635, -0.222496), crosses the threshold at y 0.5066, walks to z 3.020 and stands inside, `inside_kind`
+`office`, `_lifts` still 0 - the stoop is climbed by the capsule riding the riser edges, no lift involved. The log says
+the room built: threshold y 0.5000, head 2.1000, stoop 3 risers of 0.1667 over a 0.25 tread, walls in collision at 1915
+triangles. And the leaf moved 0.9428 m, from its home at (-51.7, 0, 4) to (-50.757, 0, 4), while the player was inside
+the 5 m open radius.
+
+So the artifact was not a mismeasurement. Every number was right about a world that had one extra thing in it: a room the
+player was not in, which held two entry points shut. A harness that measures anything about doors, leaves or entering has
+to assert `inside_kind == ""` and `interior == null` before it starts, the same way it has to assert which room it built.
+
+## An unidentified slab at the G2 shopfront (26 Dec 2026)
+
+Standing in front of the G2 office facade, beside the door, is a tan slab about a storey-and-a-half tall leaning at an
+angle against the front. It is in both frames of the entrance (from 3.5 m at eye height, and from 0.72 m off to one
+side). It is recorded here as a question and not as a name: it is either a prop that is missing its surroundings, or
+something placed wrong, and nothing measured so far says which. Its own size and its angle are not in this note because
+they have not been measured.
