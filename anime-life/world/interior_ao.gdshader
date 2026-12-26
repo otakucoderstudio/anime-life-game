@@ -39,7 +39,15 @@ uniform vec3 sun_dir = vec3(0.34, 0.78, 0.52);
 uniform vec2 well_x = vec2(0.95, 2.75);
 uniform vec2 well_z = vec2(-1.20, 1.80);
 uniform float well_y = 3.38;
-uniform float well_soft = 0.12;
+// 0.05, DOWN FROM 0.12, AND NOT TO HIDE A STRIP. A service strip on et_house_1_sand_shed whose inner face sits
+// 5.26 cm outside the opening's x_max read as a lit stripe because the 12 cm penumbra reached past it; the strip is what
+// revealed that a 12 cm edge is too wide for openings this size, it is not what picks this number. Any width under
+// 5.26 cm removes that fringe, so the value is chosen for the opening edge, not for the one wall that showed it.
+// Measured cost of the change, at ca5a973 -> 092a479, three fixed cameras before and after: the floor the well was
+// written to light moves by a mean of -1.46 (1.1 percent) over x 380..700, y 520..575; H2's well, same relative camera,
+// moves by a mean of 0.914 per pixel with 4.91 percent of non-UI samples changing by more than 2 and a worst case of
+// 227 levels where a dark surface turns white. Neither is zero and both are stated rather than smoothed over.
+uniform float well_soft = 0.05;
 // THE STAIR CASTS A SHADOW, ONE BOX PER TREAD. The well mask alone lets the key run under the stair, because it knows
 // the opening and not the geometry between the opening and the floor. Fourteen tread blocks and the landing, each
 // measured on H1 v21 by tools/closure_check.py (the bound of the geometry under each walk row), so the shadow edge is
