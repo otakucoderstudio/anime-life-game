@@ -440,3 +440,20 @@ angle against the front. It is in both frames of the entrance (from 3.5 m at eye
 side). It is recorded here as a question and not as a name: it is either a prop that is missing its surroundings, or
 something placed wrong, and nothing measured so far says which. Its own size and its angle are not in this note because
 they have not been measured.
+
+## Every harness prints its world before it measures anything (26 Dec 2026)
+
+Three artifacts in one day, all the same shape: an instrument that answered correctly about a world with one extra thing
+in it. A resident's room standing at (300, 0, 600) held `_enter_seamless` shut and made a harness measure the house it
+was not asked about. A projection put a camera inside a wardrobe six times while insisting the subject was framed. And
+the standing room also kept `inside_kind` set, which stopped `district.leaf_update` from running, which left a leaf
+closed across a doorway, which made a door that opens in the game read as a door that cannot be entered - with a
+reproducible stall point, a named collider and a lift count of zero.
+
+The common factor is not carelessness in the measuring. It is that the harness never said what its world contained. So
+the first thing every harness prints is its world: which room is standing and whether `interior` is null, what
+`inside_kind` says, the player's position and the district's visibility, and any flag left over from an earlier run in
+the same scene. If a measurement is about entering, the harness asserts `inside_kind == ""` and `interior == null`
+before the first frame is driven, and fails loudly instead of measuring the wrong room.
+
+A run that cannot describe its starting world is not a measurement, it is an anecdote with decimal places.
