@@ -12,7 +12,14 @@
 # latch rather than sitting in a 1.02 m gap.
 extends Node3D
 
-const LEAF_GLB := "res://assets/models/easttown/h1_door_leaf_834.glb"
+# WHICH LEAF. Design's selection for this room is `5ccd785b` (door_leaf_834_axis_origin.glb, 2,964 B, measured
+# 0.8340 x 1.9370 with its pivot on the panel's +z face). It cannot be installed here yet: this sandbox cannot run an
+# import, so a new .glb has no .import and no cache entry and does not load, and an import record without its cache
+# loads nothing either. So the mechanic ships against the wide leaf, which is already in the repo and already imported
+# and has the same 0.8340 x 1.9370 envelope. The swap is a file change and a pair of frames, not a redesign - and the
+# wide leaf's local AABB starts at z = 0 where the selected one straddles its pivot, so the swap is not pixel-for-pixel
+# and needs its own frames.
+const LEAF_GLB := "res://assets/models/easttown/h1_door_leaf_wide.glb"
 const HINGE := Vector3(1.0640, 0.2600, -2.3180)   # room-local, design's figure
 const OPEN_DEG := -90.0                            # design's command, clamped
 const SWING_TIME := 0.55                           # seconds, shut to open
