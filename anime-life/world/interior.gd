@@ -2005,7 +2005,11 @@ func _raw_build(spec: Dictionary) -> bool:
 	# 0.9950..1.0150, protruding 0.0300 past the timber's +z face at z -2.2080 are a handle, and a handle sits at the
 	# free edge, so H4 hangs at +0.5000 and its free edge is -0.5000. Its own doors_note says the leaf swings inward
 	# toward +z; with the hinge at +x and the panel reaching toward -x that is +90 about +Y, the opposite sign from
-	# H1's -90. The z of the pivot is the leaf's own mid-thickness: -2.2530..-2.1780 gives -2.2155.
+	# H1's -90. The z of the pivot is the leaf's own +z face, -2.1780, which is H1's rule and not a choice of mine:
+	# a sweep of the leaf's envelope against this room's own shell triangles contacts the wall's inner face at
+	# z -2.1945 at 26 deg from a mid-thickness pivot (-2.2155), at 90 deg from the wall face (-2.1945), and clears
+	# 90 from the +z face (-2.1780). Design's note in this file said the other pivots contact the frame before 90;
+	# that is now measured on a second house instead of repeated.
 	# H4's blocker is the leaf's own envelope, 1.0000 x 1.9250 x 0.0750, centred one half-width from the hinge on the
 	# panel's side, in a hole the shell measures 1.0200 wide.
 	if kind == "et_house_1_int":
@@ -2015,7 +2019,7 @@ func _raw_build(spec: Dictionary) -> bool:
 		door = preload("res://world/door_leaf.gd").new()
 		door.setup(self, {
 			"leaf_node": LEAF_NODE,
-			"hinge": Vector3(0.5000, 0.2650, -2.2155),
+			"hinge": Vector3(0.5000, 0.2650, -2.1780),
 			"swing_deg": 90.0,
 			"leaf_w": 1.0000, "leaf_h": 1.9250,
 			"blocker": Vector3(1.0000, 1.9250, 0.0750),

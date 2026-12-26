@@ -269,3 +269,47 @@ verified the door mechanic was to test against `h1_door_leaf_wide.glb`, which is
 tree - and that workaround has its own caveat, recorded here: the wide leaf's local AABB starts at z = 0 while the
 selected `5ccd785b` straddles its pivot (z -0.045..+0.038), so the two are not interchangeable pixel-for-pixel in
 z and the swap needs its own frames.
+
+## H4's door: a design note confirmed by geometry, and the value of mine that broke it
+
+`interior.gd` has carried a note from H1's leaf since the door mechanic landed: the pivot is the panel's own inner
+face and not the wall mid-plane, because Design measured that the other pivots contact the frame before 90 degrees.
+Nobody had tested that on a second house. It is tested now, on H4, by sweeping the leaf's own envelope against that
+room's own shell triangles (919 of them, 80 on `leaf_front`, 95 within 1.35 m of the pivot), box-vs-triangle SAT,
+one degree at a time, with everything else held fixed:
+
+| pivot z | what it is | first contact |
+| --- | --- | --- |
+| -2.2155 | the leaf's mid-thickness | 26 deg, against the wall's inner face at z -2.1945 |
+| -2.1945 | the wall's inner face | 90 deg |
+| -2.1780 | the leaf's own +z face | clear through 90 |
+| -2.2530 | the leaf's -z face | 16 deg |
+
+So the note was right, and it is now a measurement on two houses rather than a sentence repeated. **The value that
+broke was mine**: -2.2155 came from me in the previous run as "the leaf's mid-thickness", which is a plausible
+reading of the bounds and not a design figure. The pivot is -2.1780.
+
+Two instrument faults had to be repaired before any of those numbers meant anything, and both are worth remembering
+because both produced confident output while measuring nothing:
+
+1. **SAT with two corners.** Projecting only the box's two opposite corners onto each axis leaves out the extreme
+   point for any axis that is not axis-aligned, so the interval comes out too wide and every triangle reports as a
+   hit. The negative control - a triangle 2.5 m away - came back HIT. With all eight corners projected the control
+   passes both ways: a triangle inside the leaf box HITs, one 2.5 m away MISSes. **The sweep that broke my pivot
+   value was the first one whose controls passed.**
+2. **A capsule cast from inside the room.** The first blocker test walked a capsule down the room's centre and
+   reported "blocked" on its very first sample in both the shut and the open state, because it was hitting the
+   room's own collider. A test that always reports blocked and one that always reports clear are the same object.
+   Casting a ray from the doorway outward is the only version that measures the door: **shut, the ray meets
+   `DoorBlocker` at z -2.1405; open, it meets nothing.**
+
+And one frame fault: the first pair of frames carried the HUD label `et_house_1_int` because the main scene's camera
+kept the viewport. They were frames of another house. The fix is to stop the main scene's processing and assert the
+active camera is the probe's own; the frames that ship with this change print `MINE` and the door in them carries the
+twelve-triangle metal handle that only H4's own leaf has.
+
+**A leaf adopted from a room must be reparented after the door is in the tree.** Reparenting with keep-global while
+the door node is still outside the tree reads its transform as identity, so the leaf keeps a world pose that is then
+offset by the hinge a second time. Measured: a 0.0750 m thick panel landing 2.2 m behind its own blocker. The closed
+pose now reads, from the node in the built room, x -0.5000..0.5000, y 0.2650..2.1900, z -2.2531..-2.1780, against a
+hole of -0.5100..0.5100 and a head of 2.2000: 10 mm of reveal each side and 10 mm of clearance.

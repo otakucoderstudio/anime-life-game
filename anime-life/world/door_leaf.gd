@@ -88,8 +88,12 @@ func _setup_from_room(parent: Node3D, leaf_node: String, cfg: Dictionary) -> voi
 		push_error("DOORLEAF: this room has no node named '%s', so no door is installed" % leaf_node)
 		queue_free()
 		return
+	# SELF GOES INTO THE TREE BEFORE THE LEAF IS MOVED. Reparenting with keep_global while this node is still outside
+	# the tree reads the door's own transform as identity, so the leaf keeps a world pose that then gets offset by the
+	# hinge a second time when the door is added: the leaf lands displaced by exactly the hinge vector. It was measured
+	# doing that - a 0.0750 m thick panel whose global z came out 2.2 m behind the blocker's - and this is the fix.
+	if not is_inside_tree(): parent.add_child(self)
 	found.reparent(_pivot, true)
-	parent.add_child(self)
 	_finish_setup(parent, cfg, found)
 
 func _finish_setup(parent: Node3D, cfg: Dictionary, leaf: Node3D = null) -> void:
