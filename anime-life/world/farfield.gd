@@ -474,8 +474,11 @@ const ET_INT_DIR := "res://data/east_town_v293/"
 # kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
 # derivation int(hash("ET0nn" + "v") % 6) was deciding a player-facing fact: on this id series it alternates 0 and 3,
 # which built house 1 and house 4 down the whole street, 45 lots each, and never built house 2 or house 5 at all even
-# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells with no authored interior, so no
-# row assigns them: a lot resolving to one would be a house nobody can enter, which is the bug this table prevents.
+# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells, and this comment used to say they
+# had no authored interior. They do - 1,274 and 658 triangles - so that was a false statement sitting in the source. What
+# they have no walk surfaces and no spawn proof, which is what would make a lot resolving to one a house nobody can
+# enter, and that is the bug this table prevents. Corrected without changing a row: kits 2 and 5 appear zero times here,
+# so nothing a player can reach is affected either way.
 # Rows are in lot order and cycle house 1, 2, 4, 5 so that neighbouring lots are different houses: 23, 23, 22, 22.
 const ET_KIT_BY_LOT := {
 	"ET002": 0,   # house 1 (et_house_1_int); was kit 0 from the hash

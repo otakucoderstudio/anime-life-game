@@ -10,6 +10,16 @@
 # jamb measures x 1.0610 and the leaf's hinge sits at 1.0640, 3.4 mm inside the aperture. The room's hole is the
 # measured aperture as of the doorway-hole change, so the leaf fills it with 3.1 mm at the hinge and 2.9 mm at the
 # latch rather than sitting in a 1.02 m gap.
+#
+# TWO HOUSES, TWO PIVOTS, AND THE PIVOT IS NOT THE RECORD'S DEFAULT. H1's leaf hangs on its min-x edge and the record's
+# leaf_split bounds (min x, min y, max z) happen to give that. H4's does not: its leaf spans x -0.5000..0.5000 and its
+# twelve metal triangles sit at x -0.4300..-0.3300, y 0.9950..1.0150, protruding 0.0300 past the timber's +z face at
+# z -2.2080. A handle sits at the free edge, so H4's free edge is -0.5000 and its hinge is +0.5000 - the opposite end
+# from the bounds rule. Its doors_note says the leaf swings inward toward +z, and with the hinge at +x and the panel
+# extending toward -x, inward is +90 about +Y, the opposite sign from H1's -90.
+#
+# So hinge, swing sign, leaf source and blocker size are arguments, not constants: design says which end a door hangs on,
+# this file only swings it.
 extends Node3D
 
 # WHICH LEAF. Design's selection for this room is `5ccd785b` (door_leaf_834_axis_origin.glb, 2,964 B, measured
@@ -27,16 +37,33 @@ const LEAF_W := 0.8340
 const LEAF_H := 1.9370
 const LEAF_T := 0.0830
 
+# PER-INSTALL VALUES. Empty means this house's own constants above (H1).
+var _hinge := HINGE
+var _open_deg := OPEN_DEG
+var _leaf_w := LEAF_W
+var _leaf_h := LEAF_H
+
 var shut := true
 var _t := 0.0                 # 0 = shut, 1 = open
 var _pivot: Node3D
 var _body: StaticBody3D
 var _shape: CollisionShape3D
 
-func setup(parent: Node3D) -> void:
+# cfg keys, all optional:
+#   hinge: Vector3 (room-local), swing_deg: float, leaf_node: String (adopt the room's own node by this name),
+#   leaf_w/leaf_h: float, blocker: Vector3 (size), blocker_offset: Vector3 (centre, pivot space)
+func setup(parent: Node3D, cfg: Dictionary = {}) -> void:
 	name = "HouseDoor"
-	position = HINGE
+	_hinge = cfg.get("hinge", HINGE)
+	_open_deg = float(cfg.get("swing_deg", OPEN_DEG))
+	_leaf_w = float(cfg.get("leaf_w", LEAF_W))
+	_leaf_h = float(cfg.get("leaf_h", LEAF_H))
+	position = _hinge
 	_pivot = Node3D.new(); _pivot.name = "Pivot"; add_child(_pivot)
+	var leaf_node := String(cfg.get("leaf_node", ""))
+	if leaf_node != "":
+		_setup_from_room(parent, leaf_node, cfg)
+		return
 	var ps := load(LEAF_GLB) as PackedScene
 	if ps == null:
 		# A DOOR THAT CANNOT BE SEEN IS NOT A DOOR. If the leaf will not load there is nothing to swing and nothing to
@@ -48,19 +75,42 @@ func setup(parent: Node3D) -> void:
 		return
 	var mi := ps.instantiate() as Node3D
 	_pivot.add_child(mi)
+	_finish_setup(parent, cfg)
+
+# THE LEAF COMES FROM THE ROOM ITSELF when the interior already carries it as its own node. Reparented with its global
+# transform kept, so the closed pose is exactly where its triangles sat before - leaf_split's own words are that identity
+# transforms mean the closed pose is unchanged, and this does not disturb that.
+func _setup_from_room(parent: Node3D, leaf_node: String, cfg: Dictionary) -> void:
+	var found: Node3D = null
+	for n in parent.find_children("*", "MeshInstance3D", true, false):
+		if String((n as MeshInstance3D).name) == leaf_node: found = n as Node3D; break
+	if found == null:
+		push_error("DOORLEAF: this room has no node named '%s', so no door is installed" % leaf_node)
+		queue_free()
+		return
+	# SELF GOES INTO THE TREE BEFORE THE LEAF IS MOVED. Reparenting with keep_global while this node is still outside
+	# the tree reads the door's own transform as identity, so the leaf keeps a world pose that then gets offset by the
+	# hinge a second time when the door is added: the leaf lands displaced by exactly the hinge vector. It was measured
+	# doing that - a 0.0750 m thick panel whose global z came out 2.2 m behind the blocker's - and this is the fix.
+	if not is_inside_tree(): parent.add_child(self)
+	found.reparent(_pivot, true)
+	_finish_setup(parent, cfg, found)
+
+func _finish_setup(parent: Node3D, cfg: Dictionary, leaf: Node3D = null) -> void:
 	# the leaf stops the player while it is shut. One box on the panel's own plane, disabled the moment it opens
 	# enough to walk past, so the doorway is never blocked by a door that is visibly open.
 	_body = StaticBody3D.new(); _body.name = "DoorBlocker"
 	_shape = CollisionShape3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(LEAF_W, LEAF_H, 0.06)
+	bs.size = cfg.get("blocker", Vector3(_leaf_w, _leaf_h, 0.06))
 	_shape.shape = bs
-	_shape.position = Vector3(LEAF_W * 0.5, LEAF_H * 0.5, 0.0)
+	_shape.position = cfg.get("blocker_offset", Vector3(_leaf_w * 0.5, _leaf_h * 0.5, 0.0))
 	_body.add_child(_shape)
 	_pivot.add_child(_body)
-	parent.add_child(self)
+	if not is_inside_tree(): parent.add_child(self)
 	_apply(0.0)
-	print("DOORLEAF: placed at %s, leaf %.4f x %.4f, swing %.1f deg over %.2f s" % [str(HINGE), LEAF_W, LEAF_H, OPEN_DEG, SWING_TIME])
+	print("DOORLEAF: placed at %s, leaf %.4f x %.4f, swing %.1f deg over %.2f s, source %s" % [
+		str(_hinge), _leaf_w, _leaf_h, _open_deg, SWING_TIME, "room node '%s'" % String(cfg.get("leaf_node", "")) if cfg.has("leaf_node") else LEAF_GLB])
 
 func toggle() -> void:
 	shut = not shut
@@ -69,7 +119,7 @@ func toggle() -> void:
 
 # how far the player is from this door, in the room's own frame, so the prompt can offer it
 func distance_to(local_pos: Vector3) -> float:
-	return Vector2(local_pos.x - HINGE.x, local_pos.z - HINGE.z).length()
+	return Vector2(local_pos.x - _hinge.x, local_pos.z - _hinge.z).length()
 
 # THE SWING RUNS ON A TWEEN, NOT ON _process. A tween is owned by the node's tree and does not depend on the node's own
 # process callback, which is the thing that failed on the first attempt: the pivot sat at 0 degrees through sixty frames
@@ -77,7 +127,7 @@ func distance_to(local_pos: Vector3) -> float:
 var _tween: Tween
 
 func _swing() -> void:
-	var target := OPEN_DEG if not shut else 0.0
+	var target := _open_deg if not shut else 0.0
 	if _tween != null and _tween.is_valid(): _tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_pivot, "rotation_degrees:y", target, SWING_TIME)
@@ -90,7 +140,7 @@ func _release() -> void:
 
 func _apply(t: float) -> void:
 	if _pivot == null: return
-	_pivot.rotation_degrees.y = OPEN_DEG * t
+	_pivot.rotation_degrees.y = _open_deg * t
 	if _body != null:
 		# solid while shut; released at 25 degrees, well before the leaf could catch a body in the opening
 		_body.process_mode = Node.PROCESS_MODE_INHERIT
