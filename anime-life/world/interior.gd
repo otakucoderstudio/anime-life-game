@@ -79,6 +79,23 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		_holes = _find_wall_holes(rin)
 		var rbb := _bounds(rin, rin); _bb = rbb
 		delivered_room = true
+		# THE ROOM THE PLAYER TOUCHES IS THE ROOM THEY SEE. A delivered room carried no collider of its own, so the walls a
+		# body could hit were the three procedural boxes below, built at this layout's hx/hz - which are not where this
+		# mesh's walls are. Every mesh in the delivered node gets its own trimesh collider, and the procedural walls are
+		# skipped for a delivered room, so what is drawn and what is enforced are the same triangles.
+		var n_tris := 0
+		for mi in rin.find_children("*", "MeshInstance3D", true, false):
+			var m := (mi as MeshInstance3D)
+			if m.mesh == null: continue
+			m.create_trimesh_collision()
+			# A CONCAVE SHAPE IS ONE-SIDED BY DEFAULT, AND A ROOM IS SEEN FROM INSIDE. Without backface collision the walls
+			# stop a body from outside and let it straight through from within, which is the same defect with the sign
+			# flipped. Every shape this creates gets both faces.
+			for c in m.get_children():
+				if c is CollisionShape3D and (c as CollisionShape3D).shape is ConcavePolygonShape3D:
+					((c as CollisionShape3D).shape as ConcavePolygonShape3D).backface_collision = true
+			n_tris += m.mesh.get_faces().size() / 3
+		print("INTERIOR %s: delivered room collision from its own mesh, %d triangles" % [k, n_tris])
 		print("INTERIOR %s: DELIVERED room %s, node at local y %.4f, floor %.4f" % [k, room_path, lift, lift])
 	elif FILES.has(k) or spec.has("glb"):
 		var inst: Node3D = load(String(FILES.get(k, spec.get("glb", "")))).instantiate(); add_child(inst); shell = inst
@@ -154,9 +171,12 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		print("INTERIOR %s: seamless front wall built around a %.2f m doorway at x %.4f, head %.2f" % [k, hw * 2.0, door_x, head])
 	else:
 		_solid(Vector3(0, wh / 2.0, -hz - 0.5), Vector3(hx * 2 + 2, wh, 1))
-	_solid(Vector3(0, wh / 2.0, hz + 0.5), Vector3(hx * 2 + 2, wh, 1))
-	_solid(Vector3(-hx - 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
-	_solid(Vector3(hx + 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
+	# A DELIVERED ROOM GETS NONE OF THESE. Its own mesh is now the collision, and a box at the layout's hx/hz would
+	# be a second wall the player can touch but cannot see.
+	if not delivered_room:
+		_solid(Vector3(0, wh / 2.0, hz + 0.5), Vector3(hx * 2 + 2, wh, 1))
+		_solid(Vector3(-hx - 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
+		_solid(Vector3(hx + 0.5, wh / 2.0, 0), Vector3(1, wh, hz * 2))
 	if spec.has("levels"): _levels(spec)
 	if colliders.has(k):
 		for b in colliders[k].boxes:
@@ -286,7 +306,7 @@ func _build_switch() -> void:
 	var sx: float = clampf(door_x + 0.85, -hx + 0.3, hx - 0.3)
 	switch_pos = Vector3(sx, 1.35, fz + 0.045)
 	var bm := BoxMesh.new(); bm.size = Vector3(0.09, 0.13, 0.02)
-	switch_node = MeshInstance3D.new(); switch_node.mesh = bm
+	switch_node = MeshInstance3D.new(); switch_node.name = "LightSwitch"; switch_node.mesh = bm
 	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.92, 0.91, 0.88); m.roughness = 0.55
 	switch_node.material_override = m
 	switch_node.position = switch_pos
