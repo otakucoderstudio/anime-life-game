@@ -32,7 +32,12 @@ func setup(parent: Node3D) -> void:
 	_pivot = Node3D.new(); _pivot.name = "Pivot"; add_child(_pivot)
 	var ps := load(LEAF_GLB) as PackedScene
 	if ps == null:
-		push_error("DOORLEAF: %s did not load; no leaf is drawn" % LEAF_GLB)
+		# A DOOR THAT CANNOT BE SEEN IS NOT A DOOR. If the leaf will not load there is nothing to swing and nothing to
+		# stand in the opening, so this refuses to install rather than leaving an invisible blocker and a prompt for a
+		# door the player cannot see. The room keeps its hole and its prompt-and-fade crossing, which is the state it
+		# was in before any of this.
+		push_error("DOORLEAF: %s did not load; no door is installed for this room" % LEAF_GLB)
+		queue_free()
 		return
 	var mi := ps.instantiate() as Node3D
 	_pivot.add_child(mi)
@@ -53,16 +58,28 @@ func setup(parent: Node3D) -> void:
 func toggle() -> void:
 	shut = not shut
 	print("DOORLEAF: %s" % ("shutting" if shut else "opening"))
+	_swing()
 
 # how far the player is from this door, in the room's own frame, so the prompt can offer it
 func distance_to(local_pos: Vector3) -> float:
 	return Vector2(local_pos.x - HINGE.x, local_pos.z - HINGE.z).length()
 
-func _process(delta: float) -> void:
-	var target := 0.0 if shut else 1.0
-	if is_equal_approx(_t, target): return
-	_t = move_toward(_t, target, delta / SWING_TIME)
-	_apply(_t)
+# THE SWING RUNS ON A TWEEN, NOT ON _process. A tween is owned by the node's tree and does not depend on the node's own
+# process callback, which is the thing that failed on the first attempt: the pivot sat at 0 degrees through sixty frames
+# with no _process call at all. The angle is clamped at the design command; it never goes past 90.
+var _tween: Tween
+
+func _swing() -> void:
+	var target := OPEN_DEG if not shut else 0.0
+	if _tween != null and _tween.is_valid(): _tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_pivot, "rotation_degrees:y", target, SWING_TIME)
+	_tween.tween_callback(_release)
+	_apply(1.0 if not shut else 0.0)
+
+func _release() -> void:
+	if _shape != null:
+		_shape.disabled = not shut
 
 func _apply(t: float) -> void:
 	if _pivot == null: return
