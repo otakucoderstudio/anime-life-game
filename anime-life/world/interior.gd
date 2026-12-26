@@ -738,6 +738,7 @@ var _leaf: Node3D = null
 var _leaf_rest := Transform3D()
 var _leaf_hinge: Vector3 = LEAF_HINGE   # this room's pivot: the record's leaf_split, else the leaf's own node origin
 var _leaf_open := 0.0
+var _leaf_door_owned := false   # true where door_leaf.gd owns this room's leaf node
 
 func spawn_point() -> Vector3:
 	if _spawn != Vector3.ZERO: return global_position + _spawn
@@ -1999,9 +2000,28 @@ func _raw_build(spec: Dictionary) -> bool:
 	# THE HOUSE DOOR. Installed after the room is built so its closed placement is in the room's own frame. The leaf
 	# file is swappable; the mechanic - state, player-driven open and shut, the swing about the hinge, and the panel
 	# stopping the body while it is shut - is this file.
+	# WHICH END A DOOR HANGS ON IS DESIGN'S, AND IT IS NOT THE SAME END IN EVERY HOUSE. H1's leaf_split bounds give
+	# min x / min y / max z, which is its hinge. H4's do not: twelve metal triangles at x -0.4300..-0.3300, y
+	# 0.9950..1.0150, protruding 0.0300 past the timber's +z face at z -2.2080 are a handle, and a handle sits at the
+	# free edge, so H4 hangs at +0.5000 and its free edge is -0.5000. Its own doors_note says the leaf swings inward
+	# toward +z; with the hinge at +x and the panel reaching toward -x that is +90 about +Y, the opposite sign from
+	# H1's -90. The z of the pivot is the leaf's own mid-thickness: -2.2530..-2.1780 gives -2.2155.
+	# H4's blocker is the leaf's own envelope, 1.0000 x 1.9250 x 0.0750, centred one half-width from the hinge on the
+	# panel's side, in a hole the shell measures 1.0200 wide.
 	if kind == "et_house_1_int":
 		door = preload("res://world/door_leaf.gd").new()
 		door.setup(self)
+	elif kind == "et_house_4_int":
+		door = preload("res://world/door_leaf.gd").new()
+		door.setup(self, {
+			"leaf_node": LEAF_NODE,
+			"hinge": Vector3(0.5000, 0.2650, -2.2155),
+			"swing_deg": 90.0,
+			"leaf_w": 1.0000, "leaf_h": 1.9250,
+			"blocker": Vector3(1.0000, 1.9250, 0.0750),
+			"blocker_offset": Vector3(-0.5000, 0.9625, 0.0),
+		})
+		_leaf_door_owned = true
 	# THE MOVING LEAF IS NOT PART OF THAT BAKE. Its occlusion is object space so it travels with the leaf, and the room
 	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
 	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
@@ -2036,7 +2056,9 @@ func _bind_leaf(spec: Dictionary = {}) -> void:
 func leaf_open_fraction() -> float: return _leaf_open
 
 func _leaf_tick(dt: float) -> void:
-	if _leaf == null: return
+	# ONE OWNER PER LEAF. Where door_leaf.gd has taken the node, it drives the pivot; this path would move the same node
+	# from a second set of rules and the two would fight. H4 is that case; every other room keeps this path.
+	if _leaf == null or _leaf_door_owned: return
 	var m2 = get_parent()
 	var target := 0.0
 	if m2 != null and ("player" in m2) and m2.player != null:
