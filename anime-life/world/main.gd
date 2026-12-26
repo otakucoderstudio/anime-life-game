@@ -577,6 +577,13 @@ func _physics_process(_dt: float) -> void:
 		# walk-through test are about the opening rather than about a 2.4 m span of wall beside it.
 		var fz: float = float(sp.get("front_z", -float(sp.hz)))
 		var dtol: float = float(sp.get("door_tol", 1.2))
+		# THE HOUSE DOOR COMES FIRST WHEN IT IS IN REACH. Standing at the door is standing at the door: the one button
+		# offers the leaf before it offers the way out, because a shut door is what you meet first.
+		if interior.door != null and interior.door.distance_to(lp) < 1.35:
+			want = true
+			t.show_open("Shut the door" if not interior.door.shut else "Open the door")
+			if t.take_open(): interior.door.toggle()
+			return
 		if lp.y < 1.0 and lp.z < fz + 0.5 and absf(lp.x - float(sp.door_x)) < dtol:
 			want = true; t.show_open("Go outside")
 			# the same rule on the way out: stand at the door and walk through it, or tap
