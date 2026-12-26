@@ -389,3 +389,21 @@ intrusion result against a sheet is a bug in the test, not a collision in the ro
 
 `backface_collision` is set on every mesh in a delivered room for the same reason: without it a body walking at a wall
 from outside passes through, and the room looks solid only from the side you happen to be standing on.
+
+## A harness that builds the wrong room and reports success (26 Dec 2026)
+
+`main._enter_seamless(dr)` opens with `if interior != null: return`. That guard is right for the game - one room stands at
+a time - and it is a trap for any harness: a scene built with a resident's room already standing returns from the call
+without building the lot it was handed, and every line after it measures the room that was already there. On the G2
+office run the harness asked for the office, got no error, and then read `inside_kind` as `et_house_2_int` - the house -
+while the log's own first line said the office was never built.
+
+This is the same family as the projection and the vertex count, one step worse: those instruments answered about their
+own model of the thing, and this one **replaced the thing**. A harness that uses an entry point with an early return has
+to assert the state it asked for before measuring - the room's kind, its lot, its origin - and fail loudly when the state
+is something else.
+
+The same run is a reminder about the other direction: a probe built on `move_and_collide` has no step-up, so it stalls on
+the bottom riser of a stoop that the real player climbs. The probe's stall was real, repeatable and wrong about the game.
+The player's own controller, driven with its own input from the same point, stopped 0.62 m further on - at the top step,
+`_lifts` 0 - which is the number that mattered, and it took the player itself to get it.
