@@ -214,6 +214,12 @@ envelope has thickness at the hinge that the panel does not have, and a box that
 within two degrees. Swept as its own 36 triangles the same leaf clears 90 degrees and first touches at 93.40. The box
 was answering about a solid the asset never contained.
 
+**And the frames, the same day.** Two readers looked at the same two frames of the installed door and both described the
+leaf as lying on the wall beside the opening, with the doorway clear behind it. The span measurement said the leaf's world
+x span was 301.0640..301.8980 against the hole's 301.0609..301.9009 - three millimetres at the hinge, three at the latch,
+no yaw, no offset. The dark region both of them read as a clear doorway was the panel's shadowed face. A rendered frame is
+evidence, but reading one is not a measurement, and two people agreeing on a reading is not two measurements.
+
 **The same class as the vertex count, the `ready` flag and the AABB minimum.** A count of vertices is not coverage, a
 flag that says ready is not a room that loads, and a box's minimum is not the geometry's edge. In each case the
 instrument returned a number about its own model of the thing, and the number was believed because it was precise.
