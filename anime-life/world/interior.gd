@@ -715,6 +715,7 @@ func _solid(c: Vector3, size: Vector3) -> StaticBody3D:
 	solids.append({"p": c, "s": size})
 	return body
 
+var door: Node3D = null            # the house door leaf, when this room has one
 var outer_shell: Node3D = null   # raw mode: the shell that carries the walls, loaded with the interior
 var _spawn := Vector3.ZERO   # raw mode: where the player stands on entry, in room space (the shell's door, inside the front wall)
 # ---- THE DOOR LEAF (east town raw rooms). Hotaru's v28 leaf_front is a door, not a wall panel: room-local hinge point
@@ -1995,6 +1996,12 @@ func _raw_build(spec: Dictionary) -> bool:
 	# Every mesh that arrives without a bake is named in the log, because a wall that stays flat and nobody knows
 	# why is the same defect as a field that is written and then dropped.
 	InteriorAO.attach(self, glb.get_basename() + ".ao/manifest.json")
+	# THE HOUSE DOOR. Installed after the room is built so its closed placement is in the room's own frame. The leaf
+	# file is swappable; the mechanic - state, player-driven open and shut, the swing about the hinge, and the panel
+	# stopping the body while it is shut - is this file.
+	if kind == "et_house_1_int":
+		door = preload("res://world/door_leaf.gd").new()
+		door.setup(self)
 	# THE MOVING LEAF IS NOT PART OF THAT BAKE. Its occlusion is object space so it travels with the leaf, and the room
 	# bake excludes it as both occluder and receiver; this binds the second artefact onto the leaf alone.
 	InteriorAO.attach_leaf(self, glb.get_basename() + ".ao/manifest_leaf.json")
