@@ -347,3 +347,63 @@ had.
 **The plate still has no toggle.** It is one `BoxMesh` 0.09 x 0.13 x 0.02 with no children, and its only state change is
 its own albedo dropping from 0.92/0.91/0.88 to 0.55/0.54/0.52 - which is invisible in a room that has just gone dark.
 That is an asset, and Design has it.
+
+## A projection says the subject is on screen; it does not say you can see it (26 Dec 2026)
+
+Six wide shots of the same room came back showing the inside of a wardrobe. The camera position was computed, then the
+plate was projected with `Camera3D.unproject_position`, and the projected point landed inside the frame every time - so
+each attempt was taken as framed and each attempt was wrong. `unproject_position` answers one question, "does this point
+fall inside the camera frustum", and it answers it the same way for a point behind the tall wardrobe against the room's
+right-hand wall as for a point in the open. It has no opinion about what stands between the camera and the point.
+
+The fix is not a better projection. It is a second instrument: before saving the frame, cast a ray from the eye to the
+subject and require that the first thing it hits is the subject. A frame is only worth saving when the projection says
+on screen AND the occlusion ray says unobstructed. Either check alone passes on the case that fails.
+
+The same run produced the mirror image of the error in the switch frames: a camera aimed at the plate that caught only
+the window's daylight pool, and a camera aimed at the room that missed the plate. Both were "pointed at the subject" by
+projection. What settled it was standing where the player stands - the pair now in the record is shot from room-local
+(0.60, 1.55, -1.10), 2.12 m from the plate, aimed at it, and the plate measures 24 px tall in a 1280x720 frame at
+fov 60. That number is the honest limit of that frame: it shows the room's light changing, and it cannot show which way
+the lever points.
+
+## A ray fired from inside a collider reports nothing, and a single-sided sheet reads as a touch (26 Dec 2026)
+
+A delivered room carried no collider of its own - a body could only hit the three procedural wall boxes placed at the
+layout's hx/hz, which are not where the mesh's walls are. Proving the new collision needed two instruments, and both
+have a failure mode that reads as a pass.
+
+**Rays cast from inside the room are worthless.** A ray that starts inside a collider is not reported as a hit, so a
+fan fired from the room's centre toward its walls can return "nothing there" for a room that is solid all round. The
+fan that went into the record is cast outward from the doorway: ten rays across the room, nine hit `small_shop_col` at
+z 1497.500, and the tenth - the door axis at x 0.0 - passes through the opening and lands on the far wall at 1502.420.
+The one ray that misses is the one that is supposed to miss.
+
+**And a body is the second instrument, because a ray is a line with no width.** A player capsule walked into the wall
+and was blocked after 0.539 m; the same capsule walked at the door axis and passed through. Two instruments, and they
+agree, which is the only reason either is trusted.
+
+**A single-sided sheet cannot be tested by a box.** The door leaf and the window panes are single-sided, and a box test
+against them reports TOUCH - never intrusion - because the solid on the far side of the sheet is not in the asset. An
+intrusion result against a sheet is a bug in the test, not a collision in the room.
+
+`backface_collision` is set on every mesh in a delivered room for the same reason: without it a body walking at a wall
+from outside passes through, and the room looks solid only from the side you happen to be standing on.
+
+## A harness that builds the wrong room and reports success (26 Dec 2026)
+
+`main._enter_seamless(dr)` opens with `if interior != null: return`. That guard is right for the game - one room stands at
+a time - and it is a trap for any harness: a scene built with a resident's room already standing returns from the call
+without building the lot it was handed, and every line after it measures the room that was already there. On the G2
+office run the harness asked for the office, got no error, and then read `inside_kind` as `et_house_2_int` - the house -
+while the log's own first line said the office was never built.
+
+This is the same family as the projection and the vertex count, one step worse: those instruments answered about their
+own model of the thing, and this one **replaced the thing**. A harness that uses an entry point with an early return has
+to assert the state it asked for before measuring - the room's kind, its lot, its origin - and fail loudly when the state
+is something else.
+
+The same run is a reminder about the other direction: a probe built on `move_and_collide` has no step-up, so it stalls on
+the bottom riser of a stoop that the real player climbs. The probe's stall was real, repeatable and wrong about the game.
+The player's own controller, driven with its own input from the same point, stopped 0.62 m further on - at the top step,
+`_lifts` 0 - which is the number that mattered, and it took the player itself to get it.
