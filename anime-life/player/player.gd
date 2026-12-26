@@ -359,7 +359,6 @@ func _physics_process(dt: float) -> void:
 	# A STEP-UP ONLY APPLIES ON LEVEL GROUND. On a slope move_and_slide already climbs; a lift there is the controller
 	# walking the ramp one lift per frame, and at the crest of a ramp the ankle-height probe flies over the surface and
 	# reads it as a step, which is how a 35.30 deg stair got three lifts in its last 0.42 m. Standing on a slope, no lift.
-	var level := on_floor and (get_floor_normal() as Vector3).angle_to(Vector3.UP) < LEVEL_MAX
 	# ARM ON INTENT, NOT ON THIS FRAME'S TRAVEL. This test used to ask whether one frame of travel was reported blocked,
 	# so the lift only armed when a single frame was long enough to reach the face in one step: at 60 Hz a 0.0744 m frame
 	# was, at 240 Hz an 0.0186 m frame was not, and once move_and_slide had zeroed the velocity against the face the push
@@ -368,10 +367,21 @@ func _physics_process(dt: float) -> void:
 	# at least ARM_SWEEP - a distance, not a frame - and the lift arms only where the ankle probe one capsule radius ahead
 	# meets a face steeper than the floor angle. The lift below it derives the place to stand, asks whether the capsule
 	# is free there and standing on floor, and moves the body only when both hold.
+	# AN EDGE IS NOT A SLOPE. The guard above is here to stop the controller walking a ramp one lift per frame, and it
+	# reads the floor normal to do it. Standing on a riser's top edge, the engine reports the EDGE's normal as the floor
+	# normal: measured on the G2 office stoop, (0, 0.847343, -0.531046) = 32.1 deg from UP against LEVEL_MAX 10, so
+	# `level` refused the lift on a 0.1667 m riser that is well under step_max and the player stopped there with _lifts 0.
+	# On a ramp the ankle probe does not meet a step face, so _is_step tells the two apart: a lift is allowed on a steep
+	# floor normal only where the probe ahead finds a face steeper than the floor angle. The arm gate below still
+	# requires the sweep to be blocked and the probe to be a step, and the lift still derives a place to stand and
+	# requires walkable floor there, so this widens nothing beyond an edge the body is already wedged against.
 	var push := Vector3(h.x, 0.0, h.y)
 	if push.length() < 0.001: push = hmove
 	var hprobe := Vector3.ZERO
 	if push.length() > 0.0001: hprobe = push.normalized() * 0.3 * K
+	var floor_ang: float = (get_floor_normal() as Vector3).angle_to(Vector3.UP) if on_floor else 0.0
+	var on_edge: bool = on_floor and floor_ang >= LEVEL_MAX and hprobe != Vector3.ZERO and _is_step(hprobe)
+	var level: bool = (on_floor and floor_ang < LEVEL_MAX) or on_edge
 	if level and not riding and not jumped and hprobe != Vector3.ZERO \
 			and test_move(global_transform, hprobe.normalized() * maxf(hmove.length(), ARM_SWEEP)) and _is_step(hprobe):
 		var cap: float = step_max if indoor else STEP_MAX_OUT
