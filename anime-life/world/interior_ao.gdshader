@@ -94,6 +94,13 @@ uniform float fill = 1.30;
 uniform float ao_floor = 0.40;
 uniform float ao_fill_min = 0.55;
 uniform float ao_force = -1.0;
+// THE SWITCH DARKENS THE ROOM HERE, BECAUSE NOTHING ELSE CAN. This shader is unshaded: its output is the whole picture,
+// so switching the OmniLight3Ds off changes nothing on a wall, a floor or a ceiling. The room's own surfaces therefore
+// take the switch as a multiplier on their final colour, and the things that are not the room - the street photograph in
+// the doorway and the sky in the windows - are other materials and stay bright, which is right: daylight outside does
+// not go out because someone flipped a switch indoors. 0.0 is black and would read as a power cut in a sealed box, so
+// the value is chosen by looking at a frame, not by arithmetic.
+uniform float room_dark = 1.0;
 
 void vertex() {
 	v_local = VERTEX;
@@ -122,5 +129,5 @@ void fragment() {
 	vec3 soft = knee_v + (1.0 - knee_v) * (vec3(1.0) - exp(-over / (1.0 - knee_v)));
 	vec3 outv = mix(lit, soft, step(knee_v, lit));
 	// the floor is untouched for now and is measured the same way before it is changed
-	ALBEDO = max(outv, lo);
+	ALBEDO = max(outv, lo) * room_dark;
 }

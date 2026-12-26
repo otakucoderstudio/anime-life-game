@@ -313,3 +313,37 @@ the door node is still outside the tree reads its transform as identity, so the 
 offset by the hinge a second time. Measured: a 0.0750 m thick panel landing 2.2 m behind its own blocker. The closed
 pose now reads, from the node in the built room, x -0.5000..0.5000, y 0.2650..2.1900, z -2.2531..-2.1780, against a
 hole of -0.5100..0.5100 and a head of 2.2000: 10 mm of reveal each side and 10 mm of clearance.
+
+## The switch has to darken the room in the shader, and a frame that frames the wrong thing proves nothing
+
+`interior_ao.gdshader` is `render_mode ... unshaded`. Its output is the whole picture, so the OmniLight3Ds the switch
+was turning off were being read by nothing: two lamps at energy 0.75 went to zero and the walls, the floor and the
+ceiling did not move. A reframed on/off pair differed by **mean 0.04 with 0.0 percent of samples over 2** - and that
+looked exactly like a feature that does not work.
+
+It was a camera. The first framing looked at the switch plate and caught only the window's daylight pool; the second
+framed the room but not the two decals the switch does change. **An instrument that frames the wrong part of the scene
+can report a true zero about a feature that works**, and the number is more dangerous than a wrong one because it looks
+like evidence.
+
+What the switch now does: on off it multiplies the room's own surfaces through a `room_dark` uniform in the interior
+shader, 1.0 -> 0.35, set on every `ShaderMaterial` in the room whose shader is `interior_ao`. The street photograph and
+the window sky are other materials, so they keep their daylight - which is the point, since the day outside does not end
+because a lamp went off indoors. Measured on one camera, lights on and off:
+
+| region | on | off | delta |
+| --- | --- | --- | --- |
+| sky-coloured pixels (the window and the sky, selected by blue above red rather than by brightness) | 175.6 | 175.6 | **0.00** |
+| everything else in the frame | 112.7 | 39.4 | **-73.3** |
+
+The selection is by colour and not by brightness on purpose: the brightest pixels in the frame are the room's own lit
+wall, which is exactly what the switch is supposed to change. An earlier pass that took the brightest 5 percent
+reported 234.9 to 106.8 and would have read as "the window went dark too" - it had measured the wall.
+
+0.35 is picked by looking at a frame, not by arithmetic: the room reads as a dim room with its furniture, the stair and
+its railing still legible, not as a black box. The fixture face and the ceiling pool keep the behaviour they already
+had.
+
+**The plate still has no toggle.** It is one `BoxMesh` 0.09 x 0.13 x 0.02 with no children, and its only state change is
+its own albedo dropping from 0.92/0.91/0.88 to 0.55/0.54/0.52 - which is invisible in a room that has just gone dark.
+That is an asset, and Design has it.
