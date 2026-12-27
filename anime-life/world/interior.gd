@@ -662,11 +662,43 @@ func _floor_grain(hx: float, hz: float, y: float) -> void:
 	add_child(q)
 
 func _model_ceil() -> float:
-	# the top of the room's own geometry, before any of my decals exist
-	var top := 0.0
+	# THE CEILING IS THE SURFACE THE PLAYER STANDS UNDER, NOT THE TOP OF A BOUNDING BOX AND NOT THE HIGHEST HORIZONTAL
+	# FACE EITHER. A delivered room carries its own ceiling at 3.00 AND a closed cap box above it, and that cap has faces
+	# at 3.86 pointing BOTH ways - measured on office: two up-faces and two down-faces at 3.86, ten at 3.00. So winding
+	# does not separate them and height alone answers 3.86, which puts the room's only light 0.40 m above a solid ceiling.
+	# Neither winding nor size separates them - both planes span the room - so the rule is the lowest full-span plane
+	# above head height, which is the ceiling a person standing in the room looks up at.
+	# A PARAMETRIC ROOM IS UNCHANGED: its builder ceiling is a full plane at the model top - 0.02, already a child here.
+	var x0 := 1e9; var x1 := -1e9; var z0 := 1e9; var z1 := -1e9
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		var ab: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
-		top = maxf(top, ab.end.y)
+		x0 = minf(x0, ab.position.x); x1 = maxf(x1, ab.end.x)
+		z0 = minf(z0, ab.position.z); z1 = maxf(z1, ab.end.z)
+	var foot: float = maxf((x1 - x0) * (z1 - z0), 0.01)
+	var area := {}
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		if m == null or m.get_surface_count() == 0: continue
+		var xf: Transform3D = (mi as MeshInstance3D).transform
+		var f: PackedVector3Array = m.get_faces()
+		for i in range(0, f.size() - 2, 3):
+			var a: Vector3 = xf * f[i]; var b: Vector3 = xf * f[i + 1]; var c: Vector3 = xf * f[i + 2]
+			var n := (b - a).cross(c - a)
+			if n.length_squared() < 1e-12: continue
+			if absf(n.normalized().y) < 0.9: continue
+			var k := snappedf((a.y + b.y + c.y) / 3.0, 0.01)
+			area[k] = float(area.get(k, 0.0)) + n.length() * 0.5
+	# THE LOWEST FULL-SPAN PLANE ABOVE HEAD HEIGHT, not the highest: a delivered room's cap box spans the whole footprint
+	# too (office: 29.00 m2 of horizontal face at 3.86 against 30.34 at 3.00), so size alone cannot separate the ceiling
+	# from the lid over it. What the player stands under is the first such plane over their head.
+	var best := 1e9
+	for k in area.keys():
+		if float(k) > 2.0 and float(area[k]) >= foot * 0.8: best = minf(best, float(k))
+	if best < 1e8: return best
+	var top := 0.0
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var ab2: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		top = maxf(top, ab2.end.y)
 	return top
 
 func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
