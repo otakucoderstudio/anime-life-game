@@ -621,11 +621,15 @@ an A/B, so tread depth is not isolated as the cause** - every other difference b
 `adv` is a correlation and not an explanation: it is non-zero on the only stair that fails, but H5 lifts from the same
 0.18 to 0.29 face distance as H1, so the advance figure is not what puts the body on the corner.
 
-**The measurement that would settle it is the missing A/B: rebuild H5's own flight at 0.1950 / 0.2500 with everything
-else unchanged** - same room, same position, same collider, tread depth the only difference. It climbs: the depth is
-isolated. It still stops: the depth is not the cause and something else in H5 is.
+**The A/B cannot be built in the room.** Seven treads at 0.3000 run 2.100 m, and the same seven at 0.2500 run 1.750 m, so
+changing the depth either moves the foot of the flight or moves its landing - the room cannot hold the same flight twice
+with only the tread depth changed. The test belongs in the harness instead: **two flights side by side in one test scene,
+one at 0.1950 / 0.2500 and one at 0.1950 / 0.3000, with the same collider, the same lighting, the same start point and the
+same yaw.** They need not reach the same height - the question is only whether each one climbs and keeps going or stops,
+and how the two behave next to each other. **If both climb, the depth is not the difference and something in H5's own room
+is. If the 0.2500 climbs and the 0.3000 stops, the depth is isolated.**
 
-**No constraint on stair design follows from this entry until that A/B has been run.**
+**No constraint on stair design follows from this entry until that harness comparison has been run.**
 
 ### `level` was not the gate
 
