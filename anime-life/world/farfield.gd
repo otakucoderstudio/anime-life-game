@@ -8,7 +8,7 @@ const INF3_MAX_RANGE := 80.0
 const INF3_CELL := 40.0   # informal v3 kits are about 1.6k tris each: smaller MultiMesh cells so distance culling is finer
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]
-var stats := {"chunks": 0, "lots": 0, "models": 0}
+var stats := {"chunks": 0, "lots": 0, "models": 0, "aprons": 0, "doorways": 0}
 
 const DCOL := {
 	"West homes (old village)": Color(0.80, 0.62, 0.45),
@@ -207,6 +207,11 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 # Cut where another road crosses so cross streets stay open. Mesh in the chunk mesh, one box collider per piece (player steps up 0.35 m).
 const WALK_COL := Color(0.80, 0.76, 0.72)
 const CURB_COL := Color(0.72, 0.70, 0.68)
+# The frontage apron in front of an east town house: the pavement's own height, and deep enough to cross the lot's
+# 1.586 m setback plus a metre of forecourt.
+const APRON_H := 0.35
+const APRON_DEPTH := 2.6
+const APRON_W := 7.4
 func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: float, sw: float) -> void:
 	var base := []
 	for o in all_roads:
@@ -304,6 +309,16 @@ func _lot(chunks: Dictionary, l: Array) -> void:
 # where the outermost thing is a canopy - an element with nothing to the ground under it - which is left out so a player
 # can walk under it. x0, x1, z0, z1 in the kit's own frame. et:2 and et:5 are the shop kits and keep their 0.65 m push
 # back, which is already in xf.origin.
+# THE APERTURE IN A HOUSE'S OWN BOX. A single solid box across the front of an east town house means the door is a
+# painted door on a solid wall: measured 27 Dec, a ray through the doorway at (304.46, 1.20, -11.0) hit the house box at
+# z -13.062, 24 mm in front of the door plane, and the body stood on the apron at pavement height with the lift count at
+# zero and inside_kind empty after 500 frames. The numbers are the measured aperture from
+# todo-01MAS2Z3FNS96NAPT50P2161X2 - 1.0200 wide, head 2.1999 - and the sill is the room's own floor at 0.500, so the
+# front of the box becomes two panels, a lintel and a sill around the opening instead of one slab.
+const ET_APERTURE_W := 1.0200
+const ET_APERTURE_HEAD := 2.1999
+const ET_SILL_Y := 0.500
+const ET_DOORWAY_DEPTH := 0.900   # deep enough for the capsule (r 0.268) to stand on the sill with the body box behind it
 const HOUSE_BOX := {
 	"et:0": [-3.0810, 3.0810, -2.4380, 3.5350],
 	"et:1": [-3.0810, 3.0810, -2.4380, 3.5350],
@@ -351,6 +366,16 @@ func shell_solid_at(org: Vector3, solid: bool) -> bool:
 		if cs != null and is_instance_valid(cs): (cs as CollisionShape3D).disabled = not solid
 	return true
 
+func _house_piece(body: StaticBody3D, corigin: Vector3, rot: Basis, org: Vector3, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void:
+	if x1 - x0 < 0.001 or y1 - y0 < 0.001 or z1 - z0 < 0.001: return
+	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = Vector3(x1 - x0, y1 - y0, z1 - z0)
+	cs.shape = bs
+	var mid := Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)
+	cs.transform = Transform3D(rot, org + rot * mid - corigin)
+	body.add_child(cs)
+	_lot_shape_add(org, cs)
+
 func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: float, key: String) -> void:
 	var b: Array = HOUSE_BOX.get(key, [])
 	if b.is_empty():
@@ -358,6 +383,21 @@ func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: floa
 		cs0.position = Vector3(xf.origin.x, 2.5, xf.origin.z) - corigin; body.add_child(cs0)
 		_lot_shape_add(xf.origin, cs0); return
 	var rot := Basis(Vector3.UP, yaw)
+	# AN EAST TOWN HOUSE WITH A ROOM GETS A DOORWAY IN ITS BOX. Everything else keeps the single measured slab.
+	var kit := int(key.get_slice(":", 1))
+	if key.begins_with("et:") and ET_INT.has(kit) and _et_open(kit):
+		var dx: float = float(ET_DOOR_X[kit])
+		var bx0: float = float(b[0]); var bx1: float = float(b[1])
+		var bz0: float = float(b[2]); var bz1: float = float(b[3])
+		var half: float = ET_APERTURE_W * 0.5
+		var zf: float = bz0 + ET_DOORWAY_DEPTH
+		_house_piece(body, corigin, rot, xf.origin, bx0, bx1, -0.5, 5.5, zf, bz1)                       # body behind the front
+		_house_piece(body, corigin, rot, xf.origin, bx0, dx - half, -0.5, 5.5, bz0, zf)                  # front wall, left of the opening
+		_house_piece(body, corigin, rot, xf.origin, dx + half, bx1, -0.5, 5.5, bz0, zf)                  # front wall, right of it
+		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, ET_APERTURE_HEAD, 5.5, bz0, zf) # lintel
+		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, -0.5, ET_SILL_Y, bz0, zf)       # sill, the room's floor
+		stats.doorways += 1
+		return
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(float(b[1]) - float(b[0]), 6.0, float(b[3]) - float(b[2])); cs.shape = bs
 	var mid := Vector3((float(b[0]) + float(b[1])) * 0.5, 2.5, (float(b[2]) + float(b[3])) * 0.5)
@@ -443,6 +483,26 @@ func _house(chunks: Dictionary, l: Array) -> void:
 				# THE LOT ITSELF, so a room can be built where the shell already stands. The room's origin is the
 				# shell's origin and its yaw is the lot's: zero offset, measured, not assumed.
 				"org": [xf.origin.x, 0.0, xf.origin.z], "yaw": yaw})
+			# THE FRONTAGE APRON. The lot's frontage stood on the far field's bare ground at -0.050 while the house
+			# threshold is 0.500: a 0.55 m rise against a 0.446 m outdoor step, so no player could walk into an east
+			# town house at all. Measured 27 Dec: feet y -0.050 at the door, 0.29 m from the door centre, inside_kind
+			# still empty after 400 frames of walking. The apron lays the frontage at the pavement's own 0.350, which
+			# makes the threshold a 0.15 m step and the bare ground up to the apron 0.40 m - under the cap and the same
+			# height as a kerb. It is built only where the front direction is axis-aligned, so the box is the shape the
+			# box says it is; a rotated lot is skipped and says so rather than getting a wrong rectangle.
+			if absf(efr.x) < 0.01 or absf(efr.z) < 0.01:
+				var cen: Vector3 = edw + efr * (APRON_DEPTH * 0.5)
+				var tan := Vector3(-efr.z, 0.0, efr.x)
+				var aw: float = APRON_W * 0.5
+				var ad: float = APRON_DEPTH * 0.5
+				var ax0: float = cen.x - absf(efr.x) * ad - absf(tan.x) * aw
+				var ax1: float = cen.x + absf(efr.x) * ad + absf(tan.x) * aw
+				var az0: float = cen.z - absf(efr.z) * ad - absf(tan.z) * aw
+				var az1: float = cen.z + absf(efr.z) * ad + absf(tan.z) * aw
+				_boxc(_chunk(chunks, cen.x, cen.z), ax0, ax1, az0, az1, APRON_H, WALK_COL, true)
+				stats.aprons += 1
+			else:
+				print("FARFIELD: lot %s front is not axis-aligned (%s), no frontage apron" % [String(l[0]), str(efr)])
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
 		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
@@ -474,11 +534,8 @@ const ET_INT_DIR := "res://data/east_town_v293/"
 # kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
 # derivation int(hash("ET0nn" + "v") % 6) was deciding a player-facing fact: on this id series it alternates 0 and 3,
 # which built house 1 and house 4 down the whole street, 45 lots each, and never built house 2 or house 5 at all even
-# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells, and this comment used to say they
-# had no authored interior. They do - 1,274 and 658 triangles - so that was a false statement sitting in the source. What
-# they have no walk surfaces and no spawn proof, which is what would make a lot resolving to one a house nobody can
-# enter, and that is the bug this table prevents. Corrected without changing a row: kits 2 and 5 appear zero times here,
-# so nothing a player can reach is affected either way.
+# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells with no authored interior, so no
+# row assigns them: a lot resolving to one would be a house nobody can enter, which is the bug this table prevents.
 # Rows are in lot order and cycle house 1, 2, 4, 5 so that neighbouring lots are different houses: 23, 23, 22, 22.
 const ET_KIT_BY_LOT := {
 	"ET002": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
