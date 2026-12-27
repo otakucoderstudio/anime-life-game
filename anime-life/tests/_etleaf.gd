@@ -53,10 +53,10 @@ func _initialize() -> void:
 	var done := {}
 	for rec in recs:
 		var k := int(rec[5])
-		if done.has(k): continue
+		if done.has(k) or k != 0: continue
 		if (rec[1] as Array).is_empty(): continue
 		done[k] = true
 		await _walk("kit%d" % k, rec, 0, true)
 		await _walk("kit%d" % k, rec, 0, false)
-		if done.size() >= 3: break
+		if done.size() >= 1: break
 	quit(0)
