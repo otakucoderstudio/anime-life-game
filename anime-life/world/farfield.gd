@@ -937,6 +937,7 @@ func _process(dt: float) -> void:
 	var pp: Vector3 = (pl as Node3D).global_position
 	for rec in et_leaf:
 		var lmm2: MultiMesh = rec[0]; var lb: Array = rec[1]; var lo: Array = rec[2]
+		var shp: Array = rec[3]; var off: Transform3D = rec[4]
 		for i in lb.size():
 			var b: Transform3D = lb[i]
 			var d2 := pp.distance_squared_to(b.origin)
@@ -944,7 +945,11 @@ func _process(dt: float) -> void:
 			var tgt2 := 1.0 if d2 < 10.0 else 0.0
 			if lo[i] == tgt2: continue
 			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
-			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)))
+			var moved := Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0))
+			lmm2.set_instance_transform(i, moved)
+			# THE BOX THAT BLOCKS IS DRIVEN BY THE SAME TRANSFORM AS THE LEAF THAT IS DRAWN, so a shut door stops a body and
+			# an open one lets it through, and the two can never disagree.
+			(shp[i] as CollisionShape3D).transform = moved * off
 	if inf_leaf.is_empty(): return
 	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
 	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
@@ -1070,7 +1075,23 @@ func _house_multimeshes() -> void:
 					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
 					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					lmi.custom_aabb = mmi.custom_aabb
-					add_child(lmi); et_leaf.append([lmm, bases, ops]); stats.models += 1
+					add_child(lmi)
+					# A SHUT LEAF HAS TO STOP A BODY. The MultiMesh slides by instance transform and carried no collider at all,
+					# so a shut door let the player walk straight through: measured on the G2 lot, tests/_leafblock.gd reported
+					# "leaf collider contact: NEVER" and the only collider the body touched was the district's eager floor.
+					# One box per instance in a body per kit, each driven by the same transform the instance gets.
+					var body := StaticBody3D.new()
+					body.name = String(lmi.name).replace("ETLeaves_", "ETLeafBodies_")
+					var lab: AABB = leaf_mesh.get_aabb()
+					var off := Transform3D(Basis.IDENTITY, lab.get_center())
+					var shapes: Array = []
+					for i4 in bases.size():
+						var cs := CollisionShape3D.new()
+						var bx := BoxShape3D.new(); bx.size = lab.size
+						cs.shape = bx; cs.transform = (bases[i4] as Transform3D) * off
+						body.add_child(cs); shapes.append(cs)
+					add_child(body)
+					et_leaf.append([lmm, bases, ops, shapes, off]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
