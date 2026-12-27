@@ -614,12 +614,25 @@ that knows the body is meant to straddle two treads, not one that asks whether t
 would be worse than the bug: the corner eats the run every tick, so the climb would never disarm and the body would freeze
 permanently instead of at one step.
 
-### The constraint this puts on stair design, until the controller handles it
+### Tread depth is a hypothesis, not an isolated cause
 
-**A stair tread must be 0.2500 or narrower while the capsule is 0.2679 in radius.** 0.1950 / 0.2500 is not a compromise
-figure, it is a real stair, and H1 proves it walks. H5's flight should be rebuilt at 0.2500 treads with the same 0.1950
-riser, which makes the tower climbable today with no controller change at all. **This is a constraint imposed by the code,
-not a design preference**, and it should be lifted only when a stair with a 0.3000 tread actually walks.
+H1 (0.1950 / 0.2500) climbs its whole flight; H5 (0.1950 / 0.3000) stops at 1.6253. **Those are two different rooms, not
+an A/B, so tread depth is not isolated as the cause** - every other difference between the two rooms is still in play.
+`adv` is a correlation and not an explanation: it is non-zero on the only stair that fails, but H5 lifts from the same
+0.18 to 0.29 face distance as H1, so the advance figure is not what puts the body on the corner.
+
+**The measurement that would settle it is the missing A/B: rebuild H5's own flight at 0.1950 / 0.2500 with everything
+else unchanged** - same room, same position, same collider, tread depth the only difference. It climbs: the depth is
+isolated. It still stops: the depth is not the cause and something else in H5 is.
+
+**No constraint on stair design follows from this entry until that A/B has been run.**
+
+### `level` was not the gate
+
+`level` on H1 is measured against `floor_n = 16.85 deg` while the body climbs the whole flight, which means **H1 climbs
+with `level` false on main.** So `level` was never the condition holding a stair back, and changing it - branch
+`floor-under-body`, `69afaa2`, measured false -> true at H5's stop - demonstrates no behaviour change. That is why that
+branch was not merged: it moves a gate on a path we do not understand, with no measured gain.
 
 ### Five instruments answered about something other than the thing, in one day
 
