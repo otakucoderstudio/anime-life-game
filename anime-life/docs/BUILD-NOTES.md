@@ -525,3 +525,38 @@ through the opening, and it takes a second.
 The fix is not applied and is a geometry decision: the box has to take an opening at the measured aperture - 1.0200 wide,
 head 2.1999 - which means four walls, a sill and a lintel instead of one solid box, on every east town house. Removing the
 box entirely and letting the delivered mesh collide is the wider change and the riskier one.
+
+## One constant stood where a per-kit value belongs (27 Dec 2026)
+
+`ET_WALL_FACE := -2.414` was the door's front face for all six east town kits, used in three places: the door trigger,
+the door-view snap and the leaf multimesh. The shop kits' own front plane is **-3.4000**, so a lot resolving to kit 2
+or 5 would have put its door trigger - and the apron, which is built from the same point - **0.986 m inside the room**.
+Nothing a player could reach was wrong: `ET_KIT_BY_LOT` assigns no lot to either kit. The next table row would have
+been. This is the same shape as `_derive_step` reading a body's first `BoxShape3D`: a value taken from a container
+that used to hold exactly one thing.
+
+`ET_WALL_FACE_BY_KIT` now carries the face per kit. The spawn and `ET_DOOR_X` were already right and were not touched:
+the spawn comes from the room's own route sample, and `ET_DOOR_X[2] = 2.050` matches the shop door's centre
+(clear width x 1.6000..2.5000). Kit 3's `door_x = 0.0000` is a real value, not a default: its record reads
+"front door at x -0.5100..0.5100", so the door is centred.
+
+### The audit line, and the two numbers that are not the same number
+
+`_et_face_audit()` prints one line per kit. **The shop's wall is 0.1500, 3 mm thicker than a house's 0.1470.**
+**`0.0200` is `door_image_offset`, not wall thickness**: a house puts its doorway picture on its inner face, 0.1470
+behind the outer face the trigger stands on, while a shop puts it on a plane 0.0200 in, with the room's lining face
+0.1300 behind that. The first cut of this audit printed both under one column named `wall`, which read 0.0200 on a
+shop - the same "instrument answering about something else" that cost the morning. The columns are now separate, and
+**the check rejects any doorway picture that sits outside the wall.**
+
+```
+ETFACE kit=0 house face=-2.4140 lining=-2.2670 wall=0.1470 door_image_plane=-2.2670 door_image_offset=0.1470 door_x=1.5400 ok
+ETFACE kit=1 house face=-2.4140 lining=-2.2670 wall=0.1470 door_image_plane=-2.2670 door_image_offset=0.1470 door_x=1.5400 ok
+ETFACE kit=2 shop  face=-3.4000 lining=-3.2500 wall=0.1500 door_image_plane=-3.3800 door_image_offset=0.0200 door_x=2.0500 ok
+ETFACE kit=3 house face=-2.4140 lining=-2.2670 wall=0.1470 door_image_plane=-2.2670 door_image_offset=0.1470 door_x=0.0000 ok
+ETFACE kit=4 house face=-2.4140 lining=-2.2670 wall=0.1470 door_image_plane=-2.2670 door_image_offset=0.1470 door_x=1.5450 ok
+ETFACE kit=5 shop  face=-3.4000 lining=-3.2500 wall=0.1500 door_image_plane=-3.3800 door_image_offset=0.0200 door_x=2.0500 ok
+```
+
+Regression on the branch: 24 of 24 house doors still enter from the same start points. The 30 degree ramp, the H1 and
+H2 stairs and the G2 sill were not re-run: `player.gd` is not in the diff and kits 0, 1, 3 and 4 keep their face.
