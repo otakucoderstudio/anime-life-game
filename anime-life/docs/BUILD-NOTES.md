@@ -16,6 +16,35 @@ godot --path . --export-debug "Android" /path/to/anime-life.apk
 
 Debug-signed, uploaded as a pre-release, sent by hand. Record the commit the build came from in the release notes, so the build can be matched to a tree afterwards.
 
+## Merging without git's own safety: the checks are yours
+
+We merge by hand - `git commit-tree <tree> -p main -p <branch>` and a push to `refs/heads/main` - because the
+tooling has no merge action. **That skips every check git would otherwise run, and it takes the branch's tree
+WHOLE.** A branch cut from an older `main` therefore does not conflict: it simply does not contain whatever
+landed since, and the merge **deletes it silently.** Main keeps building, the entry disappears, and nobody
+finds out until someone goes looking weeks later. That is worse than a broken build, because it loses work
+without breaking anything.
+
+On 27 Dec this nearly happened: a docs branch was cut from `7b38600`, `#667` landed as `55e5e66`, and the
+merge would have taken the tree back to a state without `#667`'s entry. It was caught before the push.
+
+**Three rules, every time:**
+
+1. **Before the merge, print the merge base and compare it with the current `origin/main`.** If they differ,
+   rebuild the branch on top of `main`. No exceptions - not for docs, not for one line.
+2. **After the merge, compare main's file list before and after.** Not "is the new thing there" - **"is the
+   old thing still there"**. `git ls-tree -r --name-only <old> > /tmp/before` and the same for `<new>`, then
+   `diff`; a path that exists only in `before` is a silent deletion.
+3. **`commit-tree` bypasses git's guarantees, so every guarantee is now yours.** If an ordinary merge or a
+   rebase plus fast-forward does the same thing, use it - the hand-built commit is for the case the tooling
+   forces, not the default.
+
+**A check is owed here.** Nothing in the repo would catch a silent deletion today. The cheapest useful guard
+is a pre-push comparison of the tree before and after (rule 2, scripted), because it is generic: it catches a
+deleted image, a deleted test, or a deleted entry. A narrower guard - a test that asserts a list of
+BUILD-NOTES entry headings still exists - catches only what someone remembered to list, and that list is
+exactly what gets forgotten. If only one is built, build the tree comparison.
+
 ## A release is trusted when its commit is on the merged branch
 
 Every release notes the commit it was exported from. That alone is not proof: before a build is sent, show that the commit is on the merged branch.
