@@ -497,3 +497,31 @@ That is an architectural fact worth knowing before it costs an hour: any "what i
 props is answered from `world/props.gd` and the chunk build, never from the scene tree. And the same is true in reverse
 for anything that needs a prop to be moved, hidden or made solid on its own - it has to be named in the merge, or it does
 not exist as an object to act on.
+
+## The house's own collision box has no doorway in it (27 Dec 2026)
+
+An east town house could not be entered on foot, and the reason took a night to reach because three other things were
+true at the same time and each looked like the cause. The ground in front of the door was 0.40 m below the district's
+pavement, so the threshold was a 0.55 m rise - fixed by laying a frontage apron at the pavement's own 0.35, which is a
+separate entry. With the ground fixed the body stood on the apron at 0.350, 0.31 m from the door plane, and still did not
+cross.
+
+The doorway is closed by the house's own collision box, and the box has no hole in it. `/root/Main/FarField/@StaticBody3D@1885`
+holds 56 shapes; for lot ET075 they are the apron, `box (7.4, 0.35, 2.6)` spanning z -13.09..-10.49, and the house,
+`box (6.162, 6, 5.973)` spanning x 302.92..309.08, y -0.50..5.50, z -19.03..-13.06. All 56 are boxes; there is no
+trimesh and no shape anywhere in that body with an opening. A ray through the doorway at (304.46, 1.20, -11.0) hits the
+house box at z -13.062, which is 24 mm in front of the door plane at -13.086: the opening does not exist in the collider,
+so the door is a painted door on a solid wall.
+
+This also rules out the two cheaper explanations, both measured rather than argued. It is not the leaf: the same ray hits
+the same body at the same z with the player 8 m away and with the player 2.1 m away, inside the 5 m radius that slides
+the leaf. And it is not a threshold: the body stands on the apron at pavement height with the lift count at zero, so
+nothing about stepping is involved.
+
+The lesson is the one from the leaf and the wardrobe, one level down: **a door that exists in the mesh is not a door that
+exists in the collider**, and no amount of walking, stepping or lighting will find the difference. The check is one ray
+through the opening, and it takes a second.
+
+The fix is not applied and is a geometry decision: the box has to take an opening at the measured aperture - 1.0200 wide,
+head 2.1999 - which means four walls, a sill and a lintel instead of one solid box, on every east town house. Removing the
+box entirely and letting the delivered mesh collide is the wider change and the riskier one.
