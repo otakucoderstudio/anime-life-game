@@ -16,7 +16,10 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 	_set_leaf(rec, i, 0.0 if shut else 1.0)
 	var b: Transform3D = rec[1][i]
 	var house: Vector3 = rec[6][i]
-	var out := Vector3(b.origin.x - house.x, 0.0, b.origin.z - house.z).normalized()
+	# PERPENDICULAR TO THE WALL, not the diagonal from the lot centre through the door: the door sits up to 2.05 m off
+	# centre, so the first version walked into the wall BESIDE the opening and its stop proved nothing about the doorway.
+	var out := b.basis.z.normalized()
+	if out.dot(house - b.origin) > 0.0: out = -out
 	p.teleport(b.origin - out * 1.6 + Vector3(0, 0.1, 0))
 	for f: int in 8: await process_frame
 	p.yaw = atan2(out.x, out.z)
@@ -31,8 +34,8 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 			var ck: KinematicCollision3D = p.get_slide_collision(k)
 			var co: Object = ck.get_collider()
 			if co is Node:
-				var nm := String((co as Node).name)
-				if names.size() < 4: names[nm] = true
+				var nm := String((co as Node).get_path())
+				if names.size() < 2: names[nm] = true
 				if nm.contains("ETLeafBodies") and seen == "":
 					seen = "frame %d %s n(%.2f,%.2f,%.2f)" % [f, nm, ck.get_normal().x, ck.get_normal().y, ck.get_normal().z]
 	Input.action_release("ui_up")
