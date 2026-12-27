@@ -232,6 +232,13 @@ func spec_for(e: Dictionary) -> Dictionary:
 	s["shell"] = String(e.shell)
 	s["shell_asset"] = String(e.asset)
 	s["palette"] = int(e.palette)
+	# THE TWO FACTS A MISSING ROOM HAS TO NAME. A placeholder room is the one thing in the build whose whole job is to say
+	# what is missing, and it could only say the layout name: the band and the lot live here, in the plan entry, and never
+	# reached the builder. They travel with the spec now, so the sign in the room and the line in the log name the lot and
+	# the height band the room was meant for.
+	if e.has("l"):
+		s["lot"] = String((e.l as Dictionary).get("id", "?"))
+		s["band"] = float((e.l as Dictionary).get("height", 0.0))
 	var w: float = float(s.hx) * 2.0; var depth: float = float(s.hz) * 2.0
 	if depth >= TOWER_INNER.y - 0.4 or w >= TOWER_INNER.x - 0.4:
 		# INFORMATION ONLY. A room larger than its tower is invisible to the player (see the note above), so this never blocks
