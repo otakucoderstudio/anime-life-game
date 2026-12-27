@@ -614,22 +614,114 @@ that knows the body is meant to straddle two treads, not one that asks whether t
 would be worse than the bug: the corner eats the run every tick, so the climb would never disarm and the body would freeze
 permanently instead of at one step.
 
-### Tread depth is a hypothesis, not an isolated cause
+### Tread depth was put to the harness test, and it is not the difference
 
 H1 (0.1950 / 0.2500) climbs its whole flight; H5 (0.1950 / 0.3000) stops at 1.6253. **Those are two different rooms, not
-an A/B, so tread depth is not isolated as the cause** - every other difference between the two rooms is still in play.
-`adv` is a correlation and not an explanation: it is non-zero on the only stair that fails, but H5 lifts from the same
-0.18 to 0.29 face distance as H1, so the advance figure is not what puts the body on the corner.
+an A/B, so nothing about the two rooms isolates the depth on its own** - every other difference between them is still in
+play, and `adv` is a correlation and not an explanation: it is non-zero on the only stair that fails, but H5 lifts from the
+same 0.18 to 0.29 face distance as H1.
 
-**The A/B cannot be built in the room.** Seven treads at 0.3000 run 2.100 m, and the same seven at 0.2500 run 1.750 m, so
-changing the depth either moves the foot of the flight or moves its landing - the room cannot hold the same flight twice
-with only the tread depth changed. The test belongs in the harness instead: **two flights side by side in one test scene,
-one at 0.1950 / 0.2500 and one at 0.1950 / 0.3000, with the same collider, the same lighting, the same start point and the
-same yaw.** They need not reach the same height - the question is only whether each one climbs and keeps going or stops,
-and how the two behave next to each other. **If both climb, the depth is not the difference and something in H5's own room
-is. If the 0.2500 climbs and the 0.3000 stops, the depth is isolated.**
+**The A/B cannot be built in a room.** Seven treads at 0.3000 run 2.100 m, and the same seven at 0.2500 run 1.750 m, so
+changing the depth either moves the foot of the flight or moves its landing. So it was built in the harness instead: two
+flights side by side in one scene, one at 0.1950 / 0.2500 and one at 0.1950 / 0.3000, same collider method, same lighting,
+same start point, same yaw, walked in the same frames.
 
-**No constraint on stair design follows from this entry until that harness comparison has been run.**
+The rig itself is part of the result, because two wrong versions of it fail differently: each flight is **one**
+`ConcavePolygonShape3D` with `backface_collision = true`, 7 treads, 0.1950 riser, and a 1.8 m landing at the last tread's
+height. Without that landing the last step reads as a stop, which is the rig and not the game; a plain `BoxShape3D` stack
+and a backfacing trimesh both read as a different failure again.
+
+| flight | max rise | rep 1 | rep 2 | rep 3 |
+| --- | --- | --- | --- | --- |
+| 0.1950 / 0.2500 | 1.3722 | 1.3722 | 1.3722 | 1.3722 |
+| 0.1950 / 0.3000 | 1.3724 | 1.3724 | 1.3724 | 1.3724 |
+
+**Both flights climb their whole height, 6 of 6 runs, identical to four decimals.** The two heights differ by 0.0002,
+which is the landing's own rounding, not behaviour. **The depth hypothesis is falsified: tread depth is not what stops H5.**
+
+Everything else that was measured and is now excluded, each one a run and not an argument:
+
+* **Side walls.** Right wall only, left wall only, both walls: 1.3722 / 1.3726 in every case, 3 reps each. A wall does not
+  change whether a flight climbs.
+* **The hanging pose.** Starting the body already up the flight at z -1.187 / -1.437, and at -1.241 / -1.542 (0.042 past
+  the tread's front edge): both flights still gain their remaining 0.2059 to 0.2082 and keep going.
+* **Tread winding.** Both flights' tread triangles read `FLAT-DOWN`, `n = (0, -1, 0)`, taken off the colliders themselves
+  (`et_house_1_int`, 1491 tris; `et_house_5_int_col`, 1861 tris). Not a difference.
+* **Where the body stands on the tread.** Three x positions in H5 (1.200, 1.494, 1.800) stop at 1.6253 to 1.6326, and four
+  start points along the flight (z 2.30, 1.67, 1.07, 0.47) all stop at the same step. Not a lane and not an approach.
+
+**So the difference is in H5's own room, and the search moved there. No constraint on stair design follows: the tread can
+stay at 0.3000.**
+
+### A real bug found on the way: the test volume changed with the body
+
+`_dest_free(dest, rise)` cuts the test capsule at `dest.y + rise + STEP_CLEAR` and asks whether the space above the
+landing is clear. On the climb path it was being called with `_last_rise`, which shrinks as the body rises, so the cut
+sinks into the next riser while the body is still on its way up:
+
+```
+f=42  dest=(381.4944, 1.6550, 599.9877)  rise=0.1841  cut=1.8691  hits=0
+f=44  dest=(381.4944, 1.6550, 599.9059)  rise=0.0631  cut=1.7481  hits=1 [et_house_5_int_col]
+```
+
+The riser spans 1.625 to 1.820 at z -0.2668. At f=42 the cut at 1.8691 sits above it and the volume is clear; at f=44 the
+cut at 1.7481 sits inside the riser, the capsule touches it, and the destination is refused. **The destination is refused
+not because the place is occupied but because the test volume shrank with the body's own progress.**
+
+The fix is `_dest_free(dest, maxf(_climb_rise, _last_rise))` on the climb path only - branch `climb-rise-cut`
+(`c412e2c`, one commit, `_rise_for_free`). **It removes the refusal and changes nothing else: H5 still stops at 1.6249,
+the same 0.1078 short of its destination.** A real bug and a real fix, and still a symptom of the stop rather than its
+cause. The branch is closed and not merged: **the fix goes in the same PR as the final repair, not on its own.**
+
+**The rule: a test volume must not change with the body's progress.** It is one more instance of the pattern this project
+keeps producing - a changing value used where a fixed one belongs, as with `ET_WALL_FACE` for six kits, `_derive_step`
+reading a body's first box, and the `wall` column that printed a picture offset.
+
+### The mechanics of the climb, measured tick by tick
+
+On main, H5, dt = 1/60, run 0.3099, rise 0.1927:
+
+| tick | dz | dy |
+| --- | --- | --- |
+| 1 | -0.0250 | -0.0090 |
+| 2 | -0.0063 | +0.0426 |
+| 3 | -0.0237 | +0.0430 |
+| 4 | -0.0580 | +0.0446 |
+| 5 | -0.0611 | +0.0436 |
+| 6 | -0.0530 | +0.0188 |
+
+then frozen: `ticks=6`, `vel=(0, 0, -4.4643)`, `last_motion=(0, 0, 0)`.
+
+**The run needs about 0.052 a tick. Ticks 1-3 deliver 0.055 of the 0.155 they owe - the riser eats it while the body is
+low. Ticks 4-6 deliver 0.172, faster than needed.** The total is 0.227 of 0.3099, and the body ends **0.083 short**. The
+vertical arrives at tick 6 (0.1836 of the 0.1927 gained) and the climb disarms on the vertical alone, leaving the
+horizontal unspent.
+
+**The mechanics: the horizontal advance is eaten while the body is low, and it runs fast only while `climb_v` is still
+positive and pressing the body down. When the vertical arrives, `climb_v` clamps to zero, `velocity.y` goes to zero,
+nothing presses the body down, and the horizontal is eaten again - so more ticks add no distance.** The corner is not
+doing anything different at the end than it does at the start; what changed is the press.
+
+### The next hypothesis: keep the body pressed down after the vertical arrives
+
+**Hypothesis, not a measurement. Nothing below has been built.**
+
+The one measured attempt at making the climb spend the whole run is branch `climb-run-arrival` (`034fadc`, `f591240`),
+which adds "the horizontal run is covered too" to the arrival test behind an explicit tick cap, `CLIMB_TICK_CAP := 14`,
+printed in the log. It fails twice:
+
+* **H5: the cap fires on every climb with `run_left` still 0.33 and `vert_done` true, and the body still stops at
+  1.6242.** Fourteen ticks instead of six added **zero** horizontal distance, which is the mechanics above confirming
+  itself: with no press there is nothing to spend the run against.
+* **H1: the cap fires there too, twelve times, and H1's climb drops from 2.7352 to 2.7096.** So the horizontal condition
+  alone is not enough, and it also costs a flight that works today.
+
+The branch is closed. **The hypothesis that follows: the climb should keep a small negative `velocity.y` - a stick force
+of the same shape as the `on_floor` stick of -2.0 that already exists in the controller - while it spends the remaining
+horizontal run, instead of clamping `velocity.y` to zero the moment the vertical arrives.**
+
+**`_lift_deferrals`, the arrival EPS and `LEVEL_MAX` stay untouched.** Any repair has to make the arrival test harder, not
+easier.
 
 ### `level` was not the gate
 
