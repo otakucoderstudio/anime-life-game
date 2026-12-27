@@ -16,6 +16,37 @@ godot --path . --export-debug "Android" /path/to/anime-life.apk
 
 Debug-signed, uploaded as a pre-release, sent by hand. Record the commit the build came from in the release notes, so the build can be matched to a tree afterwards.
 
+## Correction: four East Town houses are proven, and the proof table proves nothing today (28 Dec 2026)
+
+The entry above says only house 1 is proven, so only kit 0 gets a doorway. **That is wrong**, and it was
+written from a grep over data files rather than from the game's own output. Measured on the running city:
+
+**1. Four houses are proven, from their own route samples.** The builder prints one line per house:
+
+    east town interior et_house_1_int: spawn proven from her route sample (1.4456, 0.2600, -1.9481), 0.33 m from the door in plan
+    east town interior et_house_2_int: spawn proven from her route sample (1.2500, 0.1600, -1.9075), 0.46 m from the door in plan
+    east town interior et_house_4_int: spawn proven from her route sample (0.0000, 0.2600, -1.9481), 0.32 m from the door in plan
+    east town interior et_house_5_int: spawn proven from her route sample (1.4456, 0.2600, -1.9481), 0.33 m from the door in plan
+
+So **kits 0, 1, 3 and 4 have a door**. Kits 2 and 5 (`et_house_3_int`, `et_house_6_int`) have no collider
+record at all - their JSON files are mesh records - so they have no room and no door.
+
+**2. `ET_SPAWN_PROOF` is entirely expired.** Every recorded collider hash differs from the file on this tree,
+and three of the four mesh hashes differ too: house 1 changed/changed, house 2 changed/changed, house 4
+changed/changed, house 5 changed/OK. The table is the fallback for a house with **no** door-side route
+sample; these four have one, so the expiry costs nothing today - but **the table is not evidence about any
+house right now**, and a house without a route sample would be unproven on it.
+
+### What this changes
+
+The doorway code was never the blocker: four houses have apertures. **What stops the player 0.75 to 1.01 m
+short of the door centre is something else**, and the probe that measured it has a suspected artefact of its
+own - it teleports the player to y 0.10 while the frontage apron's top is 0.35, so the body may start
+embedded in the apron. **That has to be fixed before the stop distance is believed.**
+
+**The lesson, again and worse:** a grep over data files was taken as a statement about runtime behaviour.
+The builder prints the answer every run; the cheap move was to read its own lines.
+
 ## Merging without git's own safety: the checks are yours
 
 We merge by hand - `git commit-tree <tree> -p main -p <branch>` and a push to `refs/heads/main` - because the
