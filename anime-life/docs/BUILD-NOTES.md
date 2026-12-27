@@ -805,3 +805,44 @@ ever needed for a decision, it has to be measured at night or with the ambient o
 * **Two "before/after" frames went out identical** because the first was rendered into a path the second
   overwrote. Copy a render to a new name before the next run; a pair that is supposed to differ has to be
   checked for differing, not assumed to.
+
+## The door count, and what an East Town door actually does (27 Dec 2026)
+
+Three numbers have been used for "the doors" and they are not the same number. Measured on the running city
+by `tests/_etleaf.gd`, which reads the far field's own leaf records:
+
+* **24 leaf records**, in **4 kits** (`[1, 3, 4, 0]`, repeated around the town).
+* **84 leaf instances** in total - that is how many leaves exist, one per East Town house.
+* **54** is the count of **doorways** in the door todo, not leaves. Anyone quoting one of these for another
+  is quoting the wrong number.
+
+### How a door is entered today
+
+`main.gd` (529-540) splits the world in two. A lot whose record is marked `seamless` - or whose kind is in
+`SEAMLESS`, which is G2, G3 and G7 - is entered **by walking through the doorway**: `_aperture_crossing`
+fires when the body crosses the opening's plane inside its width and under its head, with no prompt and no
+button. **Every other door** gets an `Enter <label>` prompt and goes through `_enter_fade` into a room built
+300 m away. **East Town houses are on the fade path.**
+
+### What an East Town house body does at its own door
+
+Walking at a door square to the wall, on three different kits, the player stops **before the door centre**:
+
+| kit | leaf shut | leaf open |
+| --- | --- | --- |
+| 1 | 0.7530 m | 0.7530 m |
+| 3 | 0.7530 m | 1.0106 m |
+| 4 | 1.0106 m | 1.0106 m |
+
+The body that stops him is `/root/Main/FarField/@StaticBody3D@2192` - an **unnamed** body - and it stops him
+at the wall face. **So the East Town house body is solid at the doorway**, the same state the seamless lots
+were in before theirs was cut. **Leaf contact: NEVER in all six walks**; the leaf blocks nothing because the
+player never reaches it. Kit 3 moves 0.26 m further with the leaf open, which is real and is not leaf contact.
+
+**A collider on the leaf therefore changes nothing a player can feel until the house body has an opening.**
+
+### The probe that had to be fixed before it was believed
+
+The first version approached each door on the diagonal from the lot centre through the door. The door sits up
+to 2.05 m off the wall's centre, so that walk hit the **wall beside the opening** and its stop proved nothing
+about the doorway. Square to the wall, the stop is the same place - but it is now the doorway being measured.
