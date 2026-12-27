@@ -20,8 +20,12 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 	# centre, so the first version walked into the wall BESIDE the opening and its stop proved nothing about the doorway.
 	var out := b.basis.z.normalized()
 	if out.dot(house - b.origin) > 0.0: out = -out
-	p.teleport(b.origin - out * 1.6 + Vector3(0, 0.1, 0))
-	for f: int in 8: await process_frame
+	# PLACED ABOVE THE APRON, NOT INSIDE IT. The frontage apron's top is 0.35 and the first version teleported the player to
+	# y 0.10, so the body started embedded in the apron it was supposed to be standing on. He is dropped from 0.55 and
+	# allowed to settle before the walk starts.
+	p.teleport(b.origin - out * 1.6 + Vector3(0, 0.55, 0))
+	for f: int in 20: await process_frame
+	print("ETLEAF   settled at y %.4f before the walk (apron top 0.35, ground -0.05)" % p.global_position.y)
 	p.yaw = atan2(out.x, out.z)
 	Input.action_press("ui_up")
 	var far := 1e9
