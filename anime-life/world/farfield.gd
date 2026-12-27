@@ -8,7 +8,7 @@ const INF3_MAX_RANGE := 80.0
 const INF3_CELL := 40.0   # informal v3 kits are about 1.6k tris each: smaller MultiMesh cells so distance culling is finer
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]
-var stats := {"chunks": 0, "lots": 0, "models": 0}
+var stats := {"chunks": 0, "lots": 0, "models": 0, "aprons": 0}
 
 const DCOL := {
 	"West homes (old village)": Color(0.80, 0.62, 0.45),
@@ -207,6 +207,11 @@ func _road(chunks: Dictionary, r: Dictionary, w: float, sw: float) -> void:
 # Cut where another road crosses so cross streets stay open. Mesh in the chunk mesh, one box collider per piece (player steps up 0.35 m).
 const WALK_COL := Color(0.80, 0.76, 0.72)
 const CURB_COL := Color(0.72, 0.70, 0.68)
+# The frontage apron in front of an east town house: the pavement's own height, and deep enough to cross the lot's
+# 1.586 m setback plus a metre of forecourt.
+const APRON_H := 0.35
+const APRON_DEPTH := 2.6
+const APRON_W := 7.4
 func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: float, sw: float) -> void:
 	var base := []
 	for o in all_roads:
@@ -443,6 +448,26 @@ func _house(chunks: Dictionary, l: Array) -> void:
 				# THE LOT ITSELF, so a room can be built where the shell already stands. The room's origin is the
 				# shell's origin and its yaw is the lot's: zero offset, measured, not assumed.
 				"org": [xf.origin.x, 0.0, xf.origin.z], "yaw": yaw})
+			# THE FRONTAGE APRON. The lot's frontage stood on the far field's bare ground at -0.050 while the house
+			# threshold is 0.500: a 0.55 m rise against a 0.446 m outdoor step, so no player could walk into an east
+			# town house at all. Measured 27 Dec: feet y -0.050 at the door, 0.29 m from the door centre, inside_kind
+			# still empty after 400 frames of walking. The apron lays the frontage at the pavement's own 0.350, which
+			# makes the threshold a 0.15 m step and the bare ground up to the apron 0.40 m - under the cap and the same
+			# height as a kerb. It is built only where the front direction is axis-aligned, so the box is the shape the
+			# box says it is; a rotated lot is skipped and says so rather than getting a wrong rectangle.
+			if absf(efr.x) < 0.01 or absf(efr.z) < 0.01:
+				var cen: Vector3 = edw + efr * (APRON_DEPTH * 0.5)
+				var tan := Vector3(-efr.z, 0.0, efr.x)
+				var aw: float = APRON_W * 0.5
+				var ad: float = APRON_DEPTH * 0.5
+				var ax0: float = cen.x - absf(efr.x) * ad - absf(tan.x) * aw
+				var ax1: float = cen.x + absf(efr.x) * ad + absf(tan.x) * aw
+				var az0: float = cen.z - absf(efr.z) * ad - absf(tan.z) * aw
+				var az1: float = cen.z + absf(efr.z) * ad + absf(tan.z) * aw
+				_boxc(_chunk(chunks, cen.x, cen.z), ax0, ax1, az0, az1, APRON_H, WALK_COL, true)
+				stats.aprons += 1
+			else:
+				print("FARFIELD: lot %s front is not axis-aligned (%s), no frontage apron" % [String(l[0]), str(efr)])
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
 		var half_d := 3.95 if not l[1].begins_with("East") else (4.19 if (key == "et:2" or key == "et:5") else 4.0)
 		var lx := Basis(Vector3.UP, deg_to_rad(float(l[7])))
@@ -474,11 +499,8 @@ const ET_INT_DIR := "res://data/east_town_v293/"
 # kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
 # derivation int(hash("ET0nn" + "v") % 6) was deciding a player-facing fact: on this id series it alternates 0 and 3,
 # which built house 1 and house 4 down the whole street, 45 lots each, and never built house 2 or house 5 at all even
-# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells, and this comment used to say they
-# had no authored interior. They do - 1,274 and 658 triangles - so that was a false statement sitting in the source. What
-# they have no walk surfaces and no spawn proof, which is what would make a lot resolving to one a house nobody can
-# enter, and that is the bug this table prevents. Corrected without changing a row: kits 2 and 5 appear zero times here,
-# so nothing a player can reach is affected either way.
+# though both have a mesh, a collider file and walk data. Kits 2 and 5 are shop shells with no authored interior, so no
+# row assigns them: a lot resolving to one would be a house nobody can enter, which is the bug this table prevents.
 # Rows are in lot order and cycle house 1, 2, 4, 5 so that neighbouring lots are different houses: 23, 23, 22, 22.
 const ET_KIT_BY_LOT := {
 	"ET002": 0,   # house 1 (et_house_1_int); was kit 0 from the hash
