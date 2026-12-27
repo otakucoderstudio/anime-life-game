@@ -560,3 +560,97 @@ ETFACE kit=5 shop  face=-3.4000 lining=-3.2500 wall=0.1500 door_image_plane=-3.3
 
 Regression on the branch: 24 of 24 house doors still enter from the same start points. The 30 degree ramp, the H1 and
 H2 stairs and the G2 sill were not re-run: `player.gd` is not in the diff and kits 0, 1, 3 and 4 keep their face.
+
+## A tread narrower than the capsule refuses every validator (27 Dec 2026)
+
+Two east town stairs, same riser, same single stepped collider, and opposite behaviour. H1's flight (0.1950 riser over a
+0.2500 tread, 13 measured treads at x 1.406 to -2.094) carries the player from y 0.4571 to 3.1922 - **+2.7422 m, with
+`ncoll = 0` on most frames: the lift moves the body without it ever touching the stair.** H5's tower flight (0.1950 over
+0.3000, one collider `et_house_5_int_col`, a single continuous run up to y 4.8800) stops at **y 1.6253 and stays there for
+150 frames.**
+
+**The only measured difference between them is the tread depth, against one number: `half_w = 0.2579`.** That is
+`sqrt(r^2 - (r - rise)^2)` with the capsule's own radius 0.2679 and the 0.1950 riser, and it is the horizontal half-width
+the capsule's bottom sphere needs at the riser's top. `_derive_step` turns it into the advance:
+
+    adv = max(0, depth - half_w)      half_w = 0.2579
+
+    H1  depth 0.2500 -> adv 0.0000 -> run = face_d = 0.2636 -> lifts clean
+    H5  depth 0.3000 -> adv 0.0421 -> run = 0.3281          -> ends on the nosing
+
+On H5 the lift arms to a destination 0.2995 ahead and the body covers **0.191 of the 0.3281 run in four ticks**, every
+tick's `last_motion` in z between **0.0031 and 0.0112** against the 0.055 a tick needs - the corner eats it, with
+`get_last_motion()` exactly zero and eight contacts all on the same corner normal `(0, 0.97361, 0.22822)`. It ends
+**0.108 short of the destination**, on the tread's front edge with its centre **0.076 behind that edge**, standing over
+the tread below. From there `_derive_step` returns **nohit**: the next riser is 0.376 away and the face rays reach
+`rad + 0.06 = 0.3279`. Nothing re-arms, and the body stands.
+
+### Both validators refuse by construction, so neither can be the fix
+
+The capsule's diameter is **0.5357** and the tread is **0.3000**: the capsule is 1.79x wider than the tread, so it can
+never stand inside one, and it always overlaps the next riser.
+
+* `_dest_free(dest, rise)` cuts the capsule at `dest.y + rise + STEP_CLEAR`. Called with `rise = 0` the cut sits at the
+  feet and the next riser is inside the volume: refused. This is why the function exists at all - its own comment says a
+  full-capsule query "can never be free on this staircase and refused every stair leg".
+* The body's own capsule, `intersect_shape` with `_cs.shape` at the shape's offset and `margin = 0.0`, was tested at the
+  destination `_derive_step` returned for **every** lift in a 60-frame walk: **7 landings, 7 refusals** - including the
+  lifts that work today. It does not separate a good landing from a bad one; it rejects the stair.
+
+**So the question a future fix has to answer is neither of those two.** A tread narrower than the capsule needs a test
+that knows the body is meant to straddle two treads, not one that asks whether the body fits on one.
+
+### The three attempts, so they are not repeated
+
+1. **Spend the remaining run when `_rem <= 0.002`.** Never fires: the arrival test disarms the climb on the tick the body
+   reaches the top, which is one frame before that condition holds.
+2. **Spend it on the landing tick, validated by `_dest_free(land, 0.0)`.** Refused, for the reason above.
+3. **Same, validated by `_dest_free(land, _climb_rise)`.** The body advanced 0.112 m and rose to 1.6654, then froze with
+   `floor_normal = (0,0,0)`: a direct placement put the capsule into the geometry. `_dest_free` tests a clearance volume
+   above the feet, not the body, and the body was already 0.0004 m inside the collider it stood on.
+
+**Loosening `_lift_deferrals` or the arrival EPS was never tried and is not the answer:** `_lift_deferrals` climbs
+9 -> 23 on H1 during a climb that works, so it is not what holds H5. Keeping the climb armed until the run is covered
+would be worse than the bug: the corner eats the run every tick, so the climb would never disarm and the body would freeze
+permanently instead of at one step.
+
+### Tread depth is a hypothesis, not an isolated cause
+
+H1 (0.1950 / 0.2500) climbs its whole flight; H5 (0.1950 / 0.3000) stops at 1.6253. **Those are two different rooms, not
+an A/B, so tread depth is not isolated as the cause** - every other difference between the two rooms is still in play.
+`adv` is a correlation and not an explanation: it is non-zero on the only stair that fails, but H5 lifts from the same
+0.18 to 0.29 face distance as H1, so the advance figure is not what puts the body on the corner.
+
+**The A/B cannot be built in the room.** Seven treads at 0.3000 run 2.100 m, and the same seven at 0.2500 run 1.750 m, so
+changing the depth either moves the foot of the flight or moves its landing - the room cannot hold the same flight twice
+with only the tread depth changed. The test belongs in the harness instead: **two flights side by side in one test scene,
+one at 0.1950 / 0.2500 and one at 0.1950 / 0.3000, with the same collider, the same lighting, the same start point and the
+same yaw.** They need not reach the same height - the question is only whether each one climbs and keeps going or stops,
+and how the two behave next to each other. **If both climb, the depth is not the difference and something in H5's own room
+is. If the 0.2500 climbs and the 0.3000 stops, the depth is isolated.**
+
+**No constraint on stair design follows from this entry until that harness comparison has been run.**
+
+### `level` was not the gate
+
+`level` on H1 is measured against `floor_n = 16.85 deg` while the body climbs the whole flight, which means **H1 climbs
+with `level` false on main.** So `level` was never the condition holding a stair back, and changing it - branch
+`floor-under-body`, `69afaa2`, measured false -> true at H5's stop - demonstrates no behaviour change. That is why that
+branch was not merged: it moves a gate on a path we do not understand, with no measured gain.
+
+### Five instruments answered about something other than the thing, in one day
+
+Recorded together because they are the same failure and each one cost a wrong conclusion:
+
+1. A 0.20 m ray sampling grid read the same 0.3000 tread twice and its spacing was taken for the tread depth. The tread
+   is 0.3000; the sample was 0.20.
+2. `0.376 m` to the next riser was arithmetic on that sampled profile, and it was quoted as a measurement. The measured
+   `face_d` at the stop is 0.1775 - a value from the last live call, not a live reading.
+3. A continuous 33.05 degree surface found at x 1.90 was reported as H1 being a ramp. The stair's treads span z
+   1.494..2.406 and that line was outside it: the ramp is a different element of the room.
+4. `_dest_free`'s `wall` column printed `door_image_offset` (0.0200) on a shop, in the same entry above.
+5. A probe length that matched the capsule radius only because both were `0.3 * K`, which was read as the probe aiming
+   at the radius.
+
+**The rule that catches all five: a number that matches without an explanation has to be explained before a fix is built
+on it, and a number that is computed is labelled as computed.**
