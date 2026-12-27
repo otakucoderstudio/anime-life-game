@@ -746,3 +746,62 @@ Recorded together because they are the same failure and each one cost a wrong co
 
 **The rule that catches all five: a number that matches without an explanation has to be explained before a fix is built
 on it, and a number that is computed is labelled as computed.**
+
+## The room's light was above its own ceiling, and how much that showed (27 Dec 2026)
+
+A delivered room carries its own ceiling at 3.00 and, above it, a closed cap box nobody sees: `office.glb`
+tops at 3.86 and `small_shop`'s older export at 3.86. `interior.gd` puts the room's only light at
+`min(3.40, _model_ceil() - 0.45)`, and `_model_ceil()` returned **the top of the bounding box**. So on every
+delivered room whose model tops above its ceiling the light sat **outside the room**: office measured
+**3.4000**, 0.40 m above a solid ceiling. Bands 17 and 20 are all office layouts.
+
+### Three obvious fixes, all wrong, with the numbers that killed them
+
+* **The highest horizontal face**: still 3.86. The cap has horizontal faces and they are the highest.
+* **The highest downward-facing face**: still 3.86. Measured on office: **two up-faces and two down-faces at
+  3.86**, so winding does not separate the ceiling from the lid over it.
+* **The largest horizontal face**: still 3.86. Measured areas: **29.00 m2 at 3.86 against 30.34 at 3.00**,
+  footprint 29.17 - the cap spans the whole room.
+
+### The rule that works
+
+**The lowest full-span horizontal plane above head height** (2.0 m, area at least 0.8 of the footprint): the
+plane a person standing in the room looks up at.
+
+| room | model top | ceiling before | ceiling after | light before | light after |
+| --- | --- | --- | --- | --- | --- |
+| office | 3.86 | 3.86 | 3.00 | 3.4000 | 2.5500 |
+| small_shop | 3.20 | 3.20 | 3.00 | 2.7500 | 2.5500 |
+
+A **parametric** room is unchanged: its builder ceiling is a full plane at the model top - 0.02 and is already
+a child when this runs, so the lowest full-span plane and the old answer are the same number.
+
+**A room with no full-span plane - open, or a ceiling in pieces - still falls back to the model top, which is
+the old bug in that case.** So the fallback prints, every time:
+`CEIL <kind>: NO full-span ceiling over head height (footprint N m2) - falling back to the model top H`.
+The normal path prints what it found, so both counts come out of one run. Measured over the delivered rooms
+that exist: two with a full-span ceiling, none without.
+
+### How much it showed, measured on a lot, and a correction
+
+The first frames said the office room was dark: black ceiling, unlit upper walls, and the fix lit it. **Those
+frames came from an isolated test rig with its own sun and ambient and no game environment**, and the severity
+did not survive the move to a real lot. On **G2** (`tower_g_20m_v1_4`, band 20, office, entered through
+`main.tscn` and `_enter_seamless`) the light moves from **3.4000 to 2.5500** and the two frames are nearly
+identical: on a lot the game's environment lighting carries the room, so the room's own light is not what a
+frame is judged on.
+
+**The fix stands** - a light inside a solid cap box is a bug whatever its visible weight - **but "sixteen office
+lots are dark" is not supported by that run and is not what this entry claims.** If the weight of this fix is
+ever needed for a decision, it has to be measured at night or with the ambient off, on a lot, not in a rig.
+
+### Two tooling facts this cost, worth keeping
+
+* **A full project `--import` does not finish inside one short run** (115 s produced zero files). Import the
+  missing assets instead: read the `Failed loading resource: res://assets/*.glb` lines from a run, copy those
+  GLBs **and the `.png` files beside them** into a throwaway project, `--headless --path <throwaway> --import`,
+  and copy everything from its `.godot/imported/` into the project's. **Copying the GLB without its `.png`
+  siblings is why a first loop plateaued at the same dozen files.**
+* **Two "before/after" frames went out identical** because the first was rendered into a path the second
+  overwrote. Copy a render to a new name before the next run; a pair that is supposed to differ has to be
+  checked for differing, not assumed to.
