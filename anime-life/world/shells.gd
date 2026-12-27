@@ -15,7 +15,10 @@ extends Node
 #
 # THE CONTRACT WITH THE ASSET, so a delivered GLB needs no code:
 #   path    res://assets/models/shells/<shell>_<layout>.glb
-#   origin  the room's centre on the floor, +Z is the wall with the door hole in it
+#   origin  the room's centre on the floor, the door wall is the one at -Z. MEASURED, not assumed: every delivered
+#           room we have puts its opening on the -Z wall (office.glb, small_shop.glb), and this line said +Z until it was
+#           read against them. interior.gd finds the opening from the mesh itself, so nothing was broken by the wrong
+#           line - but a room built to it would have its door on the wall the player never walks through.
 #   door    centred on local x = 0, 1.00 m wide, head 1.95 m - the opening the interior finder already reads
 #   budget  6,000 tris, one material, vertex colour
 
