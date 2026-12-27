@@ -1066,10 +1066,11 @@ func _house_multimeshes() -> void:
 					var lmm := MultiMesh.new(); lmm.transform_format = MultiMesh.TRANSFORM_3D
 					lmm.mesh = leaf_mesh; lmm.instance_count = arr.size()
 					var bases: Array = []; var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
+					var houses: Array = []   # each leaf's own house origin, so a probe can tell outside from inside
 					for i2 in arr.size():
 						var xf2: Transform3D = arr[i2][0]
 						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)))
-						bases.append(b2); lmm.set_instance_transform(i2, b2)
+						bases.append(b2); houses.append(xf2.origin); lmm.set_instance_transform(i2, b2)
 					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
 					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
 					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
@@ -1091,7 +1092,7 @@ func _house_multimeshes() -> void:
 						cs.shape = bx; cs.transform = (bases[i4] as Transform3D) * off
 						body.add_child(cs); shapes.append(cs)
 					add_child(body)
-					et_leaf.append([lmm, bases, ops, shapes, off]); stats.models += 1
+					et_leaf.append([lmm, bases, ops, shapes, off, kk, houses]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
