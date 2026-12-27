@@ -39,6 +39,19 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 				if nm.contains("ETLeafBodies") and seen == "":
 					seen = "frame %d %s n(%.2f,%.2f,%.2f)" % [f, nm, ck.get_normal().x, ck.get_normal().y, ck.get_normal().z]
 	Input.action_release("ui_up")
+	# WHAT IS UNDER HIS FEET, AND WHAT IS IN FRONT OF THEM. The stop distance alone does not say whether the block is
+	# the apron's edge, the sill or the wall: one ray down and one ray forward name it.
+	var sp: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
+	var down := PhysicsRayQueryParameters3D.create(p.global_position + Vector3(0, 2.0, 0), p.global_position + Vector3(0, -2.0, 0))
+	down.exclude = [p.get_rid()]
+	var dh: Dictionary = sp.intersect_ray(down)
+	var fwd := PhysicsRayQueryParameters3D.create(p.global_position + Vector3(0, 0.6, 0), b.origin + Vector3(0, 0.6, 0))
+	fwd.exclude = [p.get_rid()]
+	var fh: Dictionary = sp.intersect_ray(fwd)
+	print("ETLEAF   feet on %s at y %.4f | forward hits %s at y %.4f | door y %.4f | player y %.4f" % [
+		(str(dh.get("collider", null)) if not dh.is_empty() else "NOTHING"), float(dh.get("position", Vector3.ZERO).y) if not dh.is_empty() else -99.0,
+		(str(fh.get("collider", null)) if not fh.is_empty() else "NOTHING"), float(fh.get("position", Vector3.ZERO).y) if not fh.is_empty() else -99.0,
+		b.origin.y, p.global_position.y])
 	print("ETLEAF %s kit %d idx %d %s: closest %.4f m, leaf contact %s, touched %s" % [
 		tag, int(rec[5]), i, "SHUT" if shut else "OPEN", far, (seen if seen != "" else "NEVER"), str(names.keys())])
 
