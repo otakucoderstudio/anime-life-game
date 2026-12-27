@@ -475,7 +475,7 @@ func _house(chunks: Dictionary, l: Array) -> void:
 		# lands 2.144 m past the lot line and matches the model at zero offset exactly.
 		var ekk := int(key.get_slice(":", 1))
 		if l[1].begins_with("East") and ET_INT.has(ekk) and _et_open(ekk):
-			var edw: Vector3 = xf * Vector3(float(ET_DOOR_X[ekk]), 0.0, ET_WALL_FACE)
+			var edw: Vector3 = xf * Vector3(float(ET_DOOR_X[ekk]), 0.0, _et_wall_face(ekk))
 			var efr: Vector3 = xf.basis * Vector3(0, 0, -1)
 			et_enter_doors.append({"kind": ET_INT[ekk], "label": "east town house",
 				"p": [edw.x, 0.0, edw.z], "side": 1 if efr.x >= 0.0 else -1,
@@ -641,6 +641,7 @@ const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.
 # One constant for all six would put a shop's door prompt, its spawn distance and its exit rule 1.11 m inside the
 # room, which is a door that opens from the middle of the floor.
 const ET_FRONT_INNER_SHOPS := -3.3800
+const ET_LINING_SHOPS := -3.2500   # the room's own lining face, 0.1500 behind the front edge; the picture plane is 0.0200 behind it
 func _et_front_inner(kit: int) -> float:
 	return ET_FRONT_INNER_SHOPS if (kit == 2 or kit == 5) else ET_FRONT_INNER
 func _et_front_inner_k(k: String) -> float:
@@ -966,6 +967,40 @@ func _process(dt: float) -> void:
 # asset's own doors_open animation travels. Door origin (x) is the measured opening centre per kit; z is the wall outer face.
 const ET_DOOR_X := {0: 1.540, 1: 1.540, 2: 2.050, 3: 0.000, 4: 1.545, 5: 2.050}
 const ET_WALL_FACE := -2.414
+# ONE CONSTANT STOOD WHERE A PER-KIT VALUE BELONGS. The shop kits' front plane is 0.986 m behind the houses': the
+# shop room's own front edge is -3.4000 while every house wall stands at -2.414. Every door trigger, door-view snap
+# and apron offset is computed from this one number, so a lot resolving to kit 2 or 5 would put its door - and its
+# apron - 0.986 m inside the room. Measured 27 Dec on the merged tree; no lot resolves to either kit today, so
+# nothing a player can reach was wrong, but the next table row would have been.
+const ET_WALL_FACE_BY_KIT := {0: -2.414, 1: -2.414, 2: -3.4000, 3: -2.414, 4: -2.414, 5: -3.4000}
+func _et_wall_face(kit: int) -> float:
+	return float(ET_WALL_FACE_BY_KIT.get(kit, ET_WALL_FACE))
+# THE WALL IS PRINTED PER KIT, so a kit that lands with the wrong face says so in the log instead of putting its door
+# in the wrong place quietly. Every kit's wall reads 0.1470-0.1500; anything else is a face that does not belong to
+# that kit, and the line says MISMATCH.
+func _et_lining(kit: int) -> float:
+	# THE LINING FACE. A house's ET_FRONT_INNER is its wall's inner face, so for a house the lining and the doorway
+	# picture are the same plane. A shop's ET_FRONT_INNER_SHOPS is the doorway-picture plane, 0.0200 inside the room's
+	# own front edge, and the room's lining face is 0.1500 in - so a shop's wall and its picture offset are two
+	# different numbers and the audit prints them in two different columns.
+	if kit == 2 or kit == 5: return ET_LINING_SHOPS
+	return _et_front_inner(kit)
+func _et_face_audit_one(kit: int) -> void:
+	var face: float = _et_wall_face(kit)
+	var pic: float = _et_front_inner(kit)
+	var lining: float = _et_lining(kit)
+	var wall: float = absf(face - lining)
+	var pic_off: float = absf(face - pic)
+	var shop: bool = (kit == 2 or kit == 5)
+	# door_image_offset is how far the doorway picture sits BEHIND the outer face the trigger stands on, so it means the
+	# same thing on every kit: a house puts the picture on its inner face, 0.1470 in, and a shop puts it on a plane
+	# 0.0200 in, with its lining a further 0.1300 behind that. Both are right; the picture can never sit outside the
+	# wall, and the wall is always the room's own 0.1470-0.1500.
+	var good: bool = (wall > 0.10 and wall < 0.20) and (pic_off >= 0.0 and pic_off <= wall + 0.001)
+	print("ETFACE kit=%d %s face=%.4f lining=%.4f wall=%.4f door_image_plane=%.4f door_image_offset=%.4f door_x=%.4f %s" % [kit, "shop" if shop else "house", face, lining, wall, pic, pic_off, float(ET_DOOR_X[kit]), "ok" if good else "MISMATCH"])
+func _et_face_audit() -> void:
+	for kit in ET_DOOR_X:
+		_et_face_audit_one(kit)
 const ET_LEAF_SLIDE := 0.85
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
 # ONE ENTRY PER EAST TOWN SHELL INSTANCE: [MultiMesh, instance index, base transform]. A seamless room stands inside its own
@@ -986,7 +1021,7 @@ func _bake_et_doors(meshes: Dictionary) -> void:
 		var shell: Mesh = meshes.get("et:%d" % k)
 		if shell == null: continue
 		var st := SurfaceTool.new(); st.create_from(shell, 0)
-		st.append_from(frame, 0, Transform3D(Basis.IDENTITY, Vector3(float(ET_DOOR_X[k]), 0.0, ET_WALL_FACE)))
+		st.append_from(frame, 0, Transform3D(Basis.IDENTITY, Vector3(float(ET_DOOR_X[k]), 0.0, _et_wall_face(int(k)))))
 		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["et:%d" % k] = out
 	meshes["etleaf:0"] = leaf
 
@@ -1028,7 +1063,7 @@ func _house_multimeshes() -> void:
 					var bases: Array = []; var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
 					for i2 in arr.size():
 						var xf2: Transform3D = arr[i2][0]
-						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, ET_WALL_FACE))
+						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)))
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
 					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
 					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
