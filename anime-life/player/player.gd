@@ -568,15 +568,27 @@ func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
 	if hit.is_empty(): _dest_reason = "nohit"; return STEP_NONE
 	var face_d: float = (Vector3(hit.position.x, 0.0, hit.position.z) - Vector3(global_position.x, 0.0, global_position.z)).dot(dir)
 	if face_d < 0.0: face_d = 0.0
+	# THE TREAD IS THE SHAPE THE RAY HIT, NOT THE BODY'S FIRST BOX. This used to read the first BoxShape3D child of the
+	# collider, which is right only when a body holds one shape. The far field merges every east town house, its apron and
+	# the sidewalk into one StaticBody3D of 56 shapes, so the first box is the sidewalk at y 0..0.35 and the derived tread
+	# top came back 0.35 against feet at 0.3501: rise -0.0001, "flush", no lift, and a 0.15 m sill step could not be taken.
+	# Measured 27 Dec at (304.4661, 0.350102, -12.80238) with the arm gate otherwise satisfied (level true, test_move true,
+	# _is_step true, _lifts 0). The ray result carries the shape it hit, so the tread is read from that shape's own owner.
 	var body = hit.collider
 	var ch_shape: BoxShape3D = null
 	var ch_top := NAN
-	if body is Node3D:
-		for ch in body.get_children():
-			if ch is CollisionShape3D and ch.shape is BoxShape3D:
-				ch_shape = ch.shape as BoxShape3D
-				ch_top = (ch as Node3D).global_position.y + ch_shape.size.y * 0.5
-				break
+	if body is CollisionObject3D and hit.has("shape"):
+		var own = (body as CollisionObject3D).shape_find_owner(int(hit["shape"]))
+		if own is CollisionShape3D and (own as CollisionShape3D).shape is BoxShape3D:
+			ch_shape = (own as CollisionShape3D).shape as BoxShape3D
+			ch_top = (own as Node3D).global_position.y + ch_shape.size.y * 0.5
+	# NO GUESS FROM THE BODY. A shape that is not a box, or a face on a merged trimesh, used to fall back to the body's
+	# first BoxShape3D - which on the far field's 56-shape body is the sidewalk. It now leaves the height unread and the
+	# downward probe below finds the tread from the surface itself, which is what that probe is for. Measured on the sill:
+	# the face the body presses against is shape 140 of a merged body, not the sill's own box, and the first-box guess
+	# turned a 0.15 m step into "flush".
+	if is_nan(ch_top):
+		print("STEP_READ no box owner for shape %s; tread read by the downward probe" % str(hit.get("shape")))
 	var tread_top := ch_top
 	if is_nan(tread_top):
 		var b0: Vector3 = global_position + dir * (face_d + 0.01) + Vector3(0, cap + 0.05, 0)
