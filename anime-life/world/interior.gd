@@ -694,11 +694,17 @@ func _model_ceil() -> float:
 	var best := 1e9
 	for k in area.keys():
 		if float(k) > 2.0 and float(area[k]) >= foot * 0.8: best = minf(best, float(k))
-	if best < 1e8: return best
+	if best < 1e8:
+		print("CEIL %s: full-span ceiling at %.3f (footprint %.2f m2)" % [kind, best, foot])
+		return best
+	# NO FULL-SPAN PLANE OVER THE PLAYER'S HEAD: an open room, a ceiling in several pieces, or a shell with walls only.
+	# The model top is the only answer left, and it is the OLD BUG in this case - a light clamped to it can sit outside the
+	# room. So this path says so out loud, with the height it fell back to, and it is the line to grep when a room reads dark.
 	var top := 0.0
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		var ab2: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
 		top = maxf(top, ab2.end.y)
+	print("CEIL %s: NO full-span ceiling over head height (footprint %.2f m2) - falling back to the model top %.3f" % [kind, foot, top])
 	return top
 
 func _ceiling_pool(hx: float, hz: float, y: float, at: Vector3) -> void:
