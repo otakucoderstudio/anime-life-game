@@ -127,7 +127,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		else:
 			_ceiling(bb.position.x, bb.end.x, bb.position.z, bb.end.z, bb.end.y - 0.02, [], "Ceiling")
 	else:
-		_placeholder(k)
+		_placeholder(k, spec)
 		_ceiling(-hx, hx, -hz, hz, 3.0, [], "Ceiling")
 	_door_leaf_inside()
 	_build_switch()
@@ -817,7 +817,7 @@ func _shell_room_path(k: String, spec: Dictionary) -> String:
 	if ResourceLoader.exists(by_layout): return by_layout
 	return ""
 
-func _placeholder(k: String) -> void:
+func _placeholder(k: String, spec: Dictionary) -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Color(0.78, 0.78, 0.82)
 	var x0 := -hx; var x1 := hx; var z0 := -hz; var z1 := hz; var y1 := 3.0
@@ -833,10 +833,22 @@ func _placeholder(k: String) -> void:
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit()
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = m; add_child(mi)
-	if Quality.debug_labels():     # never in a release build: see quality.gd debug_labels()
-		var l := Label3D.new(); l.text = "PLACEHOLDER\n" + k; l.font_size = 96; l.pixel_size = 0.01
-		l.position = Vector3(0, 1.6, hz - 0.05); l.rotation_degrees.y = 180; l.modulate = Color(0.2, 0.2, 0.25)
-		add_child(l)
+	# A MISSING ROOM SAYS SO, IN A RELEASE BUILD TOO. This box used to be silent unless AL_PLACEHOLDERS was set, so a lot
+	# whose room never arrived looked like a finished, empty room to anyone playing a real build - and the only trace was a
+	# line in a debug log nobody reads. The sign and the line below are permanent and independent of any asset: the cure for
+	# a missing room is a delivered room, and until one exists the room announces itself. Nothing here is invented content;
+	# it is the absence, made visible. Layout and band are the two facts someone needs to know which room to deliver.
+	var band: float = float(spec.get("band", 0.0))
+	var lot := String(spec.get("lot", "?"))
+	var band_s := ("%.1f m" % band) if band > 0.0 else "unstated"
+	print("PLACEHOLDER ROOM: no delivered room for layout '%s', band %s, lot %s - the player walks into a bare box" % [k, band_s, lot])
+	var l := Label3D.new()
+	l.text = "NO ROOM\n%s\nband %s" % [k, band_s]
+	l.font_size = 64; l.pixel_size = 0.0035
+	l.modulate = Color(1.0, 0.18, 0.12)
+	l.outline_size = 12; l.outline_modulate = Color(0, 0, 0, 0.9)
+	l.position = Vector3(0, 1.72, hz - 0.06); l.rotation_degrees.y = 180
+	add_child(l)
 
 # ---- Home v3: ground floor + upper floor + bedroom, scripted stair climb (Hotaru INTEGRATION.md, home v3) ----
 const HOME_UPPER := "res://assets/models/interiors_v3/interior_home_upper_v3.glb"
