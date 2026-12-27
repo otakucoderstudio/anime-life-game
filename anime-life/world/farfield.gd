@@ -641,6 +641,7 @@ const ET_FRONT_INNER := -2.267   # the shell's front wall, inner face (outer -2.
 # One constant for all six would put a shop's door prompt, its spawn distance and its exit rule 1.11 m inside the
 # room, which is a door that opens from the middle of the floor.
 const ET_FRONT_INNER_SHOPS := -3.3800
+const ET_LINING_SHOPS := -3.2500   # the room's own lining face, 0.1500 behind the front edge; the picture plane is 0.0200 behind it
 func _et_front_inner(kit: int) -> float:
 	return ET_FRONT_INNER_SHOPS if (kit == 2 or kit == 5) else ET_FRONT_INNER
 func _et_front_inner_k(k: String) -> float:
@@ -977,18 +978,26 @@ func _et_wall_face(kit: int) -> float:
 # THE WALL IS PRINTED PER KIT, so a kit that lands with the wrong face says so in the log instead of putting its door
 # in the wrong place quietly. Every kit's wall reads 0.1470-0.1500; anything else is a face that does not belong to
 # that kit, and the line says MISMATCH.
+func _et_lining(kit: int) -> float:
+	# THE LINING FACE. A house's ET_FRONT_INNER is its wall's inner face, so for a house the lining and the doorway
+	# picture are the same plane. A shop's ET_FRONT_INNER_SHOPS is the doorway-picture plane, 0.0200 inside the room's
+	# own front edge, and the room's lining face is 0.1500 in - so a shop's wall and its picture offset are two
+	# different numbers and the audit prints them in two different columns.
+	if kit == 2 or kit == 5: return ET_LINING_SHOPS
+	return _et_front_inner(kit)
 func _et_face_audit_one(kit: int) -> void:
 	var face: float = _et_wall_face(kit)
-	var room: float = _et_front_inner(kit)
-	var wall: float = absf(face - room)
-	# THE TWO FAMILIES DECLARE THEIR FRONT PLANE DIFFERENTLY, and the check has to know which it is reading: a house's
-	# ET_FRONT_INNER is its wall's INNER face (0.1470 behind the outer face the trigger stands on), while a shop's
-	# ET_FRONT_INNER_SHOPS is the plane the doorway picture sits on, 0.0200 inside the room's own front edge. So a
-	# house reads 0.1470 and a shop reads 0.0200, and both are right. Anything else is a face that does not belong to
-	# that kit, which is exactly what the old single constant produced: 0.9660 on kits 2 and 5.
+	var pic: float = _et_front_inner(kit)
+	var lining: float = _et_lining(kit)
+	var wall: float = absf(face - lining)
+	var pic_off: float = absf(face - pic)
 	var shop: bool = (kit == 2 or kit == 5)
-	var good: bool = (wall > 0.00 and wall < 0.05) if shop else (wall > 0.10 and wall < 0.20)
-	print("ETFACE kit=%d %s face=%.4f room_front=%.4f wall=%.4f door_x=%.4f %s" % [kit, "shop" if shop else "house", face, room, wall, float(ET_DOOR_X[kit]), "ok" if good else "MISMATCH"])
+	# door_image_offset is how far the doorway picture sits BEHIND the outer face the trigger stands on, so it means the
+	# same thing on every kit: a house puts the picture on its inner face, 0.1470 in, and a shop puts it on a plane
+	# 0.0200 in, with its lining a further 0.1300 behind that. Both are right; the picture can never sit outside the
+	# wall, and the wall is always the room's own 0.1470-0.1500.
+	var good: bool = (wall > 0.10 and wall < 0.20) and (pic_off >= 0.0 and pic_off <= wall + 0.001)
+	print("ETFACE kit=%d %s face=%.4f lining=%.4f wall=%.4f door_image_plane=%.4f door_image_offset=%.4f door_x=%.4f %s" % [kit, "shop" if shop else "house", face, lining, wall, pic, pic_off, float(ET_DOOR_X[kit]), "ok" if good else "MISMATCH"])
 func _et_face_audit() -> void:
 	for kit in ET_DOOR_X:
 		_et_face_audit_one(kit)
