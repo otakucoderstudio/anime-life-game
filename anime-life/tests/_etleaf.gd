@@ -98,6 +98,43 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 			print("ETLEAF     into the reveal -z from y %.4f: NOTHING over 3.0 m" % rf.y)
 		else:
 			print("ETLEAF     into the reveal -z from y %.4f: %s at %.4f m, z %.4f" % [rf.y, str(rh.get("collider", null)), rf.distance_to(rh.get("position", rf)), float(rh.get("position", Vector3.ZERO).z)])
+	# WHAT IS BEHIND THE WALL. The first hit at z -99.9620 says the reveal ends there; it does not say whether a room sits
+	# behind it. So the ray keeps going: after each surface, continue from just past it and record every further surface
+	# over 30 m. A second surface a normal wall-thickness away means an enclosed void; a surface far away means the house's
+	# own back wall and empty air between; no second surface at all means nothing is modelled behind the opening.
+	for dy2 in [0.60, 1.10]:
+		var o2: Vector3 = p.global_position + Vector3(0, dy2, 0)
+		var n2 := 0
+		for step in range(12):
+			var t2: Vector3 = o2 + Vector3(0, 0, -30.0)
+			var q2 := PhysicsRayQueryParameters3D.create(o2, t2)
+			q2.exclude = [p.get_rid()]
+			var h2: Dictionary = sp.intersect_ray(q2)
+			if h2.is_empty():
+				print("ETLEAF     through, from y %.4f: NOTHING further over 30.0 m from z %.4f (%d surfaces crossed)" % [o2.y, o2.z, n2])
+				break
+			n2 += 1
+			var hp: Vector3 = h2.get("position", o2)
+			print("ETLEAF     through, from y %.4f: surface %d %s at z %.4f" % [o2.y, n2, str(h2.get("collider", null)), hp.z])
+			o2 = hp + Vector3(0, 0, -0.001)
+	# THE SAME QUESTION ASKED FROM OUTSIDE, because a concave shape does not collide back faces by default: a ray that has
+	# entered the shell can leave through the far side without registering. So the ray starts 30 m behind the house and walks
+	# +z through it, recording every surface it meets from the outside in.
+	for dy3 in [0.60, 1.10]:
+		var o3: Vector3 = Vector3(p.global_position.x, p.global_position.y + dy3, p.global_position.z - 30.0)
+		var n3 := 0
+		for step in range(12):
+			var t3: Vector3 = o3 + Vector3(0, 0, 60.0)
+			var q3 := PhysicsRayQueryParameters3D.create(o3, t3)
+			q3.exclude = [p.get_rid()]
+			var h3: Dictionary = sp.intersect_ray(q3)
+			if h3.is_empty():
+				print("ETLEAF     from behind, y %.4f: NOTHING further over 60.0 m from z %.4f (%d surfaces crossed)" % [o3.y, o3.z, n3])
+				break
+			n3 += 1
+			var hp3: Vector3 = h3.get("position", o3)
+			print("ETLEAF     from behind, y %.4f: surface %d %s at z %.4f" % [o3.y, n3, str(h3.get("collider", null)), hp3.z])
+			o3 = hp3 + Vector3(0, 0, 0.001)
 	# THE BOX ITSELF, NOT A RAY. A ray says "something"; the shape's own size and top say whether the thing in front of him
 	# is a wall or a step. Every box in the body he is standing on, with the ones near his stop point first.
 	var bd: Node = null
