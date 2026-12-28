@@ -1016,7 +1016,7 @@ func _process(dt: float) -> void:
 			var b: Transform3D = lb[i]
 			var d2 := pp.distance_squared_to(b.origin)
 			if d2 > 400.0 and lo[i] == 0.0: continue
-			var tgt2 := 1.0 if d2 < 10.0 else 0.0
+			var tgt2 := 1.0 if d2 < ET_LEAF_OPEN_D2 else 0.0
 			if lo[i] == tgt2: continue
 			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
 			var slid: Vector3 = b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)
@@ -1080,6 +1080,13 @@ func _et_face_audit() -> void:
 	for kit in ET_DOOR_X:
 		_et_face_audit_one(kit)
 const ET_LEAF_SLIDE := 0.85
+# WHEN THE LEAF STARTS TO OPEN, MEASURED RATHER THAN CHOSEN. It was d2 < 10.0, a 3.1623 m radius, and at a walk the
+# player covers that in 0.74 s - so the door opened more than a metre before he could see it, and a shut leaf was
+# never a thing anyone met. The leaf slides ET_LEAF_SLIDE at 2.0 m/s, 0.4250 s, and the player walks 4.2895 m/s
+# (measured, tests/_leafreach.gd), so 1.8230 m of walking plus one capsule radius 0.2679 puts the leaf fully open at
+# the moment the capsule reaches it: 2.0909 m. Nearer than that and the player pushes a door that is still moving.
+const ET_LEAF_OPEN_M := 2.0909
+const ET_LEAF_OPEN_D2 := ET_LEAF_OPEN_M * ET_LEAF_OPEN_M
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
 # ONE ENTRY PER EAST TOWN SHELL INSTANCE: [MultiMesh, instance index, base transform]. A seamless room stands inside its own
 # shell, so the district's shell for that lot must step aside while the body is inside - the same mesh cannot be world-lit
