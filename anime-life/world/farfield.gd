@@ -391,7 +391,19 @@ func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: floa
 		var bz0: float = float(b[2]); var bz1: float = float(b[3])
 		var half: float = ET_APERTURE_W * 0.5
 		var zf: float = bz0 + ET_DOORWAY_DEPTH
-		_house_piece(body, corigin, rot, xf.origin, bx0, bx1, -0.5, 5.5, zf, bz1)                       # body behind the front
+		# THE BODY WAS A SOLID BLOCK, AND A SOLID BLOCK CANNOT HOLD A ROOM. It was right while there was nothing
+		# inside a house; with a room standing in the lot it fills the room, and the player who walks through the
+		# doorway ends up inside a collider. So the same box is built as a ring instead of a block: three slabs for
+		# the sides and the back, and the front keeps the five pieces below, which already have the doorway open.
+		# Thicknesses are measured, not chosen: the front wall is 0.1468 m of mesh (z -2.4137..-2.2669); the back is
+		# 0.1468 m of the collider record (b6/b7, z 3.2901..3.4369); the sides are 0.3086 m of the record (b0/b1,
+		# x -3.0469..-2.7383). Where a number came from the record rather than the mesh, it is because the mesh's
+		# side planes there are the eaves, not the wall, and reading them as the wall would give 0.029.
+		var side_t: float = 0.3086
+		var back_t: float = 0.1468
+		_house_piece(body, corigin, rot, xf.origin, bx0, bx0 + side_t, -0.5, 5.5, bz0, bz1)              # west wall
+		_house_piece(body, corigin, rot, xf.origin, bx1 - side_t, bx1, -0.5, 5.5, bz0, bz1)              # east wall
+		_house_piece(body, corigin, rot, xf.origin, bx0, bx1, -0.5, 5.5, bz1 - back_t, bz1)              # back wall
 		_house_piece(body, corigin, rot, xf.origin, bx0, dx - half, -0.5, 5.5, bz0, zf)                  # front wall, left of the opening
 		_house_piece(body, corigin, rot, xf.origin, dx + half, bx1, -0.5, 5.5, bz0, zf)                  # front wall, right of it
 		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, ET_APERTURE_HEAD, 5.5, bz0, zf) # lintel
