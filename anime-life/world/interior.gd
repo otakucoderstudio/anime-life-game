@@ -1792,6 +1792,13 @@ func _raw_build(spec: Dictionary) -> bool:
 	var glb := String(spec.get("glb", ""))
 	if glb == "" or not ResourceLoader.exists(glb): return false
 	var inst: Node3D = (load(glb) as PackedScene).instantiate(); add_child(inst); shell = inst
+	# THE ROOM'S OWN HEIGHT, SEPARATE FROM THE SHELL'S. The shell and the room are loaded as siblings under this node, so
+	# moving the node moves both - and a lift that lands the room's floor on the shell's threshold also lifts the
+	# threshold, which is the one surface that must not move. room_lift raises the room alone. It exists because the
+	# declared slab top is not the built floor: kit 0 declares 0.26 and builds 0.2399, and the 0.0201 between them is a
+	# step at the door that nobody would report and everybody would feel.
+	var lift := float(spec.get("room_lift", 0.0))
+	if lift != 0.0: inst.position.y = lift
 	_cull_back_shell(inst)
 	# HER INTERIOR MESH NEEDS COLLISION TOO. Only the shell got a trimesh (see below), so every tread, rail, guard and
 	# panel she drew was visual-only and the player stood on our generated boxes instead: the level slabs, her boxes
@@ -1817,6 +1824,10 @@ func _raw_build(spec: Dictionary) -> bool:
 	# box is not a floor edge, and laying floor over one turns any stray triangle into a walkable surface the record
 	# never described. The floor is laid over the extent the record declares, and the check below holds it there.
 	var shell_glb := String(spec.get("shell_glb", ""))
+	# THE SHELL MAY ALREADY BE STANDING. In the district the shell is placed and collided by the field, and a room built
+	# inside it must not carry a second copy: two coincident shells disagree by a few millimetres and every ray then
+	# answers about whichever copy is nearer. shell_present says the shell is the caller's, and the room is built alone.
+	if bool(spec.get("shell_present", false)): shell_glb = ""
 	if shell_glb != "":
 		if not ResourceLoader.exists(shell_glb):
 			push_warning("raw room %s: shell %s is missing, not building half a room" % [String(spec.get("kind", "?")), shell_glb])

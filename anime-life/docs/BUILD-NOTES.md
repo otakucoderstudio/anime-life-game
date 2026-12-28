@@ -1035,44 +1035,23 @@ an exception to be stated plainly in the message, never a habit.
 first, so nothing older than roughly #569 was examined for this entry. `main` carries 145 merge commits; ten
 were checked by branch name, three were found to be unbacked, and the rest are unknown from this pass.
 
-## `exists()` is not `load()`, and headless is not a renderer (28 Dec 2026)
+## A room inside a shell leaves a recess behind the door (28 Dec 2026)
 
-Two ways an instrument said something true about the wrong thing on the same night. Both cost real time, and
-both look exactly like a code defect while they are happening.
+The room and the shell do not share a front plane, and the difference is the kind of number that is cheap now and
+expensive later.
 
-### A file that exists and will not load
+Measured with kit 0's room built at the transform that puts its floor on the shell's threshold
+(`shell_present` and `room_lift` 0.2400, PR #672):
 
-`ResourceLoader.exists(path)` returned **true** for every East Town interior and `load(path)` returned **null**
-for the same path in the same frame. Nothing in the project was wrong. `exists()` reads the `.import` remap,
-and the remap pointed at `res://.godot/imported/et_house_1_int.glb-7832f1f2….scn`, which **was not on disk**.
-The room then aborted at `(load(glb) as PackedScene).instantiate()`, before adding a single child, and
-`build()` returned false with `children=0` - which reads as "the builder rejects this room".
+- the shell's reveal inner face: **z -99.9620**
+- the room's own front mesh: **z -100.1087**
+- the room's doorway is therefore **0.1467 m behind** the shell's reveal
 
-**The precondition, before any build probe:** check that `.godot/imported` holds the entry the `.import`
-remap names. Checking that the `.glb` is on disk proves nothing; checking `exists()` proves nothing either.
+That is not a defect. The shell's wall is 0.9 m deep and the room's front wall sits at its inner end, so a doorway
+cut through the shell opens onto 0.1467 m of recess before it reaches the room's own opening. **Any cut made
+without that number in hand will be made at the wrong depth**, and the error will read as "the doorway does not
+line up" long after anyone remembers where the two planes were measured.
 
-**The repair, and the trap inside it:** mirror the **real** `res://` path inside a throwaway project -
-`/tmp/imp4/assets/models/easttown/interiors/…`, not `/tmp/imp4/…` - run `--headless --path /tmp/imp4 --import`,
-then copy its `.godot/imported/*` into the project. The import hash is derived from the resource path, so
-importing the same bytes at a different path produces a different hash and fixes nothing. That is how the first
-attempt at this repair "failed" too.
-
-**The consequence of getting it wrong is expensive in the other direction:** the same failure was briefly read
-as the defect blocking every East Town house from being enterable. It was this machine's import cache.
-
-### The errors that came from the renderer, not the room
-
-With `--headless`, the log carried repeated `ERROR: Parameter "m" is null` from `mesh_get_surface_count`.
-Those come from the **dummy** renderer's mesh storage, not from the room's geometry, and they persist while
-the room builds perfectly well under a real renderer. They were taken for the cause of the build failure for
-one pass. They were not.
-
-**Rule: a measurement about what is drawn runs under a real renderer.** `xvfb-run -a godot --path .
---fixed-fps 60 --disable-render-loop -s tests/<probe>.gd`. Headless is for tests that never look at a frame.
-When a headless run and a rendered run disagree about a room, the rendered run is the one describing the game.
-
-### What both have in common
-
-The instrument answered a narrower question than the one asked - "is there a file at this path" for "will this
-load", and "did the dummy renderer store a mesh" for "did the room build" - and both answers were delivered
-with the same confidence as the wider question would have been. Neither is a bug in the code under test.
+**The floor is on the threshold exactly:** room floor y 0.5000 against the sill's y 0.5000, delta zero, with the
+room lifted by 0.2400. The lift belongs to the room alone - moving the node moves the shell's threshold with it,
+which is how a 0.0201 m step at the door was nearly shipped twice.
