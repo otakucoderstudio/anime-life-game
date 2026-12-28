@@ -588,7 +588,13 @@ const ET_SHELL_VARIANT := {1: "et_house_2_brick_dormer_piercap", 3: "et_house_4_
 # 19.7 mm proud of the visible wall's outer face and 24.0 mm in front of the front face. Measured against design's
 # file, the derived ring missed on 8 of 12 faces; the rear matched to 0.2 mm by luck, not by method.
 # So: file when it exists, ring when it does not, and the code says which one it built.
-const ET_WALLS := {0: "et_house_1_sand_shed_walls_v1", 1: "et_house_2_brick_dormer_walls_v1", 4: "et_house_5_tall_rust_walls_v1"}
+const ET_WALLS := {0: "et_house_1_sand_shed_walls_v1", 1: "et_house_2_brick_dormer_walls_v1",
+	3: "et_house_4_green_bungalow_cut_walls_v1", 4: "et_house_5_tall_rust_walls_v1"}
+# DESIGN SEALED THE SIDE WINDOWS IN THESE FILES ON PURPOSE, WITH APPROXIMATE EDGES. Kit 3's file spans four side
+# openings with solid boxes taken at Y 1.3000..2.4000 and Z -1.1500..-0.1500 or +1.1500..+2.2500 - not on the
+# sill and head lines. A window nothing can pass through is acceptable behaviour and the windows are not in the
+# "player walks into the house" scope, so they stay as they are. They are recorded here so nobody reads them later
+# as a bug and "fixes" them into holes.
 # THE MESH'S OWN TOP, per kit, read off each shell GLB's POSITION accessor bounds. The ring used to stop at 5.5, which
 # left a 0.70 m band at the top of every house with no collider behind the visible wall. "Nothing can reach it" was an
 # inference from the room record, not a player measurement, so it does not earn a hole in a collider.

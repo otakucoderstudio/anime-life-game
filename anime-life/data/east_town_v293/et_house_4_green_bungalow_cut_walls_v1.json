@@ -1,0 +1,51 @@
+{
+ "et_house_4_green_bungalow_cut": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). SIDE AND REAR WALLS ONLY. The front is deliberately absent because the existing front collision carries an open doorway. MEASURED ON THE EXACT BYTES SUPPLIED BY INTEGRATION: et_house_4_green_bungalow_cut.glb, 93,360 B, sha256 16fe2590173df2692bf5fcb1d6c1880542c2629dfc27039e4b6c8cd293c0ad73, 868 triangles, identity node, AABB X -3.5000..3.5000 Y 0.0000..4.8146 Z -4.0000..4.0000. This is the _cut shell, not et_house_4_green_bungalow.glb, and the hash was checked on the file itself before measuring. EACH WALL USES ITS OWN MEASURED THICKNESS: west 0.1446, east 0.1446, rear 0.1469 - the same profile as kits 0, 1 and 4, but the COORDINATES ARE THIS SHELL'S OWN and are not copied from the others: this one sits at X -3.0613..-2.9167 on the west but 2.9166..3.0612 on the east, and the rear at Z 3.3879..3.5348, each 0.0001 off the other houses. Small, and exactly the kind of difference that gets lost when one house's numbers are reused for another. WEST X -3.0613..-2.9167 Y 0.2000..3.1999 Z -2.4138..3.5348. EAST X 2.9166..3.0612 same Y and Z. REAR Z 3.3879..3.5348 X -2.9890..2.9889 Y 0.2000..3.1999. The side boxes run to Z 3.5348, the rear wall's outer face, so the rear corner has no gap; the rear box keeps its measured X span and overlaps them. WINDOWS, STATED SO THEY CAN BE CARVED IF YOU PREFER: this shell has FOUR real openings, two on each side, and the collider SPANS ALL FOUR. On a 0.1 m grid the outer skin is missing over Y 1.3000..2.4000 at Z -1.1500..-0.1500 and at Z 1.1500..2.2500, identically on the west and the east. The rear wall is solid over its whole extent. A solid span is deliberate for the same reason as kit 0: a hole in a side wall at Y 1.3 is a fall, not a window. If you want them cut, give me the sill and head rules. VERTICAL EXTENT STOPS AT Y 3.1999, where the walls stop in the mesh; the roof above that, up to the AABB's 4.8146, is not covered. The plinth below Y 0.2000 is not included. ON THE FLOOR FIGURE: I did NOT use the separate Y -1.0000 note as the mesh floor. In this file's authored frame the walls start at Y 0.2000 and the AABB bottom is Y 0.0000. If a runtime or collision offset of -1.0000 applies, it is applied outside this file and this file does not encode it - reconcile that separately, as you said. Schema matches the existing records exactly. This is a source file for review, NOT a runtime verification: nothing installed, nothing wired, no collision or traversal result claimed.",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_4_green_bungalow_cut_b0",
+    "center": [
+     -2.989,
+     1.69995,
+     0.5605
+    ],
+    "size": [
+     0.1446,
+     2.9999,
+     5.9486
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_cut_b1",
+    "center": [
+     2.9889,
+     1.69995,
+     0.5605
+    ],
+    "size": [
+     0.1446,
+     2.9999,
+     5.9486
+    ]
+   },
+   {
+    "id": "et_house_4_green_bungalow_cut_b2",
+    "center": [
+     -5e-05,
+     1.69995,
+     3.46135
+    ],
+    "size": [
+     5.9779,
+     2.9999,
+     0.1469
+    ]
+   }
+  ]
+ }
+}
