@@ -1034,3 +1034,24 @@ an exception to be stated plainly in the message, never a habit.
 **Not checked, and stated as such:** the repository's pull-request list returns at most 100 entries, newest
 first, so nothing older than roughly #569 was examined for this entry. `main` carries 145 merge commits; ten
 were checked by branch name, three were found to be unbacked, and the rest are unknown from this pass.
+
+## A room inside a shell leaves a recess behind the door (28 Dec 2026)
+
+The room and the shell do not share a front plane, and the difference is the kind of number that is cheap now and
+expensive later.
+
+Measured with kit 0's room built at the transform that puts its floor on the shell's threshold
+(`shell_present` and `room_lift` 0.2400, PR #672):
+
+- the shell's reveal inner face: **z -99.9620**
+- the room's own front mesh: **z -100.1087**
+- the room's doorway is therefore **0.1467 m behind** the shell's reveal
+
+That is not a defect. The shell's wall is 0.9 m deep and the room's front wall sits at its inner end, so a doorway
+cut through the shell opens onto 0.1467 m of recess before it reaches the room's own opening. **Any cut made
+without that number in hand will be made at the wrong depth**, and the error will read as "the doorway does not
+line up" long after anyone remembers where the two planes were measured.
+
+**The floor is on the threshold exactly:** room floor y 0.5000 against the sill's y 0.5000, delta zero, with the
+room lifted by 0.2400. The lift belongs to the room alone - moving the node moves the shell's threshold with it,
+which is how a 0.0201 m step at the door was nearly shipped twice.
