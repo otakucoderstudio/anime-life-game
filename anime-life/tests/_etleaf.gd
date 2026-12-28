@@ -68,6 +68,28 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 			print("ETLEAF     ray +%.1f m: NOTHING over %.3f m" % [h, from.distance_to(to)])
 		else:
 			print("ETLEAF     ray +%.1f m: %s at %.3f m, y %.3f" % [h, str(hit.get("collider", null)), from.distance_to(hit.get("position", from)), float(hit.get("position", Vector3.ZERO).y)])
+	# THE BOX ITSELF, NOT A RAY. A ray says "something"; the shape's own size and top say whether the thing in front of him
+	# is a wall or a step. Every box in the body he is standing on, with the ones near his stop point first.
+	var bd: Node = null
+	for nd in m.find_children("*", "StaticBody3D", true, false):
+		if String((nd as Node).get_path()) == "/root/Main/FarField/@StaticBody3D@2192": bd = nd
+	if bd != null:
+		var near: Array = []
+		for ch in bd.get_children():
+			if not (ch is CollisionShape3D): continue
+			var cs3 := ch as CollisionShape3D
+			if not (cs3.shape is BoxShape3D): continue
+			var bs3 := cs3.shape as BoxShape3D
+			var aabb: AABB = cs3.global_transform * AABB(-bs3.size * 0.5, bs3.size)
+			var d2: float = Vector2(aabb.get_center().x - p.global_position.x, aabb.get_center().z - p.global_position.z).length()
+			near.append([d2, aabb])
+		near.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+		for n2 in near.slice(0, 4):
+			var ab2: AABB = n2[1]
+			print("ETLEAF     box %.2f m away: x %.3f..%.3f  y %.3f..%.3f  z %.3f..%.3f" % [float(n2[0]),
+				ab2.position.x, ab2.end.x, ab2.position.y, ab2.end.y, ab2.position.z, ab2.end.z])
+	else:
+		print("ETLEAF     body not found by path")
 	print("ETLEAF %s kit %d idx %d %s: closest %.4f m, leaf contact %s, touched %s" % [
 		tag, int(rec[5]), i, "SHUT" if shut else "OPEN", far, (seen if seen != "" else "NEVER"), str(names.keys())])
 
