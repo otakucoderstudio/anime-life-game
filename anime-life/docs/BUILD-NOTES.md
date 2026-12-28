@@ -1165,3 +1165,27 @@ order was still wrong, and the refusal arrived at a point where it could only be
 
 If the guard refuses, do not push. Fix the merge message or the diff first. The push is never the step before
 the check, and "the guard refused but the push had already gone" is not an acceptable outcome to report.
+
+## Before believing a result, ask the tool where it read from
+
+`git rebase main` printed "up to date" while `main` was a stale local ref, so the rebase was correct about a
+question nobody asked. The same shape produced four other wrong readings in one night: a bare `CharacterBody3D`
+plus `move_and_slide` (Godot, not this game), a ray fired at y 0 (the ground, not the door), a camera facing
+away from the door it was meant to compare, and a downward ray used to look for a vertical sheet.
+
+In each case the instrument returned a true answer to a different question. The habit that catches all five is
+the same: before trusting a reading, name the source it read from and check that source is the one you meant.
+Concretely, after a `git commit-tree` push, move the local ref (`git branch -f main <sha>`) so the next rebase
+is answering about the branch that actually exists.
+
+## The camera has to face the thing
+
+The picture that exposed the 0.2399 m band above the East Town leaf was retaken after the fix. The recorded
+camera for the kit-0 room, (269.96, 0.6, -100.6) yaw 0, faces the room's back wall at z -102.994; the door is
+at z -99.086, behind it. At 1.51 m with a 70 degree vertical FOV the frame spans 0.6 +- 1.06 m, so a 2.1999
+head sits above the top of the frame. That camera cannot photograph the gap it was asked about.
+
+From the same spot with yaw PI, 3.51 m from the leaf, the frame spans y -1.86..3.06 and holds both the leaf's
+top edge and the head. Measured on the saved frame: the lintel (127,116,93) meets the leaf (78,81,93) in a
+single row at y 152-160, which is where a 2.1999 top projects (157). The old 1.9600 top would have projected to
+y 201, and at y 200 the frame is leaf. The band is closed in the picture, not only in the rays.
