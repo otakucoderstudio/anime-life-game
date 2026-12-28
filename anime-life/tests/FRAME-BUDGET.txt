@@ -1,0 +1,14 @@
+DECLARED BEFORE THE MEASUREMENT, 28 December 2026 12:41 EET. Written before any frame time was taken.
+
+Question: what does it cost when the room is built as the player crosses the threshold?
+
+The game runs at 60 fps, so one frame is 16.67 ms. I will call a first-entry hitch VISIBLE at
+33.3 ms - two dropped frames. Below one frame there is nothing to see; one dropped frame is a
+stutter most people miss while walking; two in a row at the moment the world should be opening
+into a room is the point where it reads as a freeze rather than as a step.
+
+So: under 16.67 ms is fine, 16.67 to 33.3 ms is acceptable and recorded, over 33.3 ms is a
+hitch that has to be fixed - by building once and keeping the room, or by building it at a
+distance before the player reaches the door. Not by going back to the detached row.
+
+This number is fixed now and does not move after the measurement.
