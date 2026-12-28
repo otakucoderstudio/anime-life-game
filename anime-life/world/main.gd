@@ -543,6 +543,8 @@ func _physics_process(_dt: float) -> void:
 				# because the leaf body blocks, and the room is built when the body has crossed the opening's plane inside
 				# its width and under its head. What remains of this door is its streaming radius and the room it names.
 				if not _fading and _aperture_crossing(near): _enter_seamless(near)
+				elif best < PREBUILD_R and player.velocity.dot(Vector3(near.p[0] - player.global_position.x, 0.0, near.p[2] - player.global_position.z).normalized()) > 0.3:
+					_prebuild_seamless(near)
 			else:
 				want = true; t.show_open("Enter " + String(near.get("label", near.kind)))
 				var ret := Vector3(near.side * 6.2, 0.1, near.p[2])
@@ -675,14 +677,37 @@ func _fade_to(a: float) -> void:
 	var tw := create_tween(); tw.tween_property(fade_rect, "color:a", a, FADE_T)
 	await tw.finished
 
-# Build the room where its shell already stands. No fade, no hide, no photograph, no teleport: the player walks in.
-func _enter_seamless(dr: Dictionary) -> void:
-	if interior != null: return
+# A ROOM IS BUILT ONCE PER LOT AND KEPT. Measured on fa456ce: building a house room costs 26.00 to 33.62 ms of CPU,
+# and it was thrown away on every exit and rebuilt on every entry - 32.74 ms for walking out and back in. The budget
+# set before those numbers were taken (tests/FRAME-BUDGET.txt) is one frame, 16.67 ms, so the build cannot happen
+# while the player is at the door at all. It happens at PREBUILD_R, before they get there, and the room is kept for
+# the lot it belongs to, out of the tree and costing no physics until it is walked into.
+const PREBUILD_R := 7.0        # metres from the door. At a walk the player covers that in over a second; the build is 34 ms
+var _room_cache: Node3D = null
+var _room_cache_key := ""
+func _lot_key_m(org: Vector3) -> String:
+	return "%d:%d" % [roundi(org.x * 1000.0), roundi(org.z * 1000.0)]
+
+# A KEPT ROOM IS PARKED, NOT DETACHED. The first version took it out of the tree with remove_child and the scene
+# answered with 101 "not inside the tree" transform errors and a stall, because a built room has nodes that expect
+# to be somewhere. Parked instead: not drawn, not processed, and every collision shape disabled, so it costs no
+# physics and no lights while it waits. Entering it is the same walk in reverse.
+func _park_room(it: Node3D) -> void:
+	it.visible = false
+	it.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in it.find_children("*", "CollisionShape3D", true, false):
+		(c as CollisionShape3D).disabled = true
+
+func _unpark_room(it: Node3D) -> void:
+	it.visible = true
+	it.process_mode = Node.PROCESS_MODE_INHERIT
+	for c in it.find_children("*", "CollisionShape3D", true, false):
+		(c as CollisionShape3D).disabled = false
+
+# Everything that costs the 26 to 34 ms, in one place, so the entry path and the pre-build path build the same room.
+func _build_seamless_room(dr: Dictionary) -> Node3D:
 	var kind := String(dr.kind)
 	if not kind_idx.has(kind): kind_idx[kind] = kind_idx.size()
-	if not dr.has("org"):
-		push_error("seamless %s: the door carries no lot origin, so the room cannot be placed; not entering" % kind)
-		return
 	var org := Vector3(float(dr.org[0]), 0.0, float(dr.org[2]))
 	var yaw := float(dr.get("yaw", 0.0))
 	var it: Node3D = InteriorScript.new()
@@ -704,7 +729,45 @@ func _enter_seamless(dr: Dictionary) -> void:
 	sp["shell_present"] = true
 	sp["room_lift"] = 0.2400
 	if not it.build(kind, sp, colliders):
-		it.queue_free(); return
+		it.queue_free(); return null
+	return it
+
+# BUILD IT WHILE THEY ARE STILL WALKING. Called from the door scan when the nearest seamless door is inside
+# PREBUILD_R and the player is heading for it, so the frame that costs 34 ms lands on empty street rather than on
+# the threshold. One room is kept: a second lot frees the first, because the point is to avoid a hitch, not to hold
+# 84 rooms in memory on a phone.
+func _prebuild_seamless(dr: Dictionary) -> void:
+	if interior != null or _seamless_room: return
+	if not dr.has("org"): return
+	var org := Vector3(float(dr.org[0]), 0.0, float(dr.org[2]))
+	var key := _lot_key_m(org)
+	if _room_cache != null and is_instance_valid(_room_cache) and _room_cache_key == key: return
+	if _room_cache != null and is_instance_valid(_room_cache): _room_cache.queue_free()
+	_room_cache = null; _room_cache_key = ""
+	var it := _build_seamless_room(dr)
+	if it == null: return
+	_park_room(it)            # built and complete, and costing nothing until someone walks into it
+	_room_cache = it; _room_cache_key = key
+
+# Build the room where its shell already stands. No fade, no hide, no photograph, no teleport: the player walks in.
+func _enter_seamless(dr: Dictionary) -> void:
+	if interior != null: return
+	var kind := String(dr.kind)
+	if not dr.has("org"):
+		push_error("seamless %s: the door carries no lot origin, so the room cannot be placed; not entering" % kind)
+		return
+	var org := Vector3(float(dr.org[0]), 0.0, float(dr.org[2]))
+	var yaw := float(dr.get("yaw", 0.0))
+	var key := _lot_key_m(org)
+	var it: Node3D = null
+	if _room_cache != null and is_instance_valid(_room_cache) and _room_cache_key == key:
+		it = _room_cache; _room_cache = null; _room_cache_key = ""
+		_unpark_room(it)       # built on the way here; entering it is turning it back on, not a build
+	else:
+		if _room_cache != null and is_instance_valid(_room_cache): _room_cache.queue_free()
+		_room_cache = null; _room_cache_key = ""
+		it = _build_seamless_room(dr)
+		if it == null: return
 	interior = it; inside_kind = kind
 	_seamless_armed = false
 	_ap_has = false
@@ -1026,7 +1089,15 @@ func exit_interior() -> void:
 			far_field.shell_at(interior.global_position, false)
 		if far_field != null and interior != null and far_field.has_method("shell_solid_at"):
 			far_field.shell_solid_at(interior.global_position, true)
-		if interior != null and not _is_resident_room(interior): interior.queue_free()
+		# KEPT, NOT FREED. Walking out and back in used to cost a full rebuild (32.74 ms measured). The room goes out of
+		# the tree so it costs no physics and draws nothing, and the lot's own box comes back on above, so the street
+		# outside behaves exactly as it did before anyone went in.
+		if interior != null and not _is_resident_room(interior):
+			var keep := interior
+			var k := _lot_key_m(keep.global_position)
+			_park_room(keep)
+			if _room_cache != null and is_instance_valid(_room_cache): _room_cache.queue_free()
+			_room_cache = keep; _room_cache_key = k
 		interior = null; inside_kind = ""
 		if mission != null: mission.on_exit()
 		return
