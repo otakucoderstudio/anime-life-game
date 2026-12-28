@@ -1097,3 +1097,27 @@ line up" long after anyone remembers where the two planes were measured.
 **The floor is on the threshold exactly:** room floor y 0.5000 against the sill's y 0.5000, delta zero, with the
 room lifted by 0.2400. The lift belongs to the room alone - moving the node moves the shell's threshold with it,
 which is how a 0.0201 m step at the door was nearly shipped twice.
+
+## The guard asked whether the file was there; the file was there (28 Dec 2026)
+
+The merge of PR #672 deleted a BUILD-NOTES entry from `main` and the check that was supposed to catch it read
+**zero lost**. It read zero because it compared **paths**: `BUILD-NOTES.md` still existed. What disappeared was
+36 lines of its content.
+
+The mechanism was already written down here - `commit-tree` takes the branch's tree whole, so a branch forked
+before `main` moved replaces what landed since instead of merging with it - and the guard built for it was a
+list of file names. A list of names cannot see a file that is still there with older content.
+
+**Two checks replace it, and they ask different questions:**
+
+1. **Before the merge: is the branch built on the current `origin/main`?** Not "does the merge-base equal main
+   after the fact" - the branch has to be rebuilt when main has moved, because the merge replaces rather than
+   conflicts. `tools/merge_guard.py pre <branch>`.
+2. **After the merge: does anything lose lines?** `git diff --numstat <old-main> <new-main>`, and any file with
+   deletions is refused unless the merge message names that deletion. `tools/merge_guard.py post <old> <new>`.
+
+**The guard is tested on the incident it was written for.** `tools/merge_guard.py self-test` replays two real
+merges: `fb8304e` → `0e2c8b6`, the one that lost the entry, which it must refuse (it finds the 36 lines), and
+`73e4986` → `fb8304e`, a merge that only added, which it must pass. A guard that has not been run against the
+failure it exists for is an unverified guard, and this one was written by someone who had just been caught by
+the thing it checks.
