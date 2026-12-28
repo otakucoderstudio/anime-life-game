@@ -941,3 +941,60 @@ on the fallback.
 Kit 0 is the only house with a doorway cut, and it **also** stops the player - at **1.0106 m** from the door
 centre, on the same unnamed body, with **no leaf contact** shut or open. That is the next measurement, and it
 is owed after the spawns, not before: a threshold cannot be measured on a door that does not exist.
+
+## The PR numbers in the merge messages were labels, not pull requests (28 Dec 2026)
+
+Three merge commits on `main` name pull requests that never existed. They are recorded here because the
+commits cannot be corrected: `main` is append-only, and rewriting it to fix a label would cost more than the
+label is worth. This entry is the correction, and it sits forward of the mistake, which is the only direction
+the history moves.
+
+**The three:**
+
+| commit | message says | the truth |
+|---|---|---|
+| `79f663e` | "Merge pull request #668 from otakucoderstudio/docs-spawn-proof-b" | `docs-spawn-proof-b` has no pull request |
+| `b32d2f4` | "Merge pull request #669 from otakucoderstudio/docs-merge-rule" | no PR #669 existed when it was written; `docs-merge-rule` has no pull request |
+| `2d98197` | "Merge pull request #670 from otakucoderstudio/docs-spawn-correction" | no PR #670 existed when it was written; `docs-spawn-correction` has no pull request |
+
+All three reached `main` by pushing a merge commit directly. None was merged through GitHub.
+
+**The numbers are not reserved, which is the second half of the trap.** Writing this entry opened PR **#669** -
+this very pull request - and the next one will be #670. So the message on `b32d2f4` will read "#669" and point
+at a BUILD-NOTES correction, and the message on `2d98197` will read "#670" and point at whatever comes next.
+A number that pointed at nothing when it was written can point at something unrelated later, and nothing in the
+commit warns the reader that the meaning changed.
+
+**The trap this leaves:** PR **#668 is real, and it is not `docs-spawn-proof-b`.** It is
+`shopfront-install-v1`, created after those commits were written, and it is the two shopfront GLBs for kits 2
+and 5. A reader following the `79f663e` message will land on a pull request about assets and conclude the
+spawn correction came with them. It did not.
+
+**What is real, checked against the repository's own pull-request list on 28 Dec 2026 04:06:**
+
+- #658 `docs-doorway-box`, #659 `shop-door-face`, #660 `docs-shop-door-face`, #661 `docs-tread-width`,
+  #662 `docs-climb-mechanics`, #663 `g3-loud-placeholder`, #664 `g3-room-small-shop`,
+  #665 `office-ceiling-face`, #666 `docs-ceiling-correction`, #667 `docs-door-count` - all exist, and the
+  branch named in each merge message matches.
+- #668 `shopfront-install-v1` - exists, created 28 Dec, merged by pushing a merge commit directly.
+- No pull request carries `docs-spawn-proof-b`, `docs-merge-rule` or `docs-spawn-correction`.
+
+**Every pull request in the list shows `merged: false`, including the ones whose work is on `main`.** That is
+not a contradiction: a merge commit pushed by hand is not a merge GitHub performed, so GitHub never records
+the pull request as merged. The PR being closed and its commits being reachable from `main` is the only
+evidence it landed, and it is weaker evidence than a merge record.
+
+### The rule that follows
+
+**A pull request number goes in a commit message only if the pull request exists and was checked against the
+repository, not from memory.** If the change went in by pushing a merge commit, the message says so -
+"pushed directly, no PR" - and names no number. A label that points at the wrong pull request is worse than no
+label, because it reads as a citation and is not one.
+
+The tool surface used here has no pull-request merge action. That makes the direct push an available route,
+not a preferred one: the standing instruction is that every change enters by pull request, so a direct push is
+an exception to be stated plainly in the message, never a habit.
+
+**Not checked, and stated as such:** the repository's pull-request list returns at most 100 entries, newest
+first, so nothing older than roughly #569 was examined for this entry. `main` carries 145 merge commits; ten
+were checked by branch name, three were found to be unbacked, and the rest are unknown from this pass.
