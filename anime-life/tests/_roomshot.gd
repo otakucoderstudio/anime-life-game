@@ -1,36 +1,42 @@
-# THE PICTURE NOBODY HAS TAKEN: the room standing inside the house, seen from the street through its own doorway.
-# Rendered, not inferred. Camera is the player's own eye at the door of the kit-0 lot, org (271.5, 0, -101.5) yaw PI.
+# A ROOM MODEL ON ITS OWN, photographed from outside the box and from just inside the door, so a defect in the kit can be told
+# apart from a defect in how the room is placed.
 extends SceneTree
+
 func _shot(p: String) -> void:
 	for i: int in 4: await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png(p)
+
 func _initialize() -> void:
-	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
-	for i: int in 60: await process_frame
-	var p = m.player
-	var door := Vector3(269.96, 0.0, -99.09)
-	# 1 from the street, 4.5 m out, looking at the door
-	p.teleport(Vector3(269.96, 0.1, -94.6))
-	var to: Vector3 = door - p.global_position
-	p.yaw = atan2(-to.x, -to.z)
-	for i: int in 10: await process_frame
-	await _shot("/downloads/room_1_street.png")
-	print("ROOMSHOT 1 street at (%.2f, %.2f) yaw %.3f  inside='%s'  room=%s" % [p.global_position.x, p.global_position.z, p.yaw, m.inside_kind, str(m.interior)])
-	# 2 walk in until the room exists
-	Input.action_press("ui_up")
-	var f := 0
-	while f < 400 and m.interior == null:
-		await physics_frame
-		f += 1
-	Input.action_release("ui_up")
-	for i: int in 8: await process_frame
-	print("ROOMSHOT 2 walked in %d frames, at (%.2f, %.2f) y %.3f  inside='%s'" % [f, p.global_position.x, p.global_position.z, p.global_position.y, m.inside_kind])
-	await _shot("/downloads/room_2_threshold.png")
-	# 3 two metres further in, looking at the room
-	p.teleport(Vector3(269.96, 0.6, -100.6))
-	p.yaw = 0.0
-	for i: int in 10: await process_frame
-	await _shot("/downloads/room_3_inside.png")
-	print("ROOMSHOT 3 inside at (%.2f, %.2f) y %.3f  room at %s" % [p.global_position.x, p.global_position.z, p.global_position.y, str((m.interior as Node3D).global_position) if m.interior != null else "NONE"])
+	var path := OS.get_environment("AL_MODEL")
+	if path == "": path = "res://assets/models/interiors_v3/interior_phone_v141.glb"
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.08, 0.09, 0.11)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1, 1, 1)
+	env.ambient_light_energy = 1.2
+	var we := WorldEnvironment.new(); we.environment = env; root.add_child(we)
+	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-40, -30, 0); sun.light_energy = 1.6
+	root.add_child(sun)
+	var node: Node3D = load(path).instantiate()
+	root.add_child(node)
+	var ab: AABB = AABB()
+	var first := true
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		ab = b if first else ab.merge(b)
+		first = false
+	print("ROOMSHOT %s bounds lo=%s hi=%s" % [path, str(ab.position), str(ab.end)])
+	var c: Vector3 = ab.get_center()
+	var cam := Camera3D.new(); root.add_child(cam); cam.fov = 60.0
+	# outside the box, from the corner
+	cam.global_position = c + Vector3(ab.size.x * 0.9, ab.size.y * 0.7, ab.size.z * 1.4)
+	cam.look_at(c, Vector3.UP); cam.current = true
+	await _shot("/tmp/room_outside.png")
+	# inside, at eye height, near the front wall looking across the room
+	cam.global_position = Vector3(c.x, ab.position.y + 1.55, ab.position.z + 0.8)
+	cam.look_at(Vector3(c.x, ab.position.y + 1.4, ab.end.z), Vector3.UP)
+	await _shot("/tmp/room_inside.png")
+	print("ROOMSHOT frames written")
 	quit(0)
