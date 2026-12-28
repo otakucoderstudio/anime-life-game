@@ -1,0 +1,51 @@
+{
+ "et_house_5_tall_rust": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). SIDE AND REAR WALLS ONLY. The front is deliberately absent because the existing front collision carries an open doorway. MEASURED ON et_house_5_tall_rust.glb, 92492 B, sha256 1d05d83b162bc18b65c30ed63dee9e7846e1ee982ce4a87c42d1514adcbec428, identity node, AABB X -3.5000..3.5000 Z -4.0000..4.0000. EACH WALL USES ITS OWN MEASURED THICKNESS: west 0.1446, east 0.1446, rear 0.1469. This shell's front is also 0.1469, the same wall profile as kit 0, whose front Integration measured at 0.1468 against my 0.1469. WEST X -3.0613..-2.9167 Y 0.2000..9.2000 Z -2.4137..3.5349. EAST X 2.9167..3.0613 same Y and Z. REAR Z 3.3880..3.5349 X -2.9890..2.9890 Y 0.2000..9.2000. The side boxes run to Z 3.5349, the rear wall's outer face, so the rear corner has no gap; the rear box keeps its measured X span and overlaps them. NO OPENINGS: a 0.1 m grid over the whole west, east and rear walls from Y 0.3 to 9.2 found the outer skin present at every sample except the top row where the wall ends. Unlike kit 0, whose west wall has two real openings, these walls are solid over their full extent, so nothing is spanned or simplified here. PIN CHOICE DOES NOT AFFECT THIS FILE: et_house_5_tall_rust_piercap_v2.glb (92752 B, sha256 89ed70efc576cc11f727c1a8f2e2e0cc04d7b2ec8eb7bf4acf89510370aef724) was measured too and its side and rear walls are IDENTICAL at all 119 probe samples, because that cap changes the FRONT only. So these boxes are valid whichever of the two the runtime loads, and the front is out of scope in either case. What is NOT established is that either file is the byte the runtime currently loads - that stays open, as it does for kit 0. Vertical extent stops at Y 9.2000 where the walls stop in the mesh; the roof above is not covered and the plinth below Y 0.2000 is not included.  Schema matches the existing records exactly. This is a source file for review, NOT a runtime verification: nothing installed, nothing wired, no collision or traversal result claimed.",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_5_tall_rust_b0",
+    "center": [
+     -2.989,
+     4.7,
+     0.5606
+    ],
+    "size": [
+     0.1446,
+     9.0,
+     5.9486
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_b1",
+    "center": [
+     2.989,
+     4.7,
+     0.5606
+    ],
+    "size": [
+     0.1446,
+     9.0,
+     5.9486
+    ]
+   },
+   {
+    "id": "et_house_5_tall_rust_b2",
+    "center": [
+     0.0,
+     4.7,
+     3.46145
+    ],
+    "size": [
+     5.978,
+     9.0,
+     0.1469
+    ]
+   }
+  ]
+ }
+}

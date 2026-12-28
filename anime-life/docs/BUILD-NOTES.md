@@ -1121,3 +1121,31 @@ merges: `fb8304e` → `0e2c8b6`, the one that lost the entry, which it must refu
 `73e4986` → `fb8304e`, a merge that only added, which it must pass. A guard that has not been run against the
 failure it exists for is an unverified guard, and this one was written by someone who had just been caught by
 the thing it checks.
+
+## A harness that builds a simplified version of the subject is not measuring the subject
+
+**28 December 2026.** While looking for what stops the player at an East Town house door, a probe built a bare
+`CharacterBody3D` with a capsule, applied gravity and called `move_and_slide`, then reported that a 0.35 m step
+stops it dead. Two numbers came out of it: the body stopped with its leading edge 2.9 mm from a lone step's face
+300 m from town, and 1.0 mm from the kit-0 apron's face at z -96.4860. Both are true of that body. Both were
+then used as facts about the player.
+
+**The player is not that body.** `player/player.gd` carries the whole step-up path - `_h` as the ramped intent
+that `move_and_slide` does not zero, `_derive_step`, `_dest_free`, `_floor_at`, the two caps - and none of it
+existed in the probe. The game's own player walks from the street at z -94.60 up the apron (y 0.180 -> 0.357 by
+frame 40), through the doorway (z -99.695 at y 0.507 by frame 80) and into the room, with `lifts 0`: the
+controller never lifted once. The apron is not a step on the path he walks.
+
+The same walk on `main` at `4e3899a`, without any of that day's work, gives the same frames - the climb was
+never in question. The only difference is the room's floor: 0.2601 on `main`, 0.5000 on the branch, which is
+`room_lift` doing its job.
+
+**The rule this leaves:** before trusting a measurement, ask what of the real code the instrument contains and
+what it leaves out. A bare `CharacterBody3D` plus `move_and_slide` is Godot, not this game. If the answer is "no
+`player.gd`", the number describes a body that does not exist here, and the right move is to run the real player,
+which is slower but is the subject.
+
+This was the seventh instrument of the day that returned a real number about the wrong thing: a body nothing was
+moving read as a standing player, a NORMAL accessor read as POSITION, a capsule centred on the origin instead of
+at `0.85 * K` above it, a "lone step" placed inside East Town, a room with no walls passing every ray and floor
+reading, and a render written over the picture it was meant to be compared with.

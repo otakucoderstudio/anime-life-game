@@ -366,6 +366,43 @@ func shell_solid_at(org: Vector3, solid: bool) -> bool:
 		if cs != null and is_instance_valid(cs): (cs as CollisionShape3D).disabled = not solid
 	return true
 
+# Design's wall file for a kit, as [x0,x1,y0,y1,z0,z1] arrays in the shell's own local space, or empty when there is
+# no file. The file carries centre and full size; the caller wants the six faces, so the conversion happens once here
+# and the numbers the probe prints are the faces it actually built.
+func _et_walls(kit: int) -> Array:
+	if _et_wall_cache.has(kit): return _et_wall_cache[kit]
+	var out: Array = []
+	if ET_WALLS.has(kit):
+		var f := FileAccess.open(ET_INT_DIR + String(ET_WALLS[kit]) + ".json", FileAccess.READ)
+		if f == null:
+			print("east town house %d: wall file %s is missing, so the derived ring is built instead of the walls" % [kit, String(ET_WALLS[kit])])
+		else:
+			var j = JSON.parse_string(f.get_as_text())
+			# THE FILE IS KEYED BY THE HOUSE, NOT BY ITS OWN FILENAME: design's key is "et_house_1_sand_shed" while the
+			# file is et_house_1_sand_shed_walls_v1.json. Looking the filename up as a key found nothing, and the
+			# loader reported "parsed but holds no boxes" while the boxes were right there. So try the house name,
+			# then the file's only key, and print which one was used.
+			var d: Dictionary = {}
+			if j is Dictionary:
+				var hk: String = String(ET_HOUSES[kit]) if kit < ET_HOUSES.size() else ""
+				if hk != "" and j.has(hk) and j[hk] is Dictionary:
+					d = j[hk]
+				else:
+					for kk in j.keys():
+						if j[kk] is Dictionary and (j[kk] as Dictionary).has("boxes"):
+							d = j[kk]; break
+			if not d.is_empty():
+				print("east town house %d: walls from design's %s" % [kit, String(ET_WALLS[kit])])
+			for b in d.get("boxes", []):
+				var c: Array = b["center"]; var sz: Array = b["size"]
+				out.append([float(c[0]) - float(sz[0]) * 0.5, float(c[0]) + float(sz[0]) * 0.5,
+					float(c[1]) - float(sz[1]) * 0.5, float(c[1]) + float(sz[1]) * 0.5,
+					float(c[2]) - float(sz[2]) * 0.5, float(c[2]) + float(sz[2]) * 0.5])
+			if out.is_empty():
+				print("east town house %d: wall file %s parsed but holds no boxes, so the derived ring is built instead" % [kit, String(ET_WALLS[kit])])
+	_et_wall_cache[kit] = out
+	return out
+
 func _house_piece(body: StaticBody3D, corigin: Vector3, rot: Basis, org: Vector3, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void:
 	if x1 - x0 < 0.001 or y1 - y0 < 0.001 or z1 - z0 < 0.001: return
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -391,10 +428,27 @@ func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: floa
 		var bz0: float = float(b[2]); var bz1: float = float(b[3])
 		var half: float = ET_APERTURE_W * 0.5
 		var zf: float = bz0 + ET_DOORWAY_DEPTH
-		_house_piece(body, corigin, rot, xf.origin, bx0, bx1, -0.5, 5.5, zf, bz1)                       # body behind the front
-		_house_piece(body, corigin, rot, xf.origin, bx0, dx - half, -0.5, 5.5, bz0, zf)                  # front wall, left of the opening
-		_house_piece(body, corigin, rot, xf.origin, dx + half, bx1, -0.5, 5.5, bz0, zf)                  # front wall, right of it
-		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, ET_APERTURE_HEAD, 5.5, bz0, zf) # lintel
+		# THE BODY WAS A SOLID BLOCK, AND A SOLID BLOCK CANNOT HOLD A ROOM. It was right while there was nothing
+		# inside a house; with a room standing in the lot it fills the room, and the player who walks through the
+		# doorway ends up inside a collider. So the box becomes a ring, and the front keeps the pieces below, which
+		# already have the doorway open.
+		var walls := _et_walls(kit)
+		var top: float = float(ET_SHELL_TOP.get(kit, 5.5))
+		if not walls.is_empty():
+			# DESIGN'S MEASURED WALLS. Kit 0 only, and the front is deliberately absent from the file because the
+			# front collision already carries the open doorway. top comes from the file's own Y top.
+			for w in walls:
+				_house_piece(body, corigin, rot, xf.origin, float(w[0]), float(w[1]), float(w[2]), float(w[3]), float(w[4]), float(w[5]))
+			top = float((walls[0] as Array)[3])
+		else:
+			# THE DERIVED RING. Not a wall: a box around HOUSE_BOX, which is the district's box and not the shell's
+			# face. It stops a body leaving the building and it does not claim to match the wall it stands behind.
+			_house_piece(body, corigin, rot, xf.origin, bx0, bx0 + ET_WALL_T, -0.5, top, bz0, bz1)          # west
+			_house_piece(body, corigin, rot, xf.origin, bx1 - ET_WALL_T, bx1, -0.5, top, bz0, bz1)          # east
+			_house_piece(body, corigin, rot, xf.origin, bx0, bx1, -0.5, top, bz1 - ET_WALL_T, bz1)          # rear
+		_house_piece(body, corigin, rot, xf.origin, bx0, dx - half, -0.5, top, bz0, zf)                  # front wall, left of the opening
+		_house_piece(body, corigin, rot, xf.origin, dx + half, bx1, -0.5, top, bz0, zf)                  # front wall, right of it
+		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, ET_APERTURE_HEAD, top, bz0, zf) # lintel
 		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, -0.5, ET_SILL_Y, bz0, zf)       # sill, the room's floor
 		stats.doorways += 1
 		return
@@ -527,6 +581,26 @@ func _house(chunks: Dictionary, l: Array) -> void:
 # cannot silently restore the windows and the diff is one line. Only the interior takes it: the far field keeps her own
 # glb, where an opening with no glazing would read as a hole from the street.
 const ET_SHELL_VARIANT := {1: "et_house_2_brick_dormer_piercap", 3: "et_house_4_green_bungalow_cut"}
+# THE SIDE AND REAR WALLS, AND WHERE EACH NUMBER COMES FROM. Design measured kit 0's three walls by X-ray sweep on the
+# shell mesh itself (et_house_1_sand_shed_walls_v1.json, 2435 B, sha256 33e18e7c...): west 0.1446 thick, east 0.1446,
+# rear 0.1469, all Y 0.2000..6.2000. That file is the wall. The other five kits have no file yet, so they get a ring
+# derived from HOUSE_BOX, and the ring is NOT the wall - it is a box around the district's own house box, which sits
+# 19.7 mm proud of the visible wall's outer face and 24.0 mm in front of the front face. Measured against design's
+# file, the derived ring missed on 8 of 12 faces; the rear matched to 0.2 mm by luck, not by method.
+# So: file when it exists, ring when it does not, and the code says which one it built.
+const ET_WALLS := {0: "et_house_1_sand_shed_walls_v1", 1: "et_house_2_brick_dormer_walls_v1",
+	3: "et_house_4_green_bungalow_cut_walls_v1", 4: "et_house_5_tall_rust_walls_v1"}
+# DESIGN SEALED THE SIDE WINDOWS IN THESE FILES ON PURPOSE, WITH APPROXIMATE EDGES. Kit 3's file spans four side
+# openings with solid boxes taken at Y 1.3000..2.4000 and Z -1.1500..-0.1500 or +1.1500..+2.2500 - not on the
+# sill and head lines. A window nothing can pass through is acceptable behaviour and the windows are not in the
+# "player walks into the house" scope, so they stay as they are. They are recorded here so nobody reads them later
+# as a bug and "fixes" them into holes.
+# THE MESH'S OWN TOP, per kit, read off each shell GLB's POSITION accessor bounds. The ring used to stop at 5.5, which
+# left a 0.70 m band at the top of every house with no collider behind the visible wall. "Nothing can reach it" was an
+# inference from the room record, not a player measurement, so it does not earn a hole in a collider.
+const ET_SHELL_TOP := {0: 7.8146, 1: 8.2541, 2: 7.9000, 3: 4.8146, 4: 11.0144, 5: 6.8000}
+const ET_WALL_T := 0.1446   # design's measured side wall; the front's own 0.1468 is 2.2 mm more and is left as measured
+var _et_wall_cache := {}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 2: "et_house_3_int", 3: "et_house_4_int", 4: "et_house_5_int", 5: "et_house_6_int"}
 const ET_INT_DIR := "res://data/east_town_v293/"

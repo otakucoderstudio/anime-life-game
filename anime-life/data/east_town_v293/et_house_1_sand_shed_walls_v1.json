@@ -1,0 +1,51 @@
+{
+ "et_house_1_sand_shed": {
+  "room": null,
+  "note": "v6 mesh-derived (ext). Godot coords, centre+full size, GLB-local (origin base centre, front -Z). SIDE AND REAR WALLS ONLY. The front is deliberately absent because the existing front collision carries an open doorway; any front change is a written note, not this file. Measured by X-ray sweep on et_house_1_sand_shed.glb, 124384 B, sha256 719ed7ada1fb4cfd668d539ffb9e22e96d51975d46571c840b4ae2f4eb3677fc, 1206 tris, one node, identity transform, AABB X -3.5000..3.5000 Y 0.0000..7.8146 Z -4.0000..4.0000. Each wall uses its OWN measured thickness, not a shared value: west 0.1446, east 0.1446, rear 0.1469, against the front's 0.1469 (Integration measured the front at 0.1468; my mesh read of the same wall is 0.1469). WEST X -3.0613..-2.9167 Y 0.2000..6.2000 Z -2.4140..3.5349. EAST X 2.9167..3.0613 same Y and Z. REAR Z 3.3880..3.5349 X -2.9890..2.9890 Y 0.2000..6.2000. The side boxes are taken to Z 3.5349, the rear wall's outer face, so the rear corner has no gap between the two; the rear box is kept at its measured X span and overlaps them. WINDOWS, STATED SO THEY CAN BE CARVED IF YOU PREFER: the west wall has two openings in the mesh and this collider SPANS them both. Opening 1 Z -1.2000..-0.2000, Y 1.2000..2.2000. Opening 2 Z -1.2000..-0.2000, Y 4.4000..5.4000. The east and rear walls are solid over their whole extent, and every scan row and column in a 0.2 m grid found no other opening. A solid span is deliberate: a wall collider's job is to stop a body leaving the building, and a hole at Y 4.4 on the first floor is a fall, not a window. If you want the openings cut instead, say so and give me the sill and head rules. Vertical extent stops at Y 6.2000 because that is where the walls stop in the mesh; the roof above is not covered. Nothing installed, nothing wired, no collision result claimed.",
+  "levels_slab_top_y": [
+   0.0
+  ],
+  "stairs_runs": [],
+  "boxes": [
+   {
+    "id": "et_house_1_sand_shed_b0",
+    "center": [
+     -2.989,
+     3.2,
+     0.56045
+    ],
+    "size": [
+     0.1446,
+     6.0,
+     5.9489
+    ]
+   },
+   {
+    "id": "et_house_1_sand_shed_b1",
+    "center": [
+     2.989,
+     3.2,
+     0.5606
+    ],
+    "size": [
+     0.1446,
+     6.0,
+     5.9486
+    ]
+   },
+   {
+    "id": "et_house_1_sand_shed_b2",
+    "center": [
+     0.0,
+     3.2,
+     3.46145
+    ],
+    "size": [
+     5.978,
+     6.0,
+     0.1469
+    ]
+   }
+  ]
+ }
+}
