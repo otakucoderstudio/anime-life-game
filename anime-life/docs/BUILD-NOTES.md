@@ -938,9 +938,45 @@ on the fallback.
 
 ### And kit 0, which does have an aperture
 
-Kit 0 is the only house with a doorway cut, and it **also** stops the player - at **1.0106 m** from the door
-centre, on the same unnamed body, with **no leaf contact** shut or open. That is the next measurement, and it
-is owed after the spawns, not before: a threshold cannot be measured on a door that does not exist.
+Kit 0 is the only house with a doorway cut, and it **also** stops the player - on the same unnamed body, with
+**no leaf contact** shut or open. That is the next measurement, and it is owed after the spawns, not before: a
+threshold cannot be measured on a door that does not exist.
+
+### Kit 0, measured: the stop was an artifact, and the doorway is a blind recess
+
+The **1.0106 m** written here before was **not a doorway measurement**. It came from dropping the player at
+y 0.10, which plants him in the apron and walks him out of it; the number described the apron, not the door.
+With the drop at y 0.55 and twenty frames to settle he comes to rest at **y 0.5010 - on the sill's own top
+surface** - and the stop is **0.6008 m from the door centre** (0.7823 m from the leaf record's origin, which
+is the figure the harness prints).
+
+What stops him, measured rather than argued:
+
+- **Up and down from his feet**: a ray straight up hits the lintel underside at **y 2.1999** (1.679 m above
+  him), a ray straight down hits the sill at **y 0.5000** (0.021 m below). He is standing inside the opening.
+- **Into the reveal**, toward -z, from y 0.6010, 0.8010, 1.1010, 1.5010 and 1.9010: **every ray hits the same
+  body at 0.2752 m, at z -99.9620**. The inner end of the 0.9 m reveal is **solid across the full height of
+  the opening**. It is not a threshold, a step or a stray body - it is wall.
+
+So the aperture is cut in the **outer skin only**, and the recess depth is wall. **The doorway is a blind
+recess, not a passage.** The arithmetic that looked like an explanation - 0.9 m of reveal minus a 0.3 m capsule
+radius equals 0.6, against a measured 0.6008 - is superseded: the surface is there, and the rays find it.
+
+**And there is no room behind it.** A ray started 30 m behind the house and walked +z meets the shell at
+**z -105.0350** and next at **z -92.9380**, with nothing between them at y 1.1010 or 1.6010. The house body
+therefore spans z -105.0350..-92.0380, **5.0730 m of it sits behind the doorway wall**, and that space is
+empty. That is what the architecture says it should be: East Town's interiors are built 300 m from the town, so
+the shell has none. **The solid back is correct, not a defect. Cutting it would open the player into void.**
+
+**The blind spot is the point of this entry.** A `ConcavePolygonShape3D` does not collide back faces by
+default, so a ray fired from inside the shell passes through the far wall without registering: "nothing over
+30 m" from inside proves nothing. The from-behind ray is what establishes the back face and the empty space.
+One ray said "empty"; two rays from opposite directions said "empty, and here is why the first one was
+untrustworthy". Both ran on a single line at one x, at two heights - that is not a scan of the volume, and the
+volume was never claimed.
+
+**The item closes here.** A door leaf collider has no meaning in front of a space with nothing in it: it would
+be a lock on a cupboard with no cupboard. The work moves to the room inside the house.
 
 ## The PR numbers in the merge messages were labels, not pull requests (28 Dec 2026)
 
