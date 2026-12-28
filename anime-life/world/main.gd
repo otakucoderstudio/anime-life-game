@@ -422,7 +422,18 @@ const WALK_IN_V := 0.2
 # through the windows is the street. Her east-town rooms are the lining and her shells are the envelope - measured, the
 # room's front plane is the shell's inner front face to 0.0000 m and the room has no front or side wall of its own - so a
 # seamless room needs no wall seal, no doorway picture and no teleport. One house for now: H1, whose shell is ET002's lot.
-const SEAMLESS := {"et_house_1_int": true}
+# EVERY EAST TOWN HOUSE IS ENTERED BY WALKING THROUGH ITS DOOR, NOT BY A FADE TO A ROOM 300 m AWAY. It was house 1
+# alone; the other three still took the fade path, where one detached room per kind stood in for twenty-odd lots and
+# the lookup could only answer "the first room of this kind". Making them all seamless removes that path rather than
+# repairing it: no room row, no kind-keyed lookup, no question about which lot's room to return.
+# What each of the three needs, counted rather than assumed (tests/_seamdoors.gd, 642 door records):
+#   et_house_2_int 21 doors, all with org and yaw, shell_at finds the shell
+#   et_house_4_int 20 doors, all with org and yaw, shell_at finds the shell
+#   et_house_5_int 21 doors, all with org and yaw, shell_at finds the shell
+# THIS CHANGES WHICH HOUSES THE PLAYER WALKS INTO. Before, a door faded the screen and put them in a room built far
+# from town; now they walk through the doorway into a room standing inside the lot. That is the point of the work,
+# and it is the behaviour change, not a side effect of it.
+const SEAMLESS := {"et_house_1_int": true, "et_house_2_int": true, "et_house_4_int": true, "et_house_5_int": true}
 var _seamless_armed := false   # true once the body has been inside the seamless room's footprint
 var _seamless_room := false    # true while the room the player is in was built in place (et house OR a district lot)
 const IN_AMBIENT := Color(0.95, 0.93, 0.90)   # indoor ambient: warm neutral, no sky indoors
