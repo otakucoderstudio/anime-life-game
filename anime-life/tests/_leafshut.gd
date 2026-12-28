@@ -1,6 +1,9 @@
 # IS THERE A BODY IN THE DOOR LEAF, AND DOES IT FOLLOW THE LEAF? The leaf is a MultiMesh instance slid by an
 # instance transform; a collider that does not follow it would be either always shut or always open.
 # Rays are fired at the leaf's shut place and its slid place, first with the player far away and then near.
+# RAYS FIRE AT HANDLE HEIGHT, leaf origin y + 1.0 m. The first version of this probe fired at y 0, which is the
+# ground: it hit GroundBody at its own start point in all four cases and answered nothing about the leaf. If you
+# change the height, say so here.
 extends SceneTree
 func _initialize() -> void:
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
