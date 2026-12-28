@@ -726,7 +726,10 @@ func _build_seamless_room(dr: Dictionary) -> Node3D:
 	# shell to answer about. room_lift 0.2400 is measured, not chosen: with it the room's floor lands on the sill at
 	# y 0.5000, and without it the floor sits 0.2400 below the threshold the player is standing on. Both were measured
 	# on the detached room at (300 + idx*40, 0, 600) and are the same numbers here because it is the same room.
-	sp["shell_present"] = true
+	# NOT shell_present. It was in this spec for one run and the render showed why it cannot be: with the shell the
+	# caller's, the room builds no shell of its own, and _enter_seamless hides the district's copy while the body is
+	# inside - so the house had no walls at all and the sea was visible through the back of the room. The room builds
+	# its own shell; the district's is hidden; one shell, and it is the one the player is inside.
 	sp["room_lift"] = 0.2400
 	if not it.build(kind, sp, colliders):
 		it.queue_free(); return null
