@@ -685,6 +685,13 @@ func _enter_seamless(dr: Dictionary) -> void:
 	if dr.has("threshold"): sp["threshold"] = float(dr.threshold)
 	if dr.has("floor_out"): sp["floor_out"] = float(dr.floor_out)
 	sp["floor_prebuilt"] = true     # the district laid the lot's floor with the world; the room does not lay a second
+	# TWO THINGS THE DETACHED ROOM NEVER NEEDED AND THE SEAMLESS ONE DOES. shell_present tells the builder the shell
+	# standing around this room is the caller's, so the room is built alone and does not pull in a second copy of the
+	# shell to answer about. room_lift 0.2400 is measured, not chosen: with it the room's floor lands on the sill at
+	# y 0.5000, and without it the floor sits 0.2400 below the threshold the player is standing on. Both were measured
+	# on the detached room at (300 + idx*40, 0, 600) and are the same numbers here because it is the same room.
+	sp["shell_present"] = true
+	sp["room_lift"] = 0.2400
 	if not it.build(kind, sp, colliders):
 		it.queue_free(); return
 	interior = it; inside_kind = kind
