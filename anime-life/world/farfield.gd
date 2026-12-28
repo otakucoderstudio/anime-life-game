@@ -1011,6 +1011,7 @@ func _process(dt: float) -> void:
 	var pp: Vector3 = (pl as Node3D).global_position
 	for rec in et_leaf:
 		var lmm2: MultiMesh = rec[0]; var lb: Array = rec[1]; var lo: Array = rec[2]
+		var lbody2: Array = rec[3]
 		for i in lb.size():
 			var b: Transform3D = lb[i]
 			var d2 := pp.distance_squared_to(b.origin)
@@ -1018,7 +1019,10 @@ func _process(dt: float) -> void:
 			var tgt2 := 1.0 if d2 < 10.0 else 0.0
 			if lo[i] == tgt2: continue
 			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
-			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)))
+			var slid: Vector3 = b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)
+			lmm2.set_instance_transform(i, Transform3D(b.basis, b.origin + slid))
+			var ent: Array = lbody2[i]
+			(ent[0] as Node3D).transform = Transform3D((ent[1] as Transform3D).basis, (ent[1] as Transform3D) * (ent[2] as Vector3) + slid)
 	if inf_leaf.is_empty(): return
 	# the scan below touches every door-leaf instance in the world; it only has work when the player moved or a leaf is still sliding
 	if not _inf_busy and pp.distance_squared_to(_inf_last_pp) < 0.25: return
@@ -1135,16 +1139,29 @@ func _house_multimeshes() -> void:
 					var lmm := MultiMesh.new(); lmm.transform_format = MultiMesh.TRANSFORM_3D
 					lmm.mesh = leaf_mesh; lmm.instance_count = arr.size()
 					var bases: Array = []; var ops: Array = []; ops.resize(arr.size()); ops.fill(0.0)
+					# A SHUT DOOR THAT NOTHING CAN TOUCH IS A PICTURE OF A DOOR. The leaf is a MultiMesh instance slid by an
+					# instance transform, so it has no body and a closed door stopped nobody. One box per leaf, sized from the
+					# leaf mesh's own AABB rather than from a guessed door size, and moved by the same offset the mesh is moved
+					# by - the two cannot drift apart because they read the same number.
+					var lbody: Array = []
+					var la: AABB = leaf_mesh.get_aabb()
 					for i2 in arr.size():
 						var xf2: Transform3D = arr[i2][0]
 						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)))
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
+						var lb := StaticBody3D.new()
+						var lc := CollisionShape3D.new(); var lsh := BoxShape3D.new()
+						lsh.size = la.size; lc.shape = lsh
+						lb.add_child(lc)
+						lb.transform = Transform3D(b2.basis, b2 * la.get_center())
+						add_child(lb)
+						lbody.append([lb, b2, la.get_center()])
 					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
 					var lmi := MultiMeshInstance3D.new(); lmi.multimesh = lmm
 					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
 					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					lmi.custom_aabb = mmi.custom_aabb
-					add_child(lmi); et_leaf.append([lmm, bases, ops]); stats.models += 1
+					add_child(lmi); et_leaf.append([lmm, bases, ops, lbody]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
