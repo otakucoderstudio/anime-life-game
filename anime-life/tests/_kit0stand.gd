@@ -8,7 +8,7 @@ func _initialize() -> void:
 	var spec: Dictionary = m.interior_specs["et_house_1_int"]
 	var it = load("res://world/interior.gd").new()
 	m.add_child(it)
-	it.position = Vector3(268.4200, 0.2400, -97.6950)
+	it.position = Vector3(268.4200, 0.2601, -97.6950)
 	var ok: bool = it.build("et_house_1_int", spec, m.colliders)
 	print("STAND build %s" % str(ok))
 	await process_frame
