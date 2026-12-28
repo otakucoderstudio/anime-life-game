@@ -1149,3 +1149,19 @@ This was the seventh instrument of the day that returned a real number about the
 moving read as a standing player, a NORMAL accessor read as POSITION, a capsule centred on the origin instead of
 at `0.85 * K` above it, a "lone step" placed inside East Town, a room with no walls passing every ray and floor
 reading, and a render written over the picture it was meant to be compared with.
+
+## A merge guard that runs after the push is a log, not a guard
+
+On 28 Dec the leaf-head merge was pushed to `main` before `tools/merge_guard.py post` ran. The guard then
+refused: one line in `world/farfield.gd` had gone, unaccounted for in the merge message. The line was the one
+the fix replaces, the diff was 82 insertions and 1 deletion across four files, and nothing was lost - but the
+order was still wrong, and the refusal arrived at a point where it could only be reported, not acted on.
+
+`main` is shared. A guard that can only describe what already happened to it is a report. The order is:
+
+1. build the merge commit locally (`git commit-tree`),
+2. run the guard on `19f50a8..<merge>`,
+3. push last, as the final line of the script.
+
+If the guard refuses, do not push. Fix the merge message or the diff first. The push is never the step before
+the check, and "the guard refused but the push had already gone" is not an acceptable outcome to report.
