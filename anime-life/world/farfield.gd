@@ -1154,7 +1154,12 @@ func _house_multimeshes() -> void:
 					var la: AABB = leaf_mesh.get_aabb()
 					for i2 in arr.size():
 						var xf2: Transform3D = arr[i2][0]
-						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)))
+						# THE LEAF SITS ON THE HEAD, NOT ON THE GROUND. The y here used to be a literal 0.0, which put the leaf's own
+						# top at 1.9600 under a 2.1999 head - a 0.2399 m band above every one of the six East Town doors that no ray
+						# could find, because there was nothing in it. The offset is derived from the mesh's own AABB top and the
+						# aperture head, so it stays correct for any head or any leaf height rather than pinning today's number.
+						var lhead: float = ET_APERTURE_HEAD - la.end.y
+						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)) + Vector3(0.0, lhead, 0.0))
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
 						var lb := StaticBody3D.new()
 						var lc := CollisionShape3D.new(); var lsh := BoxShape3D.new()
