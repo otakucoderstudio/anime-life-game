@@ -56,6 +56,18 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 		(str(dh.get("collider", null)) if not dh.is_empty() else "NOTHING"), float(dh.get("position", Vector3.ZERO).y) if not dh.is_empty() else -99.0,
 		(str(fh.get("collider", null)) if not fh.is_empty() else "NOTHING"), float(fh.get("position", Vector3.ZERO).y) if not fh.is_empty() else -99.0,
 		b.origin.y, p.global_position.y])
+	# WHAT BLOCKS HIM, AT EVERY HEIGHT. One forward ray at one height is not a measurement of a doorway: the single ray at
+	# 0.6 m found nothing, which says the blocker is elsewhere, not that there is none.
+	for h in [0.3, 0.6, 1.2, 1.8]:
+		var from: Vector3 = p.global_position + Vector3(0, h, 0)
+		var to: Vector3 = b.origin + Vector3(0, h, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, to)
+		q.exclude = [p.get_rid()]
+		var hit: Dictionary = sp.intersect_ray(q)
+		if hit.is_empty():
+			print("ETLEAF     ray +%.1f m: NOTHING over %.3f m" % [h, from.distance_to(to)])
+		else:
+			print("ETLEAF     ray +%.1f m: %s at %.3f m, y %.3f" % [h, str(hit.get("collider", null)), from.distance_to(hit.get("position", from)), float(hit.get("position", Vector3.ZERO).y)])
 	print("ETLEAF %s kit %d idx %d %s: closest %.4f m, leaf contact %s, touched %s" % [
 		tag, int(rec[5]), i, "SHUT" if shut else "OPEN", far, (seen if seen != "" else "NEVER"), str(names.keys())])
 
