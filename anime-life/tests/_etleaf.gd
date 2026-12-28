@@ -68,6 +68,22 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 			print("ETLEAF     ray +%.1f m: NOTHING over %.3f m" % [h, from.distance_to(to)])
 		else:
 			print("ETLEAF     ray +%.1f m: %s at %.3f m, y %.3f" % [h, str(hit.get("collider", null)), from.distance_to(hit.get("position", from)), float(hit.get("position", Vector3.ZERO).y)])
+	# VERTICAL RAYS AT THE STOP POINT. The horizontal ray at +0.3 m reported a hit at y 0.500 from a start of 0.8010, which a
+	# horizontal ray cannot do - so the height of the surface in front of him is measured straight up and straight down here,
+	# at his own position, and that answer cannot be geometrically impossible.
+	for dy in [2.0, -1.0]:
+		var vf: Vector3 = p.global_position + Vector3(0, 0.02, 0)
+		var vt: Vector3 = vf + Vector3(0, dy, 0)
+		var vq := PhysicsRayQueryParameters3D.create(vf, vt)
+		vq.exclude = [p.get_rid()]
+		var vh: Dictionary = sp.intersect_ray(vq)
+		if vh.is_empty():
+			print("ETLEAF     vertical %+.1f m from feet: NOTHING" % dy)
+		else:
+			print("ETLEAF     vertical %+.1f m from feet: %s at y %.4f (%.3f m)" % [dy, str(vh.get("collider", null)), float(vh.get("position", Vector3.ZERO).y), vf.distance_to(vh.get("position", vf))])
+	print("ETLEAF     door centre %.4f,%.4f,%.4f | player %.4f,%.4f,%.4f | gap %.4f m" % [
+		b.origin.x, b.origin.y, b.origin.z, p.global_position.x, p.global_position.y, p.global_position.z,
+		Vector2(b.origin.x - p.global_position.x, b.origin.z - p.global_position.z).length()])
 	# THE BOX ITSELF, NOT A RAY. A ray says "something"; the shape's own size and top say whether the thing in front of him
 	# is a wall or a step. Every box in the body he is standing on, with the ones near his stop point first.
 	var bd: Node = null
