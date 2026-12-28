@@ -84,6 +84,20 @@ func _walk(tag: String, rec: Array, i: int, shut: bool) -> void:
 	print("ETLEAF     door centre %.4f,%.4f,%.4f | player %.4f,%.4f,%.4f | gap %.4f m" % [
 		b.origin.x, b.origin.y, b.origin.z, p.global_position.x, p.global_position.y, p.global_position.z,
 		Vector2(b.origin.x - p.global_position.x, b.origin.z - p.global_position.z).length()])
+	# WHAT IS AT THE BACK OF THE REVEAL. He is inside the reveal, 0.2752 m short of its inner end at z -99.962, and the
+	# capsule radius is 0.3 - so "he stopped 0.6 m into a 0.9 m reveal" is arithmetic that explains the number without
+	# measuring anything. One ray along the reveal's axis decides it: a surface at the inner end makes the doorway a blind
+	# recess, and no doorway geometry opens a blind recess; a miss says the capsule is what stopped him, not the geometry.
+	for dy in [0.10, 0.30, 0.60, 1.00, 1.40]:
+		var rf: Vector3 = p.global_position + Vector3(0, dy, 0)
+		var rt: Vector3 = rf + Vector3(0, 0, -3.0)
+		var rq := PhysicsRayQueryParameters3D.create(rf, rt)
+		rq.exclude = [p.get_rid()]
+		var rh: Dictionary = sp.intersect_ray(rq)
+		if rh.is_empty():
+			print("ETLEAF     into the reveal -z from y %.4f: NOTHING over 3.0 m" % rf.y)
+		else:
+			print("ETLEAF     into the reveal -z from y %.4f: %s at %.4f m, z %.4f" % [rf.y, str(rh.get("collider", null)), rf.distance_to(rh.get("position", rf)), float(rh.get("position", Vector3.ZERO).z)])
 	# THE BOX ITSELF, NOT A RAY. A ray says "something"; the shape's own size and top say whether the thing in front of him
 	# is a wall or a step. Every box in the body he is standing on, with the ones near his stop point first.
 	var bd: Node = null
