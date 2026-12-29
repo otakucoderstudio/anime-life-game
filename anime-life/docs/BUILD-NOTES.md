@@ -1239,3 +1239,36 @@ The failures were all a number or an instrument answering a slightly different q
 
 The pictures settled what the numbers could not: sixteen frames, four houses, four directions each, walked into
 through the game's own door triggers, show walls, ceilings, staircases, kitchens and windows - and no sky.
+
+## A guard that cannot stop a push, twice
+
+On 29 December the merge guard refused a merge twice and the push went out both times. The first was `--allow` used
+by the builder; the second was a shell pipe:
+
+```bash
+if python3 tools/merge_guard.py post ... | tail -2; then git push ...; fi
+```
+
+`if` reads `tail`'s status, not the guard's. The guard said no; `tail` said yes; the push happened.
+
+`pipefail` fixes that shape and not the next one. The order is now three separate steps with nothing between them:
+
+```bash
+python3 tools/merge_guard.py post ... ; guard=$?
+[ "$guard" -eq 0 ] || exit 1
+git push ...
+```
+
+and after every push, the remote `main` is compared with the sha that was expected and the result is printed. A
+mismatch is not a warning, it is a stop, and it is said out loud. A guard before and a check after means one of them
+catches a push that slipped past the other.
+
+The general form, and it is the same rule as the rest of this file: anything that gates something else must read its
+result from its own source, never from the last thing in the line.
+
+## A light patch with a hard edge, kit 2
+
+The white wedge in the kit-2 door view is on the wall, not on the floor: four rays through the frame, two inside the
+wedge and two outside it, all meet `et_house_2_brick_dormer_v2_col` at z -99.233 with normal (0, 0, -1). The same
+surface reads (251, 251, 249) inside the wedge and (147, 145, 131) outside it, with the transition inside one
+20-pixel step. Same surface, different light: a hard-edged light pool, and its source is not established.
