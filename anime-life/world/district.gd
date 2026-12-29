@@ -866,11 +866,11 @@ func _install_shells(_holder: Node3D) -> void:
 		else:
 			held += 1
 			if not inst.facade_leaf(String(e.tower)): held_leaf += 1
-			if not bool(e.get("room_inside", false)): held_room += 1
+			if not bool(e.get("room_inside", false)): held_room += 1   # room_inside is SEAMLESS_LOTS.has(l.id), a rollout allowlist - not a geometric test
 		var sp: Dictionary = inst.spec_for(e)
 		shell_specs[String(sp.kind)] = sp
 		if bool(e.ready): ready += 1
-	print("SHELLS planned=%d with_asset=%d door_measured=%d enterable=%d held=%d (no leaf node %d, room not inside the building %d)" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size(), shell_doors.size(), held, held_leaf, held_room])
+	print("SHELLS planned=%d with_asset=%d door_measured=%d enterable=%d held=%d (no leaf node %d, lot not in SEAMLESS_LOTS %d)" % [inst.plan.size(), ready, inst.plan.filter(func(e): return bool(e.door.measured)).size(), shell_doors.size(), held, held_leaf, held_room])
 
 var far_nodes: Array = []
 func apply_quality() -> void:

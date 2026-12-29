@@ -1189,3 +1189,16 @@ From the same spot with yaw PI, 3.51 m from the leaf, the frame spans y -1.86..3
 top edge and the head. Measured on the saved frame: the lintel (127,116,93) meets the leaf (78,81,93) in a
 single row at y 152-160, which is where a 2.1999 top projects (157). The old 1.9600 top would have projected to
 y 201, and at y 200 the frame is leaf. The band is closed in the picture, not only in the rays.
+
+## Every room measurement tonight bypassed the entry gate
+
+`_prebuild_seamless` builds a lot's room in place directly. The game itself only does that for the lots in
+`SEAMLESS_LOTS` - `{"G2", "G3", "G7"}` - because `lot_enterable()` is `facade_leaf(...) and room_inside`, and
+`room_inside` is `SEAMLESS_LOTS.has(l.id)`, a rollout allowlist, not a geometric test.
+
+So every number and every frame taken tonight on an East Town room describes something the game does not build
+on the real path. The diagnostic line said "room not inside the building" for 37 of 40 lots, which names a
+condition the code never evaluates, and that label is what sent the search the wrong way for an hour.
+
+The rule from here: any probe that touches the rooms goes through the real entry path. If a probe must bypass
+it, the probe says so on its first line, so whoever reads the number knows what the number is about.
