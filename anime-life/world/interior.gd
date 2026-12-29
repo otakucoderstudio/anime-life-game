@@ -1707,9 +1707,26 @@ const APERTURE_BAND_PAD := Vector2(-0.15, 0.01)      # the front wall's thicknes
 # HOUSES THAT WERE MEASURED AND COULD NOT BE VERIFIED KEEP THE LITERAL. On H5 the void is continuous from x 1.0605 to
 # 2.7960 at y 0.60 and again at y 1.40, so no jamb pair brackets door_x and there is nothing to compare against. The
 # measurement is stated; what makes that void continuous is a separate question and is not answered here.
+# THE DOORWAY'S WIDTH WHEN NOTHING MEASURED IT, AND HOW FAR THE LEAF REACHES PAST EACH JAMB.
+# The leaf used to take its width from its own mesh (0.9600) whatever the opening was: it covered a measured 0.8400
+# hole by 0.0600 on each jamb and fell 0.0300 short on both sides of a 1.0200 one. The width now comes from the
+# opening the room actually has, the same way the height comes from the head, and the cover is one named number.
+const DOOR_HOLE_LITERAL := 1.02
+const LEAF_COVER := 0.06
 const APERTURE_UNVERIFIED := {
 	"et_house_5_int": "the void is continuous from x 1.0605 to 2.7960 at y 0.60 and again at y 1.40, so no jamb pair brackets door_x",
 }
+
+# WHAT WIDTH THIS KIND'S DOORWAY IS. Read from the same tables the room builds its hole from, so the leaf and the hole
+# cannot disagree: a measured aperture gives its own jamb-to-jamb width, and anything else gives the literal - and says
+# so, because a fallback that runs silently is the fault this file already paid for once.
+static func door_hole_width(kind: String) -> Array:
+	var t = APERTURE_TARGET.get(kind, null)
+	if t != null:
+		var j: Vector2 = t["jambs"]
+		return [float(j.y - j.x), true]
+	return [DOOR_HOLE_LITERAL, false]
+
 
 # THE SHELL'S OWN TRIANGLES, IN ROOM SPACE, RESTRICTED TO THE FRONT WALL'S Z BAND. No physics is consulted anywhere in
 # this read: no direct_space_state, no ray, so no collider in the scene can answer for the shell. Each triangle keeps its
@@ -2108,8 +2125,8 @@ func _raw_build(spec: Dictionary) -> bool:
 	# head stayed at 2.12 while the leaf it has to pass tops out at 2.1970. The literal is now the fallback, not the
 	# winner: it is used only when the aperture check does not pass, which is every house whose shell was not measured.
 	var head := 2.12
-	var hole_x0: float = door_x - 0.51
-	var hole_x1: float = door_x + 0.51
+	var hole_x0: float = door_x - DOOR_HOLE_LITERAL * 0.5
+	var hole_x1: float = door_x + DOOR_HOLE_LITERAL * 0.5
 	var hole_measured := false
 	var ap_tgt = APERTURE_TARGET.get(kind, null)
 	if ap_tgt != null and outer_shell != null:
@@ -2124,6 +2141,8 @@ func _raw_build(spec: Dictionary) -> bool:
 			print("APERTURE %s: no unambiguous doorway at door_x %.4f, keeping head 2.12; targets jambs %.4f and %.4f, head %.4f; shell %s sha256 %s, candidates %s" % [kind, door_x, tj.x, tj.y, th, shell_glb, FileAccess.get_sha256(shell_glb), str(ap)])
 	elif APERTURE_UNVERIFIED.has(kind):
 		print("APERTURE %s: no verifiable doorway for this shell, keeping head 2.12; %s" % [kind, String(APERTURE_UNVERIFIED[kind])])
+	else:
+		print("APERTURE %s: no measured target for this shell, so the doorway keeps the literal: hole %.4f wide, head 2.12" % [kind, DOOR_HOLE_LITERAL])
 	_holes = [[hole_x0, hole_x1, head, fz]]
 	print("DOORWAY %s: hole %.4f..%.4f width %.4f head %.4f%s" % [kind, hole_x0, hole_x1, hole_x1 - hole_x0, head, " (measured aperture)" if hole_measured else " (1.02 literal fallback)"])
 	if not seamless: _door_backdrop()   # seamless: the doorway is the shell's own hole, onto the street that is really there
