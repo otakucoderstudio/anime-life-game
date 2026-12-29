@@ -6,7 +6,7 @@ what landed since - it replaces it, silently, with no error and no missing file.
 BUILD-NOTES entry from PR #671: main kept the file and lost its newest section.
 
   pre   a branch may only be merged when it is built on the CURRENT origin/main
-  post  a merge may not delete lines except where the merge message says so
+  post  a merge may not delete lines except the paths passed with --allow
 
 Both checks are what the path comparison of 27 Dec could not see: a path that still exists can still have lost
 its content.
@@ -50,13 +50,14 @@ def post(old, new, allow):
         if int(deleted) > 0 and path not in allow:
             bad.append((int(deleted), path))
     if bad:
-        print("MERGE GUARD post: REFUSED - %d file(s) lose lines that the merge message does not account for:" % len(bad))
+        print("MERGE GUARD post: REFUSED - %d file(s) lose lines and were not passed with --allow:" % len(bad))
         for n, p in sorted(bad, reverse=True):
             print("  %4d lines  %s" % (n, p))
         print("  A path that still exists can still have lost its content. Rebase the branch and merge again,")
-        print("  or name the deletion in the merge message and pass it with --allow.")
+        print("  or, if the deletion is intended, pass each path with --allow. This check does not read the merge")
+        print("  message: --allow is the only thing that accounts for a deletion.")
         return 1
-    print("MERGE GUARD post: ok - no unaccounted deletions between %s and %s" % (old[:9], new[:9]))
+    print("MERGE GUARD post: ok - no deletions outside --allow between %s and %s" % (old[:9], new[:9]))
     return 0
 
 
