@@ -1327,3 +1327,26 @@ NOT VERIFIED, and the honest sentence is that the instrument is blind to the thi
 
 For a question about which surface is on screen, a ray through the pixel answers without a clock: it names the body
 and the triangle it hits. Reach for the ray before reaching for a frame diff.
+
+
+## Which harness results count: the treads, the slab edge, and the shell
+
+The H1 climb harness (`tests/_h1climb.gd`) collides the room with a body of its own: one trimesh per interior mesh,
+plus three slab boxes it places itself. The game's `_raw_build` (`interior.gd` 1807-2000) collides the same interior
+mesh with the same call - `create_trimesh_collision()` - and then adds three things the harness does not: a trimesh
+for the shell, a box for every one of her `boxes`, and level slabs built over the record's declared extent
+(`x -2.84435..2.8444`, `z -2.26683..3.31464`) with the stairwell opening cut out (`x -2.84435..0.90565`,
+`z 1.494..2.406`). The harness's own three slab boxes cut the same opening but run `z -5.60..5.00`.
+
+So the two agree exactly on the stair treads: same mesh, same call, and the same rectangle cut out of the floor above
+the flight. They disagree on three named things, and the disagreement is not a rounding error - it is geometry one
+body has and the other does not.
+
+THE LINE: a result that touches a tread is valid from the harness. A result that touches a slab edge, the stairwell
+edge, or the shell is not valid from the harness, and it is measured in the game. H5's stop at 1.6253 is a tread
+result and stands; anything about the top of the flight, the well edge or the shell does not.
+
+This is not about one item. The harness stays in use, and this line is what says when to believe it.
+
+What is still missing is not a re-run but a new harness: a trace that names the active collision shape per frame,
+with a deliberate stop and resume, on the game's own bodies. No such trace exists, on v54 or any other mesh.
