@@ -1215,3 +1215,27 @@ message: if the message names the deleted lines, the guard passes them itself an
 
 Until that exists, the rule is: if the guard refuses, stop and ask main. Do not reword the merge message to get
 past it. If the message is right and the guard refuses, the fault is in the guard - leave it refused and say so.
+
+## One rule, not a list of mistakes
+
+Everything wrong on the night of 28-29 December had the same shape, and it is worth one rule rather than eleven
+entries: **what the player sees is the evidence, and every number must be asked what it describes before it becomes
+a conclusion.**
+
+The failures were all a number or an instrument answering a slightly different question than the one asked:
+
+- a bare `CharacterBody3D` with `move_and_slide` - Godot, not this game's player;
+- a ray fired at y 0 - the ground, not the door;
+- a camera facing the back wall while the question was about the door;
+- a downward ray used to look for a vertical sheet;
+- an AABB containing a point, taken for a collider;
+- `git rebase` on a stale ref, correctly reporting "up to date" about the wrong branch;
+- `m.get("doors")` read for East Town, whose doors are in `far_field.et_enter_doors`;
+- a frame-mean test whose control (hiding `far_field`) also removed the sky and its lighting, so every frame changed
+  whether or not a wall was missing;
+- a camera at y 0.6 over a floor at 0.500 - every visual judgement made from ankle height;
+- a probe that called `_prebuild_seamless` and so measured a game the player never sees;
+- a single load-time sample taken for a property of an asset.
+
+The pictures settled what the numbers could not: sixteen frames, four houses, four directions each, walked into
+through the game's own door triggers, show walls, ceilings, staircases, kitchens and windows - and no sky.
