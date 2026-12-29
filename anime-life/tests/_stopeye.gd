@@ -12,11 +12,11 @@ func _initialize() -> void:
 	var fwd := Vector3(0.37, 0.0, -0.93).normalized()
 	var stop := Vector3(270.543, 0.0, -100.272)
 	var cam := Camera3D.new(); cam.fov = 70.0; root.add_child(cam); cam.current = true
-	cam.global_position = Vector3(stop.x - fwd.x * 2.0, 1.60, stop.z - fwd.z * 2.0)
+	cam.global_position = Vector3(stop.x - fwd.x * 0.8, 1.60, stop.z - fwd.z * 0.8)
 	cam.rotation = Vector3(0.0, -0.3736, 0.0)
 	for i: int in 10: await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_viewport().get_texture().get_image().save_png("/downloads/stoppoint_eye.png")
+	root.get_viewport().get_texture().get_image().save_png("/downloads/stoppoint_eye2.png")
 	var sp: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, stop + fwd * 3.0)
 	q.collide_with_areas = false

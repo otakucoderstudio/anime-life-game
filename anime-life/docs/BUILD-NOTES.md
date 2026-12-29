@@ -1189,3 +1189,27 @@ From the same spot with yaw PI, 3.51 m from the leaf, the frame spans y -1.86..3
 top edge and the head. Measured on the saved frame: the lintel (127,116,93) meets the leaf (78,81,93) in a
 single row at y 152-160, which is where a 2.1999 top projects (157). The old 1.9600 top would have projected to
 y 201, and at y 200 the frame is leaf. The band is closed in the picture, not only in the rays.
+
+## Interior light is its own, not the sun's - second piece of evidence
+
+The kit-0 room was already recorded as lamp-lit: killing the directional light from 0.892 to 0.000 moved the
+frame mean by 2.490 of 124.092, and most of that was the doorway view darkening.
+
+House 4 adds a case where the frame looks like daylight and is not. The bright patch by its door reads
+(244, 239, 212) with the directional light at 0.892 and (244, 239, 212) with it at 0.000 - identical. Whatever
+lights that patch, it is not the sun, and no amount of sun work will move it. Recorded as a known case, not an
+item: an open door lets light in, and the interior is lit by its own fixtures.
+
+## A cold GLB load, per kit
+
+`load()` timed around the call, one kit per process, since a resource is cached for the life of a process:
+
+```
+et_house_1_int   182,492 B   45.4 ms
+et_house_2_int    96,516 B   21.3 ms
+et_house_4_int    84,780 B   38.5 ms
+et_house_5_int   240,928 B  229.2 ms
+```
+
+House 5 is 1.3 times house 1's size and five times its load time, so size does not explain it. This is the
+imported resource load, not a raw GLB parse, and it is one process each - a figure for one kit, never a total.

@@ -1,24 +1,28 @@
-# EVERY SURFACE THE ROOM DRAWS, with the material facts that decide whether the 0.85 shade may touch it. Written to find
-# the lamp's glowing face: it dims with the shade, so it is inside one of the shaded meshes.
+# WHICH SURFACE IS GREEN? The room mesh has several surfaces and one material each. This prints every surface's
+# material and albedo, so a green face is named by surface index rather than guessed from a picture.
 extends SceneTree
 func _initialize() -> void:
+	var want := OS.get_environment("KIT")
 	var m = load("res://world/main.tscn").instantiate(); root.add_child(m)
-	for i: int in 120: await process_frame
-	m.enter("cafe", Vector3(9.6, 0.0, -4.0))
-	for i: int in 30: await process_frame
-	for n in m.interior.find_children("*", "MeshInstance3D", true, false):
-		var g := n as MeshInstance3D
-		if g.mesh == null: continue
-		for i: int in g.mesh.get_surface_count():
-			var mat: Material = g.get_surface_override_material(i)
-			if mat == null: mat = g.mesh.surface_get_material(i)
+	for i: int in 20: await process_frame
+	var dr: Dictionary = {}
+	for d in m.get("doors"):
+		if String(d.get("kind", "")) == want and dr.is_empty(): dr = d
+	m.call("_prebuild_seamless", dr); m.call("_enter_seamless", dr)
+	for i: int in 6: await process_frame
+	var room: Node3D = m.get("interior") as Node3D
+	for n in room.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or String(mi.name) != want: continue
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			var alb := "-"
+			var tex := "-"
+			var cull := -9
 			if mat is StandardMaterial3D:
-				var s := mat as StandardMaterial3D
-				var c := s.albedo_color
-				print("SURF %-24s s%d std emis=%s e=%.2f ec=%s alb=(%.2f,%.2f,%.2f) shade=%d unshaded=%s tex=%s" % [
-					String(g.name), i, str(s.emission_enabled), s.emission_energy_multiplier,
-					str(s.emission), c.r, c.g, c.b, int(s.shading_mode), str(s.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED),
-					str(s.albedo_texture != null)])
-			else:
-				print("SURF %-24s s%d %s" % [String(g.name), i, mat.get_class() if mat != null else "null"])
-	quit(0)
+				alb = str((mat as StandardMaterial3D).albedo_color)
+				tex = "yes" if (mat as StandardMaterial3D).albedo_texture != null else "no"
+				cull = (mat as StandardMaterial3D).cull_mode
+			var idx = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX]
+			print("ROOMSURF %-18s surface %d  tris %d  albedo %s  texture %s  cull %d  mat %s" % [want, s, (idx.size() / 3 if idx != null else 0), alb, tex, cull, str(mat)])
+	quit()
