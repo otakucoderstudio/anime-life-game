@@ -2,6 +2,39 @@
 
 Small things that cost someone an hour once.
 
+## Two rules that cost eight wrong answers in one night (29 Dec 2026)
+
+Every number below came from a real measurement. Each one described something other than what it was read as,
+and each one would have sent the work somewhere wrong.
+
+**RULE ONE: A COMPARISON OF TWO FRAMES IS INSIDE ONE PROCESS, OR IT MEANS NOTHING.**
+Two runs of the same build, same camera, same frame: **18.72% of pixels differ, 3.5% of them by more than 8
+counts, max 66.** The world clock, the player's settling and the interpolation differ between processes. Every
+cross-process frame comparison made that night - "3.22% of pixels changed, so the change is visible", "the two
+files are byte-identical, so nothing changed", "the gap closed" - was noise dressed as a result. The fix is
+cheap: render the before and after frames in the SAME run, hide the object, render again. Two runs, two numbers,
+no meaning.
+
+**RULE TWO: ASK WHAT THE NUMBER DESCRIBES BEFORE ASKING HOW BIG IT IS.**
+Eight instruments lied in one night, each in the same way - they measured a world slightly different from the
+game's:
+
+- a camera that was not the one rendering, so the frame was from another eye;
+- a direction taken from a guess instead of the camera's own basis;
+- a start point inside the stairs, so the first thing hit was the stairs;
+- a ray, which has no width, asked to find a body 0.535 m wide - it slipped through a window and reported a gap
+  that did not exist;
+- a leaf mesh scaled about its origin, which is not its centre, so it grew from one edge and left the gap it was
+  meant to close;
+- a probe that matched "the nearest leaf" in a street of 24 leaf groups, and measured a neighbour;
+- a ray through a jamb, which meets the wall before the leaf, used to measure the leaf's width;
+- a frame that was new, on a new build, byte-identical to the old one - because the object that was changed is
+  not the object that renders. Hiding it settled that in one run: the far-field door leaf draws at most 1 count
+  of difference, while the shell it hides behind draws 32,282 pixels of the doorway.
+
+The habit that catches all eight: before believing a number, say in one sentence what object it came from and
+what that object is in the game. If the sentence needs a guess, the number is not ready.
+
 ## `project.godot` shows up modified after an export, and nothing is wrong
 
 Godot rewrites `project.godot` when it runs an export and drops any key whose value equals the engine default - for this project that is `display/window/size/viewport_width=1152`, `viewport_height=648` and `handheld/orientation=0`, all of which are Godot's defaults - so the file comes back shorter after every build with no setting actually lost (the runtime values are identical either way). Keep it out of commits; it is not a real change.
