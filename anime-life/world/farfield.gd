@@ -1079,13 +1079,6 @@ func _et_face_audit_one(kit: int) -> void:
 func _et_face_audit() -> void:
 	for kit in ET_DOOR_X:
 		_et_face_audit_one(kit)
-# WHICH EAST TOWN HOUSES MAY BE ENTERED. Empty by default, and that is the point: with nothing in it every East
-# Town door behaves exactly as it does today - a leaf, a frame, no room behind it. The district's houses go through
-# shells.gd, which gates on SEAMLESS_LOTS; East Town's doors are built here and had no such question at all, which is
-# why 84 of them could carry a door and never a room. Keyed by kit index because an East Town door record carries no
-# lot id (measured: lot is null on all 84). A kit index is the finest name one of these doors has today.
-const ET_ENTERABLE := {}
-var et_enter := {}   # kit index -> true when that house is listed above
 const ET_LEAF_SLIDE := 0.85
 # WHEN THE LEAF STARTS TO OPEN, MEASURED RATHER THAN CHOSEN. It was d2 < 10.0, a 3.1623 m radius, and at a walk the
 # player covers that in 0.74 s - so the door opened more than a metre before he could see it, and a shut leaf was
@@ -1148,7 +1141,6 @@ func _house_multimeshes() -> void:
 			# east town door leaves: one instance per house, at that house's own door, slid by its own offset
 			if key.begins_with("et:") and ET_DOOR_X.has(int(key.get_slice(":", 1))):
 				var kk := int(key.get_slice(":", 1))
-				et_enter[kk] = ET_ENTERABLE.has(kk)
 				var leaf_mesh: Mesh = meshes.get("etleaf:0")
 				if leaf_mesh != null:
 					var lmm := MultiMesh.new(); lmm.transform_format = MultiMesh.TRANSFORM_3D

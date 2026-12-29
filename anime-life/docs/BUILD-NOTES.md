@@ -1215,3 +1215,21 @@ message: if the message names the deleted lines, the guard passes them itself an
 
 Until that exists, the rule is: if the guard refuses, stop and ask main. Do not reword the merge message to get
 past it. If the message is right and the guard refuses, the fault is in the guard - leave it refused and say so.
+
+## Two gates for one question, and a list I measured the wrong one
+
+East Town's houses already had a gate: `_et_open(kit)` in `farfield.gd`, which requires `spawn_proven` on the kit's
+spec. All four fit kits have it, so all four are open and 84 door triggers are built (`far_field.et_enter_doors`).
+
+I did not find that before adding `ET_ENTERABLE`, because I measured `m.get("doors")` - the district's list of 642 -
+and concluded East Town had no door on the real path. Its doors live in a different list with almost the same name.
+Two lists, one of them answering the question and one of them not.
+
+`ET_ENTERABLE` was added and removed the same night. A second gate on a question that already has one is the same
+disease this file keeps recording: two paths asking the same question with only one of them right.
+
+The other half of the same night's error: the frame-mean test that said "outdoors visible" was comparing frames with
+`far_field` hidden, and `far_field` carries the sky and its lighting, so every frame changes whether or not a wall is
+missing. In kit 1, entered through the game's own door trigger, all four directions read as open by that test and all
+four frames show walls - a solid brown wall, an interior wall with a bed and a table, a staircase with its railing.
+A test that only isolates "outdoors" when the outdoors contributes nothing else is not a general test.
