@@ -1233,3 +1233,60 @@ The other half of the same night's error: the frame-mean test that said "outdoor
 missing. In kit 1, entered through the game's own door trigger, all four directions read as open by that test and all
 four frames show walls - a solid brown wall, an interior wall with a bed and a table, a staircase with its railing.
 A test that only isolates "outdoors" when the outdoors contributes nothing else is not a general test.
+
+## One rule, not a list of mistakes
+
+Everything wrong on the night of 28-29 December had the same shape, and it is worth one rule rather than eleven
+entries: **what the player sees is the evidence, and every number must be asked what it describes before it becomes
+a conclusion.**
+
+The failures were all a number or an instrument answering a slightly different question than the one asked:
+
+- a bare `CharacterBody3D` with `move_and_slide` - Godot, not this game's player;
+- a ray fired at y 0 - the ground, not the door;
+- a camera facing the back wall while the question was about the door;
+- a downward ray used to look for a vertical sheet;
+- an AABB containing a point, taken for a collider;
+- `git rebase` on a stale ref, correctly reporting "up to date" about the wrong branch;
+- `m.get("doors")` read for East Town, whose doors are in `far_field.et_enter_doors`;
+- a frame-mean test whose control (hiding `far_field`) also removed the sky and its lighting, so every frame changed
+  whether or not a wall was missing;
+- a camera at y 0.6 over a floor at 0.500 - every visual judgement made from ankle height;
+- a probe that called `_prebuild_seamless` and so measured a game the player never sees;
+- a single load-time sample taken for a property of an asset.
+
+The pictures settled what the numbers could not: sixteen frames, four houses, four directions each, walked into
+through the game's own door triggers, show walls, ceilings, staircases, kitchens and windows - and no sky.
+
+## A guard that cannot stop a push, twice
+
+On 29 December the merge guard refused a merge twice and the push went out both times. The first was `--allow` used
+by the builder; the second was a shell pipe:
+
+```bash
+if python3 tools/merge_guard.py post ... | tail -2; then git push ...; fi
+```
+
+`if` reads `tail`'s status, not the guard's. The guard said no; `tail` said yes; the push happened.
+
+`pipefail` fixes that shape and not the next one. The order is now three separate steps with nothing between them:
+
+```bash
+python3 tools/merge_guard.py post ... ; guard=$?
+[ "$guard" -eq 0 ] || exit 1
+git push ...
+```
+
+and after every push, the remote `main` is compared with the sha that was expected and the result is printed. A
+mismatch is not a warning, it is a stop, and it is said out loud. A guard before and a check after means one of them
+catches a push that slipped past the other.
+
+The general form, and it is the same rule as the rest of this file: anything that gates something else must read its
+result from its own source, never from the last thing in the line.
+
+## A light patch with a hard edge, kit 2
+
+The white wedge in the kit-2 door view is on the wall, not on the floor: four rays through the frame, two inside the
+wedge and two outside it, all meet `et_house_2_brick_dormer_v2_col` at z -99.233 with normal (0, 0, -1). The same
+surface reads (251, 251, 249) inside the wedge and (147, 145, 131) outside it, with the transition inside one
+20-pixel step. Same surface, different light: a hard-edged light pool, and its source is not established.
