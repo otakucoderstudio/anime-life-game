@@ -603,6 +603,8 @@ const ET_WALL_T := 0.1446   # design's measured side wall; the front's own 0.146
 var _et_wall_cache := {}
 const ET_HOUSES := ["et_house_1_sand_shed", "et_house_2_brick_dormer", "et_house_3_shop_flat", "et_house_4_green_bungalow", "et_house_5_tall_rust", "et_house_6_corner_shop"]
 const ET_INT := {0: "et_house_1_int", 1: "et_house_2_int", 2: "et_house_3_int", 3: "et_house_4_int", 4: "et_house_5_int", 5: "et_house_6_int"}
+const Interior = preload("res://world/interior.gd")
+var _leaf_width_said := {}   # one LEAF WIDTH line per kit, not one per lot
 const ET_INT_DIR := "res://data/east_town_v293/"
 # WHICH HOUSE A LOT IS, DECIDED AND REVIEWABLE. East town's kit is read from this table, never derived. Four of the six
 # kits carry an authored interior, and which kit a lot gets decides which house a player can walk into, so the old
@@ -1159,13 +1161,34 @@ func _house_multimeshes() -> void:
 						# could find, because there was nothing in it. The offset is derived from the mesh's own AABB top and the
 						# aperture head, so it stays correct for any head or any leaf height rather than pinning today's number.
 						var lhead: float = ET_APERTURE_HEAD - la.end.y
-						var b2 := Transform3D(xf2.basis, xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)) + Vector3(0.0, lhead, 0.0))
+						# AND ITS WIDTH COMES FROM THE OPENING, NOT FROM THE MESH. The leaf's own AABB is 0.9600 wide whatever
+						# the doorway is, so it covered a measured 0.8400 hole by 0.0600 on each jamb and left 0.0300 open on
+						# both sides of a 1.0200 one. The width is read from the room's own tables through ET_INT, scaled on
+						# the instance and on the box together, so the mesh and its collider cannot drift apart.
+						var lhole: Array = Interior.door_hole_width(String(ET_INT.get(kk, "")))
+						var lw: float = float(lhole[0]) + 2.0 * Interior.LEAF_COVER
+						var sx: float = lw / maxf(la.size.x, 0.0001)
+						# A MESH'S ORIGIN IS NOT ITS CENTRE, AND THE FIRST VERSION OF THIS ASSUMED IT WAS. Scaling about the origin
+						# grew the leaf from one edge: measured on the branch, the leaf blocked 262.295..263.435 against a hole at
+						# 262.445..263.465 - 0.150 over one jamb and still 0.030 short of the other, the very gap this change is for.
+						# Placing the span instead of scaling about a guessed centre: the leaf must cover cpos +/- lw/2, so
+						#   instance origin = (cpos - e*lw/2) - e*min*sx
+						# where min is the mesh's own AABB minimum along its local x. This holds for any origin, anywhere.
+						var cpos: Vector3 = xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)) + Vector3(0.0, lhead, 0.0)
+						var e: Vector3 = (xf2.basis.x).normalized()
+						var lorigin: Vector3 = cpos + e * (-(lw * 0.5) - la.position.x * sx)
+						var b2 := Transform3D(xf2.basis * Basis.from_scale(Vector3(sx, 1.0, 1.0)), lorigin)
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
 						var lb := StaticBody3D.new()
 						var lc := CollisionShape3D.new(); var lsh := BoxShape3D.new()
-						lsh.size = la.size; lc.shape = lsh
+						lsh.size = Vector3(lw, la.size.y, la.size.z); lc.shape = lsh
+						if not bool(lhole[1]) and not _leaf_width_said.has(kk):
+							_leaf_width_said[kk] = true
+							print("LEAF WIDTH kit %d (%s): no measured aperture, so the leaf is sized from the %.2f literal - hole %.4f, leaf %.4f" % [kk, String(ET_INT.get(kk, "?")), Interior.DOOR_HOLE_LITERAL, float(lhole[0]), lw])
 						lb.add_child(lc)
-						lb.transform = Transform3D(b2.basis, b2 * la.get_center())
+						# THE BOX CARRIES THE WIDTH, NOT THE SCALE. With the scaled basis on the body as well, a 1.14 box became
+						# 1.354 in world - wider than the leaf it stands for. The basis here is the leaf's own, unscaled.
+						lb.transform = Transform3D(xf2.basis, b2 * la.get_center())
 						add_child(lb)
 						lbody.append([lb, b2, la.get_center()])
 					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
