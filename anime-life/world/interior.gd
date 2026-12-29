@@ -54,6 +54,31 @@ var solids: Array = []  # {p, s} room-space centre and size of every collision b
 
 var delivered_room := false   # this room came from a delivered GLB, so no procedural walls are added around it
 
+# ONE WAY TO MAKE A DRAWN MESH SOLID, FOR EVERY PATH IN THIS FILE.
+# A CONCAVE SHAPE IS ONE-SIDED BY DEFAULT. A room is seen from inside, and a wall read from its back face is a wall a
+# ray passes through while the body still stops against it. Measured 29 Dec on the kit-1 room: the body stopped on
+# `et_house_1_sand_shed_v2_col` at 0.278 m from the north wall - the capsule radius, 0.2679 - while a ray at eye height
+# went through the same wall. The delivered path had both faces and the raw path did not, which is how the two
+# disagreed. One function, so they cannot drift apart again.
+func _solid_mesh(mi: MeshInstance3D) -> int:
+	if mi.mesh == null: return 0
+	var n := 0
+	for si in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(si)
+		if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null:
+			n += int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+	mi.create_trimesh_collision()
+	# THE SHAPE IS NOT THE MESH'S CHILD. create_trimesh_collision() builds a StaticBody3D named "<mesh>_col" and puts
+	# the CollisionShape3D inside it, so a loop over get_children() looks at the body and finds no shape at all. The
+	# delivered path had exactly that loop and its "every shape gets both faces" comment never did anything; a ray at
+	# x 273.5 in the kit-1 room still passed the north wall at 1.20, 1.60, 1.93 and 2.10 m while the body stopped on
+	# it. find_children reaches the shape where it actually is.
+	for c in mi.find_children("*", "CollisionShape3D", true, false):
+		var cs := c as CollisionShape3D
+		if cs.shape is ConcavePolygonShape3D:
+			(cs.shape as ConcavePolygonShape3D).backface_collision = true
+	return n
+
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
@@ -85,16 +110,7 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		# skipped for a delivered room, so what is drawn and what is enforced are the same triangles.
 		var n_tris := 0
 		for mi in rin.find_children("*", "MeshInstance3D", true, false):
-			var m := (mi as MeshInstance3D)
-			if m.mesh == null: continue
-			m.create_trimesh_collision()
-			# A CONCAVE SHAPE IS ONE-SIDED BY DEFAULT, AND A ROOM IS SEEN FROM INSIDE. Without backface collision the walls
-			# stop a body from outside and let it straight through from within, which is the same defect with the sign
-			# flipped. Every shape this creates gets both faces.
-			for c in m.get_children():
-				if c is CollisionShape3D and (c as CollisionShape3D).shape is ConcavePolygonShape3D:
-					((c as CollisionShape3D).shape as ConcavePolygonShape3D).backface_collision = true
-			n_tris += m.mesh.get_faces().size() / 3
+			n_tris += _solid_mesh(mi as MeshInstance3D)
 		print("INTERIOR %s: delivered room collision from its own mesh, %d triangles" % [k, n_tris])
 		print("INTERIOR %s: DELIVERED room %s, node at local y %.4f, floor %.4f" % [k, room_path, lift, lift])
 	elif FILES.has(k) or spec.has("glb"):
@@ -1807,12 +1823,7 @@ func _raw_build(spec: Dictionary) -> bool:
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi3 := mi as MeshInstance3D
 		if mi3.mesh == null: continue
-		var ntri := 0
-		for si in mi3.mesh.get_surface_count():
-			var arr := mi3.mesh.surface_get_arrays(si)
-			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] != null:
-				ntri += int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
-		mi3.create_trimesh_collision()
+		var ntri := _solid_mesh(mi3)
 		print("INTERIOR %s: interior mesh %s now in collision, %d triangles" % [String(spec.get("kind", "?")), String(mi3.name), ntri])
 	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
 	# THE OTHER HALF OF THE ROOM. An interior kit carries no walls; the shell does. Both load at identity, same origin, so
@@ -1838,7 +1849,7 @@ func _raw_build(spec: Dictionary) -> bool:
 		# (a few thousand triangles a house) it is nothing on a phone. Her box sets stay authoritative where she authored
 		# them: stairs, guards, rails.
 		for mi in outer.find_children("*", "MeshInstance3D", true, false):
-			(mi as MeshInstance3D).create_trimesh_collision()
+			_solid_mesh(mi as MeshInstance3D)
 	_bb = _bounds(inst, inst)
 	var levels: Array = spec.get("levels_slab_top_y", [])
 	var runs: Array = spec.get("walk_surfaces", [])

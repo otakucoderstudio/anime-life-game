@@ -1350,3 +1350,37 @@ This is not about one item. The harness stays in use, and this line is what says
 
 What is still missing is not a re-run but a new harness: a trace that names the active collision shape per frame,
 with a deliberate stop and resume, on the game's own bodies. No such trace exists, on v54 or any other mesh.
+
+
+## A measurement must be built so it cannot mean anything but the thing being tested
+
+Four readings on 29 December were each taken by an instrument that could have meant something else, and each was
+caught only by asking what the number described.
+
+1. THE CAMERA MUST BE THE ONE THAT RENDERS. A frame of the G3 shop showed the room as a rectangle with flat grey
+   around it, which read as a room floating in a void. The camera was standing in the doorway, 0.52 m outside the
+   room, so the rectangle was the door opening and the grey was the lot's inner front wall (`small_shop_col`, face
+   161, 0.836 m away, normal (0, 0, -1), z -18.5601). The same room photographed from its own middle at the player's
+   eye height fills the frame. Two frames of one room give opposite impressions; a picture has to say where it
+   stood.
+
+2. THE DIRECTION MUST COME FROM THE BASIS. `Camera3D.project_ray_normal()` did not return the direction of the
+   camera that rendered the frame: on a camera made current and confirmed as the viewport's camera, it returned a
+   direction with a constant y of 0.402 and a 45 degree yaw offset against that same camera's `-basis.z`. Rays built
+   on it hit a horizontal plane at y 3.080 while the frame showed a vertical wall. `world/probe_ray.gd` builds the
+   direction from the basis, asserts the camera renders, and prints both.
+
+3. THE START POINT MUST BE EMPTY. A walk meant to test the kit-1 north wall began at the room centre, where the
+   staircase stands: the body stopped after 10 frames, 0.24 m in and 3.1 m short of the wall, on
+   `et_house_1_int_col`. It tested the staircase. The same walk from an empty point 0.9 m south of the wall stopped
+   at 0.278 m from it - the capsule radius, 0.2679 - on `et_house_1_sand_shed_v2_col`, which is the wall.
+
+4. A RAY IS NOT A SUBSTITUTE FOR THE BODY. The raw path made its room and shell colliders one-sided while the
+   delivered path made them two-sided, so the two paths did not even agree with each other. One `_solid_mesh()` now
+   builds both, both faces. That is consistency, and it did not close the gap that started this: after the change, a
+   ray from the kit-1 room centre at eye height along (0.707, 0, 0.707) still travels 14 m with no hit, while the
+   body stops on the north wall at x 273.5. So the miss was not the back faces - there is a gap at the room's
+   north-east diagonal at eye height, in both meshes, and it is its own open item. Any conclusion about "is there a
+   wall here" is confirmed by walking, not by a ray.
+
+The four are one rule: an instrument is built so that the only thing it can report is the thing being asked about.
