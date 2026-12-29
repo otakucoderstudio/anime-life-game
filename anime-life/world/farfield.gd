@@ -1168,7 +1168,16 @@ func _house_multimeshes() -> void:
 						var lhole: Array = Interior.door_hole_width(String(ET_INT.get(kk, "")))
 						var lw: float = float(lhole[0]) + 2.0 * Interior.LEAF_COVER
 						var sx: float = lw / maxf(la.size.x, 0.0001)
-						var b2 := Transform3D(xf2.basis * Basis.from_scale(Vector3(sx, 1.0, 1.0)), xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)) + Vector3(0.0, lhead, 0.0))
+						# A MESH'S ORIGIN IS NOT ITS CENTRE, AND THE FIRST VERSION OF THIS ASSUMED IT WAS. Scaling about the origin
+						# grew the leaf from one edge: measured on the branch, the leaf blocked 262.295..263.435 against a hole at
+						# 262.445..263.465 - 0.150 over one jamb and still 0.030 short of the other, the very gap this change is for.
+						# Placing the span instead of scaling about a guessed centre: the leaf must cover cpos +/- lw/2, so
+						#   instance origin = (cpos - e*lw/2) - e*min*sx
+						# where min is the mesh's own AABB minimum along its local x. This holds for any origin, anywhere.
+						var cpos: Vector3 = xf2 * Vector3(float(ET_DOOR_X[kk]), 0.0, _et_wall_face(kk)) + Vector3(0.0, lhead, 0.0)
+						var e: Vector3 = (xf2.basis.x).normalized()
+						var lorigin: Vector3 = cpos + e * (-(lw * 0.5) - la.position.x * sx)
+						var b2 := Transform3D(xf2.basis * Basis.from_scale(Vector3(sx, 1.0, 1.0)), lorigin)
 						bases.append(b2); lmm.set_instance_transform(i2, b2)
 						var lb := StaticBody3D.new()
 						var lc := CollisionShape3D.new(); var lsh := BoxShape3D.new()
@@ -1177,7 +1186,9 @@ func _house_multimeshes() -> void:
 							_leaf_width_said[kk] = true
 							print("LEAF WIDTH kit %d (%s): no measured aperture, so the leaf is sized from the %.2f literal - hole %.4f, leaf %.4f" % [kk, String(ET_INT.get(kk, "?")), Interior.DOOR_HOLE_LITERAL, float(lhole[0]), lw])
 						lb.add_child(lc)
-						lb.transform = Transform3D(b2.basis, b2 * la.get_center())
+						# THE BOX CARRIES THE WIDTH, NOT THE SCALE. With the scaled basis on the body as well, a 1.14 box became
+						# 1.354 in world - wider than the leaf it stands for. The basis here is the leaf's own, unscaled.
+						lb.transform = Transform3D(xf2.basis, b2 * la.get_center())
 						add_child(lb)
 						lbody.append([lb, b2, la.get_center()])
 					for i3 in arr.size(): et_shells.append([mm, i3, arr[i3][0]])
