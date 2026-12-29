@@ -1290,3 +1290,20 @@ The white wedge in the kit-2 door view is on the wall, not on the floor: four ra
 wedge and two outside it, all meet `et_house_2_brick_dormer_v2_col` at z -99.233 with normal (0, 0, -1). The same
 surface reads (251, 251, 249) inside the wedge and (147, 145, 131) outside it, with the transition inside one
 20-pixel step. Same surface, different light: a hard-edged light pool, and its source is not established.
+
+
+## A stale local main made a removal look like a return
+
+`ET_ENTERABLE` was added once, as a gate for East Town, and removed once, the same night. It did not need to exist:
+East Town already had a gate, `_et_open(kit)`, which requires `spawn_proven`, all four fit kits have it, and 84 door
+triggers are built (`far_field.et_enter_doors`).
+
+A later reading said it was back. It was not. The local `main` branch had been reset four commits behind the remote,
+to a commit from before the removal, and a tree read from that branch still carried the const. `git ls-remote
+origin refs/heads/main` said `c425096`; the local branch said an older sha. Reading the branch instead of the remote
+turned a finished removal into a live regression, and the alarm was raised on it.
+
+THE RULE THIS ADDS: a local `main` branch is not the truth, the remote is. Every claim about what main contains is
+read from `origin/main` after a fetch, or from `git ls-remote`, and the sha goes in the same sentence as the claim.
+This is the same family as the rest of this file - the instrument returned a local reference, and a local reference
+is not the game.
