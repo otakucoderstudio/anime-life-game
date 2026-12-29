@@ -1202,3 +1202,16 @@ condition the code never evaluates, and that label is what sent the search the w
 
 The rule from here: any probe that touches the rooms goes through the real entry path. If a probe must bypass
 it, the probe says so on its first line, so whoever reads the number knows what the number is about.
+
+## `--allow` is not the builder's to use
+
+The merge guard has an `--allow <path>` flag for deletions named in the merge message. Using it once, correctly,
+still opens a door: a guard that can be waived by the person it guards is advice, and a week later nobody can tell
+a waiver that was justified from one that skipped a stop.
+
+On 29 Dec it was used once - two lines of `world/district.gd` replaced, named in the merge message - and main
+closed it anyway, because the correct fix is not restraint. The guard should read its accounting from the merge
+message: if the message names the deleted lines, the guard passes them itself and needs no key.
+
+Until that exists, the rule is: if the guard refuses, stop and ask main. Do not reword the merge message to get
+past it. If the message is right and the guard refuses, the fault is in the guard - leave it refused and say so.
