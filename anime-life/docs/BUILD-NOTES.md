@@ -1307,3 +1307,23 @@ THE RULE THIS ADDS: a local `main` branch is not the truth, the remote is. Every
 read from `origin/main` after a fetch, or from `git ls-remote`, and the sha goes in the same sentence as the claim.
 This is the same family as the rest of this file - the instrument returned a local reference, and a local reference
 is not the game.
+
+
+## A render pair is not evidence until its own noise floor is measured
+
+The kit-1 room shows a green card the player sees from inside, and the question was whether the shell's own eye-level
+plate draws it. The test was a pair of frames - with the plate, and with its 25 triangles removed - from eight
+headings at the room centre. Every pair differed, and that looked like an answer.
+
+It was not. Rendering the same geometry twice and comparing those two frames gave MORE differing pixels than
+comparing with-plate against without-plate, at seven of eight headings. The noise grew with render order: 5,486
+differing pixels at the first heading, 22,426 at the fourth. That is the world clock moving between passes, not
+geometry changing.
+
+THE RULE: no comparison of two renders in this game means anything until the clock is pinned, or until the pair is
+run as A/B/A - render the thing, change it, render again, put it back, render again - with the noise floor (first
+against third) measured and compared against the signal (first against second). When the noise wins, the answer is
+NOT VERIFIED, and the honest sentence is that the instrument is blind to the thing being asked.
+
+For a question about which surface is on screen, a ray through the pixel answers without a clock: it names the body
+and the triangle it hits. Reach for the ray before reaching for a frame diff.
