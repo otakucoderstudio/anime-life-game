@@ -1384,3 +1384,11 @@ caught only by asking what the number described.
    wall here" is confirmed by walking, not by a ray.
 
 The four are one rule: an instrument is built so that the only thing it can report is the thing being asked about.
+
+5. A SETTING IS NOT APPLIED BECAUSE IT IS WRITTEN. The delivered-room path set `backface_collision = true` on
+   "every shape this creates" from the day it was written, and never set it once: `create_trimesh_collision()`
+   puts the CollisionShape3D inside a StaticBody3D named "<mesh>_col", so a loop over the mesh's own children
+   looked at the body and found no shape. Every collider measurement taken before 29 Dec therefore ran on a
+   one-sided shape while the file said otherwise. `_solid_mesh()` reaches the shape with `find_children()` and
+   sets it. The rule: a collider setting is confirmed by reading it back off the shape, not by reading the line
+   that assigns it.
