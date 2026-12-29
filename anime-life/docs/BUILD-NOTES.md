@@ -1315,6 +1315,13 @@ The kit-1 room shows a green card the player sees from inside, and the question 
 plate draws it. The test was a pair of frames - with the plate, and with its 25 triangles removed - from eight
 headings at the room centre. Every pair differed, and that looked like an answer.
 
+**Correction, 29 Dec 2026: the origin of that green card is not verified, and the item is closed.** No image of it exists
+in the archive (zero image attachments in December), no build and no room was ever named for it, no GLB under
+`assets/models` carries a green-named material or node, and the loaded kit-1 interior has 16 surfaces, none
+green-dominant and none named green. Design does not have the frame or its date. So the sentence at the top of this
+section is a report of what someone said they saw, not a fact about kit 1: read the rest of it as the rule about render
+pairs it was written to be, and do not go looking for a green card in that room again unless the frame itself turns up.
+
 It was not. Rendering the same geometry twice and comparing those two frames gave MORE differing pixels than
 comparing with-plate against without-plate, at seven of eight headings. The noise grew with render order: 5,486
 differing pixels at the first heading, 22,426 at the fourth. That is the world clock moving between passes, not
