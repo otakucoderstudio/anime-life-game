@@ -998,6 +998,27 @@ func _bake_inf3_doors(meshes: Dictionary, n: int) -> void:
 		var out := st.commit(); out.surface_set_material(0, shell.surface_get_material(0)); meshes["inf3:%d" % i] = out
 	meshes["inf3leaf:0"] = leaf
 
+# THE DOOR THE PLAYER IS STANDING AT. main.gd asks this every frame and offers the prompt; the toggle is the only thing
+# that opens or shuts an east town leaf now, so a door the player shuts stays shut. The instance origin is the door's own
+# centre (the leaf mesh spans -0.48..+0.48 around it), so the distance here is to the door, not to a hinge edge.
+func et_door_near(p: Vector3, r: float) -> Array:
+	var best: Array = []
+	var bd := r * r
+	for ri in et_leaf.size():
+		var lb: Array = (et_leaf[ri] as Array)[1]
+		for i in lb.size():
+			var d2: float = p.distance_squared_to((lb[i] as Transform3D).origin)
+			if d2 < bd:
+				bd = d2; best = [ri, i]
+	return best
+
+func et_door_is_open(ri: int, i: int) -> bool:
+	return bool((et_leaf[ri] as Array)[4][i])
+
+func et_door_toggle(ri: int, i: int) -> void:
+	var st: Array = (et_leaf[ri] as Array)[4]
+	st[i] = not bool(st[i])
+
 var far_enter_doors: Array = []   # enterable far shops (bookstore, barber): door entries for main.gd
 var far_leaves: Array = []        # [{node, closed, dx, t, centre}]: sliding door leaves, moved by position (no extra draws)
 func _process(dt: float) -> void:
@@ -1012,11 +1033,10 @@ func _process(dt: float) -> void:
 	for rec in et_leaf:
 		var lmm2: MultiMesh = rec[0]; var lb: Array = rec[1]; var lo: Array = rec[2]
 		var lbody2: Array = rec[3]
+		var lstate: Array = rec[4]
 		for i in lb.size():
 			var b: Transform3D = lb[i]
-			var d2 := pp.distance_squared_to(b.origin)
-			if d2 > 400.0 and lo[i] == 0.0: continue
-			var tgt2 := 1.0 if d2 < ET_LEAF_OPEN_D2 else 0.0
+			var tgt2 := 1.0 if bool(lstate[i]) else 0.0
 			if lo[i] == tgt2: continue
 			lo[i] = move_toward(lo[i], tgt2, dt * 2.0)
 			var slid: Vector3 = b.basis * Vector3(ET_LEAF_SLIDE * lo[i], 0, 0)
@@ -1173,7 +1193,12 @@ func _house_multimeshes() -> void:
 					lmi.name = String(mmi.name).replace("Houses_", "ETLeaves_")
 					lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					lmi.custom_aabb = mmi.custom_aabb
-					add_child(lmi); et_leaf.append([lmm, bases, ops, lbody]); stats.models += 1
+					# EACH LEAF HAS A STATE, AND THE PLAYER DECIDES IT. Until now a leaf slid open whenever the player came within
+					# ET_LEAF_OPEN_M and there was no way to shut a door: any door you shut reopened the moment you walked up to it.
+					# The state is per instance and starts shut, because a closed house has a shut door; main.gd's prompt flips it
+					# and the collider is moved by the same slide in both directions, so a shut door stops the player.
+					var st5: Array = []; st5.resize(arr.size()); st5.fill(false)
+					add_child(lmi); et_leaf.append([lmm, bases, ops, lbody, st5]); stats.models += 1
 
 # perimeter walls (Hotaru wall kit v1): straights as one MultiMesh per zone, gate as a single model, box colliders per edge with the gate left open.
 const ZONES := [["mil", -220.0, -130.0, 112.0, 200.0, -173.0, 112.0]]
