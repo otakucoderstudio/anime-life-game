@@ -79,6 +79,52 @@ func _solid_mesh(mi: MeshInstance3D) -> int:
 			(cs.shape as ConcavePolygonShape3D).backface_collision = true
 	return n
 
+# A DOORWAY THE ROOM DRAWS SHUT IS A WALL THE PLAYER CANNOT WALK THROUGH. A delivered room is its own collider, and one
+# of them paints a shut door on the front wall where the house's real opening is, so the collider was a whole wall.
+# Measured on H5: the player opened the leaf, walked in to z -99.67 and stopped with the contact normal (0, -0.48, 0.88)
+# - a step it could not climb - while H1, whose room mesh has a real opening, walked on to -103.86. Exiting H5 worked
+# and entering did not, which is what a closed front wall with an open doorway behind it does.
+# The opening is cut out of the MESH, not excepted from the collider: the collider is built from these triangles, so
+# cutting here makes the drawn room and the touched room the same triangles, and there is no second path to drift.
+func _cut_doorway(mi: MeshInstance3D, room: Node3D, fz: float, hz: float) -> int:
+	if mi.mesh == null: return 0
+	var to_mesh: Transform3D = mi.global_transform.affine_inverse() * room.global_transform
+	var cut := 0
+	var out := ArrayMesh.new()
+	for si in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if verts.is_empty(): continue
+		var norms = arr[Mesh.ARRAY_NORMAL]
+		var uvs = arr[Mesh.ARRAY_TEX_UV]
+		var idx = arr[Mesh.ARRAY_INDEX]
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var ntri: int = int(verts.size() / 3) if idx == null else int(idx.size() / 3)
+		for t in ntri:
+			var i0: int = t * 3 if idx == null else int(idx[t * 3])
+			var i1: int = t * 3 + 1 if idx == null else int(idx[t * 3 + 1])
+			var i2: int = t * 3 + 2 if idx == null else int(idx[t * 3 + 2])
+			var cen: Vector3 = to_mesh * ((verts[i0] + verts[i1] + verts[i2]) / 3.0)
+			# THE BOX IS THE OPENING, NOT THE FINDER'S ANSWER. H5's shell has no jamb pair bracketing its door, so the
+			# aperture finder reports no doorway there and anything that waits on it does nothing. The opening is still
+			# where the spec says it is: door_x across, the front wall's inner face in z, the head in y.
+			var inside: bool = absf(cen.x - door_x) < 0.90 and cen.y < 2.10 and cen.z < -hz + 0.80 and cen.z > -hz - 0.30
+			if inside:
+				cut += 1
+				continue
+			for ii in [i0, i1, i2]:
+				if norms != null and (norms as PackedVector3Array).size() > ii: st.set_normal((norms as PackedVector3Array)[ii])
+				if uvs != null and (uvs as PackedVector2Array).size() > ii: st.set_uv((uvs as PackedVector2Array)[ii])
+				st.add_vertex(verts[ii])
+		var m2 := st.commit()
+		if m2 != null and m2.get_surface_count() > 0:
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m2.surface_get_arrays(0))
+			out.surface_set_material(out.get_surface_count() - 1, mi.mesh.surface_get_material(si))
+	if cut > 0:
+		mi.mesh = out
+	return cut
+
+
 func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 	kind = k
 	hx = spec.hx; hz = spec.hz; door_x = spec.door_x
@@ -109,8 +155,12 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		# mesh's walls are. Every mesh in the delivered node gets its own trimesh collider, and the procedural walls are
 		# skipped for a delivered room, so what is drawn and what is enforced are the same triangles.
 		var n_tris := 0
+		var n_cut := 0
 		for mi in rin.find_children("*", "MeshInstance3D", true, false):
+			n_cut += _cut_doorway(mi as MeshInstance3D, rin, float(spec.get("front_z", -hz)), hz)
 			n_tris += _solid_mesh(mi as MeshInstance3D)
+		if n_cut > 0:
+			print("INTERIOR %s: cut %d triangle(s) out of the drawn doorway so the room and its collider have a real opening" % [k, n_cut])
 		print("INTERIOR %s: delivered room collision from its own mesh, %d triangles" % [k, n_tris])
 		print("INTERIOR %s: DELIVERED room %s, node at local y %.4f, floor %.4f" % [k, room_path, lift, lift])
 	elif FILES.has(k) or spec.has("glb"):
@@ -1820,11 +1870,15 @@ func _raw_build(spec: Dictionary) -> bool:
 	# panel she drew was visual-only and the player stood on our generated boxes instead: the level slabs, her boxes
 	# array, and a chord box over each flight. That is the 0.1950 hover on the stairs, and it is why the chord had to
 	# exist. With the mesh solid, the chord is skipped (see the walk_surfaces loop) and he stands on her treads.
+	var n_cut := 0
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi3 := mi as MeshInstance3D
 		if mi3.mesh == null: continue
+		n_cut += _cut_doorway(mi3, self, float(spec.get("front_z", -hz)), hz)
 		var ntri := _solid_mesh(mi3)
 		print("INTERIOR %s: interior mesh %s now in collision, %d triangles" % [String(spec.get("kind", "?")), String(mi3.name), ntri])
+	if n_cut > 0:
+		print("INTERIOR %s: cut %d triangle(s) out of the drawn doorway, so the room and its collider have a real opening" % [String(spec.get("kind", "?")), n_cut])
 	if spec.has("glb_y"): inst.position.y = -float(spec.get("glb_y", 0.0))
 	# THE OTHER HALF OF THE ROOM. An interior kit carries no walls; the shell does. Both load at identity, same origin, so
 	# the shell's door opening and the interior's genkan line up by construction (house 1: opening x 1.0606..2.0248 and
