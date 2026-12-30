@@ -1465,7 +1465,11 @@ The four are one rule: an instrument is built so that the only thing it can repo
    prints nothing measured nothing; it does not measure "slow". The face match for the H5 landing was settled by
    reading `et_house_5_int.glb` directly in Python - accessors and bufferViews, no engine, no camera - which is now
    the first choice for any question about the asset's own geometry. The walk still needs the engine, so the tooling
-   is an open item and blocks the next measurement round. Two figures that came out of the broken period are void:
+   is an open item and blocks the next measurement round. The slow build has a second cause that costs a run every
+   time: a NEW probe script makes Godot rescan and re-import the project, so the first run of a fresh `probe_*.gd`
+   is killed before it prints, while the same script runs in 50 s on its second run. Import the script once, then run
+   it; or write the code into a file that already exists. Same rule as the four above - a probe that prints nothing
+   has not measured a slow run, it has measured nothing. Two figures that came out of the broken period are void:
    the 795 ms scene load measured in `/tmp/bt` (that tree had no imports, so it built a world with no shops) and any
    `surface_get_arrays` reading taken while the errors were being thrown.
 
