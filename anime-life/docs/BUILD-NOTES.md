@@ -2,6 +2,32 @@
 
 Small things that cost someone an hour once.
 
+## Three wrong instruments, zero real faults (30 Dec 2026)
+
+A night spent measuring four East Town doorways ended with no fault found in any of them. The doors slide open
+when the player comes within reach, the collider slides with the leaf by the same number (`ET_LEAF_SLIDE`,
+`world/farfield.gd`), and the player walks out through the opening. What went wrong was every tool used to look.
+
+**RULE: A MEASUREMENT THAT DESCRIBES SOMETHING ELSE IS MORE EXPENSIVE THAN NO MEASUREMENT.**
+It does not look wrong. It looks like a number, it comes with a bounding box, and it sends the work somewhere
+real. Three instruments produced one wrong answer each:
+
+- **A selection that matched on one axis.** The leaf lookup matched x only, so it found a leaf 22 m away in z
+  and reported "the leaf draws 0 pixels". A selection must refuse when the match is not unique: ask for both
+  coordinates, and print the count when it is not exactly one.
+- **An old file read as a new result.** A frame from an earlier run was compared against a fresh one, and the
+  difference was reported as the effect of a change. If the two frames are not from the same process, there is
+  no comparison.
+- **A camera derived from the room's centre.** The room is not centred on its door, so the camera landed inside
+  a wall and produced an all-black frame whose "0 pixels changed" was read as "nothing draws there". Use the
+  position the game itself places the player in.
+
+**AND: AN INSTANCE ORIGIN IS OFTEN A HINGE EDGE, NOT THE OBJECT'S CENTRE.**
+The door leaf's instance sits at the opening centre and its mesh spans -0.48..+0.48 around it, so the drawn
+centre and the collider are the same point. Reading the instance transform as "where the door is" turned a
+0.85 m open slide into a 0.85 m rest offset and produced a fault that did not exist. Read the mesh's own AABB
+centre before calling any transform an offset.
+
 ## Two rules that cost eight wrong answers in one night (29 Dec 2026)
 
 Every number below came from a real measurement. Each one described something other than what it was read as,
