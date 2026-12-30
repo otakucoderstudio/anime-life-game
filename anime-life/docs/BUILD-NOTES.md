@@ -1458,3 +1458,21 @@ The four are one rule: an instrument is built so that the only thing it can repo
    one-sided shape while the file said otherwise. `_solid_mesh()` reaches the shape with `find_children()` and
    sets it. The rule: a collider setting is confirmed by reading it back off the shape, not by reading the line
    that assigns it.
+
+6. THE TOOL CAN BE THE BROKEN THING. On 30 Dec every `surface_get_arrays()` in a headless probe returned null under
+   the dummy renderer (`Parameter "m" is null`, repeated per call), and the same world that loaded in 14 s that
+   afternoon took over 50 s to build that evening, so three probes were killed before printing a line. A probe that
+   prints nothing measured nothing; it does not measure "slow". The face match for the H5 landing was settled by
+   reading `et_house_5_int.glb` directly in Python - accessors and bufferViews, no engine, no camera - which is now
+   the first choice for any question about the asset's own geometry. The walk still needs the engine, so the tooling
+   is an open item and blocks the next measurement round. Two figures that came out of the broken period are void:
+   the 795 ms scene load measured in `/tmp/bt` (that tree had no imports, so it built a world with no shops) and any
+   `surface_get_arrays` reading taken while the errors were being thrown.
+
+7. CLEARANCE EQUALS CAPSULE HEIGHT, MARGIN ZERO. The H5 doorway is not blocked by a room the player cannot fit in: the
+   player's head reaches world y 1.88 standing on the 0.50 threshold, so the body is 1.38 m tall, and the landing's
+   underside is at mesh-local 1.64 over a 0.26 threshold - also 1.38 m. The margin is zero, and that is the whole
+   fault: he catches the landing's near edge (timber, z -1.5814, y 1.6400..1.8200, contact normal local
+   (0, -0.48, -0.88)) because there is no room to pass, not because a wall is in the wrong place. Any change to the
+   player's height or to the room's lift reopens this, and the entry path passing under the landing is design's call:
+   on 30 Dec design chose a walkable path beside the landing rather than raising it.
