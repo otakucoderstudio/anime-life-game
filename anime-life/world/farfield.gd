@@ -1034,6 +1034,36 @@ func far_door_near(p: Vector3, r: float) -> Array:
 func far_door_is_open(i: int) -> bool:
 	return bool((far_leaves[i] as Dictionary).get("open", false))
 
+# ONE PLACE THAT BUILDS A SHOP LEAF. A leaf cannot be created without knowing which shop it belongs to and whether
+# that shop can be entered: an enterable shop's leaves follow its entry, a shop with no interior is a facade and gets
+# the door button. Two copies of this used to exist and one of them left two leaves with no kind at all, so those
+# leaves opened by neither route - not by the button, not by walking in.
+func _add_far_leaf(g: Node3D, inst: Node3D, dx: float) -> void:
+	far_leaves.append({"node": g, "closed": g.position, "dx": dx, "t": 0.0,
+		"centre": (g.global_position if g.is_inside_tree() else inst.transform * g.position),
+		"open": false, "enter": false, "kind": "", "shop": inst})
+
+# A leaf is only valid once it knows its shop. The nearest enter door owns it; with no door in reach the shop has no
+# interior and the leaf is a facade, which is a kind, not an empty string.
+func _name_far_leaves() -> void:
+	for fl in far_leaves:
+		if String(fl.get("kind", "")) != "": continue
+		var owner = fl.get("shop", null)
+		var found := false
+		for d in far_enter_doors:
+			if d.get("shop", null) == owner:
+				fl["kind"] = String(d.kind); fl["enter"] = true; found = true; break
+		if not found:
+			# A shop's front doors can be their own row in shops_far.json, so the shop's own instance is not the
+			# leaf's owner. Measured: the phone shop's leaves sit 0.45 m from its door spot and 3.85 m from its body.
+			var bd := 1e9; var bk := ""
+			for d in far_enter_doors:
+				var q: Array = d.p
+				var dd: float = Vector2(fl.centre.x - float(q[0]), fl.centre.z - float(q[2])).length()
+				if dd < bd: bd = dd; bk = String(d.kind)
+			if bd <= 4.0: fl["kind"] = bk; fl["enter"] = true; found = true
+		if not found: fl["kind"] = "facade"; fl["enter"] = false
+
 func far_open_for(kind: String) -> void:
 	for fl in far_leaves:
 		if bool(fl.get("enter", false)) and String(fl.get("kind", "")) == kind: fl["open"] = true
@@ -1488,17 +1518,17 @@ func _far_shops(body: StaticBody3D) -> void:
 			for g in inst.find_children("*", "MeshInstance3D", true, false):
 				var gn2 := String(g.name)
 				if gn2.ends_with("_leafL") or gn2.ends_with("_leafR"):
-					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.1 if gn2.ends_with("_leafL") else 1.1, "t": 0.0, "centre": ((g as Node3D).global_position if (g as Node3D).is_inside_tree() else inst.transform * (g as Node3D).position), "open": false})
+					_add_far_leaf(g, inst, -1.1 if gn2.ends_with("_leafL") else 1.1)
 		if ent.has(String(r[0])):   # enterable far shop: door spot (outside the body collider), return spot, and the two leaves that slide aside when the player is near
 			var e: Dictionary = ent[String(r[0])]
 			var fr: Vector3 = inst.transform.basis * Vector3(0, 0, -1)
 			var dw: Vector3 = inst.transform * Vector3(float(e.x), 0.0, float(e.z))
-			far_enter_doors.append({"kind": e.kind, "label": e.label, "p": [dw.x, 0.0, dw.z], "side": 1 if fr.x >= 0.0 else -1, "ret": [dw.x + fr.x * 1.9, 0.0, dw.z + fr.z * 1.9]})
+			far_enter_doors.append({"kind": e.kind, "label": e.label, "shop": inst, "p": [dw.x, 0.0, dw.z], "side": 1 if fr.x >= 0.0 else -1, "ret": [dw.x + fr.x * 1.9, 0.0, dw.z + fr.z * 1.9]})
 			var centre: Vector3 = inst.transform * Vector3(float(e.x), 0.0, float(e.wall_z))
 			for g in inst.find_children("*", "MeshInstance3D", true, false):
 				var gn := String(g.name)
 				if gn.ends_with("_door_l") or gn.ends_with("_door_r"):
-					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.34 if gn.ends_with("_door_l") else 1.34, "t": 0.0, "centre": ((g as Node3D).global_position if (g as Node3D).is_inside_tree() else inst.transform * (g as Node3D).position), "open": false, "enter": true, "kind": String(e.kind)})
+					_add_far_leaf(g, inst, -1.34 if gn.ends_with("_door_l") else 1.34)
 		var box := AABB(); var first := true
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			var gi := g as GeometryInstance3D
@@ -1514,6 +1544,7 @@ func _far_shops(body: StaticBody3D) -> void:
 		var cs := CollisionShape3D.new(); cs.shape = bs
 		cs.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), inst.position) * Transform3D(Basis.IDENTITY, Vector3(box.get_center().x, box.size.y / 2.0, box.position.z + float(r[4]) + (box.size.z - float(r[4])) / 2.0))
 		body.add_child(cs)
+	_name_far_leaves()
 
 # PROCEDURAL scatter (not a Hotaru placement): grass and rocks on the empty park lawn (map_v4 park zone x 9..61, z -20..-1, inset 3 m from roads).
 # Fixed seed, one MultiMesh per kind, large rocks get thin cylinder colliders. Economy builds only clump + small rock (2 draws).
