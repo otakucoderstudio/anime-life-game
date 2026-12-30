@@ -1019,14 +1019,34 @@ func et_door_toggle(ri: int, i: int) -> void:
 	var st: Array = (et_leaf[ri] as Array)[4]
 	st[i] = not bool(st[i])
 
+# THE SHOP DOOR THE PLAYER IS STANDING AT, the same three calls the east town leaves expose.
+func far_door_near(p: Vector3, r: float) -> Array:
+	var best: Array = []
+	var bd := r * r
+	for i in far_leaves.size():
+		var c: Vector3 = (far_leaves[i] as Dictionary).get("centre", Vector3.ZERO)
+		var d2: float = p.distance_squared_to(c)
+		if d2 < bd:
+			bd = d2; best = [i]
+	return best
+
+func far_door_is_open(i: int) -> bool:
+	return bool((far_leaves[i] as Dictionary).get("open", false))
+
+func far_door_toggle(i: int) -> void:
+	var fl: Dictionary = far_leaves[i]
+	fl["open"] = not bool(fl.get("open", false))
+
 var far_enter_doors: Array = []   # enterable far shops (bookstore, barber): door entries for main.gd
 var far_leaves: Array = []        # [{node, closed, dx, t, centre}]: sliding door leaves, moved by position (no extra draws)
 func _process(dt: float) -> void:
 	var pl = get_parent().get("player")
 	if pl == null: return
+	# THE SHOP DOOR HAS A STATE TOO. It slid open whenever the player came within 3.5 m, so a shop door could not be
+	# shut and the two leaves parted for anyone walking past. The state starts shut and main.gd's prompt is the only
+	# thing that changes it, the same rule the east town house leaves follow.
 	for fl in far_leaves:
-		var near: bool = (pl as Node3D).global_position.distance_to(fl.centre) < 3.5
-		var t: float = move_toward(fl.t, 1.0 if near else 0.0, dt * 2.5)
+		var t: float = move_toward(fl.t, 1.0 if bool(fl.get("open", false)) else 0.0, dt * 2.5)
 		if t != fl.t:
 			fl.t = t; (fl.node as Node3D).position = fl.closed + Vector3(fl.dx * t, 0, 0)
 	var pp: Vector3 = (pl as Node3D).global_position
@@ -1459,7 +1479,7 @@ func _far_shops(body: StaticBody3D) -> void:
 			for g in inst.find_children("*", "MeshInstance3D", true, false):
 				var gn2 := String(g.name)
 				if gn2.ends_with("_leafL") or gn2.ends_with("_leafR"):
-					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.1 if gn2.ends_with("_leafL") else 1.1, "t": 0.0, "centre": inst.position})
+					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.1 if gn2.ends_with("_leafL") else 1.1, "t": 0.0, "centre": inst.position, "open": false})
 		if ent.has(String(r[0])):   # enterable far shop: door spot (outside the body collider), return spot, and the two leaves that slide aside when the player is near
 			var e: Dictionary = ent[String(r[0])]
 			var fr: Vector3 = inst.transform.basis * Vector3(0, 0, -1)
@@ -1469,7 +1489,7 @@ func _far_shops(body: StaticBody3D) -> void:
 			for g in inst.find_children("*", "MeshInstance3D", true, false):
 				var gn := String(g.name)
 				if gn.ends_with("_door_l") or gn.ends_with("_door_r"):
-					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.34 if gn.ends_with("_door_l") else 1.34, "t": 0.0, "centre": centre})
+					far_leaves.append({"node": g, "closed": (g as Node3D).position, "dx": -1.34 if gn.ends_with("_door_l") else 1.34, "t": 0.0, "centre": centre, "open": false})
 		var box := AABB(); var first := true
 		for g in inst.find_children("*", "GeometryInstance3D", true, false):
 			var gi := g as GeometryInstance3D
