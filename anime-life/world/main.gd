@@ -562,6 +562,16 @@ func _physics_process(_dt: float) -> void:
 				want = true; t.show_open("Sit")
 				if t.take_open(): player.sit_on(bsp)
 	else:
+		# EAST TOWN HOUSE DOORS: stand at one and the button opens or shuts it. The leaf is the door and its collider
+		# moves with it, so a shut door stops the player and an open one lets them through. Shown before anything else
+		# in reach, because a shut door is what the player meets first.
+		if far_field != null and far_field.has_method("et_door_near"):
+			var edn: Array = far_field.et_door_near(player.global_position, 1.35)
+			if not edn.is_empty():
+				want = true
+				var eopen: bool = far_field.et_door_is_open(int(edn[0]), int(edn[1]))
+				t.show_open("Shut the door" if eopen else "Open the door")
+				if t.take_open(): far_field.et_door_toggle(int(edn[0]), int(edn[1]))
 		if _seamless_room:
 			# ARMED ONLY ONCE THE BODY IS ACTUALLY INSIDE. Entry happens at the door point, which is outside the room's
 			# footprint, so a test that fires on the next frame would throw the room away the instant it was built - it
@@ -597,6 +607,18 @@ func _physics_process(_dt: float) -> void:
 			t.show_open("Shut the door" if not interior.door.shut else "Open the door")
 			if t.take_open(): interior.door.toggle()
 			return
+		# THE DOOR CLOSES FROM BOTH SIDES. Standing at the doorway from inside, the button is the door's: open it when it
+		# is shut, shut it when it is open. Walking through still exits (out_walk below), so this prompt never traps the
+		# player in the room. One radius, the same one the street side uses, so the prompt appears at the door and nowhere
+		# in the middle of the room.
+		if far_field != null and far_field.has_method("et_door_near"):
+			var edn_in: Array = far_field.et_door_near(player.global_position, 1.35)
+			if not edn_in.is_empty():
+				want = true
+				var ein_open: bool = far_field.et_door_is_open(int(edn_in[0]), int(edn_in[1]))
+				t.show_open("Shut the door" if ein_open else "Open the door")
+				if t.take_open(): far_field.et_door_toggle(int(edn_in[0]), int(edn_in[1]))
+				return
 		if lp.y < 1.0 and lp.z < fz + 0.5 and absf(lp.x - float(sp.door_x)) < dtol:
 			want = true; t.show_open("Go outside")
 			# the same rule on the way out: stand at the door and walk through it, or tap
