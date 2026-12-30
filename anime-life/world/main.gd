@@ -565,6 +565,14 @@ func _physics_process(_dt: float) -> void:
 		# EAST TOWN HOUSE DOORS: stand at one and the button opens or shuts it. The leaf is the door and its collider
 		# moves with it, so a shut door stops the player and an open one lets them through. Shown before anything else
 		# in reach, because a shut door is what the player meets first.
+		# SHOP DOORS: the same button, the same radius, on the far shops whose leaves slide aside.
+		if far_field != null and far_field.has_method("far_door_near"):
+			var fdn: Array = far_field.far_door_near(player.global_position, 2.2)
+			if not fdn.is_empty():
+				want = true
+				var fdn_open: bool = far_field.far_door_is_open(int(fdn[0]))
+				t.show_open("Shut the door" if fdn_open else "Open the door")
+				if t.take_open(): far_field.far_door_toggle(int(fdn[0]))
 		if far_field != null and far_field.has_method("et_door_near"):
 			var edn: Array = far_field.et_door_near(player.global_position, 1.35)
 			if not edn.is_empty():
@@ -825,6 +833,7 @@ func _in_seamless_volume() -> bool:
 	return absf(lp.x) <= 2.90 and lp.z >= -2.30 and lp.z <= 3.40 and lp.y >= -0.60 and lp.y <= 6.20
 
 func _enter_fade(kind: String, ret: Vector3) -> void:
+	if far_field != null and far_field.has_method("far_open_for"): far_field.far_open_for(kind)
 	if _fading: return
 	_fading = true
 	await _fade_to(1.0)
