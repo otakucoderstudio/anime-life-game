@@ -559,7 +559,12 @@ func _derive_step(hprobe: Vector3, cap: float) -> Vector3:
 		var hh_y: float = 0.06
 		if nsamp > 1: hh_y = 0.06 + span_h * float(si) / float(nsamp - 1)
 		var from := global_position + Vector3(0, hh_y, 0)
-		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (rad + 0.06))
+		# THE RAY HAS TO REACH PAST WHERE THE BODY ACTUALLY STOPS. The capsule stops a safe_margin (0.008) short of
+		# touching the face, so a ray that reaches exactly the contact distance - rad + 0.06 - always falls 8 mm short
+		# and reports nohit for ever: measured on a lone 0.35 m step, the body came to rest with its centre 0.3361 m
+		# from the face while the ray reached 0.3279, and _dest_reason was "nohit" for 179 frames with zero lifts.
+		# The 0.06 clearance is the ankle probe's offset, not slack for the margin, so the margin is added here.
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (rad + 0.06 + safe_margin * 2.0))
 		q.exclude = [get_rid()]
 		var probe_hit := space.intersect_ray(q)
 		if probe_hit.is_empty(): continue
