@@ -1465,7 +1465,11 @@ The four are one rule: an instrument is built so that the only thing it can repo
    prints nothing measured nothing; it does not measure "slow". The face match for the H5 landing was settled by
    reading `et_house_5_int.glb` directly in Python - accessors and bufferViews, no engine, no camera - which is now
    the first choice for any question about the asset's own geometry. The walk still needs the engine, so the tooling
-   is an open item and blocks the next measurement round. Two figures that came out of the broken period are void:
+   is an open item and blocks the next measurement round. The slow build has a second cause that costs a run every
+   time: a NEW probe script makes Godot rescan and re-import the project, so the first run of a fresh `probe_*.gd`
+   is killed before it prints, while the same script runs in 50 s on its second run. Import the script once, then run
+   it; or write the code into a file that already exists. Same rule as the four above - a probe that prints nothing
+   has not measured a slow run, it has measured nothing. Two figures that came out of the broken period are void:
    the 795 ms scene load measured in `/tmp/bt` (that tree had no imports, so it built a world with no shops) and any
    `surface_get_arrays` reading taken while the errors were being thrown.
 
@@ -1476,3 +1480,10 @@ The four are one rule: an instrument is built so that the only thing it can repo
    (0, -0.48, -0.88)) because there is no room to pass, not because a wall is in the wrong place. Any change to the
    player's height or to the room's lift reopens this, and the entry path passing under the landing is design's call:
    on 30 Dec design chose a walkable path beside the landing rather than raising it.
+
+8. BUILD FROM A CLEAN WORKTREE, NOT THE WORKING ONE. On 31 Dec `--export-debug` from /workspace/alg/anime-life
+   sat at 1-1.5% CPU in disk sleep for five minutes after "EditorSettings: Save OK!" and never printed another line,
+   while a probe with `-s` in the same tree ran in 20 s. The same commit exported correctly from a fresh worktree with
+   no `.godot`: the whole import ran (update_scene_groups 515/516, reimport: end) in 79 s and the export then failed
+   only on a real configuration error, which is what a working toolchain should do. `--import` on the working tree
+   hangs the same way, so the clean worktree is the default for building, not a fallback.
