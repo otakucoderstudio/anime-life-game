@@ -48,7 +48,15 @@ func _make_sky() -> void:
 	stars_mat.disable_receive_shadows = true
 	stars_mi = MeshInstance3D.new(); stars_mi.mesh = sm; stars_mi.material_override = stars_mat; stars_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stars_mi.extra_cull_margin = 16384.0; sky.add_child(stars_mi)
-	moon = (load("res://assets/models/daynight/moon_real.glb") as PackedScene).instantiate(); sky.add_child(moon)
+	var moon_ps := load("res://assets/models/daynight/moon_real.glb") as PackedScene
+	if moon_ps == null:
+		# A resource that is not there yet - a first headless run, before the import has caught up - must not leave a
+		# half-built sky behind. Dropping the partial node and clearing `sky` lets the next frame build it again.
+		# Keeping it left `grad` null, and the update then wrote to a null every frame, which is what killed every
+		# headless probe: "Invalid assignment of property or key 'visible' ... on a base object of type 'Nil'".
+		sky.queue_free(); sky = null
+		return
+	moon = moon_ps.instantiate(); sky.add_child(moon)
 	var mm := StandardMaterial3D.new(); mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mm.vertex_color_use_as_albedo = true; mm.fog_enabled = false; mm.albedo_color = Color(1.7, 1.7, 1.6)
 	for g in moon.find_children("*", "GeometryInstance3D", true, false):
 		g.material_override = mm; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.extra_cull_margin = 16384.0
@@ -85,6 +93,7 @@ void fragment() {
 
 func _sky_update() -> void:
 	if sky == null: _make_sky()
+	if sky == null: return   # the sky is not there yet; writing to it would error every frame
 	var night := hour >= 18.0 or hour < 6.0
 	var a := 0.0
 	if hour >= 19.8 or hour < 4.5: a = 1.0
