@@ -1487,3 +1487,17 @@ The four are one rule: an instrument is built so that the only thing it can repo
    no `.godot`: the whole import ran (update_scene_groups 515/516, reimport: end) in 79 s and the export then failed
    only on a real configuration error, which is what a working toolchain should do. `--import` on the working tree
    hangs the same way, so the clean worktree is the default for building, not a fallback.
+
+9. THE DUMMY RENDERER CANNOT IMPORT A MESH. `--headless` runs Godot's dummy renderer, where `mesh_get_surface_count`
+   returns null. A warm import cache hides this completely - probes ran in 20 s all day on a tree that was already
+   imported - but the moment an asset changes and a real import is needed, the run floods thousands of
+   `Parameter "m" is null` errors a second and `.godot/imported` stays at zero: five minutes produced nothing. That is
+   what blocked the cleared H5 room from being imported, not the file. Running under `xvfb-run -a` with a real
+   renderer produces zero mesh errors, so imports and walks go through Xvfb, not `--headless`. The rule: a headless
+   run that worked yesterday proves the cache was warm, not that headless can import.
+
+10. BUILD IN /tmp, NOT IN /workspace. A recursive copy inside /workspace moved 491 files in 100 s, about five files a
+   second, so a 7,500-file tree never existed before a run ended. `git clone --depth 1 --single-branch --branch main`
+   into /tmp took 7-10 s for the whole repo, and the export then does its own import in ~72 s cold with no `--import`
+   step. One cold import in three segfaults in Godot's font shaping; rerun the identical command and it picks up the
+   warm cache. /workspace is the slow volume; nothing that needs to finish belongs there.
