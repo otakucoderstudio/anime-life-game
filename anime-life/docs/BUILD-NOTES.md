@@ -1501,3 +1501,12 @@ The four are one rule: an instrument is built so that the only thing it can repo
    into /tmp took 7-10 s for the whole repo, and the export then does its own import in ~72 s cold with no `--import`
    step. One cold import in three segfaults in Godot's font shaping; rerun the identical command and it picks up the
    warm cache. /workspace is the slow volume; nothing that needs to finish belongs there.
+
+11. A PROBE THAT REACHES EXACTLY THE CONTACT DISTANCE REACHES NOTHING. The step-up found the face it was facing
+    with a ray of `rad + 0.06` = 0.3279 m, which is exactly where the capsule would touch. But the capsule stops a
+    `safe_margin` (0.008 m) short of touching, so the ray fell 8 mm short on every frame: on a lone 0.35 m step the
+    body came to rest 0.3361 m from the face with `_dest_reason = "nohit"` for 179 of 180 frames and `_lifts` at 0.
+    The player had never stepped up anything, anywhere - the landing at H5, East Town's apron and every kerb were one
+    fault wearing different names. A probe must reach past where the body can actually stop, by the collision margin
+    at least. The paired rule: any change here is proved by a flat-ground walk as well as a climb, because a step-up
+    that reaches too far lets the player climb a 30 cm wall and no step test will show it.
