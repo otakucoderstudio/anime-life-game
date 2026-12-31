@@ -1480,3 +1480,10 @@ The four are one rule: an instrument is built so that the only thing it can repo
    (0, -0.48, -0.88)) because there is no room to pass, not because a wall is in the wrong place. Any change to the
    player's height or to the room's lift reopens this, and the entry path passing under the landing is design's call:
    on 30 Dec design chose a walkable path beside the landing rather than raising it.
+
+8. BUILD FROM A CLEAN WORKTREE, NOT THE WORKING ONE. On 31 Dec `--export-debug` from /workspace/alg/anime-life
+   sat at 1-1.5% CPU in disk sleep for five minutes after "EditorSettings: Save OK!" and never printed another line,
+   while a probe with `-s` in the same tree ran in 20 s. The same commit exported correctly from a fresh worktree with
+   no `.godot`: the whole import ran (update_scene_groups 515/516, reimport: end) in 79 s and the export then failed
+   only on a real configuration error, which is what a working toolchain should do. `--import` on the working tree
+   hangs the same way, so the clean worktree is the default for building, not a fallback.
