@@ -1599,3 +1599,11 @@ Two consequences, both measured on 1 Jan on `et_house_5_int`, whose five surface
 - **A doorway costs the whole mesh its rebuild.** All 1861 triangles of all five surfaces are rewritten whenever one triangle is cut, at every door. That is work done for nothing, and on a phone it is the kind of thing that becomes a stutter nobody can trace back to the cut.
 
 So: the trigger is per mesh. Anyone adding a cut anywhere should assume it rewrites everything that mesh contains, and anything carried on those surfaces - colour, uv, normals - has to be carried by the rebuild or it is silently lost.
+
+## A ray along a face cannot see the face
+
+A ray fired along Z at exactly X 1.880 through the room's doorway reported **CLEAR at every height from 0.30 to 1.50 above the floor**, while a body of radius 0.2679 walking the same line was stopped 0.39 m outside the wall. Both instruments were right: there is a wall whose plane is **X 1.880** (Y 0.260 to 3.380, Z -2.414 to -1.581), and a ray travelling along Z at exactly that X runs **inside** the wall's own plane, so it grazes and passes through.
+
+The rule: a ray proves what it crosses, never what lies along it. Any question about a face at a known plane has to be asked with a body - a capsule shape cast - or with a ray that crosses the plane at an angle. "Clear to a ray" and "clear to a player" are different measurements, and the difference is exactly the width of the thing you are asking about.
+
+This is the same class as the other instrument failures in these notes: the tool answered a question, and the question was not the one being asked.
