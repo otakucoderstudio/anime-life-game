@@ -8,7 +8,7 @@ const INF3_MAX_RANGE := 80.0
 const INF3_CELL := 40.0   # informal v3 kits are about 1.6k tris each: smaller MultiMesh cells so distance culling is finer
 var player_ref: Node3D
 var far_nodes: Array = []   # [node, multiplier]
-var stats := {"chunks": 0, "lots": 0, "models": 0, "aprons": 0, "doorways": 0}
+var stats := {"chunks": 0, "lots": 0, "models": 0, "aprons": 0, "doorways": 0, "porches": 0}
 
 const DCOL := {
 	"West homes (old village)": Color(0.80, 0.62, 0.45),
@@ -212,6 +212,23 @@ const CURB_COL := Color(0.72, 0.70, 0.68)
 const APRON_H := 0.35
 const APRON_DEPTH := 2.6
 const APRON_W := 7.4
+# THE PORCH. A slab flush with the lot's own room floor, laid on the apron in front of the door, so the surface a
+# foot meets at the join is the floor itself and the only step is apron -> porch, out in the open where the step
+# logic looks. Measured 1 Jan on 5f7c0a1: every kit-4 door has the same surface sequence - apron 0.3500, a 0.1998
+# recess 0.12 m deep, room floor 0.5000 - and a walk shows the body bridges the recess and takes a 0.1434 step, so
+# this is a quality fix, not a repair of a door nobody could enter.
+# The two sizes are set by the body, not chosen: the aperture admits a crossing within 0.470 m of the door point and
+# the capsule radius is 0.2679, so the support width is 2 * (0.470 + 0.2679) = 1.4758, taken as 1.50; and the
+# capsule is 0.5358 across, so a porch shallower than that can be bridged and cannot be relied on as a standing
+# surface, taken as 0.60.
+const PORCH_W := 1.50
+const PORCH_D := 0.60
+# THE FLOOR THE PORCH MEETS, PER KIT, room-local and measured - not a district constant. Kit 4's room floor is
+# 0.2600 local (probe_prof.gd, 1 Jan) and every ET lot is lifted by 0.2400 (main.gd's _build_seamless_room), so its
+# porch top is 0.5000. A kit with no measured floor gets no porch and says so: a porch at a guessed height would be
+# worse than the recess it is meant to remove.
+const ET_ROOM_FLOOR_LOCAL := {4: 0.2600}
+const ET_ROOM_LIFT := 0.2400
 func _curbs(c: Dictionary, along_x: bool, rc: float, p: float, q: float, h: float, sw: float) -> void:
 	var base := []
 	for o in all_roads:
@@ -555,6 +572,30 @@ func _house(chunks: Dictionary, l: Array) -> void:
 				var az1: float = cen.z + absf(efr.z) * ad + absf(tan.z) * aw
 				_boxc(_chunk(chunks, cen.x, cen.z), ax0, ax1, az0, az1, APRON_H, WALK_COL, true)
 				stats.aprons += 1
+				# THE PORCH, on the apron's own rect maths: same axes, same axis-aligned guard, the door point as its
+				# inner edge. It runs from the door point outward PORCH_D and is PORCH_W wide across the frontage.
+				if ET_ROOM_FLOOR_LOCAL.has(ekk):
+					var ptop: float = ET_ROOM_LIFT + float(ET_ROOM_FLOOR_LOCAL[ekk])
+					# THE REVEAL IS PART OF THE JOIN. The door point stands on the wall's OUTER face (-2.4140 on kit 4)
+					# and the room floor begins at its INNER face (-2.2670), so the 0.1470 between them is the reveal the
+					# recess was measured in. A porch that started at the door point would leave that reveal exposed -
+					# measured 1 Jan: porch 0.5000, then the 0.1998 recess, then the floor, i.e. a 0.30 drop and a 0.30
+					# rise inside the doorway, worse than before. So the slab runs from the wall's inner face outward:
+					# flush with the room floor at the join, and the only step left is apron -> porch, outside.
+					var reveal: float = maxf(0.0, float(_et_front_inner(ekk)) - float(_et_wall_face(ekk)))
+					var pcen: Vector3 = edw + efr * ((PORCH_D - reveal) * 0.5)
+					var pw: float = PORCH_W * 0.5
+					var pd: float = (PORCH_D + reveal) * 0.5
+					var px0: float = pcen.x - absf(efr.x) * pd - absf(tan.x) * pw
+					var px1: float = pcen.x + absf(efr.x) * pd + absf(tan.x) * pw
+					var pz0: float = pcen.z - absf(efr.z) * pd - absf(tan.z) * pw
+					var pz1: float = pcen.z + absf(efr.z) * pd + absf(tan.z) * pw
+					_boxc(_chunk(chunks, pcen.x, pcen.z), px0, px1, pz0, pz1, ptop, WALK_COL, true)
+					stats["porches"] = int(stats.get("porches", 0)) + 1
+					print("FARFIELD: lot %s kit %d porch top %.4f (room floor local %.4f + lift %.4f), %.2f wide, %.2f from the wall inner face outward (reveal %.4f covered)" % [
+						String(l[0]), ekk, ptop, float(ET_ROOM_FLOOR_LOCAL[ekk]), ET_ROOM_LIFT, PORCH_W, PORCH_D, reveal])
+				else:
+					print("FARFIELD: lot %s kit %d has no measured room floor, no porch - the doorway keeps whatever step it has" % [String(l[0]), ekk])
 			else:
 				print("FARFIELD: lot %s front is not axis-aligned (%s), no frontage apron" % [String(l[0]), str(efr)])
 	if not informal and not (key == "ot:5" or key == "et:4"):   # wall lantern beside the front door of the small old-town and east-town houses (not the tall kits)
