@@ -1539,3 +1539,34 @@ The four are one rule: an instrument is built so that the only thing it can repo
     did the short form (6.5297 to 5.3297) and the long form (7.6000 to -0.5000), with identical mask, exclusions and
     body filter printed. The parameters were not the difference, so the difference is the moment of the cast, and
     that is still unexplained. Until it is, no claim rests on it.
+
+13. A VALID DESTINATION AND NO LIFT, BECAUSE THE BODY WAS AIRBORNE FOR ONE FRAME. Measured on H5's upper east run
+    on 1 January, on the candidate shell 327a4fde with room 1ceddf31, at the speed a keyboard player actually
+    reaches. Written down before it is fixed, so the fix can be judged against the mechanism rather than against a
+    symptom.
+
+    THE MECHANISM. The flight's treads are all present and the loaded collider matches the source station for
+    station (5.8175 local to Z 1.20, 6.005 from 1.25 to 1.50, 6.1925 from 1.55 to 1.80, floor two 6.38 from 1.85 at
+    X 2.44). The body climbs the run at SPEED = 5.0 / 1.12 = 4.464 m/s - what `ui_up` gives, since the stick axis is
+    binary and the pace curve returns SPEED at a deflection of 1.0 - and at local Z 1.263, the first frame over the
+    next tread's footprint, its feet are 5.999 against a tread at 6.005: 0.006 m below the surface and airborne.
+    On that frame the controller has already derived a good place to stand - `_dest_reason 'ok'`, `_last_rise
+    0.1770`, `_last_dest_free true` - and takes no lift: `_lifts` stays 0 from that frame to the ground. `level` is
+    `on_floor and floor_normal.angle_to(up) < LEVEL_MAX`, and `on_floor` is false, so the lift stands down. The body
+    is past the edge by the time it is on a floor again, and it falls to the street.
+
+    WHY IT LEAVES THE FLOOR AT ALL. `floor_snap_length` is already 0.45 * K = 0.402 m, but line 350 of player.gd
+    sets it to zero whenever `jumped or velocity.y > 0.0` - and a step-up is what makes the body rise. So the snap
+    cannot hold it: the airborne frame is produced by the step-up itself, not by a short snap.
+
+    TWO FIXES TRIED, BOTH NEGATIVE, BOTH REVERTED. Relaxing `level` to accept a floor within 0.12 m below the feet
+    changed nothing on the failing case (W4 still ends at feet 6.0307, W5 still ends on the street) because the arm
+    test `test_move(...) && _is_step(hprobe)` is the next gate and an ankle probe cast forward while airborne passes
+    over the edge instead of into it. Raising `floor_snap_length` cannot work either, for the reason above.
+
+    WHAT IS LEFT, and it is structural: the arm test, or the zeroing condition on line 350. Line 350's comment
+    records why the body is pushed down at -2.0 while blocked (alternate frames between +0.0059 and -0.0946 at a
+    counter, ending 9.5 cm inside the floor) - whatever changes there must not undo that. Either change is proved by
+    the same four cases: H5's east run at 4.464, H1's full round trip, the eight tower lots entering and exiting, and
+    a kerb step-up so the 8 mm step-up fix does not regress. A stair that can be climbed but not descended is worse
+    than the one we have.
