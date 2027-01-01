@@ -97,6 +97,12 @@ func _cut_doorway(mi: MeshInstance3D, room: Node3D, fz: float, hz: float) -> int
 		if verts.is_empty(): continue
 		var norms = arr[Mesh.ARRAY_NORMAL]
 		var uvs = arr[Mesh.ARRAY_TEX_UV]
+		# THE COLOUR GOES WITH THE TRIANGLES. This rebuild used to copy normal and uv only, so every surface the cut
+		# touched lost its baked vertex colours: the entry floor rendered grey with the cut on and brown with it off,
+		# and the 38 emitted triangles had no colour at all, which draws as the material's flat default - the white
+		# spikes standing off the threshold in the 0.9 m frame. Measured 1 Jan: the room's five surfaces carry 966,
+		# 2922, 1224, 309 and 150 colours. A cut must not repaint a surface to remove 38 triangles.
+		var cols = arr[Mesh.ARRAY_COLOR]
 		var idx = arr[Mesh.ARRAY_INDEX]
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var ntri: int = int(verts.size() / 3) if idx == null else int(idx.size() / 3)
@@ -115,6 +121,7 @@ func _cut_doorway(mi: MeshInstance3D, room: Node3D, fz: float, hz: float) -> int
 			for ii in [i0, i1, i2]:
 				if norms != null and (norms as PackedVector3Array).size() > ii: st.set_normal((norms as PackedVector3Array)[ii])
 				if uvs != null and (uvs as PackedVector2Array).size() > ii: st.set_uv((uvs as PackedVector2Array)[ii])
+				if cols != null and (cols as PackedColorArray).size() > ii: st.set_color((cols as PackedColorArray)[ii])
 				st.add_vertex(verts[ii])
 		var m2 := st.commit()
 		if m2 != null and m2.get_surface_count() > 0:
