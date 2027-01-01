@@ -1510,3 +1510,32 @@ The four are one rule: an instrument is built so that the only thing it can repo
     fault wearing different names. A probe must reach past where the body can actually stop, by the collision margin
     at least. The paired rule: any change here is proved by a flat-ground walk as well as a climb, because a step-up
     that reaches too far lets the player climb a 30 cm wall and no step test will show it.
+
+12. A NEGATIVE FROM A PROBE THAT HAS NOT PROVEN IT CAN PRODUCE A POSITIVE IS NOT EVIDENCE. Three probes reported a
+    confident negative on 1 January and in all three the world was fine and the instrument was not. They share one
+    shape: each produced an absence - no asset, no stair, no support - and each was caught only because something
+    else disagreed with it. An absence is the easiest thing for a broken probe to produce and the hardest to notice,
+    so a probe that reports nothing must also report what it would have found if it had worked.
+
+    (a) THE ASSET WAS NEVER LOADED. A .glb copied over the old one is not re-imported: Godot keeps serving the cached
+    scene, so a swapped asset measures the one it replaced. The tell is two different assets returning identical
+    results - treat that as a failure, not a finding. Fix: `rm -f .godot/imported/*<asset>*`, then
+    `xvfb-run -a godot --headless --path . --import` (fast for one asset, and it may segfault on exit after writing
+    the cache). And print `FileAccess.get_sha256()` of the source glb in every probe that loads one, so a run can
+    never be ambiguous about what it measured. Measured: the committed shell returned 98 of 98 covered at the
+    stairwell and the candidate returned the same 98 of 98 - impossible for two different assets - and once the cache
+    was rebuilt the candidate returned 0 of 98.
+
+    One day of this produced four of them in a row, and every time the instinct to blame the asset was wrong: the
+    geometry was right and the instrument was not.
+
+    (b) THE HARNESS AIMED AT A POINT THAT WAS NEVER THE STAIR FOOT. The climb harness walked at the route's first
+    `leg_type == "stair"` sample, which is an entry endpoint on the side route, not the bottom of the flight. H5's
+    climb "failed" for two runs against a target nobody intended to walk to. Ask what the point is, not what the
+    field is called.
+
+    (c) AN EDGE PRINT REPORTED NO SUPPORT UNDER A TREAD THAT WAS THERE. The fall trace printed `support -9.0000` at
+    world (262.06, 6.2297, -102.62); the same ray at the same XZ from a fresh scene hit the tread at 6.0575, and so
+    did the short form (6.5297 to 5.3297) and the long form (7.6000 to -0.5000), with identical mask, exclusions and
+    body filter printed. The parameters were not the difference, so the difference is the moment of the cast, and
+    that is still unexplained. Until it is, no claim rests on it.
