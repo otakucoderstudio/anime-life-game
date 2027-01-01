@@ -456,13 +456,25 @@ func _walk_body_box(x0: float, x1: float, z0: float, z1: float) -> void:
 
 # How many of the lot's wall triangles a horizontal ray along +z crosses. One crossing means the wall is open at that
 # height (the ray passes through the doorway and hits only the back wall); two or more means the wall is solid there.
-func _ray_crossings(tri: PackedVector3Array, o: Vector3) -> int:
+func _ray_crossings(tri: PackedVector3Array, o: Vector3, dir := Vector3(0, 0, 1)) -> int:
 	var n := 0
 	var k := 0
 	while k + 2 < tri.size():
-		if Geometry3D.ray_intersects_triangle(o, Vector3(0, 0, 1), tri[k], tri[k + 1], tri[k + 2]) != null: n += 1
+		if Geometry3D.ray_intersects_triangle(o, dir, tri[k], tri[k + 1], tri[k + 2]) != null: n += 1
 		k += 3
 	return n
+
+# THE DOOR OFFSET LIVES IN THE MODEL'S OWN SPACE, so it has to turn with the lot. Every lot with rot 0
+# answered the doorway measurement and every lot with rot 90 failed it - measured from a start 1.60 m in
+# front of the assumed plane, the wall stands 0.05 m past that plane on a rot-0 lot and 0.35, 0.75 and
+# 1.15 m past it on the three rot-90 lots, i.e. the assumed plane was inside the building.
+func _et_door_world(l: Dictionary, dd: Dictionary, rot_deg: float) -> Dictionary:
+	var yaw: float = deg_to_rad(rot_deg)
+	var b := Basis(Vector3.UP, yaw)
+	var off := Vector3(float(dd.get("x", 0.0)), 0.0, float(dd.get("z", -4.15)))
+	var p := Vector3(float(l.cx), 0.0, float(l.cz)) + b * off
+	var outward := b * Vector3(0.0, 0.0, -1.0)
+	return {"p": p, "dir": outward, "basis": b}
 
 func _lots() -> void:
 	var holder := Node3D.new(); holder.name = "Lots"; add_child(holder)
@@ -540,13 +552,18 @@ func _lots() -> void:
 						target.set_color(cs2[i] * 0.8); target.set_normal(tx.basis * ns[i]); target.add_vertex(tx * vs[i])
 					if in_place:
 						for i in ix: tri.append(tx * vs[i])
-						# the front wall's inner face: the largest z of the wall's own vertices in the door's band, so the
-						# room's front plane can be set to it rather than guessed
+						# the front wall's inner face, measured ALONG THE LOT'S OWN FORWARD AXIS. This scan used world z, which
+						# is only the lot's forward on a rot-0 lot: on the three rot-90 lots it found nothing and answered the
+						# -1e9 sentinel, which then put the room's origin a billion metres away - the room loaded and never
+						# cleared, because the exit had no room to leave. Same class as the door offset, same fix: one frame.
+						var lyaw: float = deg_to_rad(float(tg[l.id].rot))
+						var lfwd: Vector3 = Basis(Vector3.UP, lyaw) * Vector3(0, 0, 1)
+						var lcen := Vector3(float(l.cx), 0.0, float(l.cz))
 						for v in vs:
 							var w: Vector3 = tx * v
-							# the FRONT wall only: within 0.60 m of the front face, whose inner skin is the largest z there
-							if w.z < float(l.cz) - 3.55 and w.z > float(l.cz) - 4.75:
-								inner_front = maxf(inner_front, w.z)
+							var along: float = (w - lcen).dot(lfwd)
+							if along < -3.55 and along > -4.75:
+								inner_front = maxf(inner_front, along)
 				ti.free()
 				if leaf_mesh != null:
 					_leaf_node(leaf_mesh, tx * leaf_xf, String(l.id), holder, leaf_travel_m)
@@ -571,11 +588,14 @@ func _lots() -> void:
 					# vertex method used here first answered 0.5999 on this tower where the opening actually starts at 0.50,
 					# because it took the highest vertex below 1.20 in the door span and caught a rail the ray passes beside.
 					# That 0.10 m is the difference between a player who fits under the lintel and one who does not.
-					var dwx: float = float(l.cx) + e_door_x
-					var dwz: float = float(l.cz) + float(sh._tower_door(tp).get("z", -4.15))
+					var dw: Dictionary = _et_door_world(l, sh._tower_door(tp), float(tg[l.id].rot))
+					var dwp: Vector3 = dw["p"]
+					var ddir: Vector3 = dw["dir"]
+					var inward: Vector3 = -ddir
+					var start: Vector3 = dwp + ddir * 1.20
 					for y10 in range(2, 56):
 						var y: float = float(y10) * 0.05
-						if _ray_crossings(tri, Vector3(dwx, y, dwz - 1.20)) == 1:
+						if _ray_crossings(tri, Vector3(start.x, y, start.z), inward) == 1:
 							threshold = y
 							break
 					# THE HEAD, same ray continued upward: the first height where the wall closes again is the lintel. Read
@@ -584,7 +604,7 @@ func _lots() -> void:
 					if threshold > 0.0:
 						var yh: float = threshold + 0.05
 						while yh < 3.0:
-							if _ray_crossings(tri, Vector3(dwx, yh, dwz - 1.20)) != 1:
+							if _ray_crossings(tri, Vector3(start.x, yh, start.z), inward) != 1:
 								head = yh
 								break
 							yh += 0.05
@@ -599,19 +619,22 @@ func _lots() -> void:
 					var n: int = int(ceil(threshold / 0.20))
 					var rise: float = threshold / float(n)
 					var tread: float = 0.25
-					var door_z: float = float(l.cz) + float(sh._tower_door(tp).get("z", -4.15))
+					var dws: Dictionary = _et_door_world(l, sh._tower_door(tp), float(tg[l.id].rot))
+					var dwp2: Vector3 = dws["p"]
+					var ddir2: Vector3 = dws["dir"]
+					var dbasis: Basis = dws["basis"]
 					var door_w: float = float(sh._tower_door(tp).get("w", 1.0))
 					for i in range(n):
 						var top: float = rise * float(n - i)
-						var zc: float = door_z - (float(i) + 0.5) * tread
+						var step_p: Vector3 = dwp2 + ddir2 * ((float(i) + 0.5) * tread) + Vector3(0, top * 0.5, 0)
 						var mi3 := MeshInstance3D.new()
 						var bm := BoxMesh.new(); bm.size = Vector3(door_w, top, tread); mi3.mesh = bm
-						mi3.position = Vector3(float(l.cx) + float(sh._tower_door(tp).get("x", 0.0)), top * 0.5, zc)
+						mi3.transform = Transform3D(dbasis, step_p)
 						holder.add_child(mi3)
 						var sb := StaticBody3D.new(); var scs := CollisionShape3D.new(); var sbs := BoxShape3D.new()
 						sbs.size = Vector3(door_w, top, tread); scs.shape = sbs; sb.add_child(scs)
-						holder.add_child(sb); sb.position = mi3.position
-					print("SEAMLESS LOT %s: stoop %d risers of %.4f, tread %.2f, run %.2f, door z %.4f" % [String(l.id), n, rise, tread, float(n) * tread, door_z])
+						holder.add_child(sb); sb.transform = Transform3D(dbasis, step_p)
+					print("SEAMLESS LOT %s: stoop %d risers of %.4f, tread %.2f, run %.2f, door (%.4f,%.4f) outward (%.2f,%.2f)" % [String(l.id), n, rise, tread, float(n) * tread, dwp2.x, dwp2.z, ddir2.x, ddir2.z])
 					# THE LOT'S FLOOR, BUILT WITH THE WORLD. The doorway has to be geometry before the player arrives: entry
 					# is a crossing of the aperture, not a distance test, so the surface he steps onto cannot be built at
 					# the moment he crosses it. Collision only - the room's own visible floor still arrives with the room,
@@ -622,9 +645,14 @@ func _lots() -> void:
 					# tread's inner edge, and a capsule arriving there balances on three edges at once and jams with its
 					# feet 0.036 below the surface (blocked at z -0.4403 three times out of three). The overlap is at the
 					# same height, so there is no step; what it removes is the edge.
-					var f_front: float = door_z - 0.15
-					var f_back: float = float(l.cz) + float(l.size_z) * 0.5
-					var f_depth: float = f_back - f_front
+					# IN THE LOT'S OWN SPACE, like the door and the stoop above it. This floor used to be laid on the
+					# world z axis, which is only correct for a rot-0 lot: on a rot-90 lot it would sit across the
+					# building instead of behind its doorway. The front edge is the stoop's inner edge in lot space and
+					# the back edge is the lot's own back, so the same 0.15 overlap is kept and the box turns with the lot.
+					var dd_l: Dictionary = sh._tower_door(tp)
+					var f_front_l: float = float(dd_l.get("z", -4.15)) - 0.15
+					var f_back_l: float = float(l.size_z) * 0.5
+					var f_depth: float = f_back_l - f_front_l
 					if f_depth > 0.5:
 						var fb := StaticBody3D.new(); var fcs := CollisionShape3D.new(); var fbs := BoxShape3D.new()
 						# 0.05 of margin per side. That is enough for a tower lot and NOT enough for a lined house lot:
@@ -634,15 +662,16 @@ func _lots() -> void:
 						# raise this margin past the lining thickness rather than discovering it as a gap at the wall.
 						fbs.size = Vector3(float(l.size_x) + 0.10, 1.0, f_depth)
 						fcs.shape = fbs; fb.add_child(fcs)
-						fb.position = Vector3(float(l.cx), threshold - 0.5, f_front + f_depth * 0.5)
+						var fbasis: Basis = Basis(Vector3.UP, deg_to_rad(float(tg[l.id].rot)))
+						fb.transform = Transform3D(fbasis, Vector3(float(l.cx), 0.0, float(l.cz)) + fbasis * Vector3(float(dd_l.get("x", 0.0)), threshold - 0.5, (f_front_l + f_back_l) * 0.5))
 						holder.add_child(fb); fb.name = "EagerFloor_%s" % String(l.id)
-						print("SEAMLESS LOT %s: eager floor %.2f wide x %.2f deep, top y %.4f, front z %.4f, back z %.4f" % [String(l.id), fbs.size.x, f_depth, threshold, f_front, f_back])
+						print("SEAMLESS LOT %s: eager floor %.2f wide x %.2f deep (lot space), top y %.4f, front %.4f, back %.4f, rot %.0f" % [String(l.id), fbs.size.x, f_depth, threshold, f_front_l, f_back_l, float(tg[l.id].rot)])
 				if in_place:
 					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tsh := ConcavePolygonShape3D.new()
 					tsh.set_faces(tri); tcs.shape = tsh; tb.add_child(tcs); holder.add_child(tb)
 					tb.name = "LotWalls_%s" % String(l.id)
 					l["_inner_front"] = inner_front
-					print("SEAMLESS LOT %s: own walls in collision, %d triangles, inner front face z %.4f (lot centre z %.4f)" % [String(l.id), tri.size() / 3, inner_front, float(l.cz)])
+					print("SEAMLESS LOT %s: own walls in collision, %d triangles, inner front along the lot forward %.4f (rot %.0f)" % [String(l.id), tri.size() / 3, inner_front, float(tg[l.id].rot)])
 				else:
 					var tb := StaticBody3D.new(); var tcs := CollisionShape3D.new(); var tbs := BoxShape3D.new()
 					tbs.size = Vector3(l.size_x, hcls, l.size_z)
@@ -849,14 +878,20 @@ func _install_shells(_holder: Node3D) -> void:
 			# lining, so it starts where the tower's front wall ends, not at the lot's centre.
 			if sl.has(String(e.l.id)):
 				var hz_room: float = float(inst.spec_for(e).hz)
-				var inner: float = float(e.l.get("_inner_front", float(e.l.cz) - 3.85))
+				var inner: float = float(e.l.get("_inner_front", -3.85))
 				dr["seamless"] = true
-				dr["org"] = [float(e.l.cx), 0.0, inner + hz_room]
+				# THE ROOM'S ORIGIN TURNS WITH THE LOT TOO. _inner_front is now a distance along the lot's own forward axis,
+				# so the origin is the lot centre pushed that far forward - on a rot-0 lot this is the old world-z answer,
+				# on a rot-90 lot it is the same point on the lot's own front.
+				var ryaw: float = deg_to_rad(float(e.rot))
+				var rfwd: Vector3 = Basis(Vector3.UP, ryaw) * Vector3(0, 0, 1)
+				var org_w: Vector3 = Vector3(float(e.l.cx), 0.0, float(e.l.cz)) + rfwd * (inner + hz_room)
+				dr["org"] = [org_w.x, 0.0, org_w.z]
 				dr["threshold"] = float(e.l.get("_threshold", 0.0))
 				# THE JOIN. The room's floor has to reach the building's outer face, or the top of the stoop is the edge of
 				# a pit the width of the wall. The wall's own thickness is the distance between the inner face and the door's
 				# outer plane, both already measured here.
-				dr["floor_out"] = inner - (float(e.l.cz) + float(sh._tower_door(String(e.tower)).get("z", -4.15)))
+				dr["floor_out"] = inner - float(sh._tower_door(String(e.tower)).get("z", -4.15))
 				dr["yaw"] = deg_to_rad(float(e.rot))
 				# THE APERTURE, for the crossing test: the opening's width and its head, both measured off the lot's own
 				# wall above. Entry is a crossing of this opening, so the door has to carry its numbers.
