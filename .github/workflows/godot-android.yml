@@ -74,31 +74,31 @@ jobs:
       - name: Import project
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --import || true
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'anime-life' }} --import || true
 
       - name: Export debug APK
         run: |
           set -euo pipefail
-          mkdir -p ${{ inputs.project || 'godot-3d' }}/build
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --export-debug "Android" build/animelife.apk
-          ls -la ${{ inputs.project || 'godot-3d' }}/build
+          mkdir -p ${{ inputs.project || 'anime-life' }}/build
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'anime-life' }} --export-debug "Android" build/animelife.apk
+          ls -la ${{ inputs.project || 'anime-life' }}/build
 
       - uses: actions/upload-artifact@v4
         with:
           name: animelife-debug-apk
-          path: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
+          path: ${{ inputs.project || 'anime-life' }}/build/animelife.apk
           if-no-files-found: error
 
       # Direct download link on a phone: the asset of the rolling "apk-latest" release.
       - name: Publish APK to the release tag
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || 'apk-m8' }}
-          name: Anime Life debug APK (m5b)
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Anime Life debug APK (${{ github.ref_name }})
           body: |
             Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
             ${{ inputs.note }}
             Debug-signed for testing only, not a release build.
             Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/${{ inputs.tag || 'apk-m8' }}/animelife.apk
-          files: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
+          files: ${{ inputs.project || 'anime-life' }}/build/animelife.apk
           fail_on_unmatched_files: true
