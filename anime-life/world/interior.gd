@@ -86,6 +86,8 @@ func _solid_mesh(mi: MeshInstance3D) -> int:
 # and entering did not, which is what a closed front wall with an open doorway behind it does.
 # The opening is cut out of the MESH, not excepted from the collider: the collider is built from these triangles, so
 # cutting here makes the drawn room and the touched room the same triangles, and there is no second path to drift.
+# The doorway cut's reach into the room: the wall's own thickness plus a margin, not a guess.
+const CUT_IN := 0.25
 func _cut_doorway(mi: MeshInstance3D, room: Node3D, fz: float, hz: float) -> int:
 	if mi.mesh == null: return 0
 	var to_mesh: Transform3D = mi.global_transform.affine_inverse() * room.global_transform
@@ -114,7 +116,12 @@ func _cut_doorway(mi: MeshInstance3D, room: Node3D, fz: float, hz: float) -> int
 			# THE BOX IS THE OPENING, NOT THE FINDER'S ANSWER. H5's shell has no jamb pair bracketing its door, so the
 			# aperture finder reports no doorway there and anything that waits on it does nothing. The opening is still
 			# where the spec says it is: door_x across, the front wall's inner face in z, the head in y.
-			var inside: bool = absf(cen.x - door_x) < 0.90 and cen.y < 2.10 and cen.z < -hz + 0.80 and cen.z > -hz - 0.30
+			# HOW FAR THE CUT REACHES INTO THE ROOM. It was 0.80, which on a wall 0.1470 thick reached 0.65 m past the
+			# inner face and ate the genkan: measured 1 Jan, the box took 38 triangles and the doorway rendered as a
+			# room-sized notch in a mesh whose longest triangle is 7.97 m. At CUT_IN the box still spans the wall with a
+			# 0.10 margin and takes 14 triangles, the floor and the genkan stay, and the walk in and the clear head are
+			# unchanged (feet 0.4996 on_floor inside; blocked by the shell at 1.80 above the floor at both depths).
+			var inside: bool = absf(cen.x - door_x) < 0.90 and cen.y < 2.10 and cen.z < -hz + CUT_IN and cen.z > -hz - 0.30
 			if inside:
 				cut += 1
 				continue

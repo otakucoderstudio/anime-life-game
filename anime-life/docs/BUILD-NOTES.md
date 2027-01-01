@@ -1588,3 +1588,14 @@ Instruments, with their blind spots:
 - **downward profile**: returns the nearest surface from above, so it reports the walking surface and cannot show what lies beneath it. Two surfaces within a couple of centimetres need the mesh to separate them.
 - **horizontal rays**: pass over anything lower than the lowest height fired. Five rays at 0.3 to 1.9 above the floor said nothing about a 0.235 detail.
 - **cut-count**: a predicate's output, not a description of the geometry. It is evidence that a rule selected triangles, never that a wall exists.
+
+## A cut is per mesh, not per surface
+
+`_cut_doorway` is called once per `MeshInstance3D` and loops every surface of it, rebuilding all of them into one output mesh. If any single triangle anywhere in that mesh is cut, `mi.mesh` is replaced with the rebuilt version - every surface, not the one the cut touched.
+
+Two consequences, both measured on 1 Jan on `et_house_5_int`, whose five surfaces carry 966, 2922, 1224, 309 and 150 vertex colours:
+
+- **A doorway cost a room its whole colour.** The rebuild copied normal and uv and dropped `ARRAY_COLOR`, so one cut triangle at the door left all five surfaces without the `COLOR_0` they take their colour from. The room rendered as a pale, washed-out field; the same camera after the fix shows wood, walls and floor. Fixed in `059a561`.
+- **A doorway costs the whole mesh its rebuild.** All 1861 triangles of all five surfaces are rewritten whenever one triangle is cut, at every door. That is work done for nothing, and on a phone it is the kind of thing that becomes a stutter nobody can trace back to the cut.
+
+So: the trigger is per mesh. Anyone adding a cut anywhere should assume it rewrites everything that mesh contains, and anything carried on those surfaces - colour, uv, normals - has to be carried by the rebuild or it is silently lost.
