@@ -590,7 +590,11 @@ func _physics_process(_dt: float) -> void:
 				return
 		t.hint.text = inside_kind
 		var sp: Dictionary = interior_specs[inside_kind]
-		var lp: Vector3 = player.global_position - interior.global_position
+		# THE ROOM'S OWN FRAME, NOT A WORLD DELTA. interior carries the lot's yaw (it.transform is Basis(UP, yaw)), so a
+		# world delta is mirrored on a rotated lot: on house 2 (yaw 180) a player at the back of the room read lp.z
+		# -2.09, matched the door zone, and the room unloaded itself under him. to_local is the frame every number below
+		# is written in: front_z, door_x, the link points and the window holes.
+		var lp: Vector3 = interior.to_local(player.global_position)
 		var target := ""
 		if sp.has("links") and nested_parent == "":
 			for lk in sp.links:
@@ -630,7 +634,8 @@ func _physics_process(_dt: float) -> void:
 		if lp.y < 1.0 and lp.z < fz + 0.5 and absf(lp.x - float(sp.door_x)) < dtol:
 			want = true; t.show_open("Go outside")
 			# the same rule on the way out: stand at the door and walk through it, or tap
-			var out_walk: bool = lp.z < fz + 0.3 and player.input_dir().z < -WALK_IN_V
+			var indir: Vector3 = (interior.global_transform.basis.inverse() * player.input_dir())
+			var out_walk: bool = lp.z < fz + 0.3 and indir.z < -WALK_IN_V
 			if not _fading and (out_walk or t.take_open()):
 				_leave_fade()
 		# WINDOWS: THE SAME PROMPT THE DOORS USE. One way of touching things in a room, not two: stand at a window and
