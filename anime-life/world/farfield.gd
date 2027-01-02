@@ -1158,13 +1158,15 @@ func _et_face_audit_one(kit: int) -> void:
 func _et_face_audit() -> void:
 	for kit in ET_DOOR_X:
 		_et_face_audit_one(kit)
-const ET_LEAF_SLIDE := 0.85
+const ET_LEAF_SLIDE := 1.02
 # WHEN THE LEAF STARTS TO OPEN, MEASURED RATHER THAN CHOSEN. It was d2 < 10.0, a 3.1623 m radius, and at a walk the
 # player covers that in 0.74 s - so the door opened more than a metre before he could see it, and a shut leaf was
-# never a thing anyone met. The leaf slides ET_LEAF_SLIDE at 2.0 m/s, 0.4250 s, and the player walks 4.2895 m/s
-# (measured, tests/_leafreach.gd), so 1.8230 m of walking plus one capsule radius 0.2679 puts the leaf fully open at
-# the moment the capsule reaches it: 2.0909 m. Nearer than that and the player pushes a door that is still moving.
-const ET_LEAF_OPEN_M := 2.0909
+# never a thing anyone met. The leaf slides ET_LEAF_SLIDE at 2.0 m/s, 0.5100 s, and the player walks 4.2895 m/s
+# (measured, tests/_leafreach.gd), so 2.1876 m of walking plus one capsule radius 0.2679 puts the leaf fully open at
+# the moment the capsule reaches it: 2.4555 m. Nearer than that and the player pushes a door that is still moving.
+# 1.020 rather than 0.85: measured at e78006b, a 0.85 slide parked the 0.960 leaf across the right 0.140 m of its
+# 1.020 m opening on all 84 et_enter_doors and stopped a capsule r 0.2679 at local X 1.700 0.275 m outside the door.
+const ET_LEAF_OPEN_M := 2.4555
 const ET_LEAF_OPEN_D2 := ET_LEAF_OPEN_M * ET_LEAF_OPEN_M
 var et_leaf: Array = []   # [{mm, bases, ops}]: sliding east town door leaves, moved by instance transform (no extra draws)
 # ONE ENTRY PER EAST TOWN SHELL INSTANCE: [MultiMesh, instance index, base transform]. A seamless room stands inside its own
