@@ -363,7 +363,9 @@ func shell_solid_at(org: Vector3, solid: bool) -> bool:
 	var k := _lot_key(org)
 	if not house_solids.has(k): return false
 	for cs in house_solids[k]:
-		if cs != null and is_instance_valid(cs): (cs as CollisionShape3D).disabled = not solid
+		if cs == null or not is_instance_valid(cs): continue
+		if (cs as Node).has_meta("sill"): continue   # the sill is the floor across the threshold and stays on
+		(cs as CollisionShape3D).disabled = not solid
 	return true
 
 # Design's wall file for a kit, as [x0,x1,y0,y1,z0,z1] arrays in the shell's own local space, or empty when there is
@@ -450,6 +452,16 @@ func _house_box(body: StaticBody3D, corigin: Vector3, xf: Transform3D, yaw: floa
 		_house_piece(body, corigin, rot, xf.origin, dx + half, bx1, -0.5, top, bz0, zf)                  # front wall, right of it
 		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, ET_APERTURE_HEAD, top, bz0, zf) # lintel
 		_house_piece(body, corigin, rot, xf.origin, dx - half, dx + half, -0.5, ET_SILL_Y, bz0, zf)       # sill, the room's floor
+		# THE SILL STAYS WHEN THE LOT GOES NON-SOLID. shell_solid_at(false) turns the lot's shapes off on entry so
+		# the house box stops closing the doorway from inside; the sill is the only floor across the threshold, and
+		# turning it off left a strip with nothing at room height: measured on kit 4, the body bounced at local
+		# z -2.491 with the room floor starting at -2.25.
+		for c in body.get_children():
+			if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+				var bb := (c as CollisionShape3D).shape as BoxShape3D
+				var oo: Vector3 = (c as CollisionShape3D).global_transform.origin
+				if absf(bb.size.x - ET_APERTURE_W) < 0.01 and absf(bb.size.y - (ET_SILL_Y + 0.5)) < 0.01:
+					(c as CollisionShape3D).set_meta("sill", true)
 		stats.doorways += 1
 		return
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
