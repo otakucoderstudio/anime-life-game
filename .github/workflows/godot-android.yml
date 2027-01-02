@@ -2,6 +2,9 @@ name: Godot Android debug APK
 
 # Milestone-only debug APK: manual dispatch or a tag push, never on ordinary
 # branch pushes, so the rolling release link only moves at real milestones.
+# A tag push publishes to its own tag. A manual dispatch must name the tag it
+# publishes to: a blank tag fails the run rather than overwriting a rolling
+# release that someone may be holding a link to.
 # Debug keystore only: no project secrets.
 on:
   workflow_dispatch:
@@ -13,11 +16,11 @@ on:
       project:
         description: 'Godot project folder to build'
         required: false
-        default: 'godot-3d'
+        default: 'anime-life'
       tag:
-        description: 'Release tag to publish to'
+        description: 'Release tag to publish to (required for a manual dispatch; a tag push uses its own tag)'
         required: false
-        default: 'apk-m8'
+        default: ''
   push:
     tags:
       - 'apk-*'
@@ -30,6 +33,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # The tag this run publishes to, and a hard stop when there is none. A
+      # blank tag used to fall back to a rolling release tag, so one dispatch
+      # could replace the APK behind a link someone was already holding.
+      - name: Resolve the release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PROJECT: ${{ inputs.project }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="${INPUT_TAG}"
+          fi
+          if [ -z "${tag}" ]; then
+            echo "::error::No release tag. A tag push publishes to its own tag; a manual dispatch must set the 'tag' input."
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Publishing to release tag ${tag}"
+          # The other way a milestone build went wrong: it built the wrong
+          # project and published it. Fail in seconds instead of after a build.
+          project="${INPUT_PROJECT:-anime-life}"
+          if [ ! -f "${project}/project.godot" ]; then
+            echo "::error::No Godot project at '${project}' (${project}/project.godot is missing)."
+            exit 1
+          fi
+          echo "Building project ${project}"
 
       - uses: actions/setup-java@v4
         with:
@@ -74,31 +107,31 @@ jobs:
       - name: Import project
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --import || true
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'anime-life' }} --import || true
 
       - name: Export debug APK
         run: |
           set -euo pipefail
-          mkdir -p ${{ inputs.project || 'godot-3d' }}/build
-          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'godot-3d' }} --export-debug "Android" build/animelife.apk
-          ls -la ${{ inputs.project || 'godot-3d' }}/build
+          mkdir -p ${{ inputs.project || 'anime-life' }}/build
+          "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" --headless --path ${{ inputs.project || 'anime-life' }} --export-debug "Android" build/animelife.apk
+          ls -la ${{ inputs.project || 'anime-life' }}/build
 
       - uses: actions/upload-artifact@v4
         with:
           name: animelife-debug-apk
-          path: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
+          path: ${{ inputs.project || 'anime-life' }}/build/animelife.apk
           if-no-files-found: error
 
-      # Direct download link on a phone: the asset of the rolling "apk-latest" release.
+      # Direct download link on a phone: the asset of this run's own release tag.
       - name: Publish APK to the release tag
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || 'apk-m8' }}
-          name: Anime Life debug APK (m5b)
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Anime Life debug APK (${{ steps.tag.outputs.tag }})
           body: |
             Debug APK built from `${{ github.ref_name }}` at commit `${{ github.sha }}`.
             ${{ inputs.note }}
             Debug-signed for testing only, not a release build.
-            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/${{ inputs.tag || 'apk-m8' }}/animelife.apk
-          files: ${{ inputs.project || 'godot-3d' }}/build/animelife.apk
+            Direct download: https://github.com/otakucoderstudio/anime-life-game/releases/download/${{ steps.tag.outputs.tag }}/animelife.apk
+          files: ${{ inputs.project || 'anime-life' }}/build/animelife.apk
           fail_on_unmatched_files: true
