@@ -1637,32 +1637,3 @@ The number that started the case - a 0.067 m clearance to a face "in collision a
 The rule: a plane slice answers "what crosses this plane", not "what is the face here". Tighten the tolerance and near-coplanar geometry disappears, so the instrument will report a wall with most of its area missing on any surface that is slightly tilted against the plane. When the question is what a surface is, compare the whole mesh against the whole collider - triangle count, area and extents - and use the plane only to find which mesh to compare.
 
 This is the same family as the sweep that starts inside a shape and the ray that runs along a face: the instrument was asked a question it cannot answer confidently, and returned a confident answer.
-
-## A recorded box is written in the room's frame, not the builder's
-
-The east town rooms ship their collision boxes in the same data file as the mesh, in a `boxes` array, and the builder was placing each box at its recorded centre **in its own frame**. Those are not the same frame. Measured on 2 Jan, main `950f43c5`:
-
-- house 2: the room mesh node `et_house_2_int` sits at world **y 0.2400**; the interior node that builds the boxes sits at **y 0.0000**. Offset 0.2400.
-- The same reading on all four east town kinds - `et_house_1_int`, `et_house_2_int`, `et_house_4_int`, `et_house_5_int`: room mesh global y 0.2400, interior node 0.0000, offset 0.2400 on every one.
-
-So every recorded box in those rooms was built **0.240 m below** the height its own record gives. `level1_landing_south_panel` is recorded at Y 1.820..2.920 and was built at 1.580..2.680: its bottom edge came out below a standing capsule's top, and a body entering house 2 stopped at local Z -1.520 with the genkan open behind it and nothing visible in the way.
-
-The fix derives the offset from `inst.position.y`, the node the room is built under, so a room that moves again takes its boxes with it. Nothing is typed in.
-
-Tower lots do not take this path and are not affected by it: `shells.spec_for()` hands the interior builder a layout spec plus `shell_asset` and no `boxes` array, so the recorded-box loop never runs for them.
-
-**The rule:** a coordinate in a record is written in *some* frame, and building it in a different one is a silent, uniform error. Before placing recorded geometry, name the node whose frame the numbers were written in and place it there. 0.240 m is invisible in a plan view and decisive in a doorway - it is a third of a step, and it is enough to stop a body.
-
-## Two more instrument and record traps from the same room
-
-**A height taken from the player's origin is not a height above the floor.** In a probe written on 2 Jan, ray heights were cast at `lp.y + h - 0.759`, copied from a probe where the origin was the capsule's centre. On these rooms `lp.y` **is** the feet. The result was rays half a metre under the floor: `h 0.30` landed at room-local Y -0.197 and read clear, `h 0.90` landed at Y 0.403 inside the panel and read blocked. Both readings agreed with each other once the bad conversion was dropped, which is why the contradiction looked like geometry rather than arithmetic. Check any height against the floor before trusting it.
-
-**A surface that reads below the floor may be a real surface.** The same probe found the support under the body at room-local 0.1600 while the body's origin read 0.262, and both readings looked impossible. They were both right: `genkan_note` in the room's own record says the entry floor is recessed to **0.160 across z -2.267..-1.067, 0.100 below the room floor at 0.260, nosing to z -1.097**, carried by walk surface `walk4`. A Japanese entry, recorded, and read as an instrument fault for an hour. Before calling a height conflict an instrument error, read the room's own genkan and sunken-band notes.
-
-## A face no box records
-
-House 2's mesh drew a face at local Z -1.2000 spanning X 0.9500..2.7500 from the room floor at 0.2600 up to 1.8200 - the level-1 landing panel's own face continued down to the floor - and **no box and no walk surface in the record covers it**. Every named box at that plane starts at Y 1.820 and goes up: `et_house_2_int_g1` (landing guard, 1.820..2.820), `level1_landing_south_panel` (1.820..2.920), `lin_z0` (2.920..3.380), `level1_well_guard_south` (3.380..4.380). The mesh closed the genkan of 21 doors with geometry the source does not account for, and a vestibule sweep from eight positions on four headings reached the room **0 times out of 32**.
-
-The correction (Design's, reviewed 2 Jan) removes exactly the two lower triangles and leaves the four recorded elements at Y >= 1.820 untouched. The trim rule in `interior.gd` removes a triangle only when it lies in a recorded box's face plane, spans exactly that box's span there, has its top edge on the box's bottom edge, runs below it, and reaches the room floor - and it prints which box it matched. Applied to house 2 it takes exactly 2 triangles, both from `level1_landing_south_panel`: 1377 - 1 doorway cut - 2 = 1374.
-
-**The rule:** a mesh that disagrees with its own record is not the record's fault by default, and it is not the mesh's fault by default either - but the disagreement is always worth the same question: which one is the source of truth for this room, and does anything in the record account for what is drawn?

@@ -60,6 +60,94 @@ var delivered_room := false   # this room came from a delivered GLB, so no proce
 # `et_house_1_sand_shed_v2_col` at 0.278 m from the north wall - the capsule radius, 0.2679 - while a ray at eye height
 # went through the same wall. The delivered path had both faces and the raw path did not, which is how the two
 # disagreed. One function, so they cannot drift apart again.
+# A FACE THAT CONTINUES A BOX PAST THE BOX'S OWN EDGE IS NOT IN THE RECORD.
+# The east town rooms ship their boxes in the same data file as the mesh, and the mesh is expected to agree with them.
+# One room's mesh did not: at local Z -1.2000 a face spanned X 0.9500..2.7500 from the room floor at 0.2600 up to
+# 1.8200, while the only box at that plane - level1_landing_south_panel - is X 0.950..2.750, Y 1.820..2.920,
+# Z -1.256..-1.200. The face is that box's own inner face, continued downward to the floor. Measured 2 Jan: it sealed
+# the genkan of 21 doors, and a body entering stopped at Z -1.191 with the genkan floor at 0.160 under its feet.
+# The rule is the narrow one: a triangle is removed only when it lies in a recorded box's own face plane, sits inside
+# that face's span on the in-plane axes, touches the box's edge there, and extends away from the box. Nothing else is
+# touched, and the number removed is printed.
+const TRIM_EPS := 0.001
+func _trim_faces_under_boxes(mi: MeshInstance3D, boxes: Array, floor_y: float) -> int:
+	if mi.mesh == null or boxes.is_empty(): return 0
+	var planes: Array = []
+	for b in boxes:
+		if not (b is Dictionary): continue
+		var c: Array = (b as Dictionary).get("center", [])
+		var sz: Array = (b as Dictionary).get("size", [])
+		if c.size() != 3 or sz.size() != 3: continue
+		var cx := float(c[0]); var cy := float(c[1]); var cz := float(c[2])
+		var sx := float(sz[0]); var sy := float(sz[1]); var sz2 := float(sz[2])
+		var id := String((b as Dictionary).get("id", "?"))
+		# the box's four vertical faces: (axis index, plane value, span lo, span hi on the two in-plane axes, ylo, yhi)
+		planes.append([2, cz - sz2 * 0.5, cx - sx * 0.5, cx + sx * 0.5, cy - sy * 0.5, cy + sy * 0.5, id])
+		planes.append([2, cz + sz2 * 0.5, cx - sx * 0.5, cx + sx * 0.5, cy - sy * 0.5, cy + sy * 0.5, id])
+		planes.append([0, cx - sx * 0.5, cz - sz2 * 0.5, cz + sz2 * 0.5, cy - sy * 0.5, cy + sy * 0.5, id])
+		planes.append([0, cx + sx * 0.5, cz - sz2 * 0.5, cz + sz2 * 0.5, cy - sy * 0.5, cy + sy * 0.5, id])
+	var out := ArrayMesh.new()
+	var removed := 0
+	var hits: Dictionary = {}
+	for si in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if verts.is_empty(): continue
+		var norms = arr[Mesh.ARRAY_NORMAL]
+		var uvs = arr[Mesh.ARRAY_TEX_UV]
+		var cols = arr[Mesh.ARRAY_COLOR]
+		var idx = arr[Mesh.ARRAY_INDEX]
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var ntri: int = int(verts.size() / 3) if idx == null else int(idx.size() / 3)
+		var kept := 0
+		for t in ntri:
+			var i0: int = t * 3 if idx == null else int(idx[t * 3])
+			var i1: int = t * 3 + 1 if idx == null else int(idx[t * 3 + 1])
+			var i2: int = t * 3 + 2 if idx == null else int(idx[t * 3 + 2])
+			var a := verts[i0]; var b := verts[i1]; var c2 := verts[i2]
+			var drop := false
+			for pl in planes:
+				var axis := int(pl[0]); var pv := float(pl[1])
+				var lo1 := float(pl[2]); var hi1 := float(pl[3])
+				var ylo := float(pl[4]); var yhi := float(pl[5])
+				if absf(a[axis] - pv) > TRIM_EPS or absf(b[axis] - pv) > TRIM_EPS or absf(c2[axis] - pv) > TRIM_EPS: continue
+				var o1 := 1 if axis == 0 else 0            # the horizontal in-plane axis: Z for an X face, X for a Z face
+				var s1 := [a[o1], b[o1], c2[o1]]
+				var s1lo := minf(float(s1[0]), minf(float(s1[1]), float(s1[2])))
+				var s1hi := maxf(float(s1[0]), maxf(float(s1[1]), float(s1[2])))
+				# THE SPAN MUST BE THE BOX'S OWN SPAN, not merely inside it: the face this removes is the box's face continued
+				# downward, and a face that is narrower than the box is a different face.
+				if absf(s1lo - lo1) > TRIM_EPS or absf(s1hi - hi1) > TRIM_EPS: continue
+				var ys := [a.y, b.y, c2.y]
+				var ymn := minf(float(ys[0]), minf(float(ys[1]), float(ys[2])))
+				var ymx := maxf(float(ys[0]), maxf(float(ys[1]), float(ys[2])))
+				# the triangle's top edge is the box's own bottom edge, and the triangle runs below it
+				# AND IT MUST RUN ALL THE WAY TO THE ROOM'S OWN FLOOR. That is what separates the face that closed the genkan
+				# from a lining panel's face continued down to the panel below it: only the first reaches the floor the player
+				# stands on. Without this the rule took ten triangles across four boxes; with it, the two Hotaru named.
+				if absf(ymx - ylo) < TRIM_EPS and ymn < ylo - TRIM_EPS and ymn <= floor_y + TRIM_EPS:
+					drop = true
+					var bid := String(pl[6])
+					hits[bid] = int(hits.get(bid, 0)) + 1
+					break
+			if drop:
+				removed += 1
+				continue
+			kept += 1
+			for ii in [i0, i1, i2]:
+				if norms != null and (norms as PackedVector3Array).size() > ii: st.set_normal((norms as PackedVector3Array)[ii])
+				if uvs != null and (uvs as PackedVector2Array).size() > ii: st.set_uv((uvs as PackedVector2Array)[ii])
+				if cols != null and (cols as PackedColorArray).size() > ii: st.set_color((cols as PackedColorArray)[ii])
+				st.add_vertex(verts[ii])
+		var m2b := st.commit()
+		if m2b != null and m2b.get_surface_count() > 0:
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m2b.surface_get_arrays(0))
+			out.surface_set_material(out.get_surface_count() - 1, mi.mesh.surface_get_material(si))
+	if removed > 0:
+		mi.mesh = out
+		print("TRIM %s: removed %d triangle(s), by box: %s" % [String(mi.name), removed, str(hits)])
+	return removed
+
 func _solid_mesh(mi: MeshInstance3D) -> int:
 	if mi.mesh == null: return 0
 	var n := 0
@@ -170,9 +258,17 @@ func build(k: String, spec: Dictionary, colliders: Dictionary) -> bool:
 		# skipped for a delivered room, so what is drawn and what is enforced are the same triangles.
 		var n_tris := 0
 		var n_cut := 0
+		var n_trim := 0
 		for mi in rin.find_children("*", "MeshInstance3D", true, false):
 			n_cut += _cut_doorway(mi as MeshInstance3D, rin, float(spec.get("front_z", -hz)), hz)
+			# A RECORDED BOX THAT STOPS AT 1.820 IS NOT DRAWN DOWN TO THE FLOOR. The room mesh carried a face under the
+			# level-1 landing panel, from the room floor to the panel's own lower edge, and no box in the room's record
+			# covers it: it closed the genkan of every lot using this room. The trim runs BEFORE the collider is built,
+			# so the drawn room and the touched room lose the same triangles and there is no second path to drift.
+			n_trim += _trim_faces_under_boxes(mi as MeshInstance3D, spec.get("boxes", []), float((spec.get("levels_slab_top_y", [0.0]) as Array)[0]))
 			n_tris += _solid_mesh(mi as MeshInstance3D)
+		if n_trim > 0:
+			print("INTERIOR %s: trimmed %d triangle(s) that continued a recorded box's face down past the box's own edge" % [k, n_trim])
 		if n_cut > 0:
 			print("INTERIOR %s: cut %d triangle(s) out of the drawn doorway so the room and its collider have a real opening" % [k, n_cut])
 		print("INTERIOR %s: delivered room collision from its own mesh, %d triangles" % [k, n_tris])
@@ -1889,6 +1985,11 @@ func _raw_build(spec: Dictionary) -> bool:
 		var mi3 := mi as MeshInstance3D
 		if mi3.mesh == null: continue
 		n_cut += _cut_doorway(mi3, self, float(spec.get("front_z", -hz)), hz)
+		# THE SAME TRIM ON THE RAW PATH, which is the path the east town rooms take: their spec carries raw true and the
+		# room's own boxes, so the face that continued the level-1 landing panel down to the floor is removed here too.
+		var n_trim2 := _trim_faces_under_boxes(mi3, spec.get("boxes", []), float((spec.get("levels_slab_top_y", [0.0]) as Array)[0]))
+		if n_trim2 > 0:
+			print("INTERIOR %s: trimmed %d triangle(s) that continued a recorded box's face down past the box's own edge" % [String(spec.get("kind", "?")), n_trim2])
 		var ntri := _solid_mesh(mi3)
 		print("INTERIOR %s: interior mesh %s now in collision, %d triangles" % [String(spec.get("kind", "?")), String(mi3.name), ntri])
 	if n_cut > 0:
@@ -2059,9 +2160,20 @@ func _raw_build(spec: Dictionary) -> bool:
 		print("SLABBURIED %s: %d surface(s) buried in shell geometry (external: shell recess pending) - floor built at the shell height, not at the declared height" % [kind, slab_buried])
 	# her boxes, each on the level her own rule puts it on: the lowest listed surface is the default level, and a box whose
 	# bottom face is at or below it is level 0.
+	# THE BOXES ARE WRITTEN IN THE ROOM'S FRAME, NOT IN THIS NODE'S. The room mesh node sits above this node on Y - 0.2400
+	# on the east town rooms - and every recorded box was being built at its recorded Y in THIS node's frame, which put it
+	# 0.240 below where the record says it is. Measured 2 Jan on house 2: `level1_landing_south_panel` is recorded at
+	# Y 1.820..2.920 and was built at 1.580..2.680, so its bottom edge sat below a standing capsule's top and stopped the
+	# body at Z -1.520 with the genkan open behind it. The offset is taken from the node the room is built under, not
+	# typed in, so a room that moves again takes its boxes with it.
+	var room_frame_y := 0.0
+	if inst is Node3D and inst != self:
+		room_frame_y = (inst as Node3D).position.y
 	for b in spec.get("boxes", []):
 		var c: Array = b.center; var sz: Array = b.size
-		_solid(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(sz[0]), float(sz[1]), float(sz[2])))
+		_solid(Vector3(float(c[0]), float(c[1]) + room_frame_y, float(c[2])), Vector3(float(sz[0]), float(sz[1]), float(sz[2])))
+	if room_frame_y != 0.0:
+		print("INTERIOR %s: recorded boxes built in the room's frame, +%.4f on Y from this node" % [String(spec.get("kind", "?")), room_frame_y])
 	# the runs themselves
 	for w in runs:
 		# A ROW THAT IS NOT A WALKABLE PLANE MUST NOT BECOME ONE. A flight row that describes the nosing line of a
@@ -2075,8 +2187,12 @@ func _raw_build(spec: Dictionary) -> bool:
 		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0 or not w.has("bottom") or not w.has("top"):
 			print("INTERIOR %s: not building a ramp for row %s (kind '%s', walkable %s, slope_basis '%s') - it describes a nosing line over treads that are already in the mesh" % [String(spec.get("kind", "?")), String(w.get("id", "?")), kd, str(wb), sb])
 			continue
-		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
-			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+		# THE WALK SURFACES ARE IN THE ROOM'S FRAME TOO. A landing row is built as a 0.200 m plate under its own top, so the
+		# same 0.240 that moved the boxes put house 2's mid-landing at 1.380..1.580 instead of 1.620..1.820, and its
+		# underside landed at chest height across the doorway: measured 2 Jan, the body stopped at local Z -1.477 on a
+		# 1.800 x 0.200 x 0.900 plate that no box records because it is not a box - it is `et_house_2_int_walk1`.
+		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]) + room_frame_y, float(w.bottom[2])),
+			Vector3(float(w.top[0]), float(w.top[1]) + room_frame_y, float(w.top[2])), float(w.width))
 	# THE PER-RECT COMPARISON. For every surface this record declares - each level's slab rects and every walkable
 	# row - is there a body we actually built whose top is at the declared height and whose footprint covers it? This
 	# is a GEOMETRY statement: a built body exists at the declared height, rect by rect. It is not a statement that a
