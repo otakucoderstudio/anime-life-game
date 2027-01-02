@@ -2187,8 +2187,12 @@ func _raw_build(spec: Dictionary) -> bool:
 		if not wb or kd == "flight_descriptor" or sb.find("nosing") >= 0 or not w.has("bottom") or not w.has("top"):
 			print("INTERIOR %s: not building a ramp for row %s (kind '%s', walkable %s, slope_basis '%s') - it describes a nosing line over treads that are already in the mesh" % [String(spec.get("kind", "?")), String(w.get("id", "?")), kd, str(wb), sb])
 			continue
-		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]), float(w.bottom[2])),
-			Vector3(float(w.top[0]), float(w.top[1]), float(w.top[2])), float(w.width))
+		# THE WALK SURFACES ARE IN THE ROOM'S FRAME TOO. A landing row is built as a 0.200 m plate under its own top, so the
+		# same 0.240 that moved the boxes put house 2's mid-landing at 1.380..1.580 instead of 1.620..1.820, and its
+		# underside landed at chest height across the doorway: measured 2 Jan, the body stopped at local Z -1.477 on a
+		# 1.800 x 0.200 x 0.900 plate that no box records because it is not a box - it is `et_house_2_int_walk1`.
+		_ramp(Vector3(float(w.bottom[0]), float(w.bottom[1]) + room_frame_y, float(w.bottom[2])),
+			Vector3(float(w.top[0]), float(w.top[1]) + room_frame_y, float(w.top[2])), float(w.width))
 	# THE PER-RECT COMPARISON. For every surface this record declares - each level's slab rects and every walkable
 	# row - is there a body we actually built whose top is at the declared height and whose footprint covers it? This
 	# is a GEOMETRY statement: a built body exists at the declared height, rect by rect. It is not a statement that a
