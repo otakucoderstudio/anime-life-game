@@ -1666,3 +1666,15 @@ House 2's mesh drew a face at local Z -1.2000 spanning X 0.9500..2.7500 from the
 The correction (Design's, reviewed 2 Jan) removes exactly the two lower triangles and leaves the four recorded elements at Y >= 1.820 untouched. The trim rule in `interior.gd` removes a triangle only when it lies in a recorded box's face plane, spans exactly that box's span there, has its top edge on the box's bottom edge, runs below it, and reaches the room floor - and it prints which box it matched. Applied to house 2 it takes exactly 2 triangles, both from `level1_landing_south_panel`: 1377 - 1 doorway cut - 2 = 1374.
 
 **The rule:** a mesh that disagrees with its own record is not the record's fault by default, and it is not the mesh's fault by default either - but the disagreement is always worth the same question: which one is the source of truth for this room, and does anything in the record account for what is drawn?
+
+## Search every record family before saying "unrecorded"
+
+The trim above was withdrawn on 2 Jan, the same day it was merged, and the face was restored (PR #712, main `5aecb932`). The reason is a search failure, not a geometry failure.
+
+`data/east_town_v293/et_house_2_int.json` carries three families of record for a room's solid geometry: `boxes`, `walk_surfaces`, and `clear_path.plan_obstructions`. The trim was argued and approved on a search of the first two only. The face at Z -1.2000, Y 0.2600..1.8200, X 0.9500..2.7500 is in the third: `clear_path.plan_obstructions[0]`, obstruction `under_stair_block`, footprint_x [0.95, 2.75], footprint_z [-1.2, -1.2], y_range [0.26, 1.82], note "closed under-stair volume, plan face at z -1.2000, solid from the main slab to a solid top at 1.8200 (tris 427/428, normal -z)". So the face is a designed closed volume, not a mesh artefact, and the trim removed a designed block.
+
+The triangle numbers in that record are 0-based indices into the asset GLB's triangle list: asset triangles 427 and 428 are the two faces. The in-game mesh list is one lower (426, 427) because the doorway cut removes one triangle earlier in the list. Same vertices, same vertex order.
+
+**The rule:** before concluding that geometry is unrecorded, search every record family in the room file, and list the families you searched in the conclusion itself. "I searched two of the three places it could be" is not "it is not recorded". The trim was merged on a statement that nothing recorded that face; it was recorded, in the family the search did not cover.
+
+After the restoration, house 2's state is settled: the straight route is blocked by a designed closed under-stair volume, the west route is the intended way, and the west route is blocked by the table (gap 0.3857 m against a capsule diameter of 0.5358 m). House 2 opens when the table moves and not before.
