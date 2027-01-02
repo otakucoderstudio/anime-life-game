@@ -830,7 +830,11 @@ func _enter_seamless(dr: Dictionary) -> void:
 func _in_seamless_volume() -> bool:
 	if interior == null: return false
 	var lp: Vector3 = interior.to_local(player.global_position)
-	return absf(lp.x) <= 2.90 and lp.z >= -2.30 and lp.z <= 3.40 and lp.y >= -0.60 and lp.y <= 6.20
+	# THE FRONT BOUND SITS OUTSIDE THE DOOR PLANE, NOT INSIDE THE ROOM. It was -2.30, 0.114 m inside the door
+	# plane at -2.414, and a body can be stopped short of it: measured on kit 4, the body stops at local z -2.491,
+	# so it never armed, the exit never fired, and the room stayed loaded after the player walked out. -2.60 is
+	# past the door plane and short of the street.
+	return absf(lp.x) <= 2.90 and lp.z >= -2.60 and lp.z <= 3.40 and lp.y >= -0.60 and lp.y <= 6.20
 
 func _enter_fade(kind: String, ret: Vector3) -> void:
 	if far_field != null and far_field.has_method("far_open_for"): far_field.far_open_for(kind)
