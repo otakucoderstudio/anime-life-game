@@ -1621,3 +1621,19 @@ Measured on 2 Jan on the kit-4 room `et_house_5_int`, capsule radius 0.2679, hei
 An `intersect_shape` at the same positions reported the overlap at X 1.620 and 1.700 at z -1.70, -1.59 and -1.50, so the two tools disagreed on the same capsule at the same place - and neither was wrong.
 
 The rule: before believing a clear `cast_motion`, check that the shape does not already overlap at its start (`intersect_shape` at the start transform). A clear sweep from inside a shape means nothing. The same caution covers a probe that teleports the player away: the room parks and its collider is disabled, so the world the probe then measures is not the world the player walks in.
+
+## A plane slice manufactures a wall that is not there
+
+Asked what stops a body at X 1.880, a triangle-area test that kept only triangles whose three vertices all sat within **+/-0.005** of the plane returned **15 triangles, 0.7491 m2** on the room mesh `et_house_5_int`. The same test at **+/-0.01** returned **17 triangles, 3.1273 m2** - the same wall, with 76% more area. The two missing triangles are the large near-coplanar face of the wall, whose vertices sit between X 1.870 and 1.890, so a slice tighter than their spread cuts them away and leaves a wall that looks like it is mostly missing.
+
+Measured on 2 Jan, main `866ba12`, kit-5 room `et_house_5_int2/et_house_5_int`, every `MeshInstance3D` in the scene transformed to world and tested against the plane at world X 262.6200:
+
+- **Drawn at the plane, +/-0.01:** `et_house_5_int` 17 tris / 3.1273 m2, `et_house_5_tall_rust` 8 tris / 0.6296 m2. Nothing else in the scene has a triangle on that plane.
+- **The static body at the same plane:** 17 tris / 3.1273 m2, Y 0.2600 to 6.3800, Z -2.4137 to 3.3146 - the room mesh's three numbers exactly.
+- **Whole mesh, both sides:** 1847 triangles and 576.7161 m2 drawn against 1847 triangles and 576.7175 m2 in the collider, extents identical to four decimals. The collider *is* that mesh; the 0.0014 m2 is float rounding over 1847 triangles.
+
+The number that started the case - a 0.067 m clearance to a face "in collision and not in the drawing" - came from the tight slice. It was a tolerance artifact, and the face was in the drawing the whole time.
+
+The rule: a plane slice answers "what crosses this plane", not "what is the face here". Tighten the tolerance and near-coplanar geometry disappears, so the instrument will report a wall with most of its area missing on any surface that is slightly tilted against the plane. When the question is what a surface is, compare the whole mesh against the whole collider - triangle count, area and extents - and use the plane only to find which mesh to compare.
+
+This is the same family as the sweep that starts inside a shape and the ray that runs along a face: the instrument was asked a question it cannot answer confidently, and returned a confident answer.
