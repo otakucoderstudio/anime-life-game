@@ -1607,3 +1607,17 @@ A ray fired along Z at exactly X 1.880 through the room's doorway reported **CLE
 The rule: a ray proves what it crosses, never what lies along it. Any question about a face at a known plane has to be asked with a body - a capsule shape cast - or with a ray that crosses the plane at an angle. "Clear to a ray" and "clear to a player" are different measurements, and the difference is exactly the width of the thing you are asking about.
 
 This is the same class as the other instrument failures in these notes: the tool answered a question, and the question was not the one being asked.
+
+## A sweep that starts inside a shape reports clear
+
+`PhysicsDirectSpaceState3D.cast_motion` on a capsule returned **safe 1.0000, unsafe 1.0000** for a 3.2 m sweep that crossed a face the same capsule overlaps when placed on it. The reason was the start position: the capsule at the sweep's origin already overlapped `et_house_5_int_col`, so the sweep reported no collision for the whole motion.
+
+Measured on 2 Jan on the kit-4 room `et_house_5_int`, capsule radius 0.2679, height 1.5179, feet at room floor local Y 0.26, sweeping local Z from -2.30:
+
+- X 1.545: start clear, sweep stops at local z -1.8187, named `et_house_5_int_col`.
+- X 1.620: start overlaps `et_house_5_int_col`; sweep reports clear to the end.
+- X 1.700: start overlaps `et_house_5_int_col` and `et_house_5_tall_rust_v2_col`; sweep reports clear.
+
+An `intersect_shape` at the same positions reported the overlap at X 1.620 and 1.700 at z -1.70, -1.59 and -1.50, so the two tools disagreed on the same capsule at the same place - and neither was wrong.
+
+The rule: before believing a clear `cast_motion`, check that the shape does not already overlap at its start (`intersect_shape` at the start transform). A clear sweep from inside a shape means nothing. The same caution covers a probe that teleports the player away: the room parks and its collider is disabled, so the world the probe then measures is not the world the player walks in.
